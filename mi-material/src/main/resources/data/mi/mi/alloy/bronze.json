@@ -1,0 +1,15 @@
+{
+  "result": "mi:bronze",
+  "components": [
+    {
+      "material": "mi:copper",
+      "min": 0.85,
+      "max": 0.92
+    },
+    {
+      "material": "mi:tin",
+      "min": 0.08,
+      "max": 0.15
+    }
+  ]
+}

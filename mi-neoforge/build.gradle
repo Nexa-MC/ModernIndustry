@@ -1,0 +1,76 @@
+// mi-neoforge：NeoForge 平台实现 + 模组入口 + 打包。最终发布的 jar 由本项目产出，包含全部通用模块的类和资源。
+
+def commonProjects = [':mi-api', ':mi-platform', ':mi-core', ':mi-material', ':mi-multiblock',
+                      ':mi-process', ':mi-energy', ':mi-logistics', ':mi-machines']
+
+base {
+    archivesName = 'modern-industry-neoforge'
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    // 开发环境中，所有通用模块的源集都算作同一个模组 "mi"
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            commonProjects.each { p -> sourceSet project(p).sourceSets.main }
+        }
+    }
+}
+
+dependencies {
+    commonProjects.each { p -> implementation project(p) }
+}
+
+// 把通用模块的类与资源合并进同一个模组 jar（单一发布 jar，见主规格第七章）
+tasks.named('jar', Jar) {
+    commonProjects.each { p ->
+        from(project(p).sourceSets.main.output)
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata

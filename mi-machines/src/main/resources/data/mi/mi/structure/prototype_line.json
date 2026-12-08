@@ -1,0 +1,49 @@
+{
+  "kind": "modular",
+  "controller": "mi:prototype_controller",
+  "keys": {
+    "C": "#mi:machine_casings",
+    "R": "mi:refractory_bricks"
+  },
+  "head": [
+    [
+      "CCC"
+    ],
+    [
+      "C@C"
+    ],
+    [
+      "CCC"
+    ]
+  ],
+  "segments": [
+    {
+      "name": "cell",
+      "layers": [
+        [
+          "RRR"
+        ],
+        [
+          "R.R"
+        ],
+        [
+          "RRR"
+        ]
+      ],
+      "min": 1,
+      "max": 4
+    }
+  ],
+  "tail": [
+    [
+      "CCC"
+    ],
+    [
+      "CCC"
+    ],
+    [
+      "CCC"
+    ]
+  ],
+  "logic": "mi:noop"
+}

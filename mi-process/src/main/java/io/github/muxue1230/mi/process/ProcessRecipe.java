@@ -1,0 +1,184 @@
+package io.github.muxue1230.mi.process;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.muxue1230.mi.api.capability.StructureCapability;
+import io.github.muxue1230.mi.api.energy.EnergyMedium;
+import io.github.muxue1230.mi.api.material.PurityGrade;
+import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.api.unit.Units;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * 统一工艺配方（主规格 7.2、7.3）：{@code data/<ns>/recipe/*.json}，{@code "type": "mi:process"}。
+ * 字段覆盖输入、输出、副产品、温度、压力、时长、能耗、催化剂 / 模块能力、环境、纯度。
+ * <pre>{@code
+ * {
+ *   "type": "mi:process",
+ *   "process": "mi:blast_furnace",
+ *   "item_inputs": [ { "ingredient": { "item": "mi:iron_concentrate" }, "count": 8 } ],
+ *   "fluid_outputs": [ { "fluid": "mi:molten_iron", "amount": 1152, "temperature": 1500 } ],
+ *   "conditions": { "min_temperature": 1200, "max_temperature": 1800 },
+ *   "duration": 200
+ * }
+ * }</pre>
+ * JSON 中温度写 °C、压力写 bar，内部转换为 0.1 K 与 Pa。
+ *
+ * @param process   工艺类型：哪类设施能执行它（例如 mi:blast_furnace）
+ * @param duration  基准时长（tick），满功率、无加成时
+ */
+public record ProcessRecipe(ResourceLocation process, List<ItemInput> itemInputs, List<FluidInput> fluidInputs,
+                            List<ItemOutput> itemOutputs, List<FluidOutput> fluidOutputs,
+                            Conditions conditions, int duration, Optional<EnergyUse> energy,
+                            Optional<PurityGrade> outputPurity) implements Recipe<ProcessInput> {
+
+    static final Codec<Integer> CELSIUS = Codec.DOUBLE.xmap(Temperature::ofCelsius, Temperature::toCelsius);
+    static final Codec<Long> BAR = Codec.DOUBLE.xmap(Units::bar, Units::toBar);
+
+    public record ItemInput(Ingredient ingredient, int count) {
+        public static final Codec<ItemInput> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(ItemInput::ingredient),
+                Codec.intRange(1, 1024).optionalFieldOf("count", 1).forGetter(ItemInput::count)
+        ).apply(i, ItemInput::new));
+    }
+
+    /** 流体输入，可要求温度区间（例如转炉要求铁水不低于 1300 °C）。 */
+    public record FluidInput(Fluid fluid, long amount, Optional<Integer> minTemperature, Optional<Integer> maxTemperature) {
+        public static final Codec<FluidInput> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BuiltInRegistries.FLUID.byNameCodec().fieldOf("fluid").forGetter(FluidInput::fluid),
+                Codec.LONG.fieldOf("amount").forGetter(FluidInput::amount),
+                CELSIUS.optionalFieldOf("min_temperature").forGetter(FluidInput::minTemperature),
+                CELSIUS.optionalFieldOf("max_temperature").forGetter(FluidInput::maxTemperature)
+        ).apply(i, FluidInput::new));
+
+        public boolean acceptsTemperature(int t) {
+            return minTemperature.map(min -> t >= min).orElse(true) && maxTemperature.map(max -> t <= max).orElse(true);
+        }
+    }
+
+    /** 物品产出；chance < 1 为概率副产（例如 10% 碎石）。 */
+    public record ItemOutput(ItemStack stack, float chance, boolean byproduct) {
+        public static final Codec<ItemOutput> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(ItemOutput::stack),
+                Codec.floatRange(0, 1).optionalFieldOf("chance", 1f).forGetter(ItemOutput::chance),
+                Codec.BOOL.optionalFieldOf("byproduct", false).forGetter(ItemOutput::byproduct)
+        ).apply(i, ItemOutput::new));
+    }
+
+    /** 流体产出，带出料温度。 */
+    public record FluidOutput(Fluid fluid, long amount, int temperature, boolean byproduct) {
+        public static final Codec<FluidOutput> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BuiltInRegistries.FLUID.byNameCodec().fieldOf("fluid").forGetter(FluidOutput::fluid),
+                Codec.LONG.fieldOf("amount").forGetter(FluidOutput::amount),
+                CELSIUS.optionalFieldOf("temperature", Temperature.AMBIENT).forGetter(FluidOutput::temperature),
+                Codec.BOOL.optionalFieldOf("byproduct", false).forGetter(FluidOutput::byproduct)
+        ).apply(i, FluidOutput::new));
+    }
+
+    /** 能耗：介质 + 功率（W）。 */
+    public record EnergyUse(EnergyMedium medium, long power) {
+        public static final Codec<EnergyUse> CODEC = RecordCodecBuilder.create(i -> i.group(
+                EnergyMedium.CODEC.fieldOf("medium").forGetter(EnergyUse::medium),
+                Codec.LONG.fieldOf("power").forGetter(EnergyUse::power)
+        ).apply(i, EnergyUse::new));
+
+        public long energyFor(int ticks) {
+            return Units.energyFor(power, ticks);
+        }
+    }
+
+    /** 工艺条件：温度、压力、所需能力（模块 / 催化剂 / 机床工序）、洁净度、输入最低纯度。 */
+    public record Conditions(Optional<Integer> minTemperature, Optional<Integer> maxTemperature,
+                             Optional<Long> minPressure, Optional<Long> maxPressure,
+                             Map<ResourceLocation, Long> capabilities, int cleanliness,
+                             Optional<PurityGrade> minInputPurity) {
+        public static final Conditions NONE = new Conditions(Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.empty(), Map.of(), 0, Optional.empty());
+
+        public static final Codec<Conditions> CODEC = RecordCodecBuilder.create(i -> i.group(
+                CELSIUS.optionalFieldOf("min_temperature").forGetter(Conditions::minTemperature),
+                CELSIUS.optionalFieldOf("max_temperature").forGetter(Conditions::maxTemperature),
+                BAR.optionalFieldOf("min_pressure").forGetter(Conditions::minPressure),
+                BAR.optionalFieldOf("max_pressure").forGetter(Conditions::maxPressure),
+                Codec.unboundedMap(ResourceLocation.CODEC, Codec.LONG).optionalFieldOf("capabilities", Map.of()).forGetter(Conditions::capabilities),
+                Codec.intRange(0, 10).optionalFieldOf("cleanliness", 0).forGetter(Conditions::cleanliness),
+                PurityGrade.CODEC.optionalFieldOf("min_input_purity").forGetter(Conditions::minInputPurity)
+        ).apply(i, Conditions::new));
+
+        public Map<StructureCapability, Long> requiredCapabilities() {
+            var out = new java.util.LinkedHashMap<StructureCapability, Long>();
+            capabilities.forEach((k, v) -> out.put(StructureCapability.byId(k), v));
+            return out;
+        }
+    }
+
+    public static final MapCodec<ProcessRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            ResourceLocation.CODEC.fieldOf("process").forGetter(ProcessRecipe::process),
+            ItemInput.CODEC.listOf().optionalFieldOf("item_inputs", List.of()).forGetter(ProcessRecipe::itemInputs),
+            FluidInput.CODEC.listOf().optionalFieldOf("fluid_inputs", List.of()).forGetter(ProcessRecipe::fluidInputs),
+            ItemOutput.CODEC.listOf().optionalFieldOf("item_outputs", List.of()).forGetter(ProcessRecipe::itemOutputs),
+            FluidOutput.CODEC.listOf().optionalFieldOf("fluid_outputs", List.of()).forGetter(ProcessRecipe::fluidOutputs),
+            Conditions.CODEC.optionalFieldOf("conditions", Conditions.NONE).forGetter(ProcessRecipe::conditions),
+            Codec.intRange(1, 72_000).fieldOf("duration").forGetter(ProcessRecipe::duration),
+            EnergyUse.CODEC.optionalFieldOf("energy").forGetter(ProcessRecipe::energy),
+            PurityGrade.CODEC.optionalFieldOf("output_purity").forGetter(ProcessRecipe::outputPurity)
+    ).apply(i, ProcessRecipe::new));
+
+    /** 只检查物品数量是否足够；温度、压力、能力等由 {@link ProcessEvaluator} 判断。 */
+    @Override
+    public boolean matches(ProcessInput input, Level level) {
+        for (ItemInput in : itemInputs) {
+            int have = 0;
+            for (int s = 0; s < input.size(); s++) {
+                ItemStack st = input.getItem(s);
+                if (in.ingredient().test(st)) have += st.getCount();
+            }
+            if (have < in.count()) return false;
+        }
+        return true;
+    }
+
+    @Override
+    public ItemStack assemble(ProcessInput input, HolderLookup.Provider registries) {
+        return getResultItem(registries).copy();
+    }
+
+    @Override
+    public boolean canCraftInDimensions(int width, int height) {
+        return true;
+    }
+
+    @Override
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
+        return itemOutputs.isEmpty() ? ItemStack.EMPTY : itemOutputs.getFirst().stack();
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true; // 不进原版配方书
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return MiProcess.SERIALIZER.get();
+    }
+
+    @Override
+    public RecipeType<?> getType() {
+        return MiProcess.TYPE.get();
+    }
+}

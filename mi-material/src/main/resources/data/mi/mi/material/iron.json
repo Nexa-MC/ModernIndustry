@@ -1,0 +1,28 @@
+{
+  "color": "#C8C8C8",
+  "max_purity": "high",
+  "forms": [
+    "mi:dust",
+    "mi:granule",
+    "mi:ingot",
+    "mi:plate",
+    "mi:rod",
+    "mi:wire",
+    "mi:pipe",
+    "mi:gear",
+    "mi:scrap",
+    "mi:molten"
+  ],
+  "properties": {
+    "density": 7874,
+    "melting_point": 1538,
+    "boiling_point": 2862,
+    "conductivity": 10000,
+    "hardness": 4,
+    "specific_heat": 449
+  },
+  "existing_items": {
+    "mi:ingot": "minecraft:iron_ingot",
+    "mi:granule": "minecraft:iron_nugget"
+  }
+}

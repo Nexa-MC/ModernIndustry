@@ -1,0 +1,73 @@
+package io.github.muxue1230.mi.multiblock;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import io.github.muxue1230.mi.core.MiCore;
+import io.github.muxue1230.mi.multiblock.definition.StructureDefinition;
+import io.github.muxue1230.mi.multiblock.definition.StructureDefinitionParser;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.level.block.Block;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * 结构定义注册表：{@code data/<ns>/mi/structure/*.json}，数据包重载时整体替换。
+ * 每次替换递增 {@link #generation()}，各维度据此对已成型结构做重验（多方块框架 8.4）。
+ */
+public final class StructureRegistry extends SimpleJsonResourceReloadListener {
+    public static final StructureRegistry INSTANCE = new StructureRegistry();
+
+    private volatile Map<ResourceLocation, StructureDefinition> definitions = Map.of();
+    private volatile Map<Block, List<StructureDefinition>> byController = Map.of();
+    private volatile int generation;
+
+    private StructureRegistry() {
+        super(new Gson(), "mi/structure");
+    }
+
+    @Override
+    protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+        Map<ResourceLocation, StructureDefinition> defs = new LinkedHashMap<>();
+        Map<Block, List<StructureDefinition>> controllers = new HashMap<>();
+        files.forEach((id, json) -> {
+            try {
+                StructureDefinition def = StructureDefinitionParser.parse(id, GsonHelper.convertToJsonObject(json, id.toString()));
+                defs.put(id, def);
+                controllers.computeIfAbsent(def.controller(), k -> new ArrayList<>()).add(def);
+            } catch (RuntimeException e) {
+                MiCore.LOGGER.error("结构定义 {} 加载失败：{}", id, e.getMessage());
+            }
+        });
+        controllers.replaceAll((k, v) -> List.copyOf(v));
+        definitions = Map.copyOf(defs);
+        byController = Map.copyOf(controllers);
+        generation++;
+        MiCore.LOGGER.info("已加载 {} 个多方块结构定义", defs.size());
+    }
+
+    public Optional<StructureDefinition> get(ResourceLocation id) {
+        return Optional.ofNullable(definitions.get(id));
+    }
+
+    public List<StructureDefinition> forController(Block block) {
+        return byController.getOrDefault(block, List.of());
+    }
+
+    public Collection<StructureDefinition> all() {
+        return definitions.values();
+    }
+
+    public int generation() {
+        return generation;
+    }
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "fixed",
+  "controller": "mi:prototype_controller",
+  "keys": {
+    "C": "#mi:machine_casings",
+    "G": "mi:industrial_glass"
+  },
+  "layers": [
+    { "rows": ["CCC", "CCC", "CCC"] },
+    { "rows": ["C@C", "C.C", "CCC"] },
+    { "rows": ["CGC", "CCC", "CCC"] }
+  ],
+  "logic": "mi:noop",
+  "parameters": {
+    "note": "原型结构：用于验证多方块框架（成型、失效、修复、旋转），没有工艺。"
+  }
+}

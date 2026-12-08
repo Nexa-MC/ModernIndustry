@@ -1,0 +1,50 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.149' apply false
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'net.neoforged.moddev'
+
+    group = project.mod_group_id
+    version = project.mod_version
+
+    base {
+        archivesName = project.name
+    }
+
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+    repositories {
+        mavenCentral()
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 21
+        options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
+    }
+
+    dependencies {
+        testImplementation platform('org.junit:junit-bom:5.11.4')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    tasks.named('test', Test) {
+        useJUnitPlatform()
+    }
+
+    // 通用模块：只编译原版 Minecraft（Mojmap + Parchment），不含任何加载器代码
+    if (project.name != 'mi-neoforge') {
+        neoForge {
+            neoFormVersion = project.neoform_version
+            parchment {
+                mappingsVersion = project.parchment_mappings_version
+                minecraftVersion = project.parchment_minecraft_version
+            }
+            // 单元测试也需要原版类（BlockPos、ResourceLocation……）
+            addModdingDependenciesTo(sourceSets.test)
+        }
+    }
+}

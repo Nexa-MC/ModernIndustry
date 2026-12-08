@@ -1,0 +1,203 @@
+"""生成 MI Core 的客户端资源（占位贴图、方块状态、模型）。
+
+用法（在仓库根目录）：  python tools/gen_assets.py
+- 材料物品模型：读取 mi-material 的 data/*/mi/material/*.json，为每个自动生成的物品写一个继承形态模板的模型；
+  形态模板贴图是灰度的，游戏里按材料颜色着色。新增材料后重新运行即可。
+- 方块与工具贴图是程序生成的占位图，美术资源到位后直接覆盖同名 PNG。
+需要 Pillow。
+"""
+import json
+import os
+import random
+
+from PIL import Image, ImageDraw
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ASSETS = os.path.join(ROOT, "mi-machines", "src", "main", "resources", "assets", "mi")
+MATERIAL_ASSETS = os.path.join(ROOT, "mi-material", "src", "main", "resources", "assets", "mi")
+MATERIAL_DATA = os.path.join(ROOT, "mi-material", "src", "main", "resources", "data")
+FORM_SUFFIX = {"dust": "_dust", "granule": "_granule", "ingot": "_ingot", "plate": "_plate", "rod": "_rod",
+               "wire": "_wire", "pipe": "_pipe", "gear": "_gear", "scrap": "_scrap"}
+
+
+def write_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+def save(img, path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path)
+
+
+def noise_tile(base, var, seed, border=None):
+    rnd = random.Random(seed)
+    img = Image.new("RGBA", (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            d = rnd.randint(-var, var)
+            px[x, y] = tuple(max(0, min(255, c + d)) for c in base) + (255,)
+    if border:
+        dr = ImageDraw.Draw(img)
+        dr.rectangle([0, 0, 15, 15], outline=border + (255,))
+    return img
+
+
+def bricks(seed):
+    img = noise_tile((178, 96, 60), 10, seed)
+    dr = ImageDraw.Draw(img)
+    mortar = (205, 190, 170, 255)
+    for y in (3, 7, 11, 15):
+        dr.line([0, y, 15, y], fill=mortar)
+    for i, y0 in enumerate((0, 4, 8, 12)):
+        off = 0 if i % 2 == 0 else 4
+        for x in range(off, 16, 8):
+            dr.line([x, y0, x, y0 + 2], fill=mortar)
+    return img
+
+
+def frame(seed):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    steel = (120, 126, 134, 255)
+    dr.rectangle([0, 0, 15, 15], outline=steel)
+    dr.rectangle([1, 1, 14, 14], outline=(98, 104, 112, 255))
+    dr.line([1, 1, 14, 14], fill=steel)
+    dr.line([14, 1, 1, 14], fill=steel)
+    return img
+
+
+def glass():
+    img = Image.new("RGBA", (16, 16), (170, 200, 215, 60))
+    dr = ImageDraw.Draw(img)
+    dr.rectangle([0, 0, 15, 15], outline=(110, 118, 126, 255))
+    dr.line([3, 4, 6, 1], fill=(235, 245, 255, 160))
+    dr.line([3, 8, 10, 1], fill=(235, 245, 255, 120))
+    return img
+
+
+def controller_front(seed):
+    img = noise_tile((120, 126, 134), 6, seed, border=(80, 86, 94))
+    dr = ImageDraw.Draw(img)
+    dr.rectangle([3, 3, 12, 9], fill=(30, 40, 36, 255), outline=(60, 66, 70, 255))
+    dr.line([4, 7, 6, 5], fill=(90, 220, 120, 255))
+    dr.line([6, 5, 8, 7], fill=(90, 220, 120, 255))
+    dr.line([8, 7, 11, 4], fill=(90, 220, 120, 255))
+    for i, c in enumerate([(220, 60, 50), (230, 190, 60), (80, 200, 90)]):
+        dr.point([4 + i * 3, 12], fill=c + (255,))
+    return img
+
+
+def gray_form(kind):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    hi, mid, lo = (255, 255, 255, 255), (200, 200, 200, 255), (130, 130, 130, 255)
+    if kind == "ingot":
+        dr.polygon([(2, 9), (5, 6), (14, 6), (11, 9)], fill=hi)
+        dr.rectangle([2, 9, 11, 12], fill=mid)
+        dr.polygon([(11, 9), (14, 6), (14, 9), (11, 12)], fill=lo)
+    elif kind == "plate":
+        dr.rectangle([2, 3, 13, 12], fill=mid, outline=lo)
+        dr.line([3, 4, 12, 4], fill=hi)
+    elif kind == "rod":
+        dr.line([3, 13, 13, 3], fill=mid, width=2)
+        dr.line([4, 13, 13, 4], fill=hi)
+    elif kind == "wire":
+        for i in range(4):
+            dr.arc([2 + i, 2 + i, 13 - i, 13 - i], 0, 300, fill=hi if i % 2 else mid)
+    elif kind == "pipe":
+        dr.rectangle([2, 5, 13, 10], fill=mid, outline=lo)
+        dr.ellipse([11, 5, 14, 10], fill=lo)
+        dr.line([3, 6, 11, 6], fill=hi)
+    elif kind == "gear":
+        dr.ellipse([3, 3, 12, 12], fill=mid, outline=lo)
+        for x, y in [(7, 1), (7, 13), (1, 7), (13, 7), (3, 3), (11, 3), (3, 11), (11, 11)]:
+            dr.rectangle([x, y, x + 1, y + 1], fill=mid)
+        dr.ellipse([6, 6, 9, 9], fill=(0, 0, 0, 0))
+    elif kind == "dust":
+        rnd = random.Random(7)
+        for _ in range(60):
+            x, y = rnd.randint(3, 12), rnd.randint(6, 13)
+            dr.point([x, y], fill=rnd.choice([hi, mid, lo]))
+    elif kind == "granule":
+        for x, y in [(4, 9), (8, 6), (10, 10), (6, 12)]:
+            dr.ellipse([x, y, x + 2, y + 2], fill=mid, outline=lo)
+    elif kind == "scrap":
+        dr.polygon([(2, 12), (6, 4), (9, 9), (13, 5), (12, 13)], fill=mid, outline=lo)
+        dr.line([6, 5, 8, 9], fill=hi)
+    return img
+
+
+def wrench():
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    steel, dark = (190, 196, 204, 255), (110, 116, 124, 255)
+    dr.line([3, 13, 10, 6], fill=steel, width=2)
+    dr.ellipse([9, 1, 15, 7], fill=steel, outline=dark)
+    dr.rectangle([11, 2, 13, 4], fill=(0, 0, 0, 0))
+    dr.line([2, 14, 4, 12], fill=(200, 60, 50, 255), width=2)
+    return img
+
+
+def main():
+    blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass"]
+    tex = os.path.join(ASSETS, "textures", "block")
+    save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
+    save(bricks(2), os.path.join(tex, "refractory_bricks.png"))
+    save(frame(3), os.path.join(tex, "steel_frame.png"))
+    save(noise_tile((222, 210, 170), 14, 4), os.path.join(tex, "insulation.png"))
+    save(glass(), os.path.join(tex, "industrial_glass.png"))
+    save(controller_front(5), os.path.join(tex, "prototype_controller_front.png"))
+    save(wrench(), os.path.join(ASSETS, "textures", "item", "wrench.png"))
+
+    for b in blocks:
+        model = {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{b}"}}
+        if b in ("industrial_glass", "steel_frame"):
+            model["render_type"] = "minecraft:cutout"
+        write_json(os.path.join(ASSETS, "models", "block", f"{b}.json"), model)
+        write_json(os.path.join(ASSETS, "blockstates", f"{b}.json"), {"variants": {"": {"model": f"mi:block/{b}"}}})
+        write_json(os.path.join(ASSETS, "models", "item", f"{b}.json"), {"parent": f"mi:block/{b}"})
+
+    write_json(os.path.join(ASSETS, "models", "block", "prototype_controller.json"), {
+        "parent": "minecraft:block/orientable",
+        "textures": {"top": "mi:block/machine_casing", "front": "mi:block/prototype_controller_front",
+                     "side": "mi:block/machine_casing"}})
+    write_json(os.path.join(ASSETS, "blockstates", "prototype_controller.json"), {"variants": {
+        f"facing={f}": ({"model": "mi:block/prototype_controller", "y": y} if y else {"model": "mi:block/prototype_controller"})
+        for f, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]}})
+    write_json(os.path.join(ASSETS, "models", "item", "prototype_controller.json"), {"parent": "mi:block/prototype_controller"})
+    write_json(os.path.join(ASSETS, "models", "item", "wrench.json"),
+               {"parent": "minecraft:item/handheld", "textures": {"layer0": "mi:item/wrench"}})
+
+    # 材料形态模板与物品模型
+    for form in FORM_SUFFIX:
+        save(gray_form(form), os.path.join(MATERIAL_ASSETS, "textures", "item", "material", f"{form}.png"))
+        write_json(os.path.join(MATERIAL_ASSETS, "models", "item", "material", f"{form}.json"),
+                   {"parent": "minecraft:item/generated", "textures": {"layer0": f"mi:item/material/{form}"}})
+    count = 0
+    for ns in os.listdir(MATERIAL_DATA):
+        mdir = os.path.join(MATERIAL_DATA, ns, "mi", "material")
+        if not os.path.isdir(mdir):
+            continue
+        for fn in sorted(os.listdir(mdir)):
+            if not fn.endswith(".json"):
+                continue
+            name = fn[:-5]
+            with open(os.path.join(mdir, fn), encoding="utf-8") as f:
+                data = json.load(f)
+            existing = data.get("existing_items", {})
+            for form_id in data["forms"]:
+                form = form_id.split(":")[1]
+                if form not in FORM_SUFFIX or form_id in existing:
+                    continue
+                write_json(os.path.join(ROOT, "mi-material", "src", "main", "resources", "assets", ns, "models", "item",
+                                        f"{name}{FORM_SUFFIX[form]}.json"), {"parent": f"mi:item/material/{form}"})
+                count += 1
+    print(f"已生成方块资源 {len(blocks) + 1} 个，材料物品模型 {count} 个")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,136 @@
+package io.github.muxue1230.mi.neoforge.gametest;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.multiblock.StructureState;
+import io.github.muxue1230.mi.machines.MiBlocks;
+import io.github.muxue1230.mi.multiblock.StructureRegistry;
+import io.github.muxue1230.mi.multiblock.Transform;
+import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
+import io.github.muxue1230.mi.multiblock.block.MiBlockStateProperties;
+import io.github.muxue1230.mi.multiblock.definition.BlockMatcher;
+import io.github.muxue1230.mi.multiblock.definition.Cell;
+import io.github.muxue1230.mi.multiblock.definition.StructureDefinition;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * 多方块框架的游戏内测试（多方块框架 11.1：MB-04 旋转成型、MB-05 拆除失效与修复、MB-06 /setblock 等改动被捕获、
+ * MB-07 同标签替换保持成型、MB-08 两个结构争用同一方块、MB-03 模块化段数）。
+ * 运行：gradlew :mi-neoforge:runGameTestServer
+ */
+@GameTestHolder(MiConstants.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class MultiblockGameTests {
+    private static final String TEMPLATE = "empty_9x9";
+
+    private MultiblockGameTests() {}
+
+    /** 按结构定义在世界里搭出结构（控制器在 controller，朝 facing），返回控制器方块实体。 */
+    static ControllerBlockEntity build(GameTestHelper helper, String structure, BlockPos controllerRel, Direction facing, int[] segments) {
+        StructureDefinition def = StructureRegistry.INSTANCE.get(MiConstants.id(structure))
+                .orElseThrow(() -> new IllegalStateException("缺少结构定义 " + structure));
+        ServerLevel level = helper.getLevel();
+        BlockPos controller = helper.absolutePos(controllerRel);
+        Transform t = new Transform(facing, false);
+        for (Cell c : def.layout(segments)) {
+            BlockPos p = t.apply(controller, c.x(), c.y(), c.z());
+            BlockState state = switch (c.matcher()) {
+                case BlockMatcher.Controller ctrl -> ctrl.block().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing);
+                case BlockMatcher.BlockIs b -> b.block().defaultBlockState();
+                case BlockMatcher.TagIs tag -> MiBlocks.MACHINE_CASING.get().defaultBlockState();
+                case BlockMatcher.Air air -> Blocks.AIR.defaultBlockState();
+                default -> throw new IllegalStateException("测试搭建器不支持匹配器 " + c.matcher());
+            };
+            level.setBlock(p, state, 3);
+        }
+        if (!(level.getBlockEntity(controller) instanceof ControllerBlockEntity be)) {
+            throw new IllegalStateException("控制器没有方块实体");
+        }
+        return be;
+    }
+
+    private static void check(GameTestHelper helper, boolean condition, String message) {
+        if (!condition) helper.fail(message);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void chamberFormsBreaksAndRepairs(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 1, 2);
+        ControllerBlockEntity be = build(helper, "prototype_chamber", ctrl, Direction.NORTH, new int[0]);
+        check(helper, be.tryForm(null, true), "原型舱应当成型：" + be.lastErrors());
+        check(helper, be.state() == StructureState.FORMED, "状态应为 FORMED");
+        // 外壳的 formed 外观属性已设置；控制器正后方一格的外壳（z+1 处为空气，取 z+2）
+        BlockPos casing = helper.absolutePos(ctrl.offset(0, 0, 2));
+        check(helper, helper.getLevel().getBlockState(casing).getValue(MiBlockStateProperties.FORMED), "成员外壳应为 formed=true");
+
+        // MB-07：换成同标签的另一种外壳，结构保持成型
+        helper.getLevel().setBlock(casing, MiBlocks.STEEL_FRAME.get().defaultBlockState(), 3);
+        helper.runAfterDelay(2, () -> {
+            check(helper, be.state() == StructureState.FORMED, "同标签替换后应保持成型，实际 " + be.state());
+            // MB-05/06：拆掉一块外壳（setBlock 直接改动，不经过玩家破坏事件）
+            helper.getLevel().setBlock(casing, Blocks.STONE.defaultBlockState(), 3);
+            helper.runAfterDelay(2, () -> {
+                check(helper, be.state() == StructureState.INVALIDATED, "拆除成员后应失效，实际 " + be.state());
+                helper.getLevel().setBlock(casing, MiBlocks.MACHINE_CASING.get().defaultBlockState(), 3);
+                check(helper, be.tryForm(null, true), "修复后应能重新成型：" + be.lastErrors());
+                check(helper, be.state() == StructureState.FORMED, "修复后应为 FORMED");
+                helper.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void chamberFormsInAllFacings(GameTestHelper helper) {
+        Direction[] facings = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        // 四个结构放在模板的四个角落，互不重叠
+        BlockPos[] positions = {new BlockPos(2, 1, 1), new BlockPos(3, 1, 6), new BlockPos(6, 1, 7), new BlockPos(5, 1, 2)};
+        for (int i = 0; i < 4; i++) {
+            ControllerBlockEntity be = build(helper, "prototype_chamber", positions[i], facings[i], new int[0]);
+            check(helper, be.tryForm(null, true), "朝向 " + facings[i] + " 应能成型：" + be.lastErrors());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void modularLineCountsSegments(GameTestHelper helper) {
+        ControllerBlockEntity be = build(helper, "prototype_line", new BlockPos(4, 2, 1), Direction.NORTH, new int[]{3});
+        check(helper, be.tryForm(null, true), "原型产线应当成型：" + be.lastErrors());
+        check(helper, be.context().segmentCount() == 3, "段数应为 3，实际 " + be.context().segmentCount());
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void overlappingStructuresConflict(GameTestHelper helper) {
+        // 两个原型舱共用一排外壳：后成型的应失败（MB-08）
+        ControllerBlockEntity first = build(helper, "prototype_chamber", new BlockPos(2, 1, 2), Direction.NORTH, new int[0]);
+        check(helper, first.tryForm(null, true), "第一个结构应成型");
+        ControllerBlockEntity second = build(helper, "prototype_chamber", new BlockPos(4, 1, 2), Direction.NORTH, new int[0]);
+        // 第二个结构的搭建覆盖了第一个结构的一列外壳（相同方块），第一个仍应保持成型
+        check(helper, !second.tryForm(null, true), "第二个结构与第一个共用方块，不应成型");
+        helper.runAfterDelay(2, () -> {
+            check(helper, first.state() == StructureState.FORMED, "第一个结构应保持成型，实际 " + first.state());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void breakingControllerDismantles(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 1, 2);
+        ControllerBlockEntity be = build(helper, "prototype_chamber", ctrl, Direction.NORTH, new int[0]);
+        check(helper, be.tryForm(null, true), "应当成型");
+        helper.getLevel().destroyBlock(helper.absolutePos(ctrl), false);
+        BlockPos casing = helper.absolutePos(ctrl.offset(1, 0, 0));
+        helper.runAfterDelay(2, () -> {
+            check(helper, !helper.getLevel().getBlockState(casing).getValue(MiBlockStateProperties.FORMED), "拆除后外壳应恢复 formed=false");
+            helper.succeed();
+        });
+    }
+}

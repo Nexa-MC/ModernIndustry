@@ -1,0 +1,25 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://maven.neoforged.net/releases' }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'modern-industry'
+
+// 依赖方向（见主规格 7.1）：api ← platform ← core ← {material, multiblock} ← process / energy / logistics ← machines ← neoforge
+// 除 mi-neoforge 外，全部子项目只编译原版 Minecraft（MDG Vanilla 模式），不接触任何加载器 API，二期移植 Fabric 时可直接复用。
+include 'mi-api'
+include 'mi-platform'
+include 'mi-core'
+include 'mi-material'
+include 'mi-multiblock'
+include 'mi-process'
+include 'mi-energy'
+include 'mi-logistics'
+include 'mi-machines'
+include 'mi-neoforge'

@@ -1,0 +1,55 @@
+package io.github.muxue1230.mi.neoforge;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.machines.MiCommon;
+import io.github.muxue1230.mi.platform.MiPlatform;
+import io.github.muxue1230.mi.platform.PlatformEvents;
+import net.minecraft.server.level.ServerLevel;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+
+/** MI Core 的 NeoForge 入口：绑定平台层、初始化通用代码，把 NeoForge 事件转发给 {@link PlatformEvents}。 */
+@Mod(MiConstants.MOD_ID)
+public final class MiNeoForge {
+    public MiNeoForge(IEventBus modBus, ModContainer container) {
+        NeoForgePlatform.bindModBus(modBus);
+        MiCommon.init();
+
+        container.registerConfig(ModConfig.Type.SERVER, MiNeoForgeConfig.SPEC);
+        modBus.addListener(ModConfigEvent.Loading.class, e -> MiNeoForgeConfig.apply(e.getConfig()));
+        modBus.addListener(ModConfigEvent.Reloading.class, e -> MiNeoForgeConfig.apply(e.getConfig()));
+
+        PlatformEvents events = MiPlatform.get().events();
+        modBus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(events::fireCommonSetup));
+
+        IEventBus bus = NeoForge.EVENT_BUS;
+        bus.addListener(LevelTickEvent.Post.class, e -> {
+            if (e.getLevel() instanceof ServerLevel sl) events.fireLevelTickEnd(sl);
+        });
+        bus.addListener(ChunkEvent.Load.class, e -> {
+            if (e.getLevel() instanceof ServerLevel sl) events.fireChunkLoad(sl, e.getChunk());
+        });
+        bus.addListener(ChunkEvent.Unload.class, e -> {
+            if (e.getLevel() instanceof ServerLevel sl) events.fireChunkUnload(sl, e.getChunk());
+        });
+        bus.addListener(LevelEvent.Unload.class, e -> {
+            if (e.getLevel() instanceof ServerLevel sl) events.fireLevelUnload(sl);
+        });
+        bus.addListener(ServerStartedEvent.class, e -> events.fireServerStarted(e.getServer()));
+        bus.addListener(ServerStoppedEvent.class, e -> events.fireServerStopped(e.getServer()));
+        bus.addListener(AddReloadListenerEvent.class, e -> events.serverReloadListeners().values().forEach(e::addListener));
+
+        MiBlockChangeHook.install(events);
+    }
+}

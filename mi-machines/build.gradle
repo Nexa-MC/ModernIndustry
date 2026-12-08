@@ -1,0 +1,5 @@
+dependencies {
+    api project(':mi-process')
+    api project(':mi-energy')
+    api project(':mi-logistics')
+}

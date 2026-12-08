@@ -1,0 +1,58 @@
+package io.github.muxue1230.mi.machines;
+
+import io.github.muxue1230.mi.core.registry.MiRegistries;
+import io.github.muxue1230.mi.multiblock.block.CasingBlock;
+import io.github.muxue1230.mi.multiblock.block.ControllerBlock;
+import io.github.muxue1230.mi.platform.RegistryRef;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+import java.util.function.Supplier;
+
+/**
+ * MVP 单方块基础设施中的结构方块（主规格 6.2）与原型控制器。
+ * 各台设施的专用控制器随设施一起加入。
+ */
+public final class MiBlocks {
+    public static final RegistryRef<CasingBlock> MACHINE_CASING = casing("machine_casing", MapColor.METAL, SoundType.METAL, 5f);
+    public static final RegistryRef<CasingBlock> REFRACTORY_BRICKS = casing("refractory_bricks", MapColor.TERRACOTTA_ORANGE, SoundType.STONE, 4f);
+    public static final RegistryRef<CasingBlock> STEEL_FRAME = casing("steel_frame", MapColor.METAL, SoundType.METAL, 5f);
+    public static final RegistryRef<CasingBlock> INSULATION = casing("insulation", MapColor.WOOL, SoundType.WOOL, 1.5f);
+    public static final RegistryRef<CasingBlock> INDUSTRIAL_GLASS = register("industrial_glass",
+            () -> new CasingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(3f, 6f)
+                    .sound(SoundType.GLASS).noOcclusion().isViewBlocking((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false)));
+
+    /**
+     * 原型控制器：不绑定任何具体设施，用于验证多方块框架（GameTest 与开发调试）。
+     * 整合包作者也可以用它 + 数据包结构定义 + "logic": "mi:noop" 搭出纯装饰性的多方块。
+     */
+    public static final RegistryRef<ControllerBlock> PROTOTYPE_CONTROLLER = register("prototype_controller",
+            () -> new ControllerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5f, 6f)
+                    .sound(SoundType.METAL).requiresCorrectToolForDrops()));
+
+    static {
+        ControllerBlock.track(PROTOTYPE_CONTROLLER);
+    }
+
+    private MiBlocks() {}
+
+    private static RegistryRef<CasingBlock> casing(String name, MapColor color, SoundType sound, float strength) {
+        return register(name, () -> new CasingBlock(BlockBehaviour.Properties.of().mapColor(color)
+                .strength(strength, 6f).sound(sound).requiresCorrectToolForDrops()));
+    }
+
+    private static <B extends Block> RegistryRef<B> register(String name, Supplier<B> factory) {
+        RegistryRef<B> block = MiRegistries.BLOCKS.register(name, factory);
+        RegistryRef<BlockItem> item = MiRegistries.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        MiRegistries.addToCreativeTab(item);
+        return block;
+    }
+
+    public static void init() {
+    }
+}

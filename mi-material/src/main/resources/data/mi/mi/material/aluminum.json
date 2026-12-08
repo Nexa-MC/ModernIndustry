@@ -1,0 +1,24 @@
+{
+  "color": "#D8DEE6",
+  "max_purity": "high",
+  "forms": [
+    "mi:dust",
+    "mi:granule",
+    "mi:ingot",
+    "mi:plate",
+    "mi:rod",
+    "mi:wire",
+    "mi:pipe",
+    "mi:gear",
+    "mi:scrap",
+    "mi:molten"
+  ],
+  "properties": {
+    "density": 2700,
+    "melting_point": 660,
+    "boiling_point": 2470,
+    "conductivity": 37700,
+    "hardness": 3,
+    "specific_heat": 897
+  }
+}

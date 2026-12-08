@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "mi:block/steel_frame"
+  },
+  "render_type": "minecraft:cutout"
+}

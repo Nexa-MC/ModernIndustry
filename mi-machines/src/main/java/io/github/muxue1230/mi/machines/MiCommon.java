@@ -1,0 +1,32 @@
+package io.github.muxue1230.mi.machines;
+
+import io.github.muxue1230.mi.core.MiCore;
+import io.github.muxue1230.mi.energy.MiEnergy;
+import io.github.muxue1230.mi.logistics.MiLogistics;
+import io.github.muxue1230.mi.material.MiMaterials;
+import io.github.muxue1230.mi.multiblock.MiMultiblock;
+import io.github.muxue1230.mi.process.MiProcess;
+
+/**
+ * 与加载器无关的总入口：按依赖方向初始化各模块。平台实现（mi-neoforge）在模组构造阶段调用一次。
+ */
+public final class MiCommon {
+    private MiCommon() {}
+
+    public static void init() {
+        MiCore.init();
+        MiMachinesContent.init();
+        MiMaterials.init();
+        MiMultiblock.init();
+        MiProcess.init();
+        MiEnergy.init();
+        MiLogistics.init();
+    }
+
+    /** 设施内容的注册要先于方块实体类型（控制器列表），所以放在框架初始化之前。 */
+    private static final class MiMachinesContent {
+        static void init() {
+            MiBlocks.init();
+        }
+    }
+}

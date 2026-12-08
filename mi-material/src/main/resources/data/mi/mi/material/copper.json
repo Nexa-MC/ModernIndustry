@@ -1,0 +1,27 @@
+{
+  "color": "#D9794A",
+  "max_purity": "electronic",
+  "forms": [
+    "mi:dust",
+    "mi:granule",
+    "mi:ingot",
+    "mi:plate",
+    "mi:rod",
+    "mi:wire",
+    "mi:pipe",
+    "mi:gear",
+    "mi:scrap",
+    "mi:molten"
+  ],
+  "properties": {
+    "density": 8960,
+    "melting_point": 1085,
+    "boiling_point": 2562,
+    "conductivity": 59600,
+    "hardness": 3,
+    "specific_heat": 385
+  },
+  "existing_items": {
+    "mi:ingot": "minecraft:copper_ingot"
+  }
+}

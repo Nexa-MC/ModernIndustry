@@ -1,0 +1,16 @@
+{
+  "color": "#6E6A66",
+  "max_purity": "crude",
+  "forms": [
+    "mi:ingot",
+    "mi:scrap",
+    "mi:molten"
+  ],
+  "properties": {
+    "density": 7200,
+    "melting_point": 1150,
+    "conductivity": 8000,
+    "hardness": 5,
+    "specific_heat": 460
+  }
+}

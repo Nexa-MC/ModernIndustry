@@ -1,0 +1,15 @@
+{
+  "result": "mi:brass",
+  "components": [
+    {
+      "material": "mi:copper",
+      "min": 0.6,
+      "max": 0.7
+    },
+    {
+      "material": "mi:zinc",
+      "min": 0.3,
+      "max": 0.4
+    }
+  ]
+}

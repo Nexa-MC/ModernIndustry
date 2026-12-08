@@ -1,0 +1,484 @@
+package io.github.muxue1230.mi.multiblock.block;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.capability.CapabilitySet;
+import io.github.muxue1230.mi.api.machine.MachineStatus;
+import io.github.muxue1230.mi.api.machine.ReasonCode;
+import io.github.muxue1230.mi.api.multiblock.DropSink;
+import io.github.muxue1230.mi.api.multiblock.PortInfo;
+import io.github.muxue1230.mi.api.multiblock.PortRole;
+import io.github.muxue1230.mi.api.multiblock.PortType;
+import io.github.muxue1230.mi.api.multiblock.StructureContext;
+import io.github.muxue1230.mi.api.multiblock.StructureLogic;
+import io.github.muxue1230.mi.api.multiblock.StructureState;
+import io.github.muxue1230.mi.api.multiblock.SuspendReason;
+import io.github.muxue1230.mi.core.machine.MachineStateMachine;
+import io.github.muxue1230.mi.multiblock.MiMultiblock;
+import io.github.muxue1230.mi.multiblock.StructureApiImpl;
+import io.github.muxue1230.mi.multiblock.StructureRegistry;
+import io.github.muxue1230.mi.multiblock.Transform;
+import io.github.muxue1230.mi.multiblock.definition.StructureDefinition;
+import io.github.muxue1230.mi.multiblock.match.MatchError;
+import io.github.muxue1230.mi.multiblock.match.MatchResult;
+import io.github.muxue1230.mi.multiblock.match.StructureMatcher;
+import io.github.muxue1230.mi.multiblock.world.StructureInstance;
+import io.github.muxue1230.mi.multiblock.world.StructureWorld;
+import io.github.muxue1230.mi.multiblock.world.StructureWorlds;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Containers;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * 控制器方块实体：结构数据的唯一可信来源（多方块框架 8.1）。保存结构 ID、变换、段数、生命周期状态、
+ * 机器状态和业务逻辑状态；成员位置不保存，由定义 + 变换 + 段数重新算出。
+ */
+public class ControllerBlockEntity extends BlockEntity {
+    private @Nullable ResourceLocation definitionId;
+    private StructureState state = StructureState.UNFORMED;
+    private boolean mirror;
+    private int[] segmentCounts = new int[0];
+    private int instanceId;
+    private int definitionHash;
+    private @Nullable StructureLogic logic;
+    private @Nullable CompoundTag pendingLogicTag;
+    private final MachineStateMachine machine = new MachineStateMachine();
+    private List<MatchError> lastErrors = List.of();
+    private @Nullable StructureInstance instance;
+    private final Context context = new Context();
+
+    public ControllerBlockEntity(BlockPos pos, BlockState blockState) {
+        super(MiMultiblock.CONTROLLER_BLOCK_ENTITY.get(), pos, blockState);
+        machine.setListener((o, n, r) -> setChanged());
+    }
+
+    public StructureState state() {
+        return state;
+    }
+
+    public MachineStateMachine machine() {
+        return machine;
+    }
+
+    public @Nullable ResourceLocation definitionId() {
+        return definitionId;
+    }
+
+    public @Nullable StructureInstance instance() {
+        return instance;
+    }
+
+    public List<MatchError> lastErrors() {
+        return lastErrors;
+    }
+
+    public StructureContext context() {
+        return context;
+    }
+
+    public Direction facing() {
+        return getBlockState().getValue(HorizontalDirectionalBlock.FACING);
+    }
+
+    public int tickInterval() {
+        return logic == null ? 20 : logic.tickInterval();
+    }
+
+    private @Nullable StructureWorld world() {
+        return level instanceof ServerLevel sl ? StructureWorlds.get(sl) : null;
+    }
+
+    // ---------------- 成型 ----------------
+
+    /**
+     * 尝试成型（放置时、扳手右击时）。已成型的结构再次用扳手成型时，会按当前方块重新匹配
+     * （模块化结构就是这样加段的），工艺进度与库存保留。
+     *
+     * @param explicit 玩家主动用扳手触发：失败时报告错误
+     * @return 是否成型
+     */
+    public boolean tryForm(@Nullable Player player, boolean explicit) {
+        StructureWorld world = world();
+        if (world == null) return false;
+        List<StructureDefinition> candidates = new ArrayList<>(StructureRegistry.INSTANCE.forController(getBlockState().getBlock()));
+        if (definitionId != null) candidates.sort(Comparator.comparing(d -> !d.id().equals(definitionId)));
+        if (candidates.isEmpty()) {
+            if (player != null && explicit) {
+                player.displayClientMessage(Component.translatable("mi.multiblock.no_definition").withStyle(ChatFormatting.RED), false);
+            }
+            return false;
+        }
+        MatchResult best = null;
+        for (StructureDefinition def : candidates) {
+            MatchResult r = StructureMatcher.tryForm(level, worldPosition, facing(), def, world.index(), instanceId);
+            if (r.success()) {
+                form(world, r);
+                if (player != null) {
+                    player.displayClientMessage(Component.translatable("mi.multiblock.formed",
+                            Component.translatable(structureNameKey(def.id()))).withStyle(ChatFormatting.GREEN), true);
+                }
+                return true;
+            }
+            if (best == null || r.errorCount() < best.errorCount()) best = r;
+        }
+        lastErrors = best.errors();
+        if (player != null && explicit) reportErrors(player, best);
+        return false;
+    }
+
+    private void form(StructureWorld world, MatchResult r) {
+        StructureDefinition def = r.definition();
+        boolean sameDefinition = def.id().equals(definitionId);
+        if (instance != null) world.unregister(instance);
+        if (instanceId == 0) instanceId = world.index().allocateId();
+        definitionId = def.id();
+        definitionHash = def.hash();
+        mirror = r.transform().mirror();
+        segmentCounts = r.segmentCounts().clone();
+        if (logic == null || !sameDefinition) {
+            logic = StructureApiImpl.INSTANCE.createLogic(def);
+            pendingLogicTag = null;
+        }
+        world.index().setMembers(instanceId, r.members().keySet());
+        instance = new StructureInstance(instanceId, this, r, level.getGameTime());
+        state = StructureState.FORMED;
+        lastErrors = List.of();
+        machine.clearFault(level.getGameTime());
+        world.register(instance);
+        world.visual(instance, true, false);
+        logic.onFormed(context);
+        StructureApiImpl.INSTANCE.fireFormed((ServerLevel) level, worldPosition, def.id());
+        setChanged();
+    }
+
+    /** 局部复验或完整重验失败：注销索引、冻结库存与业务状态（不掉落），等玩家修复后重新成型。 */
+    public void invalidate(StructureWorld world, StructureInstance inst, List<MatchError> errors) {
+        if (instance != inst) return;
+        world.visual(inst, false, false);
+        world.unregister(inst);
+        world.index().removeStructure(inst.id());
+        state = StructureState.INVALIDATED;
+        lastErrors = List.copyOf(errors);
+        if (logic != null) logic.onSuspended(context, SuspendReason.STRUCTURE_BROKEN);
+        instance = null;
+        StructureApiImpl.INSTANCE.fireInvalidated((ServerLevel) level, worldPosition, inst.definition().id());
+        setChanged();
+    }
+
+    /** 控制器被破坏：库存按规则交给 DropSink（物品掉落，流体留在世界），结构拆除。 */
+    public void dismantle() {
+        StructureWorld world = world();
+        if (world == null || state == StructureState.UNFORMED) return;
+        ResourceLocation id = definitionId;
+        List<BlockPos> footprint = new ArrayList<>();
+        if (instance != null) {
+            for (long p : instance.members().keySet()) footprint.add(BlockPos.of(p));
+        }
+        if (logic != null && level instanceof ServerLevel sl) {
+            logic.onDismantled(context, new WorldDropSink(sl, world, worldPosition, footprint));
+        }
+        if (instance != null) {
+            world.visual(instance, false, false);
+            world.unregister(instance);
+        }
+        if (instanceId != 0) world.index().removeStructure(instanceId);
+        instance = null;
+        state = StructureState.UNFORMED;
+        if (id != null && level instanceof ServerLevel sl) StructureApiImpl.INSTANCE.fireDismantled(sl, worldPosition, id);
+    }
+
+    // ---------------- 存档恢复与区块 ----------------
+
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        if (level instanceof ServerLevel sl && (state.holdsIndex() || state == StructureState.ORPHANED)) {
+            // 区块正在加载，世界还不可访问：放到本 tick 末尾激活
+            StructureWorlds.get(sl).queueActivation(this);
+        }
+    }
+
+    /** 从存档恢复：以控制器为准修正索引，进入 SUSPENDED，等成员区块全部加载后恢复并做延迟一致性校验。 */
+    public void activateFromSave(StructureWorld world) {
+        if (instance != null || !state.holdsIndex() || definitionId == null) return;
+        StructureDefinition def = StructureRegistry.INSTANCE.get(definitionId).orElse(null);
+        if (def == null) {
+            state = StructureState.ORPHANED;
+            if (instanceId != 0) world.index().removeStructure(instanceId);
+            setChanged();
+            return;
+        }
+        if (instanceId == 0) instanceId = world.index().allocateId();
+        ensureLogic(def);
+        StructureInstance inst = new StructureInstance(instanceId, this, def, new Transform(facing(), mirror), segmentCounts, level.getGameTime());
+        world.index().setMembers(instanceId, inst.members().keySet());
+        instance = inst;
+        world.register(inst);
+        state = StructureState.SUSPENDED;
+        inst.setSuspended(true);
+        if (inst.allChunksLoaded()) resume(world, inst);
+    }
+
+    public void suspendForChunks(StructureWorld world, StructureInstance inst) {
+        if (instance != inst || state != StructureState.FORMED) return;
+        state = StructureState.SUSPENDED;
+        inst.setSuspended(true);
+        if (logic != null) logic.onSuspended(context, SuspendReason.CHUNK_UNLOADED);
+        setChanged();
+    }
+
+    public void resume(StructureWorld world, StructureInstance inst) {
+        if (instance != inst || state != StructureState.SUSPENDED) return;
+        state = StructureState.FORMED;
+        inst.setSuspended(false);
+        inst.setNeedsFullCheck(true);
+        if (logic != null) logic.onFormed(context);
+        setChanged();
+    }
+
+    public void onDefinitionsReloaded(StructureWorld world, StructureInstance inst) {
+        StructureDefinition def = StructureRegistry.INSTANCE.get(inst.definition().id()).orElse(null);
+        if (def == null) {
+            world.visual(inst, false, false);
+            world.unregister(inst);
+            world.index().removeStructure(inst.id());
+            instance = null;
+            state = StructureState.ORPHANED;
+            setChanged();
+            return;
+        }
+        if (def.hash() != definitionHash) {
+            inst.setDefinition(def);
+            inst.setNeedsFullCheck(true);
+        }
+    }
+
+    public void onVerified(StructureDefinition def) {
+        if (definitionHash != def.hash()) {
+            definitionHash = def.hash();
+            setChanged();
+        }
+        if (instance != null) {
+            StructureWorld world = world();
+            if (world != null) world.visual(instance, true, instance.active());
+        }
+    }
+
+    private void ensureLogic(StructureDefinition def) {
+        if (logic == null) {
+            logic = StructureApiImpl.INSTANCE.createLogic(def);
+            if (pendingLogicTag != null && level != null) logic.load(pendingLogicTag, level.registryAccess());
+            pendingLogicTag = null;
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        // 方块被破坏时 onRemove 已经拆除；这里处理控制器区块卸载：只移出运行时，索引保留在存档中
+        if (instance != null && level instanceof ServerLevel sl) {
+            StructureWorld world = StructureWorlds.getIfPresent(sl);
+            if (world != null) world.unregister(instance);
+            instance = null;
+        }
+        super.setRemoved();
+    }
+
+    // ---------------- 运行 ----------------
+
+    public void tickLogic(StructureInstance inst, int dt) {
+        if (logic == null || instance != inst) return;
+        if (machine.status() == MachineStatus.OFF || machine.status() == MachineStatus.FAULT) return;
+        logic.tick(context, dt);
+    }
+
+    // ---------------- 玩家反馈 ----------------
+
+    public void reportStatus(Player player) {
+        Component name = definitionId != null ? Component.translatable(structureNameKey(definitionId))
+                : Component.translatable("mi.multiblock.unknown");
+        player.displayClientMessage(Component.translatable("mi.multiblock.status", name,
+                Component.translatable("mi.structure_state." + state.getSerializedName()),
+                Component.translatable("mi.machine_status." + machine.status().getSerializedName()),
+                Component.translatable(machine.reason().translationKey())), false);
+        if (!lastErrors.isEmpty() && state != StructureState.FORMED) {
+            for (int i = 0; i < Math.min(5, lastErrors.size()); i++) {
+                player.displayClientMessage(lastErrors.get(i).describe().copy().withStyle(ChatFormatting.GRAY), false);
+            }
+        }
+    }
+
+    private void reportErrors(Player player, MatchResult r) {
+        player.displayClientMessage(Component.translatable("mi.multiblock.form_failed",
+                Component.translatable(structureNameKey(r.definition().id())), r.errorCount()).withStyle(ChatFormatting.RED), false);
+        for (int i = 0; i < Math.min(5, r.errors().size()); i++) {
+            player.displayClientMessage(r.errors().get(i).describe().copy().withStyle(ChatFormatting.GRAY), false);
+        }
+    }
+
+    public static String structureNameKey(ResourceLocation id) {
+        return "mi.structure." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+    }
+
+    // ---------------- 存档 ----------------
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt(MiConstants.DATA_VERSION_KEY, MiConstants.DATA_VERSION);
+        tag.putString("state", state.getSerializedName());
+        if (definitionId != null) tag.putString("structure", definitionId.toString());
+        tag.putBoolean("mirror", mirror);
+        tag.putIntArray("segments", segmentCounts);
+        tag.putInt("instance_id", instanceId);
+        tag.putInt("definition_hash", definitionHash);
+        tag.put("machine", machine.save());
+        if (logic != null) {
+            CompoundTag lt = new CompoundTag();
+            logic.save(lt, registries);
+            tag.put("logic", lt);
+        } else if (pendingLogicTag != null) {
+            tag.put("logic", pendingLogicTag);
+        }
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        // 数据版本迁移链：v1 是第一个版本，暂无迁移
+        StructureState loaded = StructureState.CODEC.byName(tag.getString("state"));
+        state = loaded != null ? loaded : StructureState.UNFORMED;
+        if (state == StructureState.FORMING) state = StructureState.UNFORMED;
+        definitionId = tag.contains("structure") ? ResourceLocation.tryParse(tag.getString("structure")) : null;
+        mirror = tag.getBoolean("mirror");
+        segmentCounts = tag.getIntArray("segments");
+        instanceId = tag.getInt("instance_id");
+        definitionHash = tag.getInt("definition_hash");
+        machine.load(tag.getCompound("machine"));
+        if (tag.contains("logic")) {
+            if (logic != null) logic.load(tag.getCompound("logic"), registries);
+            else pendingLogicTag = tag.getCompound("logic");
+        }
+    }
+
+    // ---------------- StructureContext ----------------
+
+    private final class Context implements StructureContext {
+        @Override public ServerLevel level() { return (ServerLevel) level; }
+        @Override public BlockPos controllerPos() { return worldPosition; }
+        @Override public ResourceLocation structureId() { return definitionId; }
+
+        @Override
+        public int segmentCount() {
+            int n = 0;
+            for (int c : segmentCounts) n += c;
+            return n;
+        }
+
+        @Override
+        public CapabilitySet capabilities() {
+            return instance != null ? instance.capabilities() : CapabilitySet.EMPTY;
+        }
+
+        @Override
+        public CompoundTag parameters() {
+            return instance != null ? instance.definition().parameters() : new CompoundTag();
+        }
+
+        @Override
+        public List<PortInfo> ports() {
+            return instance != null ? instance.ports() : List.of();
+        }
+
+        @Override
+        public List<PortInfo> ports(PortType type, PortRole role) {
+            List<PortInfo> out = new ArrayList<>();
+            for (PortInfo p : ports()) if (p.type().equals(type) && p.role() == role) out.add(p);
+            return out;
+        }
+
+        @Override public long gameTime() { return level.getGameTime(); }
+        @Override public MachineStatus status() { return machine.status(); }
+        @Override public ReasonCode reason() { return machine.reason(); }
+
+        @Override
+        public void running() {
+            machine.running(gameTime());
+            if (instance != null) instance.setIdle(false);
+        }
+
+        @Override
+        public void idle() {
+            machine.idle(gameTime());
+            if (instance != null) instance.setIdle(true);
+        }
+
+        @Override
+        public void blocked(ReasonCode reason) {
+            machine.blocked(reason, gameTime());
+        }
+
+        @Override
+        public void fault(ReasonCode reason) {
+            machine.fault(reason, gameTime());
+        }
+
+        @Override
+        public void setActive(boolean active) {
+            if (instance == null || instance.active() == active) return;
+            StructureWorld world = world();
+            if (world != null) world.visual(instance, true, active);
+        }
+
+        @Override
+        public void markDirty() {
+            setChanged();
+        }
+    }
+
+    /** 拆除时的库存去向：物品立即掉落；流体在本 tick 末尾放进结构占地范围内的空气格。 */
+    private record WorldDropSink(ServerLevel level, StructureWorld world, BlockPos controller, List<BlockPos> footprint)
+            implements DropSink {
+        @Override
+        public void item(ItemStack stack) {
+            Containers.dropItemStack(level, controller.getX() + 0.5, controller.getY() + 0.5, controller.getZ() + 0.5, stack);
+        }
+
+        @Override
+        public void fluid(Fluid fluid, long amount, int temperature) {
+            long blocks = amount / 1000; // 不足一格的余量损失，避免复制
+            if (blocks <= 0 || fluid == Fluids.EMPTY) return;
+            List<BlockPos> spots = new ArrayList<>(footprint);
+            spots.sort(Comparator.comparingInt(BlockPos::getY));
+            world.defer(() -> {
+                long left = blocks;
+                BlockState block = (fluid instanceof FlowingFluid ff ? ff.getSource(false) : fluid.defaultFluidState()).createLegacyBlock();
+                for (BlockPos p : spots) {
+                    if (left <= 0) break;
+                    if (level.isLoaded(p) && level.getBlockState(p).isAir()) {
+                        level.setBlock(p, block, net.minecraft.world.level.block.Block.UPDATE_ALL);
+                        left--;
+                    }
+                }
+            });
+        }
+    }
+}
