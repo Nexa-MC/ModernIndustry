@@ -1,0 +1,39 @@
+{
+  "type": "mi:process",
+  "process": "mi:coke_oven",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "tag": "minecraft:logs_that_burn"
+      },
+      "count": 8
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "minecraft:charcoal",
+        "count": 4
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:pine_oil",
+      "amount": 400,
+      "temperature": 80,
+      "byproduct": true
+    },
+    {
+      "fluid": "mi:coke_oven_gas",
+      "amount": 200,
+      "temperature": 80,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_temperature": 400
+  },
+  "duration": 600
+}

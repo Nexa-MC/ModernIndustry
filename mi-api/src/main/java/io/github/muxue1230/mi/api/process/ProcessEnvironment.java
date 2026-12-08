@@ -24,6 +24,11 @@ public interface ProcessEnvironment {
     /** 本次可提供的功率 W；供能不足时工艺按比例减速（欠压）。 */
     long availablePower();
 
+    /** 某种能源介质可提供的功率 W。默认不区分介质。 */
+    default long availablePower(io.github.muxue1230.mi.api.energy.EnergyMedium medium) {
+        return availablePower();
+    }
+
     /** 输入物料的最低纯度（由工艺引擎按实际投料算出）。 */
     default PurityGrade inputPurity() {
         return PurityGrade.CRUDE;

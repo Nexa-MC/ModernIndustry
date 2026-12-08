@@ -1,0 +1,109 @@
+{
+  "kind": "modular",
+  "controller": "mi:flotation_plant_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "F": "mi:steel_frame",
+    "G": "mi:industrial_glass",
+    "P": {
+      "port": [
+        "item",
+        "fluid",
+        "shaft",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "head": [
+    [
+      "CCCCC",
+      "CCCCC",
+      "CCCCC"
+    ],
+    [
+      "PP@PP",
+      "CFFFC",
+      "CCCCC"
+    ],
+    [
+      "CPCPC",
+      "CFFFC",
+      "CCCCC"
+    ],
+    [
+      "CCCCC",
+      "CCCCC",
+      "CCCCC"
+    ]
+  ],
+  "segments": [
+    {
+      "name": "cell",
+      "layers": [
+        [
+          "CCCCC",
+          "CCCCC"
+        ],
+        [
+          "G...G",
+          "G...G"
+        ],
+        [
+          "C...C",
+          "C...C"
+        ],
+        [
+          "CCCCC",
+          "CCCCC"
+        ]
+      ],
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "tail": [
+    [
+      "CCCCC",
+      "CCCCC"
+    ],
+    [
+      "C...C",
+      "CPPPC"
+    ],
+    [
+      "C...C",
+      "CPPPC"
+    ],
+    [
+      "CCCCC",
+      "CCCCC"
+    ]
+  ],
+  "ports": {
+    "item": {
+      "min": 2,
+      "max": 4
+    },
+    "fluid": {
+      "min": 3,
+      "max": 3
+    },
+    "shaft": {
+      "min": 1,
+      "max": 1
+    },
+    "energy": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:flotation",
+    "parallel_per_segment": true,
+    "tick_interval": 4,
+    "rated_rpm": 60,
+    "max_rpm": 240
+  }
+}

@@ -40,12 +40,13 @@ import java.util.Optional;
  *
  * @param process   工艺类型：哪类设施能执行它（例如 mi:blast_furnace）
  * @param duration  基准时长（tick），满功率、无加成时
+ * @param energy    每批的能耗：介质 + 功率 W，可多种
  * @param priority  同一设施有多条配方可做时，先选优先级高的（例如带热风的高炉配方优先于不带热风的）
  * @param heat      每批放出的热量 J（放热反应维持炉温，例如高炉中焦炭燃烧）；只对带热模型的设施有意义
  */
 public record ProcessRecipe(ResourceLocation process, List<ItemInput> itemInputs, List<FluidInput> fluidInputs,
                             List<ItemOutput> itemOutputs, List<FluidOutput> fluidOutputs,
-                            Conditions conditions, int duration, Optional<EnergyUse> energy,
+                            Conditions conditions, int duration, List<EnergyUse> energy,
                             Optional<PurityGrade> outputPurity, int priority, long heat) implements Recipe<ProcessInput> {
 
     static final Codec<Integer> CELSIUS = Codec.DOUBLE.xmap(Temperature::ofCelsius, Temperature::toCelsius);
@@ -128,6 +129,10 @@ public record ProcessRecipe(ResourceLocation process, List<ItemInput> itemInputs
         }
     }
 
+    /** "energy" 可以写一个对象，也可以写数组（同时消耗多种能源，例如球磨的机械能 + 搅拌的电）。 */
+    static final Codec<List<EnergyUse>> ENERGY_LIST = Codec.withAlternative(EnergyUse.CODEC.listOf(),
+            EnergyUse.CODEC.xmap(List::of, l -> l.getFirst()));
+
     public static final MapCodec<ProcessRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             ResourceLocation.CODEC.fieldOf("process").forGetter(ProcessRecipe::process),
             ItemInput.CODEC.listOf().optionalFieldOf("item_inputs", List.of()).forGetter(ProcessRecipe::itemInputs),
@@ -136,7 +141,7 @@ public record ProcessRecipe(ResourceLocation process, List<ItemInput> itemInputs
             FluidOutput.CODEC.listOf().optionalFieldOf("fluid_outputs", List.of()).forGetter(ProcessRecipe::fluidOutputs),
             Conditions.CODEC.optionalFieldOf("conditions", Conditions.NONE).forGetter(ProcessRecipe::conditions),
             Codec.intRange(1, 72_000).fieldOf("duration").forGetter(ProcessRecipe::duration),
-            EnergyUse.CODEC.optionalFieldOf("energy").forGetter(ProcessRecipe::energy),
+            ENERGY_LIST.optionalFieldOf("energy", List.of()).forGetter(ProcessRecipe::energy),
             PurityGrade.CODEC.optionalFieldOf("output_purity").forGetter(ProcessRecipe::outputPurity),
             Codec.INT.optionalFieldOf("priority", 0).forGetter(ProcessRecipe::priority),
             Codec.LONG.optionalFieldOf("heat", 0L).forGetter(ProcessRecipe::heat)

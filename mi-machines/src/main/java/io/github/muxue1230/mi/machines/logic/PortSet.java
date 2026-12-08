@@ -9,6 +9,8 @@ import io.github.muxue1230.mi.logistics.fluid.TemperedTank;
 import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
 import io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity;
 import io.github.muxue1230.mi.logistics.port.PortBlockEntity;
+import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
+import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
@@ -28,13 +30,16 @@ final class PortSet {
     final List<FluidPortBlockEntity> fluidIn = new ArrayList<>();
     final List<FluidPortBlockEntity> fluidOut = new ArrayList<>();
     final List<FluidPortBlockEntity> fluidByproduct = new ArrayList<>();
+    final List<EnergyPortBlockEntity> energy = new ArrayList<>();
 
     static PortSet of(StructureContext ctx) {
         PortSet s = new PortSet();
         ServerLevel level = ctx.level();
         for (PortInfo p : ctx.ports()) {
             var be = level.getBlockEntity(p.pos());
-            if (p.type().equals(PortType.ITEM) && be instanceof ItemPortBlockEntity ip) {
+            if (be instanceof EnergyPortBlockEntity ep) {
+                s.energy.add(ep);
+            } else if (p.type().equals(PortType.ITEM) && be instanceof ItemPortBlockEntity ip) {
                 switch (p.role()) {
                     case INPUT, CATALYST -> s.itemIn.add(ip);
                     case OUTPUT -> s.itemOut.add(ip);
@@ -182,5 +187,29 @@ final class PortSet {
             if (left.isEmpty()) return;
             left = p.insertInternal(left, false);
         }
+    }
+
+    /** 某介质全部能源口当前存的能量 J。 */
+    long storedEnergy(EnergyMedium medium) {
+        long n = 0;
+        for (EnergyPortBlockEntity p : energy) if (p.medium().equals(medium)) n += p.buffer().stored();
+        return n;
+    }
+
+    /** 从某介质的能源口取能量。@return 实际取出的 J */
+    long drawEnergy(EnergyMedium medium, long joules) {
+        long left = joules;
+        for (EnergyPortBlockEntity p : energy) {
+            if (left <= 0) break;
+            if (p.medium().equals(medium)) left -= p.draw(left);
+        }
+        return joules - left;
+    }
+
+    /** 机械轴口的最高转速 rpm。 */
+    double rpm() {
+        double r = 0;
+        for (EnergyPortBlockEntity p : energy) if (p.medium().equals(EnergyMedium.MECHANICAL)) r = Math.max(r, p.rpm());
+        return r;
     }
 }

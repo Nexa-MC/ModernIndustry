@@ -26,7 +26,10 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import org.jetbrains.annotations.Nullable;
 
+import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Comparator;
 import java.util.List;
 
@@ -45,9 +48,12 @@ import java.util.List;
  *   "parallel": 1,                  // 每次最多同时做几批
  *   "parallel_per_segment": false,  // true 时并行批数 = 段数
  *   "tick_interval": 10,
+ *   "rated_rpm": 60,                // 机械轴口：额定转速，转速越高越快
+ *   "max_rpm": 240,                 // 超过这个转速不再加快
  *   "thermal": { ... }
  * }
  * }</pre>
+ * 配方的 {@code energy} 从能源口取用：电或机械能不足时按比例减速（欠压），完全没有时停在「缺能源」。
  * 投料在一批开始时扣除；产物在完成时放入输出口，放不下则停在「出料满」等待（不丢产物、不再进料）。
  */
 public final class ProcessMachineLogic implements StructureLogic {
@@ -61,12 +67,15 @@ public final class ProcessMachineLogic implements StructureLogic {
     private final int tickInterval;
     private final @Nullable ThermalModel thermal;
     private final @Nullable WearState lining;
+    private final double ratedRpm;
+    private final double maxRpm;
 
     private final ProcessProgress progress = new ProcessProgress();
     private int batches;
     private boolean finished;
     private double kelvin = ThermalModel.AMBIENT_K;
     private double heatBuffer;
+    private double lastRpm;
 
     public ProcessMachineLogic(CompoundTag p) {
         ResourceLocation proc = ResourceLocation.tryParse(p.getString("process"));
@@ -75,6 +84,8 @@ public final class ProcessMachineLogic implements StructureLogic {
         this.parallelPerSegment = p.getBoolean("parallel_per_segment");
         this.tickInterval = p.contains("tick_interval") ? p.getInt("tick_interval") : 4;
         this.thermal = p.contains("thermal") ? ThermalModel.parse(p.getCompound("thermal")) : null;
+        this.ratedRpm = p.contains("rated_rpm") ? p.getDouble("rated_rpm") : 60;
+        this.maxRpm = p.contains("max_rpm") ? p.getDouble("max_rpm") : 240;
         this.lining = thermal != null && thermal.liningTicks() > 0 ? new WearState("lining", thermal.liningTicks()) : null;
     }
 
@@ -110,6 +121,7 @@ public final class ProcessMachineLogic implements StructureLogic {
             return;
         }
         PortSet ports = PortSet.of(ctx);
+        lastRpm = ports.rpm();
         RecipeManager rm = ctx.level().getRecipeManager();
         int k = maxBatches(ctx);
         double seconds = dt / 20.0;
@@ -123,13 +135,12 @@ public final class ProcessMachineLogic implements StructureLogic {
         ReasonCode blockReason = null;
         boolean wantHeat = current != null;
         if (current == null) {
-            Env env = env(ctx);
             for (RecipeHolder<ProcessRecipe> h : recipes(rm)) {
                 ProcessRecipe r = h.value();
                 int n = availableBatches(r, ports, k);
                 if (n <= 0) continue;
                 wantHeat = true;
-                ProcessEvaluator.Check check = ProcessEvaluator.check(r, env);
+                ProcessEvaluator.Check check = ProcessEvaluator.check(r, env(ctx, ports, r, n, Math.min(dt, tickInterval)));
                 if (!check.ok()) {
                     if (blockReason == null) blockReason = check.reason();
                     continue;
@@ -163,7 +174,9 @@ public final class ProcessMachineLogic implements StructureLogic {
         }
 
         if (!finished) {
-            ProcessEvaluator.Check check = ProcessEvaluator.check(current, env(ctx));
+            // 用能源的配方每次最多推进一个周期，避免空闲后累积的 dt 一次透支能源口
+            int step = current.energy().isEmpty() ? dt : Math.min(dt, tickInterval);
+            ProcessEvaluator.Check check = ProcessEvaluator.check(current, env(ctx, ports, current, batches, step));
             if (!check.ok()) {
                 ctx.blocked(check.reason());
                 ctx.setActive(false);
@@ -171,7 +184,11 @@ public final class ProcessMachineLogic implements StructureLogic {
                 return;
             }
             double before = progress.progress();
-            int done = progress.advance(dt, check.speed(), current.duration());
+            double speed = check.speed() * rpmFactor(current, ports);
+            int done = progress.advance(step, speed, current.duration());
+            for (ProcessRecipe.EnergyUse use : current.energy()) {
+                ports.drawEnergy(use.medium(), Math.round(use.power() * batches * step / 20.0 * speed));
+            }
             double advanced = done > 0 ? current.duration() - before : progress.progress() - before;
             if (thermal != null && current.heat() > 0) {
                 kelvin += current.heat() * batches * Math.min(1.0, advanced / current.duration()) / (thermal.heatCapacity() * scale);
@@ -314,13 +331,33 @@ public final class ProcessMachineLogic implements StructureLogic {
 
     // ---------------- 环境 ----------------
 
-    private Env env(StructureContext ctx) {
-        return new Env(thermal != null ? temperature() : Temperature.AMBIENT, ctx.capabilities());
+    /** 转速倍率：配方用机械能时 = min(转速, 上限) / 额定转速；不用机械能时为 1。 */
+    private double rpmFactor(ProcessRecipe r, PortSet ports) {
+        for (ProcessRecipe.EnergyUse use : r.energy()) {
+            if (use.medium().equals(EnergyMedium.MECHANICAL)) return Math.min(ports.rpm(), maxRpm) / ratedRpm;
+        }
+        return 1;
     }
 
-    private record Env(int temperature, CapabilitySet capabilities) implements ProcessEnvironment {
+    /**
+     * 每批可用功率：能源口存量折算成本次步长内的功率，按批数平分；转速高于额定时做得更快，
+     * 每秒耗能也按同一倍率增加，所以可用功率再除以转速倍率。
+     */
+    private Env env(StructureContext ctx, PortSet ports, ProcessRecipe r, int batches, int step) {
+        Map<EnergyMedium, Long> power = new HashMap<>();
+        double factor = rpmFactor(r, ports);
+        for (ProcessRecipe.EnergyUse use : r.energy()) {
+            long stored = ports.storedEnergy(use.medium());
+            long w = factor <= 0 ? 0 : Math.round(stored * 20.0 / Math.max(1, step) / Math.max(1, batches) / factor);
+            power.put(use.medium(), w);
+        }
+        return new Env(thermal != null ? temperature() : Temperature.AMBIENT, ctx.capabilities(), power);
+    }
+
+    private record Env(int temperature, CapabilitySet capabilities, Map<EnergyMedium, Long> power) implements ProcessEnvironment {
         @Override public long pressure() { return AMBIENT_PRESSURE; }
-        @Override public long availablePower() { return 0; } // 能源端口在后续里程碑接入
+        @Override public long availablePower() { return 0; }
+        @Override public long availablePower(EnergyMedium medium) { return power.getOrDefault(medium, 0L); }
     }
 
     // ---------------- 生命周期 ----------------
@@ -341,6 +378,7 @@ public final class ProcessMachineLogic implements StructureLogic {
         sink.put("recipe", progress.recipeId() == null ? "" : progress.recipeId().toString());
         sink.put("batches", batches);
         if (thermal != null) sink.put("temperature", Temperature.toCelsius(temperature()));
+        if (lastRpm > 0) sink.put("rpm", Math.round(lastRpm));
         if (lining != null) lining.writeDataPoints(sink);
     }
 

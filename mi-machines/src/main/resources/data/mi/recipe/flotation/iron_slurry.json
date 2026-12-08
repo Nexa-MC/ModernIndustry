@@ -1,0 +1,74 @@
+{
+  "type": "mi:process",
+  "process": "mi:flotation",
+  "priority": 8,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:iron_ore_slurry"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 250
+    },
+    {
+      "fluid": "mi:flotation_reagent",
+      "amount": 10
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:iron_concentrate",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:iron_concentrate",
+        "count": 1
+      },
+      "byproduct": false,
+      "chance": 0.25
+    },
+    {
+      "result": {
+        "id": "mi:tailings",
+        "count": 1
+      },
+      "byproduct": true
+    },
+    {
+      "result": {
+        "id": "mi:quartz_sand",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.05
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 200,
+      "temperature": 25,
+      "byproduct": true
+    }
+  ],
+  "duration": 80,
+  "energy": [
+    {
+      "medium": "mi:mechanical",
+      "power": 1500
+    },
+    {
+      "medium": "mi:electric",
+      "power": 4000
+    }
+  ]
+}

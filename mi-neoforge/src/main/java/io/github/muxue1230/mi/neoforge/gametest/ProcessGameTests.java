@@ -9,6 +9,10 @@ import io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity;
 import io.github.muxue1230.mi.machines.MiBlocks;
 import io.github.muxue1230.mi.machines.MiFluids;
 import io.github.muxue1230.mi.machines.MiItems;
+import io.github.muxue1230.mi.machines.MiPower;
+import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
+import io.github.muxue1230.mi.logistics.fluid.TemperedFluid;
+import net.minecraft.world.level.material.Fluids;
 import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
 import io.github.muxue1230.mi.material.MiMaterials;
 import io.github.muxue1230.mi.multiblock.Transform;
@@ -98,10 +102,15 @@ public final class ProcessGameTests {
         helper.succeedWhen(() -> {
             ProcessMachineLogic logic = (ProcessMachineLogic) be.logic();
             check(helper, logic != null, "应有加工逻辑");
-            check(helper, iron.tank().fluid() == moltenPigIron() && iron.tank().amount() >= 1152 * 2,
-                    "应出两炉铁水，实际 " + iron.tank().amount() + " mB，炉温 " + Temperature.format(logic.temperature())
-                            + "，状态 " + be.machine().status() + "/" + be.machine().reason().id());
-            check(helper, gas.tank().fluid() == MiFluids.BLAST_FURNACE_GAS.get() && gas.tank().amount() >= 4000, "应有高炉煤气");
+            // 铁水和煤气都是出料口产物，进哪个出料口取决于端口顺序：两个口合起来看
+            long ironMb = 0, gasMb = 0;
+            for (FluidPortBlockEntity port : new FluidPortBlockEntity[]{iron, gas}) {
+                if (port.tank().fluid() == moltenPigIron()) ironMb += port.tank().amount();
+                if (port.tank().fluid() == MiFluids.BLAST_FURNACE_GAS.get()) gasMb += port.tank().amount();
+            }
+            check(helper, ironMb >= 1152 * 2, "应出两炉铁水，实际 " + ironMb + " mB，炉温 " + Temperature.format(logic.temperature())
+                    + "，状态 " + be.machine().status() + "/" + be.machine().reason().id());
+            check(helper, gasMb >= 4000, "应有高炉煤气");
             Container chest = (Container) helper.getLevel().getBlockEntity(chestPos);
             int slag = 0;
             for (int i = 0; i < chest.getContainerSize(); i++) {
@@ -132,6 +141,86 @@ public final class ProcessGameTests {
             check(helper, coke == 12, "两个炉室一批应出 12 焦炭，实际 " + coke);
             check(helper, in.count(s -> true) == 0, "16 煤应全部投入");
             check(helper, tar.tank().amount() > 0, "应有煤焦油或焦炉煤气");
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void jawCrusherNeedsShaftPowerAndDoublesOre(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "jaw_crusher", ctrl, f, new int[0]);
+        ItemPortBlockEntity in = place(helper, at(helper, ctrl, f, 0, 2, 1), MiLogistics.ITEM_INPUT_PORT.get(), ItemPortBlockEntity.class);
+        ItemPortBlockEntity out = place(helper, at(helper, ctrl, f, 0, -1, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
+        EnergyPortBlockEntity shaft = place(helper, at(helper, ctrl, f, -1, -1, 1), MiPower.SHAFT_PORT.get(), EnergyPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "颚式破碎机应当成型：" + be.lastErrors());
+        check(helper, shaft.isFormed(), "机械轴口应随结构成型");
+        in.setItem(0, new ItemStack(Items.RAW_IRON, 8));
+
+        // 先不接动力：应停在缺能
+        helper.runAfterDelay(40, () -> {
+            check(helper, out.count(s -> true) == 0, "没有动力时不应出料");
+            check(helper, be.machine().reason().id().getPath().equals("no_energy"), "应提示缺能，实际 " + be.machine().reason().id());
+            // 机械轴口外侧（结构外）放创造模式电动机，120 rpm = 额定 2 倍速
+            helper.getLevel().setBlock(at(helper, ctrl, f, -2, -1, 1), MiPower.CREATIVE_MOTOR.get().defaultBlockState(), 3);
+            helper.succeedWhen(() -> {
+                int crushed = out.count(s -> s.is(MiItems.CRUSHED_IRON_ORE.get()));
+                check(helper, crushed == 16, "8 粗铁应破碎成 16 碎铁矿，实际 " + crushed + "，转速 " + shaft.rpm());
+                check(helper, in.count(s -> true) == 0, "原矿应全部投入");
+            });
+        });
+    }
+
+    /** 1 段浮选槽的磨矿浮选机组，返回 [控制器, 物品入, 物品出, 水入, 药剂入, 回收水出]。 */
+    private static Object[] flotationPlant(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 1, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "flotation_plant", ctrl, f, new int[]{1});
+        ItemPortBlockEntity in = place(helper, at(helper, ctrl, f, -2, 0, 0), MiLogistics.ITEM_INPUT_PORT.get(), ItemPortBlockEntity.class);
+        ItemPortBlockEntity out = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
+        FluidPortBlockEntity water = place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        FluidPortBlockEntity reagent = place(helper, at(helper, ctrl, f, 2, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        FluidPortBlockEntity back = place(helper, at(helper, ctrl, f, 0, 0, 6), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, -1, 1, 0), MiPower.SHAFT_PORT.get(), EnergyPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 1, 0), MiPower.LV_ENERGY_PORT.get(), EnergyPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "磨矿浮选机组应当成型：" + be.lastErrors());
+        // 动力从正面（结构外）接入
+        helper.getLevel().setBlock(at(helper, ctrl, f, -1, 1, -1), MiPower.CREATIVE_MOTOR.get().defaultBlockState(), 3);
+        helper.getLevel().setBlock(at(helper, ctrl, f, 1, 1, -1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState(), 3);
+        return new Object[]{be, in, out, water, reagent, back};
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 800)
+    public static void flotationTurnsCrushedOreIntoConcentrate(GameTestHelper helper) {
+        Object[] p = flotationPlant(helper);
+        ItemPortBlockEntity in = (ItemPortBlockEntity) p[1];
+        ItemPortBlockEntity out = (ItemPortBlockEntity) p[2];
+        FluidPortBlockEntity water = (FluidPortBlockEntity) p[3];
+        FluidPortBlockEntity reagent = (FluidPortBlockEntity) p[4];
+        FluidPortBlockEntity back = (FluidPortBlockEntity) p[5];
+        water.fillExternal(new TemperedFluid(Fluids.WATER, 1000, Temperature.ofCelsius(25)), false);
+        reagent.fillExternal(new TemperedFluid(MiFluids.FLOTATION_REAGENT.get(), 40, Temperature.ofCelsius(25)), false);
+        in.setItem(0, new ItemStack(MiItems.CRUSHED_IRON_ORE.get(), 4));
+        helper.succeedWhen(() -> {
+            int conc = out.count(s -> s.is(MiItems.IRON_CONCENTRATE.get()));
+            int tail = out.count(s -> s.is(MiItems.TAILINGS.get()));
+            check(helper, tail == 4, "应出 4 尾矿，实际 " + tail + "，状态 " + ((ControllerBlockEntity) p[0]).machine().reason().id());
+            check(helper, conc >= 4 && conc <= 8, "4 碎矿应出 4–8 精矿，实际 " + conc);
+            check(helper, back.tank().fluid() == Fluids.WATER && back.tank().amount() == 800, "应回收 800 mB 水，实际 " + back.tank().amount());
+            check(helper, water.tank().isEmpty() && reagent.tank().isEmpty(), "水和药剂应用完");
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void flotationWithoutReagentOnlyGrinds(GameTestHelper helper) {
+        Object[] p = flotationPlant(helper);
+        ItemPortBlockEntity in = (ItemPortBlockEntity) p[1];
+        ItemPortBlockEntity out = (ItemPortBlockEntity) p[2];
+        ((FluidPortBlockEntity) p[3]).fillExternal(new TemperedFluid(Fluids.WATER, 1000, Temperature.ofCelsius(25)), false);
+        in.setItem(0, new ItemStack(MiItems.CRUSHED_IRON_ORE.get(), 2));
+        helper.succeedWhen(() -> {
+            int slurry = out.count(s -> s.is(MiItems.IRON_ORE_SLURRY.get()));
+            check(helper, slurry == 2, "缺药剂时应只磨出 2 未分选矿浆，实际 " + slurry);
+            check(helper, out.count(s -> s.is(MiItems.IRON_CONCENTRATE.get())) == 0, "缺药剂时不应出精矿");
         });
     }
 }

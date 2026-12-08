@@ -39,13 +39,11 @@ public final class ProcessEvaluator {
         if (env.cleanliness() < c.cleanliness()) return Check.fail(CLEANLINESS_LOW);
         if (c.minInputPurity().isPresent() && !env.inputPurity().atLeast(c.minInputPurity().get())) return Check.fail(PURITY_LOW);
         double speed = 1.0;
-        if (recipe.energy().isPresent()) {
-            long need = recipe.energy().get().power();
-            if (need > 0) {
-                long have = env.availablePower();
-                if (have <= 0) return Check.fail(ReasonCode.NO_ENERGY);
-                speed = Math.min(1.0, have / (double) need);
-            }
+        for (ProcessRecipe.EnergyUse use : recipe.energy()) {
+            if (use.power() <= 0) continue;
+            long have = env.availablePower(use.medium());
+            if (have <= 0) return Check.fail(ReasonCode.NO_ENERGY);
+            speed = Math.min(speed, have / (double) use.power());
         }
         return new Check(true, speed < 1.0 ? ReasonCode.UNDERVOLTAGE : ReasonCode.NONE, speed);
     }

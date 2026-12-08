@@ -179,18 +179,23 @@ def self_drop(name):
 
 DATA = os.path.join(ROOT, "mi-machines", "src", "main", "resources", "data")
 CONTROLLERS = {"prototype_controller": (90, 220, 120), "blast_furnace_controller": (240, 120, 50),
-               "hot_stove_controller": (240, 190, 80), "coke_oven_controller": (160, 110, 70)}
+               "hot_stove_controller": (240, 190, 80), "coke_oven_controller": (160, 110, 70),
+               "jaw_crusher_controller": (200, 200, 90), "flotation_plant_controller": (90, 190, 200)}
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
-         "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160)}
+         "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
+         "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
+         "creative_motor": (200, 60, 220), "creative_generator": (240, 80, 200)}
 ITEMS = {"coke": ((70, 72, 78), 14, "lump"), "coke_dust": ((60, 62, 66), 12, "dust"),
          "iron_concentrate": ((120, 70, 60), 16, "dust"), "slag": ((150, 140, 120), 18, "lump"),
-         "carbon_electrode": ((50, 50, 54), 8, "rod")}
-LIQUIDS = ["coal_tar"]
+         "carbon_electrode": ((50, 50, 54), 8, "rod"),
+         "crushed_iron_ore": ((140, 110, 95), 20, "lump"), "iron_ore_slurry": ((110, 90, 80), 12, "dust"),
+         "tailings": ((170, 160, 140), 14, "dust"), "quartz_sand": ((225, 215, 195), 12, "dust")}
+LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 
 
 def main():
     blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
-              "coke_oven_bricks", "limestone"]
+              "coke_oven_bricks", "limestone", "jaw_plate"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))
@@ -201,6 +206,7 @@ def main():
     cob = Image.blend(cob, Image.new("RGBA", (16, 16), (90, 60, 45, 255)), 0.45)
     save(cob, os.path.join(tex, "coke_oven_bricks.png"))
     save(noise_tile((196, 188, 160), 12, 7), os.path.join(tex, "limestone.png"))
+    save(noise_tile((92, 96, 104), 10, 8, border=(60, 62, 68)), os.path.join(tex, "jaw_plate.png"))
     save(controller_front(5), os.path.join(tex, "prototype_controller_front.png"))
     save(wrench(), os.path.join(ASSETS, "textures", "item", "wrench.png"))
 

@@ -33,6 +33,11 @@ public final class MiBlocks {
     public static final RegistryRef<Block> LIMESTONE = register("limestone", () -> new Block(BlockBehaviour.Properties.of()
             .mapColor(MapColor.SAND).strength(1.5f, 6f).sound(SoundType.STONE).requiresCorrectToolForDrops()));
 
+    /** 耐磨钢颚板：颚式破碎机中心两层。 */
+    public static final RegistryRef<CasingBlock> JAW_PLATE = casing("jaw_plate", MapColor.COLOR_GRAY, SoundType.METAL, 6f);
+
+    public static final RegistryRef<ControllerBlock> JAW_CRUSHER_CONTROLLER = controller("jaw_crusher_controller");
+    public static final RegistryRef<ControllerBlock> FLOTATION_PLANT_CONTROLLER = controller("flotation_plant_controller");
     public static final RegistryRef<ControllerBlock> BLAST_FURNACE_CONTROLLER = controller("blast_furnace_controller");
     public static final RegistryRef<ControllerBlock> HOT_STOVE_CONTROLLER = controller("hot_stove_controller");
     public static final RegistryRef<ControllerBlock> COKE_OVEN_CONTROLLER = controller("coke_oven_controller");

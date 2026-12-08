@@ -1,0 +1,120 @@
+package io.github.muxue1230.mi.machines.power;
+
+import io.github.muxue1230.mi.api.energy.EnergyMedium;
+import io.github.muxue1230.mi.api.energy.VoltageTier;
+import io.github.muxue1230.mi.energy.EnergyBuffer;
+import io.github.muxue1230.mi.logistics.port.PortBlockEntity;
+import io.github.muxue1230.mi.machines.MiPower;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Locale;
+
+/**
+ * 能源口（多方块框架 6.1）：电能口按电压等级分型号，机械轴口另外记录转速。
+ * 内部是焦耳缓冲，供能方（发电机、传动轴、创造模式能源）往里送，设施逻辑按需取用。
+ * 供能方超过 1 秒没有补充时，机械轴口视为停转。
+ */
+public class EnergyPortBlockEntity extends PortBlockEntity {
+    private static final int STALE_TICKS = 20;
+    private final EnergyBuffer buffer;
+    private double rpm;
+    private long lastSupply = Long.MIN_VALUE / 2;
+    private long lastReset = Long.MIN_VALUE;
+
+    public EnergyPortBlockEntity(BlockPos pos, BlockState state) {
+        super(MiPower.ENERGY_PORT_BLOCK_ENTITY.get(), pos, state);
+        EnergyPortBlock b = (EnergyPortBlock) state.getBlock();
+        long capacity = b.capacity();
+        this.buffer = new EnergyBuffer(b.medium(), b.tier(), capacity, capacity, capacity);
+    }
+
+    public EnergyMedium medium() {
+        return buffer.medium();
+    }
+
+    public @Nullable VoltageTier tier() {
+        return buffer.tier();
+    }
+
+    public EnergyBuffer buffer() {
+        return buffer;
+    }
+
+    /** 当前转速 rpm（机械轴口；供能方断开超过 1 秒为 0）。 */
+    public double rpm() {
+        if (level == null || level.getGameTime() - lastSupply > STALE_TICKS) return 0;
+        return rpm;
+    }
+
+    /** 外部供能：只有已成型的端口接收。@return 实际接收的 J */
+    public long supply(long joules, double rpm) {
+        if (!isFormed() || level == null) return 0;
+        resetIfNewTick();
+        this.rpm = rpm;
+        this.lastSupply = level.getGameTime();
+        long n = buffer.insert(joules, false);
+        if (n > 0) setChanged();
+        return n;
+    }
+
+    /** 设施取用能量。@return 实际取出的 J */
+    public long draw(long joules) {
+        resetIfNewTick();
+        long n = buffer.extract(joules, false);
+        if (n > 0) setChanged();
+        return n;
+    }
+
+    /** 缓冲的每 tick 进出上限按游戏刻重置。 */
+    private void resetIfNewTick() {
+        if (level != null && level.getGameTime() != lastReset) {
+            lastReset = level.getGameTime();
+            buffer.resetTick();
+        }
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return true; // 能源口不向外推送
+    }
+
+    @Override
+    public Component describe() {
+        EnergyPortBlock b = (EnergyPortBlock) getBlockState().getBlock();
+        String extra = b.medium().equals(EnergyMedium.MECHANICAL)
+                ? String.format(Locale.ROOT, ", %.0f rpm", rpm()) : "";
+        return Component.translatable(getBlockState().getBlock().getDescriptionId()).append(" · ")
+                .append(Component.translatable(isFormed() ? "mi.port.formed" : "mi.port.unformed"))
+                .append(String.format(Locale.ROOT, ": %d / %d J%s", buffer.stored(), buffer.capacity(), extra));
+    }
+
+    @Override
+    protected void pushToPort(PortBlockEntity target) {}
+
+    @Override
+    protected void pushToNeighbor(ServerLevel level, BlockPos target, Direction side) {}
+
+    @Override
+    public void onBroken() {}
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        buffer.save(tag);
+        tag.putDouble("rpm", rpm);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        buffer.load(tag);
+        rpm = tag.getDouble("rpm");
+    }
+}

@@ -32,6 +32,7 @@ public final class MiCommon {
             MiBlocks.init();
             MiItems.init();
             MiFluids.init();
+            MiPower.init();
         }
     }
 }

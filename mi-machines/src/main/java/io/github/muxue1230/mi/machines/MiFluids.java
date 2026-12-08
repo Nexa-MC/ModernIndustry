@@ -20,6 +20,12 @@ public final class MiFluids {
     /** 煤焦油：焦炉副产，焙烧电极的粘结剂，以后进化工。 */
     public static final FluidHandle COAL_TAR = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
             FluidSpec.liquid("coal_tar", 0x1E1A16, Temperature.ofCelsius(80), 1200, 4000, 0));
+    /** 松油：原木在焦炉里干馏的副产，T1 低效浮选药剂。 */
+    public static final FluidHandle PINE_OIL = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.liquid("pine_oil", 0xC89B3C, Temperature.ofCelsius(25), 900, 1500, 0));
+    /** 浮选药剂（捕收剂 + 起泡剂）：石化装置产出，石化之前只能从创造模式拿。 */
+    public static final FluidHandle FLOTATION_REAGENT = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.liquid("flotation_reagent", 0x7FB8A4, Temperature.ofCelsius(25), 1000, 1200, 0));
 
     private MiFluids() {}
 

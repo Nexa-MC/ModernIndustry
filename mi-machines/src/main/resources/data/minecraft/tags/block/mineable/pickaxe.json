@@ -7,13 +7,20 @@
     "mi:industrial_glass",
     "mi:coke_oven_bricks",
     "mi:limestone",
+    "mi:jaw_plate",
     "mi:prototype_controller",
     "mi:blast_furnace_controller",
     "mi:hot_stove_controller",
     "mi:coke_oven_controller",
+    "mi:jaw_crusher_controller",
+    "mi:flotation_plant_controller",
     "mi:item_input_port",
     "mi:item_output_port",
     "mi:fluid_input_port",
-    "mi:fluid_output_port"
+    "mi:fluid_output_port",
+    "mi:lv_energy_port",
+    "mi:shaft_port",
+    "mi:creative_motor",
+    "mi:creative_generator"
   ]
 }

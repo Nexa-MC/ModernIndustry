@@ -1,0 +1,33 @@
+{
+  "type": "mi:process",
+  "process": "mi:flotation",
+  "priority": -10,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:crushed_iron_ore"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:iron_ore_slurry",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 80,
+  "energy": [
+    {
+      "medium": "mi:mechanical",
+      "power": 1500
+    },
+    {
+      "medium": "mi:electric",
+      "power": 4000
+    }
+  ]
+}
