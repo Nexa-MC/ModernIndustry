@@ -1,0 +1,60 @@
+{
+  "type": "mi:process",
+  "process": "mi:blast_furnace",
+  "priority": 10,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:iron_concentrate"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "mi:coke"
+      },
+      "count": 3
+    },
+    {
+      "ingredient": {
+        "item": "mi:limestone"
+      },
+      "count": 2
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:hot_air",
+      "amount": 1600,
+      "min_temperature": 800
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:slag",
+        "count": 2
+      },
+      "byproduct": true
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:molten_pig_iron",
+      "amount": 1152,
+      "temperature": 1500,
+      "byproduct": false
+    },
+    {
+      "fluid": "mi:blast_furnace_gas",
+      "amount": 2000,
+      "temperature": 200,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_temperature": 1200
+  },
+  "duration": 134,
+  "heat": 6700000
+}

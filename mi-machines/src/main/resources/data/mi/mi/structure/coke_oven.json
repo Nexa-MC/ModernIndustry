@@ -1,0 +1,103 @@
+{
+  "kind": "modular",
+  "controller": "mi:coke_oven_controller",
+  "keys": {
+    "B": "mi:coke_oven_bricks",
+    "P": {
+      "port": [
+        "item",
+        "fluid"
+      ],
+      "else": "mi:coke_oven_bricks"
+    }
+  },
+  "head": [
+    [
+      "BBB"
+    ],
+    [
+      "P@P"
+    ],
+    [
+      "BPB"
+    ],
+    [
+      "BBB"
+    ],
+    [
+      "BPB"
+    ]
+  ],
+  "segments": [
+    {
+      "name": "chamber",
+      "layers": [
+        [
+          "BBB",
+          "BBB"
+        ],
+        [
+          "B.B",
+          "B.B"
+        ],
+        [
+          "B.B",
+          "B.B"
+        ],
+        [
+          "B.B",
+          "B.B"
+        ],
+        [
+          "BBB",
+          "BBB"
+        ]
+      ],
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "tail": [
+    [
+      "BBB"
+    ],
+    [
+      "PPP"
+    ],
+    [
+      "BBB"
+    ],
+    [
+      "BPB"
+    ],
+    [
+      "BBB"
+    ]
+  ],
+  "ports": {
+    "item": {
+      "min": 2,
+      "max": 6
+    },
+    "fluid": {
+      "min": 1,
+      "max": 4
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:coke_oven",
+    "parallel_per_segment": true,
+    "tick_interval": 20,
+    "thermal": {
+      "heat_capacity": 16000,
+      "loss": 3.0,
+      "target": 1050,
+      "max_heating": 200000,
+      "fuels": {
+        "minecraft:coal": 4000000
+      },
+      "scale_with_segments": true
+    }
+  }
+}

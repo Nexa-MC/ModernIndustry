@@ -1,0 +1,28 @@
+package io.github.muxue1230.mi.machines;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.platform.FluidHandle;
+import io.github.muxue1230.mi.platform.FluidSpec;
+import io.github.muxue1230.mi.platform.MiPlatform;
+
+/** 设施用到的非材料流体（材料的熔融态由 mi-material 自动生成）。 */
+public final class MiFluids {
+    /** 高炉煤气：1000 mB = 1 MJ（设施规格通用约定），热风炉和锅炉的燃料。 */
+    public static final FluidHandle BLAST_FURNACE_GAS = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("blast_furnace_gas", 0x6B6F78, Temperature.ofCelsius(200)));
+    /** 热风：热风炉产出，送入高炉风口。 */
+    public static final FluidHandle HOT_AIR = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("hot_air", 0xE8B070, Temperature.ofCelsius(1000)));
+    /** 焦炉煤气：1000 mB = 2 MJ。 */
+    public static final FluidHandle COKE_OVEN_GAS = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("coke_oven_gas", 0x9FA6B0, Temperature.ofCelsius(80)));
+    /** 煤焦油：焦炉副产，焙烧电极的粘结剂，以后进化工。 */
+    public static final FluidHandle COAL_TAR = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.liquid("coal_tar", 0x1E1A16, Temperature.ofCelsius(80), 1200, 4000, 0));
+
+    private MiFluids() {}
+
+    public static void init() {
+    }
+}

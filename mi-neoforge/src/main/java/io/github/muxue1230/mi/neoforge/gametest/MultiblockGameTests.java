@@ -42,14 +42,7 @@ public final class MultiblockGameTests {
         Transform t = new Transform(facing, false);
         for (Cell c : def.layout(segments)) {
             BlockPos p = t.apply(controller, c.x(), c.y(), c.z());
-            BlockState state = switch (c.matcher()) {
-                case BlockMatcher.Controller ctrl -> ctrl.block().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing);
-                case BlockMatcher.BlockIs b -> b.block().defaultBlockState();
-                case BlockMatcher.TagIs tag -> MiBlocks.MACHINE_CASING.get().defaultBlockState();
-                case BlockMatcher.Air air -> Blocks.AIR.defaultBlockState();
-                default -> throw new IllegalStateException("测试搭建器不支持匹配器 " + c.matcher());
-            };
-            level.setBlock(p, state, 3);
+            level.setBlock(p, stateFor(c.matcher(), facing), 3);
         }
         if (!(level.getBlockEntity(controller) instanceof ControllerBlockEntity be)) {
             throw new IllegalStateException("控制器没有方块实体");
@@ -57,7 +50,19 @@ public final class MultiblockGameTests {
         return be;
     }
 
-    private static void check(GameTestHelper helper, boolean condition, String message) {
+    /** 搭建用的方块：端口位置先放「否则」的方块，端口由各测试自己放。 */
+    static BlockState stateFor(BlockMatcher m, Direction facing) {
+        return switch (m) {
+            case BlockMatcher.Controller ctrl -> ctrl.block().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing);
+            case BlockMatcher.BlockIs b -> b.block().defaultBlockState();
+            case BlockMatcher.TagIs tag -> MiBlocks.MACHINE_CASING.get().defaultBlockState();
+            case BlockMatcher.Air air -> Blocks.AIR.defaultBlockState();
+            case BlockMatcher.Port port -> stateFor(port.orElse(), facing);
+            default -> throw new IllegalStateException("测试搭建器不支持匹配器 " + m);
+        };
+    }
+
+    static void check(GameTestHelper helper, boolean condition, String message) {
         if (!condition) helper.fail(message);
     }
 

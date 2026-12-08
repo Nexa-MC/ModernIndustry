@@ -45,6 +45,15 @@ public interface MiPlatform {
     /** 创建方块实体类型（原版的工厂接口不公开，由平台实现代为构造）。 */
     <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks);
 
+    /**
+     * 注册一种流体（源、流动、流体类型；液体另有方块与桶）。必须在模组构造阶段调用。
+     * 方块与桶的模型、贴图由平台的客户端部分处理。
+     */
+    FluidHandle registerFluid(String namespace, FluidSpec spec);
+
+    /** 与相邻方块交换物品和流体。 */
+    Transfer transfer();
+
     /** 平台无关的事件总线；平台实现负责在合适的时机触发。 */
     PlatformEvents events();
 

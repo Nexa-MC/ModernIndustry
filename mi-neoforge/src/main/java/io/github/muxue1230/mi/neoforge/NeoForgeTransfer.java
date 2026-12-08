@@ -1,0 +1,33 @@
+package io.github.muxue1230.mi.neoforge;
+
+import io.github.muxue1230.mi.platform.Transfer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+/** 通过 NeoForge 能力与相邻方块交换物品和流体。 */
+final class NeoForgeTransfer implements Transfer {
+    @Override
+    public ItemStack insertItem(ServerLevel level, BlockPos pos, Direction side, ItemStack stack, boolean simulate) {
+        if (stack.isEmpty()) return ItemStack.EMPTY;
+        IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
+        if (h == null) return stack;
+        return ItemHandlerHelper.insertItemStacked(h, stack, simulate);
+    }
+
+    @Override
+    public long insertFluid(ServerLevel level, BlockPos pos, Direction side, Fluid fluid, long amount, int temperature, boolean simulate) {
+        if (amount <= 0) return 0;
+        IFluidHandler h = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, side);
+        if (h == null) return 0;
+        int n = (int) Math.min(Integer.MAX_VALUE, amount);
+        return h.fill(new FluidStack(fluid, n), simulate ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE);
+    }
+}

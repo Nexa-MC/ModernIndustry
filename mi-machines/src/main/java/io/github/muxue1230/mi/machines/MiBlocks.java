@@ -27,6 +27,16 @@ public final class MiBlocks {
                     .sound(SoundType.GLASS).noOcclusion().isViewBlocking((s, l, p) -> false)
                     .isSuffocating((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false)));
 
+    /** 焦炉砖：焦炉炉室与蓄热室。 */
+    public static final RegistryRef<CasingBlock> COKE_OVEN_BRICKS = casing("coke_oven_bricks", MapColor.COLOR_BROWN, SoundType.STONE, 3f);
+    /** 石灰石：熔剂（矿床生成在后续里程碑加入）。 */
+    public static final RegistryRef<Block> LIMESTONE = register("limestone", () -> new Block(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.SAND).strength(1.5f, 6f).sound(SoundType.STONE).requiresCorrectToolForDrops()));
+
+    public static final RegistryRef<ControllerBlock> BLAST_FURNACE_CONTROLLER = controller("blast_furnace_controller");
+    public static final RegistryRef<ControllerBlock> HOT_STOVE_CONTROLLER = controller("hot_stove_controller");
+    public static final RegistryRef<ControllerBlock> COKE_OVEN_CONTROLLER = controller("coke_oven_controller");
+
     /**
      * 原型控制器：不绑定任何具体设施，用于验证多方块框架（GameTest 与开发调试）。
      * 整合包作者也可以用它 + 数据包结构定义 + "logic": "mi:noop" 搭出纯装饰性的多方块。
@@ -40,6 +50,13 @@ public final class MiBlocks {
     }
 
     private MiBlocks() {}
+
+    private static RegistryRef<ControllerBlock> controller(String name) {
+        RegistryRef<ControllerBlock> ref = register(name, () -> new ControllerBlock(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL).strength(5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+        ControllerBlock.track(ref);
+        return ref;
+    }
 
     private static RegistryRef<CasingBlock> casing(String name, MapColor color, SoundType sound, float strength) {
         return register(name, () -> new CasingBlock(BlockBehaviour.Properties.of().mapColor(color)

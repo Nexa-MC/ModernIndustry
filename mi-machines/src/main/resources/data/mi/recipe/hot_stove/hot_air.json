@@ -1,0 +1,19 @@
+{
+  "type": "mi:process",
+  "process": "mi:hot_stove",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:blast_furnace_gas",
+      "amount": 1000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:hot_air",
+      "amount": 1000,
+      "temperature": 1000,
+      "byproduct": false
+    }
+  ],
+  "duration": 80
+}

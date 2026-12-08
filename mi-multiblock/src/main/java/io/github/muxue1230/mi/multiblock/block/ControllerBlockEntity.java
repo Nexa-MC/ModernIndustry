@@ -87,6 +87,10 @@ public class ControllerBlockEntity extends BlockEntity {
         return instance;
     }
 
+    public @Nullable StructureLogic logic() {
+        return logic;
+    }
+
     public List<MatchError> lastErrors() {
         return lastErrors;
     }
@@ -319,6 +323,19 @@ public class ControllerBlockEntity extends BlockEntity {
                 Component.translatable("mi.structure_state." + state.getSerializedName()),
                 Component.translatable("mi.machine_status." + machine.status().getSerializedName()),
                 Component.translatable(machine.reason().translationKey())), false);
+        if (logic != null && state == StructureState.FORMED) {
+            List<Component> lines = new ArrayList<>();
+            logic.writeDataPoints(new io.github.muxue1230.mi.api.machine.DataPointSink() {
+                private void add(String name, String value) {
+                    lines.add(Component.translatable("mi.datapoint." + name).append("：" + value).withStyle(ChatFormatting.GRAY));
+                }
+                @Override public void put(String name, long value) { add(name, Long.toString(value)); }
+                @Override public void put(String name, double value) { add(name, String.format(java.util.Locale.ROOT, "%.2f", value)); }
+                @Override public void put(String name, boolean value) { add(name, Boolean.toString(value)); }
+                @Override public void put(String name, String value) { if (!value.isEmpty()) add(name, value); }
+            });
+            lines.forEach(l -> player.displayClientMessage(l, false));
+        }
         if (!lastErrors.isEmpty() && state != StructureState.FORMED) {
             for (int i = 0; i < Math.min(5, lastErrors.size()); i++) {
                 player.displayClientMessage(lastErrors.get(i).describe().copy().withStyle(ChatFormatting.GRAY), false);

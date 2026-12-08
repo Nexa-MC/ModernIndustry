@@ -1,6 +1,9 @@
 package io.github.muxue1230.mi.neoforge;
 
+import io.github.muxue1230.mi.platform.FluidHandle;
+import io.github.muxue1230.mi.platform.FluidSpec;
 import io.github.muxue1230.mi.platform.MiPlatform;
+import io.github.muxue1230.mi.platform.Transfer;
 import io.github.muxue1230.mi.platform.ModResourceVisitor;
 import io.github.muxue1230.mi.platform.PlatformEvents;
 import io.github.muxue1230.mi.platform.Registrar;
@@ -37,6 +40,7 @@ import java.util.stream.Stream;
 public final class NeoForgePlatform implements MiPlatform {
     private static IEventBus modBus;
     private final PlatformEvents events = new PlatformEvents();
+    private final Transfer transfer = new NeoForgeTransfer();
 
     /** 必须在 MI 通用代码初始化前调用。 */
     static void bindModBus(IEventBus bus) {
@@ -104,6 +108,16 @@ public final class NeoForgePlatform implements MiPlatform {
     public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks) {
         //noinspection DataFlowIssue
         return BlockEntityType.Builder.<T>of(factory::apply, validBlocks).build(null);
+    }
+
+    @Override
+    public FluidHandle registerFluid(String namespace, FluidSpec spec) {
+        return NeoForgeFluids.register(namespace, spec, Objects.requireNonNull(modBus, "MI 的 NeoForge 模组总线尚未绑定"));
+    }
+
+    @Override
+    public Transfer transfer() {
+        return transfer;
     }
 
     @Override

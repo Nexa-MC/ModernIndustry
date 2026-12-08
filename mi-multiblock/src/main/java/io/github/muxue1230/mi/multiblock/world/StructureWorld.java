@@ -35,8 +35,8 @@ import java.util.List;
  */
 public final class StructureWorld {
     private static final int[] INTERVALS = {1, 2, 4, 10, 20};
-    /** IDLE 结构的轮询间隔：没有端口唤醒机制之前，空闲结构每秒检查一次是否有活可干。 */
-    private static final int IDLE_POLL = 20;
+    /** IDLE 结构的兜底轮询间隔：端口收到物料会立即唤醒，这里只处理没有经过端口的变化（冷却、配方重载）。 */
+    private static final int IDLE_POLL = 100;
     private static final int MAX_DT = 1200;
 
     private final ServerLevel level;
@@ -69,6 +69,18 @@ public final class StructureWorld {
 
     public StructureInstance live(int id) {
         return live.get(id);
+    }
+
+    /** pos 处的成员属于哪个已成型且在运行的结构；没有则为 null。 */
+    public StructureInstance structureAt(BlockPos pos) {
+        int id = index.get(pos.asLong());
+        return id == 0 ? null : live.get(id);
+    }
+
+    /** 端口收到物料时调用：把空闲的结构立即放回调度（多方块框架 5：IDLE 被移出调度桶直到被唤醒）。 */
+    public void wake(BlockPos memberPos) {
+        StructureInstance inst = structureAt(memberPos);
+        if (inst != null) inst.setIdle(false);
     }
 
     public int liveCount() {

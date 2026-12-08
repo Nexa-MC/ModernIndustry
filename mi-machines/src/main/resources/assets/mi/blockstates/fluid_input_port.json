@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mi:block/fluid_input_port"
+    }
+  }
+}

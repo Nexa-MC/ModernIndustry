@@ -1,0 +1,94 @@
+package io.github.muxue1230.mi.logistics.port;
+
+import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.logistics.MiLogistics;
+import io.github.muxue1230.mi.logistics.fluid.TemperedFluid;
+import io.github.muxue1230.mi.logistics.fluid.TemperedTank;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 流体口：单种流体的带温储罐，液体与气体共用（多方块框架 6.1）。
+ * 外部（管道、其他模组）只能向进料口注入、从出料口抽出，且只在成型时。
+ */
+public class FluidPortBlockEntity extends PortBlockEntity {
+    public static final long CAPACITY = 16_000;
+    private final TemperedTank tank = new TemperedTank(CAPACITY);
+
+    public FluidPortBlockEntity(BlockPos pos, BlockState state) {
+        super(MiLogistics.FLUID_PORT_BLOCK_ENTITY.get(), pos, state);
+        tank.setOnChange(this::setChanged);
+    }
+
+    /** 设施逻辑直接读写的储罐（不检查方向与成型）。 */
+    public TemperedTank tank() {
+        return tank;
+    }
+
+    /** 外部注入：只有已成型的进料口接受。 */
+    public long fillExternal(TemperedFluid fluid, boolean simulate) {
+        if (!isInput() || !isFormed()) return 0;
+        long n = tank.fill(fluid, simulate);
+        if (n > 0 && !simulate) wake();
+        return n;
+    }
+
+    /** 外部抽取：只有已成型的出料口允许。 */
+    public TemperedFluid drainExternal(long amount, boolean simulate) {
+        if (!isOutput() || !isFormed()) return TemperedFluid.EMPTY;
+        return tank.drain(null, amount, simulate);
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return tank.isEmpty();
+    }
+
+    @Override
+    public Component describe() {
+        Component head = Component.translatable("mi.port.fluid." + role().getSerializedName()).append(" · ")
+                .append(PortBlock.formedText(isFormed()));
+        if (tank.isEmpty()) return head.copy().append(Component.translatable("mi.port.empty"));
+        return head.copy().append(": ").append(io.github.muxue1230.mi.logistics.fluid.FluidNames.name(tank.fluid()))
+                .append(" " + tank.amount() + " / " + CAPACITY + " mB, " + Temperature.format(tank.temperature()));
+    }
+
+    @Override
+    protected void pushToPort(PortBlockEntity target) {
+        if (!(target instanceof FluidPortBlockEntity other) || tank.isEmpty()) return;
+        long n = other.tank.fill(tank.content(), false);
+        if (n > 0) {
+            tank.drain(null, n, false);
+            other.wake();
+        }
+    }
+
+    @Override
+    protected void pushToNeighbor(ServerLevel level, BlockPos target, Direction side) {
+        if (tank.isEmpty()) return;
+        long n = platform().transfer().insertFluid(level, target, side, tank.fluid(), tank.amount(), tank.temperature(), false);
+        if (n > 0) tank.drain(null, n, false);
+    }
+
+    @Override
+    public void onBroken() {
+        // 端口内的少量流体随端口一起损失（设施本体拆除时流体按 DropSink 规则留在世界里）
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("tank", tank.save());
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        tank.load(tag.getCompound("tank"));
+    }
+}

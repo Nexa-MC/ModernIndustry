@@ -1,0 +1,186 @@
+package io.github.muxue1230.mi.machines.logic;
+
+import io.github.muxue1230.mi.api.multiblock.PortInfo;
+import io.github.muxue1230.mi.api.multiblock.PortRole;
+import io.github.muxue1230.mi.api.multiblock.PortType;
+import io.github.muxue1230.mi.api.multiblock.StructureContext;
+import io.github.muxue1230.mi.logistics.fluid.TemperedFluid;
+import io.github.muxue1230.mi.logistics.fluid.TemperedTank;
+import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
+import io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity;
+import io.github.muxue1230.mi.logistics.port.PortBlockEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+
+/**
+ * 一次 tick 中结构的端口方块实体，按类型和角色分组。只在结构成型且全部区块已加载时使用，
+ * 所以直接取方块实体是安全的。
+ */
+final class PortSet {
+    final List<ItemPortBlockEntity> itemIn = new ArrayList<>();
+    final List<ItemPortBlockEntity> itemOut = new ArrayList<>();
+    final List<ItemPortBlockEntity> itemByproduct = new ArrayList<>();
+    final List<FluidPortBlockEntity> fluidIn = new ArrayList<>();
+    final List<FluidPortBlockEntity> fluidOut = new ArrayList<>();
+    final List<FluidPortBlockEntity> fluidByproduct = new ArrayList<>();
+
+    static PortSet of(StructureContext ctx) {
+        PortSet s = new PortSet();
+        ServerLevel level = ctx.level();
+        for (PortInfo p : ctx.ports()) {
+            var be = level.getBlockEntity(p.pos());
+            if (p.type().equals(PortType.ITEM) && be instanceof ItemPortBlockEntity ip) {
+                switch (p.role()) {
+                    case INPUT, CATALYST -> s.itemIn.add(ip);
+                    case OUTPUT -> s.itemOut.add(ip);
+                    case BYPRODUCT -> s.itemByproduct.add(ip);
+                    default -> {}
+                }
+            } else if (p.type().equals(PortType.FLUID) && be instanceof FluidPortBlockEntity fp) {
+                switch (p.role()) {
+                    case INPUT, CATALYST -> s.fluidIn.add(fp);
+                    case OUTPUT -> s.fluidOut.add(fp);
+                    case BYPRODUCT -> s.fluidByproduct.add(fp);
+                    default -> {}
+                }
+            }
+        }
+        return s;
+    }
+
+    List<ItemPortBlockEntity> itemTargets(boolean byproduct) {
+        return byproduct && !itemByproduct.isEmpty() ? itemByproduct : itemOut;
+    }
+
+    List<FluidPortBlockEntity> fluidTargets(boolean byproduct) {
+        return byproduct && !fluidByproduct.isEmpty() ? fluidByproduct : fluidOut;
+    }
+
+    int countItems(Predicate<ItemStack> filter) {
+        int n = 0;
+        for (ItemPortBlockEntity p : itemIn) n += p.count(filter);
+        return n;
+    }
+
+    int extractItems(Predicate<ItemStack> filter, int amount) {
+        int left = amount;
+        for (ItemPortBlockEntity p : itemIn) {
+            if (left <= 0) break;
+            left -= p.extract(filter, left);
+        }
+        return amount - left;
+    }
+
+    long countFluid(Fluid fluid, Predicate<Integer> temperatureOk) {
+        long n = 0;
+        for (FluidPortBlockEntity p : fluidIn) {
+            TemperedTank t = p.tank();
+            if (!t.isEmpty() && t.fluid() == fluid && temperatureOk.test(t.temperature())) n += t.amount();
+        }
+        return n;
+    }
+
+    /** @return 取出的流体（多个端口的按体积混合温度） */
+    TemperedFluid extractFluid(Fluid fluid, long amount, Predicate<Integer> temperatureOk) {
+        TemperedFluid out = TemperedFluid.EMPTY;
+        long left = amount;
+        for (FluidPortBlockEntity p : fluidIn) {
+            if (left <= 0) break;
+            TemperedTank t = p.tank();
+            if (t.isEmpty() || t.fluid() != fluid || !temperatureOk.test(t.temperature())) continue;
+            TemperedFluid got = t.drain(fluid, left, false);
+            left -= got.amount();
+            out = out.mix(got);
+        }
+        return out;
+    }
+
+    void autoPush() {
+        for (PortBlockEntity p : itemOut) p.autoPush();
+        for (PortBlockEntity p : itemByproduct) p.autoPush();
+        for (PortBlockEntity p : fluidOut) p.autoPush();
+        for (PortBlockEntity p : fluidByproduct) p.autoPush();
+    }
+
+    // ---------------- 出料模拟 ----------------
+
+    /** 模拟把一组物品放进出料口：在缓冲副本上操作，不改动端口。 */
+    static boolean itemsFit(List<ItemPortBlockEntity> targets, List<ItemStack> stacks) {
+        List<ItemStack> slots = new ArrayList<>();
+        for (ItemPortBlockEntity p : targets) for (ItemStack s : p.items()) slots.add(s.copy());
+        for (ItemStack stack : stacks) {
+            ItemStack left = stack.copy();
+            for (ItemStack cur : slots) {
+                if (left.isEmpty()) break;
+                if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, left)) {
+                    int n = Math.min(cur.getMaxStackSize() - cur.getCount(), left.getCount());
+                    if (n > 0) {
+                        cur.grow(n);
+                        left.shrink(n);
+                    }
+                }
+            }
+            for (int i = 0; i < slots.size() && !left.isEmpty(); i++) {
+                if (slots.get(i).isEmpty()) {
+                    int n = Math.min(left.getMaxStackSize(), left.getCount());
+                    slots.set(i, left.copyWithCount(n));
+                    left.shrink(n);
+                }
+            }
+            if (!left.isEmpty()) return false;
+        }
+        return true;
+    }
+
+    /** 模拟流体出料：每种流体放进已有同种流体或空的出料口（一个端口只放一种）。 */
+    static boolean fluidsFit(List<FluidPortBlockEntity> targets, List<TemperedFluid> fluids) {
+        int n = targets.size();
+        Fluid[] kind = new Fluid[n];
+        long[] space = new long[n];
+        for (int i = 0; i < n; i++) {
+            TemperedTank t = targets.get(i).tank();
+            kind[i] = t.isEmpty() ? null : t.fluid();
+            space[i] = t.space();
+        }
+        for (TemperedFluid f : fluids) {
+            long left = f.amount();
+            for (int pass = 0; pass < 2 && left > 0; pass++) {
+                for (int i = 0; i < n && left > 0; i++) {
+                    if (pass == 0 ? kind[i] != f.fluid() : kind[i] != null) continue;
+                    long put = Math.min(left, space[i]);
+                    if (put <= 0) continue;
+                    kind[i] = f.fluid();
+                    space[i] -= put;
+                    left -= put;
+                }
+            }
+            if (left > 0) return false;
+        }
+        return true;
+    }
+
+    static void insertFluid(List<FluidPortBlockEntity> targets, TemperedFluid f) {
+        long left = f.amount();
+        for (int pass = 0; pass < 2 && left > 0; pass++) {
+            for (FluidPortBlockEntity p : targets) {
+                if (left <= 0) break;
+                TemperedTank t = p.tank();
+                if (pass == 0 ? (t.isEmpty() || t.fluid() != f.fluid()) : !t.isEmpty()) continue;
+                left -= t.fill(f.fluid(), left, f.temperature(), false);
+            }
+        }
+    }
+
+    static void insertItem(List<ItemPortBlockEntity> targets, ItemStack stack) {
+        ItemStack left = stack;
+        for (ItemPortBlockEntity p : targets) {
+            if (left.isEmpty()) return;
+            left = p.insertInternal(left, false);
+        }
+    }
+}

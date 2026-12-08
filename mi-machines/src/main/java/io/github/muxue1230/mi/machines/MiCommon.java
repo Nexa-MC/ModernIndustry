@@ -1,6 +1,8 @@
 package io.github.muxue1230.mi.machines;
 
+import io.github.muxue1230.mi.api.MiApi;
 import io.github.muxue1230.mi.core.MiCore;
+import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
 import io.github.muxue1230.mi.energy.MiEnergy;
 import io.github.muxue1230.mi.logistics.MiLogistics;
 import io.github.muxue1230.mi.material.MiMaterials;
@@ -21,12 +23,15 @@ public final class MiCommon {
         MiProcess.init();
         MiEnergy.init();
         MiLogistics.init();
+        MiApi.structures().registerLogicType(ProcessMachineLogic.TYPE, ProcessMachineLogic::new);
     }
 
     /** 设施内容的注册要先于方块实体类型（控制器列表），所以放在框架初始化之前。 */
     private static final class MiMachinesContent {
         static void init() {
             MiBlocks.init();
+            MiItems.init();
+            MiFluids.init();
         }
     }
 }

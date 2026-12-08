@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "mi:block/coke_oven_bricks",
+    "front": "mi:block/coke_oven_controller_front",
+    "side": "mi:block/coke_oven_bricks"
+  }
+}

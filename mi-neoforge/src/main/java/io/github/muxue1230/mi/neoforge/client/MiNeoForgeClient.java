@@ -3,7 +3,11 @@ package io.github.muxue1230.mi.neoforge.client;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.material.MiMaterials;
 import io.github.muxue1230.mi.material.item.MaterialItem;
+import io.github.muxue1230.mi.neoforge.NeoForgeFluidAccess;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -13,6 +17,21 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 @EventBusSubscriber(modid = MiConstants.MOD_ID, value = Dist.CLIENT)
 public final class MiNeoForgeClient {
     private MiNeoForgeClient() {}
+
+    /** MI 的流体共用原版水的灰度贴图，按流体颜色着色。 */
+    @SubscribeEvent
+    public static void fluidExtensions(RegisterClientExtensionsEvent event) {
+        ResourceLocation still = ResourceLocation.withDefaultNamespace("block/water_still");
+        ResourceLocation flow = ResourceLocation.withDefaultNamespace("block/water_flow");
+        for (var h : NeoForgeFluidAccess.handles()) {
+            int color = h.spec().color();
+            event.registerFluidType(new IClientFluidTypeExtensions() {
+                @Override public ResourceLocation getStillTexture() { return still; }
+                @Override public ResourceLocation getFlowingTexture() { return flow; }
+                @Override public int getTintColor() { return color; }
+            }, NeoForgeFluidAccess.type(h));
+        }
+    }
 
     @SubscribeEvent
     public static void itemColors(RegisterColorHandlersEvent.Item event) {

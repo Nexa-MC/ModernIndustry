@@ -7,6 +7,8 @@ import io.github.muxue1230.mi.api.material.MaterialForm;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.material.alloy.AlloyManager;
 import io.github.muxue1230.mi.material.item.MaterialItem;
+import io.github.muxue1230.mi.platform.FluidHandle;
+import io.github.muxue1230.mi.platform.FluidSpec;
 import io.github.muxue1230.mi.platform.MiPlatform;
 import io.github.muxue1230.mi.platform.Registrar;
 import io.github.muxue1230.mi.platform.RegistryRef;
@@ -23,6 +25,7 @@ import java.util.Optional;
 /** mi-material 的初始化：加载材料、自动注册材料物品、注册合金数据。 */
 public final class MiMaterials {
     private static final Map<ResourceLocation, Map<ResourceLocation, RegistryRef<MaterialItem>>> ITEMS = new LinkedHashMap<>();
+    private static final Map<ResourceLocation, Map<ResourceLocation, FluidHandle>> FLUIDS = new LinkedHashMap<>();
     private static MaterialRegistryImpl registry;
 
     private MiMaterials() {}
@@ -37,7 +40,10 @@ public final class MiMaterials {
                     : registrars.computeIfAbsent(ns, n -> MiPlatform.get().registrar(Registries.ITEM, n));
             for (ResourceLocation formId : material.forms()) {
                 MaterialForm form = MaterialForms.get(formId).orElseThrow();
-                if (form.kind() != FormKind.ITEM) continue; // 流体形态由平台层生成
+                if (form.kind() == FormKind.FLUID) {
+                    registerFluid(material, form);
+                    continue;
+                }
                 if (material.existingItems().containsKey(formId)) continue; // 映射到已有物品（如原版铁锭）
                 String path = material.id().getPath() + form.itemSuffix();
                 RegistryRef<MaterialItem> ref = registrar.register(path,
@@ -47,6 +53,38 @@ public final class MiMaterials {
             }
         }
         MiPlatform.get().events().registerServerReloadListener(MiConstants.id("alloys"), AlloyManager.INSTANCE);
+    }
+
+    /**
+     * 流体形态（熔融态）：由平台层注册流体，命名为 {@code <形态前缀>_<材料>}，例如 mi:molten_pig_iron。
+     * 默认温度 = 熔点 + 100 °C（外部注入、没有温度信息时使用）。
+     */
+    private static void registerFluid(MaterialDefinition material, MaterialForm form) {
+        String name = form.id().getPath() + "_" + material.id().getPath();
+        int melt = material.properties().meltingPoint();
+        int temp = melt > 0 ? melt + 1000 : io.github.muxue1230.mi.api.unit.Temperature.ofCelsius(1000);
+        int density = material.properties().density() > 0 ? material.properties().density() : 3000;
+        FluidHandle h = MiPlatform.get().registerFluid(material.id().getNamespace(),
+                FluidSpec.liquid(name, brighten(material.color()), temp, density, 6000, 12));
+        FLUIDS.computeIfAbsent(material.id(), k -> new LinkedHashMap<>()).put(form.id(), h);
+    }
+
+    /** 熔融金属偏亮偏暖。 */
+    private static int brighten(int rgb) {
+        int r = Math.min(255, ((rgb >> 16) & 0xFF) + 90);
+        int g = Math.min(255, ((rgb >> 8) & 0xFF) + 40);
+        int b = rgb & 0xFF;
+        return (r << 16) | (g << 8) | b;
+    }
+
+    /** 某材料某流体形态的流体（熔融态）。 */
+    public static Optional<FluidHandle> fluid(ResourceLocation material, ResourceLocation form) {
+        var forms = FLUIDS.get(material);
+        return forms == null ? Optional.empty() : Optional.ofNullable(forms.get(form));
+    }
+
+    public static Map<ResourceLocation, Map<ResourceLocation, FluidHandle>> fluids() {
+        return FLUIDS;
     }
 
     public static MaterialRegistryImpl registry() {

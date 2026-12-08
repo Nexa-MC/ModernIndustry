@@ -142,14 +142,65 @@ def wrench():
     return img
 
 
+def port(seed, color):
+    img = noise_tile((120, 126, 134), 6, seed, border=(80, 86, 94))
+    dr = ImageDraw.Draw(img)
+    dr.rectangle([4, 4, 11, 11], fill=(40, 44, 48, 255), outline=color + (255,))
+    dr.rectangle([6, 6, 9, 9], fill=color + (255,))
+    return img
+
+
+def item_blob(seed, base, var, shape="lump"):
+    rnd = random.Random(seed)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    if shape == "rod":
+        dr = ImageDraw.Draw(img)
+        dr.line([3, 13, 12, 4], fill=base + (255,), width=3)
+        dr.line([4, 13, 13, 4], fill=tuple(min(255, c + 40) for c in base) + (255,))
+        return img
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 8.5
+            r = 5.5 if shape == "lump" else 6.5
+            if dx * dx / (r * r) + dy * dy / ((r - 1) * (r - 1)) <= 1 + rnd.uniform(-0.15, 0.1):
+                if shape == "dust" and rnd.random() < 0.35:
+                    continue
+                d = rnd.randint(-var, var)
+                px[x, y] = tuple(max(0, min(255, c + d)) for c in base) + (255,)
+    return img
+
+
+# 1.21.1 的方块战利品表：掉落自身
+def self_drop(name):
+    return {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"mi:{name}"}],
+                                                  "conditions": [{"condition": "minecraft:survives_explosion"}]}]}
+
+
+DATA = os.path.join(ROOT, "mi-machines", "src", "main", "resources", "data")
+CONTROLLERS = {"prototype_controller": (90, 220, 120), "blast_furnace_controller": (240, 120, 50),
+               "hot_stove_controller": (240, 190, 80), "coke_oven_controller": (160, 110, 70)}
+PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
+         "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160)}
+ITEMS = {"coke": ((70, 72, 78), 14, "lump"), "coke_dust": ((60, 62, 66), 12, "dust"),
+         "iron_concentrate": ((120, 70, 60), 16, "dust"), "slag": ((150, 140, 120), 18, "lump"),
+         "carbon_electrode": ((50, 50, 54), 8, "rod")}
+LIQUIDS = ["coal_tar"]
+
+
 def main():
-    blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass"]
+    blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
+              "coke_oven_bricks", "limestone"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))
     save(frame(3), os.path.join(tex, "steel_frame.png"))
     save(noise_tile((222, 210, 170), 14, 4), os.path.join(tex, "insulation.png"))
     save(glass(), os.path.join(tex, "industrial_glass.png"))
+    cob = bricks(6)
+    cob = Image.blend(cob, Image.new("RGBA", (16, 16), (90, 60, 45, 255)), 0.45)
+    save(cob, os.path.join(tex, "coke_oven_bricks.png"))
+    save(noise_tile((196, 188, 160), 12, 7), os.path.join(tex, "limestone.png"))
     save(controller_front(5), os.path.join(tex, "prototype_controller_front.png"))
     save(wrench(), os.path.join(ASSETS, "textures", "item", "wrench.png"))
 
@@ -161,14 +212,54 @@ def main():
         write_json(os.path.join(ASSETS, "blockstates", f"{b}.json"), {"variants": {"": {"model": f"mi:block/{b}"}}})
         write_json(os.path.join(ASSETS, "models", "item", f"{b}.json"), {"parent": f"mi:block/{b}"})
 
-    write_json(os.path.join(ASSETS, "models", "block", "prototype_controller.json"), {
-        "parent": "minecraft:block/orientable",
-        "textures": {"top": "mi:block/machine_casing", "front": "mi:block/prototype_controller_front",
-                     "side": "mi:block/machine_casing"}})
-    write_json(os.path.join(ASSETS, "blockstates", "prototype_controller.json"), {"variants": {
-        f"facing={f}": ({"model": "mi:block/prototype_controller", "y": y} if y else {"model": "mi:block/prototype_controller"})
-        for f, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]}})
-    write_json(os.path.join(ASSETS, "models", "item", "prototype_controller.json"), {"parent": "mi:block/prototype_controller"})
+    for i, (c, color) in enumerate(CONTROLLERS.items()):
+        img = controller_front(5)
+        dr = ImageDraw.Draw(img)
+        dr.line([4, 7, 6, 5], fill=color + (255,))
+        dr.line([6, 5, 8, 7], fill=color + (255,))
+        dr.line([8, 7, 11, 4], fill=color + (255,))
+        save(img, os.path.join(tex, f"{c}_front.png"))
+        side = "mi:block/coke_oven_bricks" if c == "coke_oven_controller" else \
+            "mi:block/refractory_bricks" if c in ("blast_furnace_controller", "hot_stove_controller") else "mi:block/machine_casing"
+        write_json(os.path.join(ASSETS, "models", "block", f"{c}.json"), {
+            "parent": "minecraft:block/orientable",
+            "textures": {"top": side, "front": f"mi:block/{c}_front", "side": side}})
+        write_json(os.path.join(ASSETS, "blockstates", f"{c}.json"), {"variants": {
+            f"facing={f}": ({"model": f"mi:block/{c}", "y": y} if y else {"model": f"mi:block/{c}"})
+            for f, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]}})
+        write_json(os.path.join(ASSETS, "models", "item", f"{c}.json"), {"parent": f"mi:block/{c}"})
+    for i, (pname, color) in enumerate(PORTS.items()):
+        save(port(20 + i, color), os.path.join(tex, f"{pname}.png"))
+        write_json(os.path.join(ASSETS, "models", "block", f"{pname}.json"),
+                   {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{pname}"}})
+        write_json(os.path.join(ASSETS, "blockstates", f"{pname}.json"), {"variants": {"": {"model": f"mi:block/{pname}"}}})
+        write_json(os.path.join(ASSETS, "models", "item", f"{pname}.json"), {"parent": f"mi:block/{pname}"})
+    for i, (iname, (base, var, shape)) in enumerate(ITEMS.items()):
+        save(item_blob(30 + i, base, var, shape), os.path.join(ASSETS, "textures", "item", f"{iname}.png"))
+        write_json(os.path.join(ASSETS, "models", "item", f"{iname}.json"),
+                   {"parent": "minecraft:item/generated", "textures": {"layer0": f"mi:item/{iname}"}})
+
+    # 可放置的液体：方块状态 + 只有粒子贴图的模型（渲染由流体本身负责）；桶用 NeoForge 的流体容器模型
+    liquids = list(LIQUIDS)
+    for ns in os.listdir(MATERIAL_DATA):
+        mdir = os.path.join(MATERIAL_DATA, ns, "mi", "material")
+        if os.path.isdir(mdir):
+            for fn in sorted(os.listdir(mdir)):
+                with open(os.path.join(mdir, fn), encoding="utf-8") as f:
+                    if "mi:molten" in json.load(f).get("forms", []):
+                        liquids.append("molten_" + fn[:-5])
+    for lq in liquids:
+        write_json(os.path.join(ASSETS, "models", "block", f"{lq}.json"), {"textures": {"particle": "minecraft:block/water_still"}})
+        write_json(os.path.join(ASSETS, "blockstates", f"{lq}.json"), {"variants": {"": {"model": f"mi:block/{lq}"}}})
+        write_json(os.path.join(ASSETS, "models", "item", f"{lq}_bucket.json"),
+                   {"parent": "neoforge:item/bucket", "loader": "neoforge:fluid_container", "fluid": f"mi:{lq}"})
+
+    # 战利品表与挖掘工具标签
+    drops = blocks + list(CONTROLLERS) + list(PORTS)
+    for b in drops:
+        write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{b}.json"), self_drop(b))
+    write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json"),
+               {"values": [f"mi:{b}" for b in drops]})
     write_json(os.path.join(ASSETS, "models", "item", "wrench.json"),
                {"parent": "minecraft:item/handheld", "textures": {"layer0": "mi:item/wrench"}})
 
@@ -196,7 +287,7 @@ def main():
                 write_json(os.path.join(ROOT, "mi-material", "src", "main", "resources", "assets", ns, "models", "item",
                                         f"{name}{FORM_SUFFIX[form]}.json"), {"parent": f"mi:item/material/{form}"})
                 count += 1
-    print(f"已生成方块资源 {len(blocks) + 1} 个，材料物品模型 {count} 个")
+    print(f"已生成方块 {len(blocks) + len(CONTROLLERS) + len(PORTS)} 个、液体 {len(liquids)} 种、材料物品模型 {count} 个")
 
 
 if __name__ == "__main__":

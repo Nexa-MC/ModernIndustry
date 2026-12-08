@@ -1,0 +1,53 @@
+{
+  "kind": "fixed",
+  "controller": "mi:hot_stove_controller",
+  "keys": {
+    "R": "mi:refractory_bricks",
+    "P": {
+      "port": "fluid",
+      "else": "mi:refractory_bricks"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "RRR",
+        "RRR",
+        "RRR"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "P.P",
+        "PPP"
+      ]
+    },
+    {
+      "rows": [
+        "RRR",
+        "R.R",
+        "RRR"
+      ],
+      "repeat": 4
+    },
+    {
+      "rows": [
+        "RPR",
+        "PPP",
+        "RPR"
+      ]
+    }
+  ],
+  "ports": {
+    "fluid": {
+      "min": 2,
+      "max": 4
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:hot_stove",
+    "tick_interval": 10
+  }
+}

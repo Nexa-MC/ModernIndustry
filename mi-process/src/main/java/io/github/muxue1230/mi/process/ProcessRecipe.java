@@ -40,11 +40,13 @@ import java.util.Optional;
  *
  * @param process   工艺类型：哪类设施能执行它（例如 mi:blast_furnace）
  * @param duration  基准时长（tick），满功率、无加成时
+ * @param priority  同一设施有多条配方可做时，先选优先级高的（例如带热风的高炉配方优先于不带热风的）
+ * @param heat      每批放出的热量 J（放热反应维持炉温，例如高炉中焦炭燃烧）；只对带热模型的设施有意义
  */
 public record ProcessRecipe(ResourceLocation process, List<ItemInput> itemInputs, List<FluidInput> fluidInputs,
                             List<ItemOutput> itemOutputs, List<FluidOutput> fluidOutputs,
                             Conditions conditions, int duration, Optional<EnergyUse> energy,
-                            Optional<PurityGrade> outputPurity) implements Recipe<ProcessInput> {
+                            Optional<PurityGrade> outputPurity, int priority, long heat) implements Recipe<ProcessInput> {
 
     static final Codec<Integer> CELSIUS = Codec.DOUBLE.xmap(Temperature::ofCelsius, Temperature::toCelsius);
     static final Codec<Long> BAR = Codec.DOUBLE.xmap(Units::bar, Units::toBar);
@@ -135,7 +137,9 @@ public record ProcessRecipe(ResourceLocation process, List<ItemInput> itemInputs
             Conditions.CODEC.optionalFieldOf("conditions", Conditions.NONE).forGetter(ProcessRecipe::conditions),
             Codec.intRange(1, 72_000).fieldOf("duration").forGetter(ProcessRecipe::duration),
             EnergyUse.CODEC.optionalFieldOf("energy").forGetter(ProcessRecipe::energy),
-            PurityGrade.CODEC.optionalFieldOf("output_purity").forGetter(ProcessRecipe::outputPurity)
+            PurityGrade.CODEC.optionalFieldOf("output_purity").forGetter(ProcessRecipe::outputPurity),
+            Codec.INT.optionalFieldOf("priority", 0).forGetter(ProcessRecipe::priority),
+            Codec.LONG.optionalFieldOf("heat", 0L).forGetter(ProcessRecipe::heat)
     ).apply(i, ProcessRecipe::new));
 
     /** 只检查物品数量是否足够；温度、压力、能力等由 {@link ProcessEvaluator} 判断。 */

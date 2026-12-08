@@ -1,0 +1,97 @@
+{
+  "kind": "fixed",
+  "controller": "mi:blast_furnace_controller",
+  "keys": {
+    "R": "mi:refractory_bricks",
+    "P": {
+      "port": [
+        "item",
+        "fluid"
+      ],
+      "else": "mi:refractory_bricks"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "RRRRR",
+        "RRRRR",
+        "RRRRR",
+        "RRRRR",
+        "RRRRR"
+      ]
+    },
+    {
+      "rows": [
+        "PP@PP",
+        "P...P",
+        "P...P",
+        "P...P",
+        "PPPPP"
+      ]
+    },
+    {
+      "rows": [
+        "RRRRR",
+        "R...R",
+        "R...R",
+        "R...R",
+        "RRRRR"
+      ]
+    },
+    {
+      "rows": [
+        "RPPPR",
+        "P...P",
+        "P...P",
+        "P...P",
+        "RPPPR"
+      ]
+    },
+    {
+      "rows": [
+        "RRRRR",
+        "R...R",
+        "R...R",
+        "R...R",
+        "RRRRR"
+      ],
+      "repeat": 6
+    },
+    {
+      "rows": [
+        "RRRRR",
+        "RPPPR",
+        "RPPPR",
+        "RPPPR",
+        "RRRRR"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 2,
+      "max": 4
+    },
+    "fluid": {
+      "min": 2,
+      "max": 4
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:blast_furnace",
+    "tick_interval": 10,
+    "thermal": {
+      "heat_capacity": 50000,
+      "loss": 675,
+      "target": 1500,
+      "max_heating": 2000000,
+      "fuels": {
+        "mi:coke": 5000000
+      },
+      "overheat": 1800,
+      "lining_hours": 100
+    }
+  }
+}

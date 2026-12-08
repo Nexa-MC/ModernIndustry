@@ -25,6 +25,7 @@ public final class MiNeoForge {
     public MiNeoForge(IEventBus modBus, ModContainer container) {
         NeoForgePlatform.bindModBus(modBus);
         MiCommon.init();
+        MiCapabilities.register(modBus);
 
         container.registerConfig(ModConfig.Type.SERVER, MiNeoForgeConfig.SPEC);
         modBus.addListener(ModConfigEvent.Loading.class, e -> MiNeoForgeConfig.apply(e.getConfig()));

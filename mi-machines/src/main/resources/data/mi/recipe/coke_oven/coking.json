@@ -1,0 +1,41 @@
+{
+  "type": "mi:process",
+  "process": "mi:coke_oven",
+  "priority": 10,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "minecraft:coal"
+      },
+      "count": 8
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:coke",
+        "count": 6
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:coal_tar",
+      "amount": 250,
+      "temperature": 80,
+      "byproduct": true
+    },
+    {
+      "fluid": "mi:coke_oven_gas",
+      "amount": 600,
+      "temperature": 80,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_temperature": 1000
+  },
+  "duration": 1200,
+  "heat": 200000
+}
