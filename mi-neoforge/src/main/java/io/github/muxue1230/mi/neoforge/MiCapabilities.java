@@ -3,15 +3,16 @@ package io.github.muxue1230.mi.neoforge;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.core.registry.MiDataComponents;
 import io.github.muxue1230.mi.logistics.MiLogistics;
-import io.github.muxue1230.mi.logistics.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
-import net.minecraft.core.Direction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /** 把 MI 端口暴露为 NeoForge 能力（多方块框架 6.1）。 */
 final class MiCapabilities {
@@ -23,9 +24,44 @@ final class MiCapabilities {
 
     private static void onRegister(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MiLogistics.ITEM_PORT_BLOCK_ENTITY.get(),
-                (be, side) -> new SidedInvWrapper(be, side != null ? side : Direction.UP));
+                (be, side) -> new PortItemHandler(be));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, MiLogistics.FLUID_PORT_BLOCK_ENTITY.get(),
                 (be, side) -> new PortFluidHandler(be));
+    }
+
+    /** 物品口的 IItemHandler：外部放入 / 取出走 {@link ItemPortBlockEntity} 的对外契约（成型、角色、限速）。 */
+    record PortItemHandler(ItemPortBlockEntity port) implements IItemHandler {
+        @Override
+        public int getSlots() {
+            return ItemPortBlockEntity.SIZE;
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return port.getItem(slot);
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            return port.insert(stack, simulate);
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            ItemStack in = port.getItem(slot);
+            if (in.isEmpty()) return ItemStack.EMPTY;
+            return port.extract(s -> s == in, Math.min(amount, in.getCount()), simulate);
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 64;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return port.isInput() && port.isFormed();
+        }
     }
 
     /** 流体口的 IFluidHandler：外部注入时读取 mi:temperature 组件，没有则取流体类型的默认温度。 */

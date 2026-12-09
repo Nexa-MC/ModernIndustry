@@ -26,6 +26,13 @@ public final class MiDataComponents {
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
                     .build());
 
+    /** 流体压力 Pa（绝对压力）：桶、罐车等物品形态的流体随身携带；S0 冻结格式，传播计算在后续里程碑。 */
+    public static final RegistryRef<DataComponentType<Long>> PRESSURE = MiRegistries.DATA_COMPONENTS.register("pressure",
+            () -> DataComponentType.<Long>builder()
+                    .persistent(Codec.LONG)
+                    .networkSynchronized(ByteBufCodecs.VAR_LONG)
+                    .build());
+
     private MiDataComponents() {}
 
     public static void init() {

@@ -19,6 +19,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -108,6 +109,33 @@ public final class StructureWorld {
         }
     }
 
+    /** 排队掉落：同一位置的同种物品先合并成满堆，tick 末尾按配置每 tick 生成若干堆。 */
+    public void queueDrop(BlockPos pos, ItemStack stack) {
+        if (stack.isEmpty()) return;
+        ItemStack left = stack.copy();
+        for (QueuedDrop q : dropQueue) {
+            if (left.isEmpty()) return;
+            if (!q.pos.equals(pos) || !ItemStack.isSameItemSameComponents(q.stack, left)) continue;
+            int n = Math.min(left.getCount(), q.stack.getMaxStackSize() - q.stack.getCount());
+            if (n <= 0) continue;
+            q.stack.grow(n);
+            left.shrink(n);
+        }
+        while (!left.isEmpty()) {
+            int n = Math.min(left.getCount(), left.getMaxStackSize());
+            dropQueue.add(new QueuedDrop(pos.immutable(), left.split(n)));
+        }
+    }
+
+    /** 还在排队等待生成的掉落堆数（测试与调试）。 */
+    public int queuedDrops() {
+        return dropQueue.size();
+    }
+
+    private record QueuedDrop(BlockPos pos, ItemStack stack) {}
+
+    private final java.util.ArrayDeque<QueuedDrop> dropQueue = new java.util.ArrayDeque<>();
+
     public void defer(Runnable r) {
         deferred.add(r);
     }
@@ -196,7 +224,14 @@ public final class StructureWorld {
             deferred.clear();
             run.forEach(Runnable::run);
         }
-        // 6. 调度
+        // 6. 排队掉落：每 tick 生成若干堆
+        for (int i = 0; i < io.github.muxue1230.mi.core.config.MiServerConfig.dropStacksPerTick && !dropQueue.isEmpty(); i++) {
+            QueuedDrop d = dropQueue.poll();
+            if (level.isLoaded(d.pos)) {
+                net.minecraft.world.Containers.dropItemStack(level, d.pos.getX() + 0.5, d.pos.getY() + 0.5, d.pos.getZ() + 0.5, d.stack);
+            }
+        }
+        // 7. 调度
         tickStructures();
     }
 

@@ -1,8 +1,10 @@
 package io.github.muxue1230.mi.logistics.port;
 
+import io.github.muxue1230.mi.api.port.PortRateLimit;
 import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.core.config.MiServerConfig;
 import io.github.muxue1230.mi.logistics.MiLogistics;
-import io.github.muxue1230.mi.logistics.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.logistics.fluid.TemperedTank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 流体口：单种流体的带温储罐，液体与气体共用（多方块框架 6.1）。
  * 外部（管道、其他模组）只能向进料口注入、从出料口抽出，且只在成型时。
  */
-public class FluidPortBlockEntity extends PortBlockEntity implements io.github.muxue1230.mi.logistics.pipe.FluidEndpoint {
+public class FluidPortBlockEntity extends PortBlockEntity implements io.github.muxue1230.mi.api.port.FluidEndpoint {
     public static final long CAPACITY = 16_000;
     private final TemperedTank tank = new TemperedTank(CAPACITY);
 
@@ -30,18 +32,28 @@ public class FluidPortBlockEntity extends PortBlockEntity implements io.github.m
         return tank;
     }
 
-    /** 外部注入：只有已成型的进料口接受。 */
+    @Override
+    public PortRateLimit rateLimit() {
+        return PortRateLimit.perTick(MiServerConfig.portFluidPerTick);
+    }
+
+    /** 外部注入：只有已成型的进料口接受，受端口限速约束。 */
     public long fillExternal(TemperedFluid fluid, boolean simulate) {
-        if (!isInput() || !isFormed()) return 0;
-        long n = tank.fill(fluid, simulate);
-        if (n > 0 && !simulate) wake();
+        if (!isInput() || !isFormed() || fluid.isEmpty()) return 0;
+        long can = tank.fill(fluid, true);
+        if (can <= 0) return 0;
+        long allowed = throttle(can, simulate);
+        if (allowed <= 0 || simulate) return allowed;
+        long n = tank.fill(fluid.withAmount(allowed), false);
+        if (n > 0) wake();
         return n;
     }
 
-    /** 外部抽取：只有已成型的出料口允许。 */
+    /** 外部抽取：只有已成型的出料口允许，受端口限速约束。 */
     public TemperedFluid drainExternal(long amount, boolean simulate) {
-        if (!isOutput() || !isFormed()) return TemperedFluid.EMPTY;
-        return tank.drain(null, amount, simulate);
+        if (!isOutput() || !isFormed() || tank.isEmpty()) return TemperedFluid.EMPTY;
+        long allowed = throttle(Math.min(amount, tank.amount()), simulate);
+        return allowed <= 0 ? TemperedFluid.EMPTY : tank.drain(null, allowed, simulate);
     }
 
     @Override

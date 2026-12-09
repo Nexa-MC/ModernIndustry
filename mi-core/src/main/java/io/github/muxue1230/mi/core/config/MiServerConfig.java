@@ -22,9 +22,15 @@ public final class MiServerConfig {
     public static volatile double pollutionDiffusionMultiplier = 1.0;
     /** 矿床储量倍率；<= 0 表示无限储量。 */
     public static volatile double depositReserveMultiplier = 1.0;
-    /** PLC 每扫描周期的指令预算、最短扫描周期（tick）。 */
-    public static volatile int plcInstructionBudget = 256;
-    public static volatile int plcMinScanInterval = 1;
+    /** PLC 扫描周期（tick），默认 10 tick = 0.5 s。 */
+    public static volatile int plcScanPeriodTicks = 10;
+    /** 每台 PLC 每扫描周期的预算单位：普通指令 1 单位，库存查询按扫描槽位数 ÷ 64 向上取整。 */
+    public static volatile int plcBudgetPerScan = 1024;
+    /** 端口对外吞吐上限：物品口每 tick 个数、流体口每 tick mB（设施逻辑在内部读写端口不受限）。 */
+    public static volatile int portItemsPerTick = 64;
+    public static volatile int portFluidPerTick = 1000;
+    /** 拆除结构时排队掉落的物品，每 tick 生成的堆数。 */
+    public static volatile int dropStacksPerTick = 8;
 
     private MiServerConfig() {}
 

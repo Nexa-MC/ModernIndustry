@@ -4,7 +4,7 @@ import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.energy.EnergyBuffer;
-import io.github.muxue1230.mi.logistics.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
 import io.github.muxue1230.mi.machines.MiFluids;
 import io.github.muxue1230.mi.machines.MiPower;

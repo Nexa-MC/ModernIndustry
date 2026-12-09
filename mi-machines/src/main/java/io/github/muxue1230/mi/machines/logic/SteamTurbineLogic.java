@@ -9,7 +9,7 @@ import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.StructureContext;
 import io.github.muxue1230.mi.api.multiblock.StructureLogic;
 import io.github.muxue1230.mi.api.unit.Temperature;
-import io.github.muxue1230.mi.logistics.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
 import io.github.muxue1230.mi.machines.MiFluids;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;

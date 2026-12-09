@@ -20,8 +20,11 @@ public final class MiNeoForgeConfig {
     private static final ModConfigSpec.DoubleValue POLLUTION_DIFFUSION;
     private static final ModConfigSpec.DoubleValue DEPOSIT_MULTIPLIER;
     private static final ModConfigSpec.DoubleValue WEAR_MULTIPLIER;
+    private static final ModConfigSpec.IntValue PLC_SCAN_PERIOD;
     private static final ModConfigSpec.IntValue PLC_BUDGET;
-    private static final ModConfigSpec.IntValue PLC_MIN_SCAN;
+    private static final ModConfigSpec.IntValue PORT_ITEMS;
+    private static final ModConfigSpec.IntValue PORT_FLUID;
+    private static final ModConfigSpec.IntValue DROP_STACKS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -49,8 +52,16 @@ public final class MiNeoForgeConfig {
         DEPOSIT_MULTIPLIER = b.comment("矿床储量倍率；0 表示无限储量。").defineInRange("depositReserveMultiplier", 1.0, 0.0, 1_000.0);
         b.pop();
         b.comment("PLC").push("plc");
-        PLC_BUDGET = b.comment("每个 PLC 每扫描周期的指令预算，超出则报错停机。").defineInRange("instructionBudget", 256, 16, 65_536);
-        PLC_MIN_SCAN = b.comment("最短扫描周期（tick）。").defineInRange("minScanInterval", 1, 1, 20);
+        PLC_SCAN_PERIOD = b.comment("扫描周期（tick）。").defineInRange("scanPeriodTicks", 10, 1, 100);
+        PLC_BUDGET = b.comment("每台 PLC 每扫描周期的预算单位：普通指令 1 单位，库存查询按扫描槽位数 ÷ 64 向上取整；",
+                "预算耗尽的指令返回 PENDING，下一周期继续。").defineInRange("budgetPerScan", 1024, 16, 1_048_576);
+        b.pop();
+        b.comment("端口").push("ports");
+        PORT_ITEMS = b.comment("物品口对外吞吐上限：每 tick 个数。").defineInRange("itemsPerTick", 64, 1, 4_096);
+        PORT_FLUID = b.comment("流体口对外吞吐上限：每 tick mB。").defineInRange("fluidPerTick", 1000, 1, 1_000_000);
+        b.pop();
+        b.comment("拆除").push("drops");
+        DROP_STACKS = b.comment("拆除结构时排队掉落的物品，每 tick 生成的堆数。").defineInRange("stacksPerTick", 8, 1, 256);
         b.pop();
         SPEC = b.build();
     }
@@ -69,7 +80,10 @@ public final class MiNeoForgeConfig {
         MiServerConfig.pollutionDiffusionMultiplier = POLLUTION_DIFFUSION.get();
         MiServerConfig.depositReserveMultiplier = DEPOSIT_MULTIPLIER.get();
         MiServerConfig.wearMultiplier = WEAR_MULTIPLIER.get();
-        MiServerConfig.plcInstructionBudget = PLC_BUDGET.get();
-        MiServerConfig.plcMinScanInterval = PLC_MIN_SCAN.get();
+        MiServerConfig.plcScanPeriodTicks = PLC_SCAN_PERIOD.get();
+        MiServerConfig.plcBudgetPerScan = PLC_BUDGET.get();
+        MiServerConfig.portItemsPerTick = PORT_ITEMS.get();
+        MiServerConfig.portFluidPerTick = PORT_FLUID.get();
+        MiServerConfig.dropStacksPerTick = DROP_STACKS.get();
     }
 }

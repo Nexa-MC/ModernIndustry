@@ -1,1 +1,41 @@
-// mi-api：对外公开的接口、注册键、记录类型；衍生模组只依赖它
+// mi-api：对外公开的接口、注册键、记录类型；衍生模组只依赖它（compileOnly）
+// 版本按 semver 独立于模组版本，以 MiConstants.API_VERSION 为准；改版本时两处一起改（构建会校验）。
+apply plugin: 'maven-publish'
+
+version = project.mi_api_version
+
+java {
+    withSourcesJar()
+}
+
+tasks.register('checkApiVersion') {
+    def src = file('src/main/java/io/github/muxue1230/mi/api/MiConstants.java')
+    inputs.file(src)
+    doLast {
+        def m = (src.text =~ /API_VERSION\s*=\s*"([^"]+)"/)
+        if (!m.find() || m.group(1) != project.mi_api_version) {
+            throw new GradleException("mi_api_version (${project.mi_api_version}) 与 MiConstants.API_VERSION 不一致")
+        }
+    }
+}
+tasks.named('compileJava') { dependsOn 'checkApiVersion' }
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = 'mi-api'
+            from components.java
+            pom {
+                name = 'Modern Industry API'
+                description = 'MI（现代工业）对外 API：衍生模组 compileOnly 依赖它，运行期由 MI Core 提供实现。'
+            }
+        }
+    }
+    repositories {
+        // 发布源未定之前：publishToMavenLocal，或发布到仓库内 build/repo 供 composite build / CI 使用
+        maven {
+            name = 'buildRepo'
+            url = rootProject.layout.buildDirectory.dir('repo')
+        }
+    }
+}

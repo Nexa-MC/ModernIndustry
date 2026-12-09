@@ -4,7 +4,7 @@ import io.github.muxue1230.mi.api.multiblock.PortInfo;
 import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.PortType;
 import io.github.muxue1230.mi.api.multiblock.StructureContext;
-import io.github.muxue1230.mi.logistics.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.logistics.fluid.TemperedTank;
 import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
 import io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity;

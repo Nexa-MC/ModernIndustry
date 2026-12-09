@@ -19,5 +19,7 @@ public final class MiCore {
         LOGGER.info("MI Core 初始化（加载器：{}）", MiPlatform.get().loaderName());
         MiRegistries.init();
         MiDataComponents.init();
+        io.github.muxue1230.mi.api.MiApi.Internal.install(io.github.muxue1230.mi.core.api.InventoryApiImpl.INSTANCE);
+        io.github.muxue1230.mi.api.MiApi.Internal.install(io.github.muxue1230.mi.core.api.PlcApiImpl.INSTANCE);
     }
 }

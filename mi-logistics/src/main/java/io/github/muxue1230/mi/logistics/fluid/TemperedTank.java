@@ -1,6 +1,9 @@
 package io.github.muxue1230.mi.logistics.fluid;
 
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.material.PurityGrade;
 import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.api.unit.Units;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -59,18 +62,19 @@ public class TemperedTank {
 
     /** @return 实际接收量 mB */
     public long fill(Fluid fluid, long amount, int temperature, boolean simulate) {
-        if (amount <= 0 || !accepts(fluid)) return 0;
-        long n = Math.min(amount, space());
+        return fill(new TemperedFluid(fluid, amount, temperature), simulate);
+    }
+
+    /** 注入一份流体，保留它的压力与纯度（与罐内同种流体混合）。@return 实际接收量 mB */
+    public long fill(TemperedFluid f, boolean simulate) {
+        if (f.amount() <= 0 || !accepts(f.fluid())) return 0;
+        long n = Math.min(f.amount(), space());
         if (n <= 0) return 0;
         if (!simulate) {
-            content = content.mix(new TemperedFluid(fluid, n, temperature));
+            content = content.mix(f.withAmount(n));
             onChange.run();
         }
         return n;
-    }
-
-    public long fill(TemperedFluid f, boolean simulate) {
-        return fill(f.fluid(), f.amount(), f.temperature(), simulate);
     }
 
     /** 取出至多 amount mB；fluid 为 null 时不限种类。 */
@@ -89,7 +93,7 @@ public class TemperedTank {
     /** 设定温度（设施内部加热 / 冷却用）。 */
     public void setTemperature(int temperature) {
         if (!content.isEmpty() && content.temperature() != temperature) {
-            content = new TemperedFluid(content.fluid(), content.amount(), temperature);
+            content = content.withTemperature(temperature);
             onChange.run();
         }
     }
@@ -100,6 +104,8 @@ public class TemperedTank {
             tag.putString("fluid", BuiltInRegistries.FLUID.getKey(content.fluid()).toString());
             tag.putLong("amount", content.amount());
             tag.putInt("temperature", content.temperature());
+            tag.putLong("pressure", content.pressure());
+            tag.putString("purity", content.purity().getSerializedName());
         }
         return tag;
     }
@@ -109,6 +115,9 @@ public class TemperedTank {
         if (!tag.contains("fluid")) return;
         ResourceLocation id = ResourceLocation.tryParse(tag.getString("fluid"));
         Fluid f = id == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.get(id);
-        if (f != Fluids.EMPTY) content = new TemperedFluid(f, Math.min(capacity, tag.getLong("amount")), tag.getInt("temperature"));
+        if (f == Fluids.EMPTY) return;
+        long pressure = tag.contains("pressure") ? tag.getLong("pressure") : Units.ATMOSPHERE_PA;
+        PurityGrade purity = PurityGrade.CODEC.byName(tag.getString("purity"), TemperedFluid.DEFAULT_PURITY);
+        content = new TemperedFluid(f, Math.min(capacity, tag.getLong("amount")), tag.getInt("temperature"), pressure, purity);
     }
 }

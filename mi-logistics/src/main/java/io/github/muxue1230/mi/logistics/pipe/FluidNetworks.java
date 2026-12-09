@@ -1,10 +1,11 @@
 package io.github.muxue1230.mi.logistics.pipe;
 
 import io.github.muxue1230.mi.api.fluid.FluidProperties;
+import io.github.muxue1230.mi.api.port.FluidEndpoint;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.logistics.fluid.FluidPropertiesManager;
 import io.github.muxue1230.mi.logistics.fluid.FluidThermal;
-import io.github.muxue1230.mi.logistics.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.logistics.port.PortBlockEntity;
 import io.github.muxue1230.mi.platform.MiPlatform;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -192,17 +193,14 @@ public final class FluidNetworks {
             }
 
             Fluid fluid = null;
-            long available = 0;
-            int temperature = Temperature.AMBIENT;
+            TemperedFluid mixed = TemperedFluid.EMPTY;
             List<FluidEndpoint> sources = new ArrayList<>();
             for (FluidEndpoint e : endpoints) {
                 TemperedFluid o = e.offer();
                 if (o.isEmpty()) continue;
                 if (fluid == null) fluid = o.fluid();
                 if (o.fluid() != fluid) continue;
-                temperature = available == 0 ? o.temperature()
-                        : FluidThermal.mixTemperature(available, temperature, o.amount(), o.temperature());
-                available += o.amount();
+                mixed = mixed.mix(o);
                 sources.add(e);
             }
             if (fluid == null) {
@@ -210,6 +208,8 @@ public final class FluidNetworks {
                 return false;
             }
 
+            long available = mixed.amount();
+            int temperature = mixed.temperature();
             if (burn(temperature)) {
                 lastFlow = 0;
                 return false;
@@ -230,6 +230,7 @@ public final class FluidNetworks {
                 }
             }
             frozen = false;
+            TemperedFluid sample = mixed.withTemperature(arrive);
 
             // 先模拟分配，再从源头取出实际要送的量
             int n = endpoints.size() + externals.size();
@@ -239,7 +240,7 @@ public final class FluidNetworks {
             for (int k = 0; k < n && remaining > 0; k++) {
                 int i = (start + k) % n;
                 long got = i < endpoints.size()
-                        ? endpoints.get(i).receive(new TemperedFluid(fluid, remaining, arrive), true)
+                        ? endpoints.get(i).receive(sample.withAmount(remaining), true)
                         : MiPlatform.get().transfer().insertFluid(level, externals.get(i - endpoints.size()),
                         externalSides.get(i - endpoints.size()), fluid, remaining, arrive, true);
                 plan[i] = got;
@@ -260,7 +261,7 @@ public final class FluidNetworks {
                 if (plan[i] <= 0) continue;
                 long amount = Math.min(plan[i], left);
                 left -= i < endpoints.size()
-                        ? endpoints.get(i).receive(new TemperedFluid(fluid, amount, arrive), false)
+                        ? endpoints.get(i).receive(sample.withAmount(amount), false)
                         : MiPlatform.get().transfer().insertFluid(level, externals.get(i - endpoints.size()),
                         externalSides.get(i - endpoints.size()), fluid, amount, arrive, false);
             }

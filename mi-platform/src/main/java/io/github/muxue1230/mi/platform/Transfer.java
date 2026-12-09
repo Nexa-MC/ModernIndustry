@@ -24,4 +24,13 @@ public interface Transfer {
      * @return 实际接收的 mB
      */
     long insertFluid(ServerLevel level, BlockPos pos, Direction side, Fluid fluid, long amount, int temperature, boolean simulate);
+
+    /**
+     * pos 处方块物品能力的只读快照（每格的副本）；没有物品能力时返回 null。
+     * side 为 null 时取不分面的能力。
+     */
+    default java.util.@org.jetbrains.annotations.Nullable List<ItemStack> snapshotItems(ServerLevel level, BlockPos pos,
+                                                                                       @org.jetbrains.annotations.Nullable Direction side) {
+        return null;
+    }
 }

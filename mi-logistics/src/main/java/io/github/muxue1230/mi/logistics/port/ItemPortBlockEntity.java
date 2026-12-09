@@ -1,5 +1,8 @@
 package io.github.muxue1230.mi.logistics.port;
 
+import io.github.muxue1230.mi.api.port.ItemEndpoint;
+import io.github.muxue1230.mi.api.port.PortRateLimit;
+import io.github.muxue1230.mi.core.config.MiServerConfig;
 import io.github.muxue1230.mi.logistics.MiLogistics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,7 +25,7 @@ import java.util.function.Predicate;
  * 物品口：9 格缓冲，实现原版 {@link WorldlyContainer}（漏斗在任何加载器上都能用），
  * NeoForge 侧再包装为 IItemHandler 能力。进料口只进不出，出料口只出不进；未成型时两头都关闭。
  */
-public class ItemPortBlockEntity extends PortBlockEntity implements WorldlyContainer {
+public class ItemPortBlockEntity extends PortBlockEntity implements WorldlyContainer, ItemEndpoint {
     public static final int SIZE = 9;
     private static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
     private final NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
@@ -80,6 +83,40 @@ public class ItemPortBlockEntity extends PortBlockEntity implements WorldlyConta
         }
         if (left != amount) super.setChanged();
         return amount - left;
+    }
+
+    // ---------------- 对外契约（ItemEndpoint，受限速约束）----------------
+
+    @Override
+    public PortRateLimit rateLimit() {
+        return PortRateLimit.perTick(MiServerConfig.portItemsPerTick);
+    }
+
+    @Override
+    public ItemStack insert(ItemStack stack, boolean simulate) {
+        if (stack.isEmpty() || !isInput() || !isFormed()) return stack;
+        int fits = stack.getCount() - insertInternal(stack, true).getCount();
+        int allowed = (int) throttle(fits, simulate);
+        if (allowed <= 0) return stack;
+        ItemStack left = stack.copy();
+        left.shrink(allowed);
+        if (!simulate) insertInternal(stack.copyWithCount(allowed), false);
+        return left;
+    }
+
+    @Override
+    public ItemStack extract(Predicate<ItemStack> filter, int amount, boolean simulate) {
+        if (amount <= 0 || !isOutput() || !isFormed()) return ItemStack.EMPTY;
+        ItemStack first = ItemStack.EMPTY;
+        for (ItemStack s : items) if (!s.isEmpty() && filter.test(s)) { first = s; break; }
+        if (first.isEmpty()) return ItemStack.EMPTY;
+        ItemStack kind = first;
+        int have = count(s -> ItemStack.isSameItemSameComponents(s, kind));
+        int allowed = (int) throttle(Math.min(Math.min(amount, have), kind.getMaxStackSize()), simulate);
+        if (allowed <= 0) return ItemStack.EMPTY;
+        ItemStack out = kind.copyWithCount(allowed);
+        if (!simulate) extract(s -> ItemStack.isSameItemSameComponents(s, out), allowed);
+        return out;
     }
 
     // ---------------- PortBlockEntity ----------------

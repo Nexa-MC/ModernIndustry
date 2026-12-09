@@ -1,0 +1,23 @@
+# mi-api 变更记录
+
+版本按 semver，以 `MiConstants.API_VERSION` 为准，独立于模组版本。1.0 之前次版本号可以有破坏性变更，在这里单列。
+新接口统一标 `@ApiStatus.Experimental`，评审冻结后去掉；准备移除的标 `@Deprecated(forRemoval = true)` 并至少保留一个次版本。实现包（`mi-core`、`mi-logistics` 等）不承诺兼容。
+
+## 0.2.0（S0，为 MI: Storage 等衍生模组准备，issue #1）
+
+**破坏性变更**
+- `TemperedFluid` 从 `io.github.muxue1230.mi.logistics.fluid` 移到 `io.github.muxue1230.mi.api.fluid`，新增 `pressure`（Pa）与 `purity`（`PurityGrade`）两个分量；三参数构造仍可用（常压、工业级）。混合时压力取较高者、纯度取较低者。
+- 服务端配置 `plc.instructionBudget` / `plc.minScanInterval` 改为 `plc.budgetPerScan`（默认 1024）/ `plc.scanPeriodTicks`（默认 10）。
+
+**新增（Experimental）**
+- `api.port`：`FluidEndpoint`、`ItemEndpoint` 端口契约；`PortRateLimit` 限速契约与 `TokenBucket` 令牌桶。Core 的物品口、流体口按服务端配置 `ports.itemsPerTick`（64）/ `ports.fluidPerTick`（1000 mB）限速。
+- `api.inventory`：`InventoryView` 只读快照、`InventoryProvider`、`InventoryApi`（`registerProvider`、带 TTL 的 `reserve` / `release`、`available`），经 `MiApi.inventory()` 取得。
+- `api.plc`：`PlcCommand`（DONE / PENDING / FAILED）、`PlcContext`（预算、跨周期 state）、`PlcApi`（`registerCommand`、扫描周期、每周期预算、`inventoryCost`），经 `MiApi.plc()` 取得。
+- `api.storage`：`StorageApi`（存储条件注册、入出库事件；没装 MI: Storage 时 `installed()` 为 false，注册照常）、`StorageCondition`、`StorageEnvironment`、`StorageEvent`，经 `MiApi.storage()` 取得。
+- `api.machine.WearView` 与 `WearView.Provider`：耗损部件只读视图。
+- `DropSink.itemQueued`：排队掉落，合并满堆、按 `drops.stacksPerTick`（8）每 tick 生成。
+- `Units`：`CUBIC_METER_MB = 1000`、`STANDARD_STACK = 64`、`ATMOSPHERE_PA`、`cubicMeters()`、`standardStacks()`。
+- 数据组件 `mi:pressure`（long，Pa）。
+
+**构建**
+- `mi-api` 可单独发布：`./gradlew :mi-api:publishToMavenLocal`，或 `:mi-api:publishAllPublicationsToBuildRepoRepository` 发到 `build/repo`。坐标 `io.github.muxue1230.mi:mi-api:0.2.0`，POM 不带依赖，衍生模组自带 Minecraft 环境 `compileOnly` 它。

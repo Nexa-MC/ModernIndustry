@@ -12,7 +12,7 @@ import io.github.muxue1230.mi.api.process.ProcessEnvironment;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.api.unit.Units;
 import io.github.muxue1230.mi.core.machine.WearState;
-import io.github.muxue1230.mi.logistics.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.process.MiProcess;
 import io.github.muxue1230.mi.process.ProcessEvaluator;
 import io.github.muxue1230.mi.process.ProcessProgress;
@@ -56,7 +56,7 @@ import java.util.List;
  * 配方的 {@code energy} 从能源口取用：电或机械能不足时按比例减速（欠压），完全没有时停在「缺能源」。
  * 投料在一批开始时扣除；产物在完成时放入输出口，放不下则停在「出料满」等待（不丢产物、不再进料）。
  */
-public final class ProcessMachineLogic implements StructureLogic {
+public final class ProcessMachineLogic implements StructureLogic, io.github.muxue1230.mi.api.machine.WearView.Provider {
     public static final ResourceLocation TYPE = MiConstants.id("process_machine");
     public static final ReasonCode PREHEATING = ReasonCode.of("preheating");
     private static final long AMBIENT_PRESSURE = Units.bar(1.01325);
@@ -449,5 +449,12 @@ public final class ProcessMachineLogic implements StructureLogic {
         heatBuffer = tag.getDouble("heat_buffer");
         CompoundTag w = tag.contains("wear") ? tag.getCompound("wear") : tag.getCompound("lining");
         for (WearPart part : wear) part.state().load(w);
+    }
+
+    @Override
+    public List<io.github.muxue1230.mi.core.machine.WearState> wearParts() {
+        List<io.github.muxue1230.mi.core.machine.WearState> out = new ArrayList<>(wear.size());
+        for (WearPart w : wear) out.add(w.state());
+        return out;
     }
 }

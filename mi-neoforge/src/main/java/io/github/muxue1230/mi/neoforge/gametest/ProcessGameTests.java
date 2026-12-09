@@ -11,7 +11,7 @@ import io.github.muxue1230.mi.machines.MiFluids;
 import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.MiPower;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
-import io.github.muxue1230.mi.logistics.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import net.minecraft.world.level.material.Fluids;
 import io.github.muxue1230.mi.machines.logic.ProcessMachineLogic;
 import io.github.muxue1230.mi.material.MiMaterials;
@@ -67,7 +67,7 @@ public final class ProcessGameTests {
         FluidPortBlockEntity out = place(helper, at(helper, ctrl, Direction.NORTH, 1, 0, 0), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
         check(helper, be.tryForm(null, true), "热风炉应当成型：" + be.lastErrors());
         check(helper, in.isFormed() && out.isFormed(), "端口应随结构成型");
-        check(helper, in.fillExternal(new io.github.muxue1230.mi.logistics.fluid.TemperedFluid(MiFluids.BLAST_FURNACE_GAS.get(), 3000,
+        check(helper, in.fillExternal(new io.github.muxue1230.mi.api.fluid.TemperedFluid(MiFluids.BLAST_FURNACE_GAS.get(), 3000,
                 Temperature.ofCelsius(200)), false) == 3000, "进料口应接收 3000 mB 高炉煤气");
         helper.succeedWhen(() -> {
             check(helper, out.tank().fluid() == MiFluids.HOT_AIR.get() && out.tank().amount() == 3000,
@@ -561,5 +561,106 @@ public final class ProcessGameTests {
         check(helper, gearbox != null && gearbox.ratio() == 2, "齿轮箱默认变速比 ×2");
         helper.succeedWhen(() -> check(helper, Math.abs(shaftPort.rpm() - 240) < 1,
                 "120 rpm 经 ×2 齿轮箱应在轴口得到 240 rpm，实际 " + shaftPort.rpm()));
+    }
+
+    // ---------------- S0：给衍生模组的接口（issue #1） ----------------
+
+    /** 流体的压力与纯度随管道原样送达。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void pipeKeepsFluidPressureAndPurity(GameTestHelper helper) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        pipeRig(helper, MiLogistics.STEEL_FLUID_PIPE.get(), ports, new java.util.ArrayList<>());
+        ports[1].tank().fill(new TemperedFluid(Fluids.WATER, 500, Temperature.ofCelsius(25), 500_000,
+                io.github.muxue1230.mi.api.material.PurityGrade.HIGH), false);
+        helper.succeedWhen(() -> {
+            TemperedFluid got = ports[0].tank().content();
+            check(helper, got.amount() == 500, "500 mB 应送达，实际 " + got.amount());
+            check(helper, got.pressure() == 500_000 && got.purity() == io.github.muxue1230.mi.api.material.PurityGrade.HIGH,
+                    "压力与纯度应保留，实际 " + got.pressure() + " Pa / " + got.purity());
+        });
+    }
+
+    /** 库存读取、预留与到期释放；PLC 指令按预算跨扫描周期执行；存储条件注册；排队掉落合并满堆。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void s0InventoryPlcStorageAndQueuedDrops(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos chestPos = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlock(chestPos, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(chestPos);
+        chest.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
+        chest.setItem(5, new ItemStack(Items.IRON_INGOT, 36));
+
+        var inv = io.github.muxue1230.mi.api.MiApi.inventory();
+        var view = inv.view(level, chestPos, null);
+        check(helper, view.slots() == 27 && view.count(s -> s.is(Items.IRON_INGOT)) == 100, "箱子快照应有 27 格、100 铁锭");
+        ItemStack iron = new ItemStack(Items.IRON_INGOT);
+        var r = inv.reserve(level, chestPos, iron, 70, 20);
+        check(helper, r.isPresent() && inv.available(level, chestPos, iron) == 30, "预留 70 后可用 30");
+        check(helper, inv.reserve(level, chestPos, iron, 31, 20).isEmpty(), "超出可用量的预留应失败");
+
+        // 一条外部指令：数铁锭，每次只扫 1 格（计费 1 单位），预算 10 → 27 格要 3 个周期
+        var cmd = new io.github.muxue1230.mi.api.plc.PlcCommand() {
+            final net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("mi_test", "count_iron");
+            @Override public net.minecraft.resources.ResourceLocation id() { return id; }
+            @Override public Status execute(io.github.muxue1230.mi.api.plc.PlcContext ctx, net.minecraft.nbt.CompoundTag args, net.minecraft.nbt.CompoundTag out) {
+                var v = io.github.muxue1230.mi.api.MiApi.inventory().view(ctx.level(), net.minecraft.core.BlockPos.of(args.getLong("pos")), null);
+                int slot = ctx.state().getInt("slot");
+                long sum = ctx.state().getLong("sum");
+                while (slot < v.slots()) {
+                    if (!ctx.spend(io.github.muxue1230.mi.api.plc.PlcApi.inventoryCost(1))) {
+                        ctx.state().putInt("slot", slot);
+                        ctx.state().putLong("sum", sum);
+                        return Status.PENDING;
+                    }
+                    ItemStack s = v.get(slot++);
+                    if (s.is(Items.IRON_INGOT)) sum += s.getCount();
+                }
+                out.putLong("count", sum);
+                return Status.DONE;
+            }
+        };
+        var plc = io.github.muxue1230.mi.api.MiApi.plc();
+        if (plc.command(cmd.id()).isEmpty()) plc.registerCommand(cmd);
+        net.minecraft.nbt.CompoundTag args = new net.minecraft.nbt.CompoundTag();
+        args.putLong("pos", chestPos.asLong());
+        var run = new io.github.muxue1230.mi.core.api.PlcRunner(plc.command(cmd.id()).orElseThrow(), args);
+        while (run.status() == io.github.muxue1230.mi.api.plc.PlcCommand.Status.PENDING && run.scans() < 10) run.scan(level, chestPos, 10);
+        check(helper, run.status() == io.github.muxue1230.mi.api.plc.PlcCommand.Status.DONE && run.result().getLong("count") == 100,
+                "PLC 指令应数出 100 铁锭");
+        check(helper, run.scans() == 3, "27 格、每周期 10 单位：应跨 3 个扫描周期，实际 " + run.scans());
+        check(helper, plc.scanPeriodTicks() == 10 && plc.budgetPerScan() == 1024, "PLC 默认参数：10 tick、1024 单位");
+
+        // 存储条件：没装 MI: Storage 也能注册
+        var storage = io.github.muxue1230.mi.api.MiApi.storage();
+        var coldId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("mi_test", "frozen");
+        if (storage.condition(coldId).isEmpty()) storage.registerCondition(new io.github.muxue1230.mi.api.storage.StorageCondition() {
+            @Override public net.minecraft.resources.ResourceLocation id() { return coldId; }
+            @Override public boolean appliesTo(ItemStack stack) { return stack.is(Items.ICE); }
+            @Override public boolean test(io.github.muxue1230.mi.api.storage.StorageEnvironment env, ItemStack stack) {
+                return env.temperature() <= Temperature.ofCelsius(-18);
+            }
+        });
+        var cold = storage.condition(coldId).orElseThrow();
+        check(helper, !storage.installed(), "没装 MI: Storage");
+        check(helper, cold.test(new io.github.muxue1230.mi.api.storage.StorageEnvironment(Temperature.ofCelsius(-20), 0.5, java.util.Set.of()), new ItemStack(Items.ICE)),
+                "−20 °C 库房满足冷冻条件");
+
+        // 排队掉落：200 圆石合并成 4 堆（64、64、64、8）
+        var world = io.github.muxue1230.mi.multiblock.world.StructureWorlds.get(level);
+        BlockPos dropAt = helper.absolutePos(new BlockPos(6, 2, 6));
+        world.queueDrop(dropAt, new ItemStack(Items.COBBLESTONE, 150));
+        world.queueDrop(dropAt, new ItemStack(Items.COBBLESTONE, 50));
+        check(helper, world.queuedDrops() == 4, "200 圆石应合并成 4 堆，实际 " + world.queuedDrops());
+
+        long expiresAt = r.get().expiresAt();
+        helper.succeedWhen(() -> {
+            check(helper, level.getGameTime() > expiresAt && inv.available(level, chestPos, iron) == 100, "预留到期后应自动释放");
+            check(helper, world.queuedDrops() == 0, "掉落队列应在几 tick 内生成完");
+            int dropped = 0;
+            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(dropAt).inflate(3))) {
+                if (e.getItem().is(Items.COBBLESTONE)) dropped += e.getItem().getCount();
+            }
+            check(helper, dropped == 200, "应生成 200 圆石掉落物，实际 " + dropped);
+        });
     }
 }

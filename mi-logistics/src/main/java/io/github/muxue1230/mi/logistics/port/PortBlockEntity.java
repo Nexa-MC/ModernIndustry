@@ -1,6 +1,8 @@
 package io.github.muxue1230.mi.logistics.port;
 
 import io.github.muxue1230.mi.api.multiblock.PortRole;
+import io.github.muxue1230.mi.api.port.PortRateLimit;
+import io.github.muxue1230.mi.api.port.TokenBucket;
 import io.github.muxue1230.mi.multiblock.world.StructureInstance;
 import io.github.muxue1230.mi.multiblock.world.StructureWorld;
 import io.github.muxue1230.mi.multiblock.world.StructureWorlds;
@@ -17,9 +19,32 @@ import org.jetbrains.annotations.Nullable;
  * 端口方块实体（多方块框架 6.1）：结构与外界的唯一接触面。自带小缓冲；
  * 未成型时对外表现为空存储（管道、漏斗无法注入）。是否成型直接查位置索引，端口自身不保存结构状态。
  */
-public abstract class PortBlockEntity extends BlockEntity {
+public abstract class PortBlockEntity extends BlockEntity implements PortRateLimit.Limited {
+    private @Nullable TokenBucket bucket;
+
     protected PortBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    /** 对外吞吐上限（服务端配置）；子类按物品 / 流体覆盖。设施逻辑在内部读写端口不受限。 */
+    @Override
+    public PortRateLimit rateLimit() {
+        return PortRateLimit.UNLIMITED;
+    }
+
+    @Override
+    public TokenBucket bucket() {
+        PortRateLimit limit = rateLimit();
+        if (bucket == null) bucket = new TokenBucket(limit);
+        else if (!bucket.limit().equals(limit)) bucket.setLimit(limit);
+        return bucket;
+    }
+
+    /** 外部读写前申请吞吐额度。@return 本次最多允许的量（模拟时不扣额度） */
+    protected long throttle(long want, boolean simulate) {
+        if (level == null) return want;
+        long now = level.getGameTime();
+        return simulate ? Math.min(want, bucket().available(now)) : bucket().take(want, now);
     }
 
     public PortRole role() {

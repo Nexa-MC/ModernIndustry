@@ -15,6 +15,15 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 /** 通过 NeoForge 能力与相邻方块交换物品和流体。 */
 final class NeoForgeTransfer implements Transfer {
     @Override
+    public java.util.List<ItemStack> snapshotItems(ServerLevel level, BlockPos pos, Direction side) {
+        IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
+        if (h == null) return null;
+        java.util.List<ItemStack> out = new java.util.ArrayList<>(h.getSlots());
+        for (int i = 0; i < h.getSlots(); i++) out.add(h.getStackInSlot(i).copy());
+        return out;
+    }
+
+    @Override
     public ItemStack insertItem(ServerLevel level, BlockPos pos, Direction side, ItemStack stack, boolean simulate) {
         if (stack.isEmpty()) return ItemStack.EMPTY;
         IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);

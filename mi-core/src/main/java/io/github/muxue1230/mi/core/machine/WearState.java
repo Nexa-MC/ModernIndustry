@@ -9,7 +9,7 @@ import net.minecraft.nbt.CompoundTag;
  * 超温、超压、过载等超限工况按超限倍数加速，最多 10 倍。耐久用完停机，换新件恢复。
  * 服务端配置 {@link MiServerConfig#wearMultiplier} 整体缩放磨损。损耗程度作为数据点暴露给 PLC。
  */
-public final class WearState {
+public final class WearState implements io.github.muxue1230.mi.api.machine.WearView {
     /** 超限加速上限。 */
     public static final double MAX_ACCELERATION = 10.0;
 
