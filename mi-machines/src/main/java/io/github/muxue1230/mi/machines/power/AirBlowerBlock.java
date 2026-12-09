@@ -1,0 +1,106 @@
+package io.github.muxue1230.mi.machines.power;
+
+import io.github.muxue1230.mi.api.energy.EnergyMedium;
+import io.github.muxue1230.mi.api.energy.VoltageTier;
+import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.energy.EnergyBuffer;
+import io.github.muxue1230.mi.logistics.fluid.TemperedFluid;
+import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
+import io.github.muxue1230.mi.machines.MiFluids;
+import io.github.muxue1230.mi.machines.MiPower;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * 鼓风机（设施规格 2.3，单方块）：吃 LV 电，额定 8 kW，向相邻的流体进料口送压缩空气 200 mB/s（1 mB = 40 J）。
+ */
+public class AirBlowerBlock extends Block implements EntityBlock {
+    public static final long RATED_POWER = 8_000;
+    public static final long JOULES_PER_MB = 40;
+    public static final long MB_PER_TICK = RATED_POWER / 20 / JOULES_PER_MB;
+
+    public AirBlowerBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new BlowerBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide) return null;
+        return (l, pos, s, be) -> {
+            if (l instanceof ServerLevel sl && be instanceof BlowerBlockEntity b) b.tick(sl);
+        };
+    }
+
+    public static class BlowerBlockEntity extends BlockEntity implements EnergyEndpoint {
+        private final EnergyBuffer electric = new EnergyBuffer(EnergyMedium.ELECTRIC, VoltageTier.LV, RATED_POWER, RATED_POWER, RATED_POWER);
+
+        public BlowerBlockEntity(BlockPos pos, BlockState state) {
+            super(MiPower.BLOWER_BLOCK_ENTITY.get(), pos, state);
+        }
+
+        @Override public EnergyMedium medium() { return EnergyMedium.ELECTRIC; }
+        @Override public VoltageTier tier() { return VoltageTier.LV; }
+        @Override public boolean isProducer() { return false; }
+        @Override public long available() { return 0; }
+        @Override public long extract(long joules) { return 0; }
+        @Override public long demand() { return electric.capacity() - electric.stored(); }
+
+        @Override
+        public long accept(long joules, double rpm) {
+            electric.resetTick();
+            long n = electric.insert(joules, false);
+            if (n > 0) setChanged();
+            return n;
+        }
+
+        @Override
+        public void overvoltage() {
+            if (level instanceof ServerLevel sl) sl.destroyBlock(worldPosition, false);
+        }
+
+        void tick(ServerLevel level) {
+            electric.resetTick();
+            long mb = Math.min(MB_PER_TICK, electric.stored() / JOULES_PER_MB);
+            if (mb <= 0) return;
+            long sent = 0;
+            for (Direction d : Direction.values()) {
+                if (sent >= mb) break;
+                if (level.getBlockEntity(worldPosition.relative(d)) instanceof FluidPortBlockEntity port) {
+                    sent += port.fillExternal(new TemperedFluid(MiFluids.COMPRESSED_AIR.get(), mb - sent, Temperature.ofCelsius(25)), false);
+                }
+            }
+            if (sent > 0) {
+                electric.extract(sent * JOULES_PER_MB, false);
+                setChanged();
+            }
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            electric.save(tag);
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            electric.load(tag);
+        }
+    }
+}

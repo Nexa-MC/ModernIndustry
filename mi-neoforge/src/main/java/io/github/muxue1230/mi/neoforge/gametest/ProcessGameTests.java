@@ -359,4 +359,50 @@ public final class ProcessGameTests {
             io.github.muxue1230.mi.core.config.MiServerConfig.overvoltageExplosion = explode;
         });
     }
+
+    private static Fluid molten(String material) {
+        return MiMaterials.fluid(MiConstants.id(material), MiConstants.id("molten")).orElseThrow().get();
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 1400)
+    public static void converterBlowsPigIronIntoSteel(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 1, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "converter", ctrl, f, new int[0]);
+        FluidPortBlockEntity iron = place(helper, at(helper, ctrl, f, -2, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        FluidPortBlockEntity steel = place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        ItemPortBlockEntity slag = place(helper, at(helper, ctrl, f, 2, 0, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "转炉应当成型：" + be.lastErrors());
+        // 鼓风机贴着空气进料口，创造模式发电机贴着鼓风机
+        put(helper, at(helper, ctrl, f, -1, 0, -1), MiPower.AIR_BLOWER.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, -1, -1, -1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        iron.fillExternal(new TemperedFluid(moltenPigIron(), 1296, Temperature.ofCelsius(1500)), false);
+        helper.succeedWhen(() -> {
+            check(helper, steel.tank().fluid() == molten("steel") && steel.tank().amount() == 1296,
+                    "一炉应出 1296 mB 钢水，实际 " + steel.tank().amount() + "，状态 " + be.machine().reason().id());
+            check(helper, slag.count(s -> s.is(MiItems.STEEL_SLAG.get())) == 1, "应出 1 钢渣");
+            check(helper, iron.tank().isEmpty(), "铁水应用完");
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 1200)
+    public static void arcFurnaceRemeltsScrapAndWearsElectrodes(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 1, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "electric_arc_furnace", ctrl, f, new int[0]);
+        ItemPortBlockEntity in = place(helper, at(helper, ctrl, f, -2, 0, 0), MiLogistics.ITEM_INPUT_PORT.get(), ItemPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
+        FluidPortBlockEntity out = place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 2, 0, 0), MiPower.MV_ENERGY_PORT.get(), EnergyPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "电弧炉应当成型：" + be.lastErrors());
+        put(helper, at(helper, ctrl, f, 2, 0, -1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        in.setItem(0, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(MiConstants.id("steel_scrap")), 9));
+        helper.succeedWhen(() -> {
+            check(helper, out.tank().fluid() == molten("steel") && out.tank().amount() == 1296,
+                    "9 废钢应熔成 1296 mB 钢水，实际 " + out.tank().amount() + "，状态 " + be.machine().reason().id());
+            var electrodes = ((ProcessMachineLogic) be.logic()).wear("electrodes");
+            check(helper, electrodes != null && electrodes.damage() == 1, "一炉应消耗 1/60 电极寿命");
+        });
+    }
 }

@@ -6,6 +6,7 @@ import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.PortType;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
+import io.github.muxue1230.mi.machines.power.AirBlowerBlock;
 import io.github.muxue1230.mi.machines.power.CreativeSourceBlock;
 import io.github.muxue1230.mi.machines.power.ElectricMotorBlock;
 import io.github.muxue1230.mi.machines.power.LineBlock;
@@ -58,6 +59,10 @@ public final class MiPower {
     public static final RegistryRef<ElectricMotorBlock> ELECTRIC_MOTOR = register("electric_motor",
             () -> new ElectricMotorBlock(props()), Rarity.COMMON);
 
+    /** 鼓风机：LV 8 kW → 200 mB/s 压缩空气，供转炉。 */
+    public static final RegistryRef<AirBlowerBlock> AIR_BLOWER = register("air_blower",
+            () -> new AirBlowerBlock(props()), Rarity.COMMON);
+
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
             () -> new CreativeSourceBlock(props(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_GENERATOR = register("creative_generator",
@@ -70,6 +75,9 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<ElectricMotorBlock.MotorBlockEntity>> MOTOR_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("electric_motor", () -> MiPlatform.get().createBlockEntityType(
                     ElectricMotorBlock.MotorBlockEntity::new, ELECTRIC_MOTOR.get()));
+    public static final RegistryRef<BlockEntityType<AirBlowerBlock.BlowerBlockEntity>> BLOWER_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("air_blower", () -> MiPlatform.get().createBlockEntityType(
+                    AirBlowerBlock.BlowerBlockEntity::new, AIR_BLOWER.get()));
     public static final RegistryRef<BlockEntityType<CreativeSourceBlock.CreativeSourceBlockEntity>> CREATIVE_SOURCE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("creative_source", () -> MiPlatform.get().createBlockEntityType(
                     CreativeSourceBlock.CreativeSourceBlockEntity::new, CREATIVE_MOTOR.get(), CREATIVE_GENERATOR.get()));

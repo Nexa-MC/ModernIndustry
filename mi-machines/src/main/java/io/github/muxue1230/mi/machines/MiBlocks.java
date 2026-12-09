@@ -47,6 +47,8 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> LARGE_BOILER_CONTROLLER = controller("large_boiler_controller");
     public static final RegistryRef<ControllerBlock> STEAM_TURBINE_CONTROLLER = controller("steam_turbine_controller");
     public static final RegistryRef<ControllerBlock> SUBSTATION_CONTROLLER = controller("substation_controller");
+    public static final RegistryRef<ControllerBlock> CONVERTER_CONTROLLER = controller("converter_controller");
+    public static final RegistryRef<ControllerBlock> ELECTRIC_ARC_FURNACE_CONTROLLER = controller("electric_arc_furnace_controller");
     public static final RegistryRef<ControllerBlock> BLAST_FURNACE_CONTROLLER = controller("blast_furnace_controller");
     public static final RegistryRef<ControllerBlock> HOT_STOVE_CONTROLLER = controller("hot_stove_controller");
     public static final RegistryRef<ControllerBlock> COKE_OVEN_CONTROLLER = controller("coke_oven_controller");

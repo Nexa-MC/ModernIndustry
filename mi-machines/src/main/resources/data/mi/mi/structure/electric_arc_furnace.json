@@ -1,0 +1,101 @@
+{
+  "kind": "fixed",
+  "controller": "mi:electric_arc_furnace_controller",
+  "keys": {
+    "R": "mi:refractory_bricks",
+    "C": "mi:machine_casing",
+    "Q": {
+      "port": [
+        "item",
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:refractory_bricks"
+    },
+    "P": {
+      "port": [
+        "item",
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "RRRRR",
+        "RRRRR",
+        "RRRRR",
+        "RRRRR",
+        "RRRRR"
+      ]
+    },
+    {
+      "rows": [
+        "QQ@QQ",
+        "R...R",
+        "R...R",
+        "R...R",
+        "RRQRR"
+      ]
+    },
+    {
+      "rows": [
+        "RRRRR",
+        "R...R",
+        "R...R",
+        "R...R",
+        "RRRRR"
+      ]
+    },
+    {
+      "rows": [
+        "CCCCC",
+        "C...C",
+        "C...C",
+        "C...C",
+        "CCCCC"
+      ]
+    },
+    {
+      "rows": [
+        "CCCCC",
+        "CPPPC",
+        "CP.PC",
+        "CPPPC",
+        "CCCCC"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 2,
+      "max": 4
+    },
+    "fluid": {
+      "min": 1,
+      "max": 2
+    },
+    "energy": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:electric_arc_furnace",
+    "tick_interval": 10,
+    "wear": [
+      {
+        "part": "electrodes",
+        "life": 60,
+        "per": "batch",
+        "replace": {
+          "item": "mi:carbon_electrode",
+          "count": 3
+        }
+      }
+    ]
+  }
+}

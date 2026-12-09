@@ -187,5 +187,15 @@
   "block.mi.shaft": "传动轴",
   "block.mi.electric_motor": "电动机",
   "block.mi.substation_controller": "变电站控制器",
-  "mi.structure.mi.substation": "变电站"
+  "mi.structure.mi.substation": "变电站",
+  "block.mi.converter_controller": "转炉控制器",
+  "block.mi.electric_arc_furnace_controller": "电弧炉控制器",
+  "block.mi.air_blower": "鼓风机",
+  "item.mi.steel_slag": "钢渣",
+  "fluid_type.mi.compressed_air": "压缩空气",
+  "mi.structure.mi.converter": "转炉",
+  "mi.structure.mi.electric_arc_furnace": "电弧炉",
+  "mi.datapoint.electrodes": "电极",
+  "mi.datapoint.electrodes.remaining": "电极剩余",
+  "mi.datapoint.electrodes.worn_out": "电极耗尽"
 }

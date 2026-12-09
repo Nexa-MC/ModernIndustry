@@ -32,6 +32,9 @@ public final class MiFluids {
     /** 高压过热蒸汽（40 bar，400 °C）：1 mB = 3 kJ。大型锅炉产出。 */
     public static final FluidHandle HIGH_PRESSURE_STEAM = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
             FluidSpec.gas("high_pressure_steam", 0xF4F4F8, Temperature.ofCelsius(400)));
+    /** 压缩空气：鼓风机产出，转炉鼓风。 */
+    public static final FluidHandle COMPRESSED_AIR = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("compressed_air", 0xCFE3F0, Temperature.ofCelsius(25)));
 
     private MiFluids() {}
 

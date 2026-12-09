@@ -1,0 +1,34 @@
+{
+  "type": "mi:process",
+  "process": "mi:converter",
+  "priority": 0,
+  "fluid_inputs": [
+    {
+      "fluid": "mi:molten_pig_iron",
+      "amount": 1296,
+      "min_temperature": 1200
+    },
+    {
+      "fluid": "mi:compressed_air",
+      "amount": 4000
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:steel_slag",
+        "count": 1
+      },
+      "byproduct": true
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:molten_steel",
+      "amount": 1296,
+      "temperature": 1600,
+      "byproduct": false
+    }
+  ],
+  "duration": 400
+}
