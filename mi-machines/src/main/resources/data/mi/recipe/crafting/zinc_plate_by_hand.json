@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I",
+    "I"
+  ],
+  "key": {
+    "I": {
+      "item": "mi:zinc_ingot"
+    }
+  },
+  "result": {
+    "id": "mi:zinc_plate",
+    "count": 2
+  }
+}

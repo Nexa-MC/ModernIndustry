@@ -450,4 +450,36 @@ public final class ProcessGameTests {
             check(helper, metal.tank().isEmpty(), "钢水应用完");
         });
     }
+
+    /** 生存模式可玩：除了创造模式能源和原型控制器，MI 的每个方块和零件都有工作台配方。 */
+    @GameTest(template = TEMPLATE)
+    public static void everyBlockAndPartIsCraftable(GameTestHelper helper) {
+        var level = helper.getLevel();
+        java.util.Set<Item> craftable = new java.util.HashSet<>();
+        for (var holder : level.getRecipeManager().getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
+            craftable.add(holder.value().getResultItem(level.registryAccess()).getItem());
+        }
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        java.util.Set<String> parts = java.util.Set.of("wrench", "carbon_electrode", "jaw_plate", "turbine_rotor", "copper_coil",
+                "flat_roll", "groove_roll", "piercing_roll", "steel_plate", "copper_plate");
+        for (var e : net.minecraft.core.registries.BuiltInRegistries.ITEM.entrySet()) {
+            var id = e.getKey().location();
+            if (!id.getNamespace().equals(MiConstants.MOD_ID)) continue;
+            String path = id.getPath();
+            if (path.startsWith("creative_") || path.startsWith("prototype_")) continue;
+            boolean needed = e.getValue() instanceof net.minecraft.world.item.BlockItem || parts.contains(path);
+            if (needed && !craftable.contains(e.getValue())) missing.add(path);
+        }
+        check(helper, missing.isEmpty(), "这些没有合成配方：" + missing);
+
+        // 抽查一个有序配方能在工作台里真的拼出来
+        ItemStack r = new ItemStack(MiBlocks.REFRACTORY_BRICKS.get());
+        ItemStack red = new ItemStack(net.minecraft.world.item.Items.REDSTONE);
+        ItemStack bf = new ItemStack(net.minecraft.world.item.Items.BLAST_FURNACE);
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(r, bf, r, r, red, r, r, r, r));
+        var hit = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level);
+        check(helper, hit.isPresent() && hit.get().value().assemble(input, level.registryAccess()).is(MiBlocks.BLAST_FURNACE_CONTROLLER.get().asItem()),
+                "7 耐火砖 + 高炉 + 红石应合成高炉控制器");
+        helper.succeed();
+    }
 }

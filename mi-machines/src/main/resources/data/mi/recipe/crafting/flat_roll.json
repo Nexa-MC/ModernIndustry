@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SBS"
+  ],
+  "key": {
+    "S": {
+      "item": "mi:steel_ingot"
+    },
+    "B": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "mi:flat_roll",
+    "count": 1
+  }
+}

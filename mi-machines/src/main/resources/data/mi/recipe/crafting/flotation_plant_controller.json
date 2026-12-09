@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FKF",
+    "FRF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "mi:steel_frame"
+    },
+    "K": {
+      "item": "mi:industrial_glass"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "mi:flotation_plant_controller",
+    "count": 1
+  }
+}

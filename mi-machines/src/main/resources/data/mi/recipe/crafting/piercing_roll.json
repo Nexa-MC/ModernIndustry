@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS"
+  ],
+  "key": {
+    "S": {
+      "item": "mi:steel_ingot"
+    },
+    "P": {
+      "item": "minecraft:pointed_dripstone"
+    }
+  },
+  "result": {
+    "id": "mi:piercing_roll",
+    "count": 1
+  }
+}

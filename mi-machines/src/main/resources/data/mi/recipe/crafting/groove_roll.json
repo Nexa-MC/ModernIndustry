@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SFS"
+  ],
+  "key": {
+    "S": {
+      "item": "mi:steel_ingot"
+    },
+    "F": {
+      "item": "minecraft:flint"
+    }
+  },
+  "result": {
+    "id": "mi:groove_roll",
+    "count": 1
+  }
+}

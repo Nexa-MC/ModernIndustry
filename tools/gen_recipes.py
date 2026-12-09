@@ -1,0 +1,111 @@
+"""生成工作台合成配方（data/mi/recipe/crafting）。
+
+科技顺序（玩家从原版材料起步，不需要创造模式）：
+  T0 原版：焦炉砖、耐火砖、铁质机壳、端口、扳手 → 焦炉、高炉、热风炉
+  T1 铁 + 铜：铜线圈、汽轮机转子、颚板 → 锅炉、汽轮机、变电站、电动机、颚式破碎机
+  T2 钢：钢锭（连铸机 → 飞剪，不过机架即出锭）→ 钢框架、轧辊 → 轧机、浮选、大锅炉
+金属板可以手工合成（2 锭 → 2 板，与规格「手工 1 锭 → 1 板」同比），轧制线的优势在于 1 锭 → 2 薄板 / 4 线材。
+"""
+import json
+import os
+import shutil
+
+OUT = "mi-machines/src/main/resources/data/mi/recipe/crafting"
+MAT = "mi-material/src/main/resources/data/mi/mi/material"
+
+
+def ing(x):
+    return {"tag": x[1:]} if x.startswith("#") else {"item": x if ":" in x else "mi:" + x}
+
+
+def res(x):
+    return x if ":" in x else "mi:" + x
+
+
+recipes = {}
+
+
+def shaped(name, pattern, key, result=None, count=1):
+    recipes[name] = {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern,
+                     "key": {k: ing(v) for k, v in key.items()},
+                     "result": {"id": res(result or name), "count": count}}
+
+
+def shapeless(name, items, result=None, count=1):
+    recipes[name] = {"type": "minecraft:crafting_shapeless", "category": "misc",
+                     "ingredients": [ing(i) for i in items], "result": {"id": res(result or name), "count": count}}
+
+
+# ---------- T0：原版材料 ----------
+shaped("coke_oven_bricks", ["BSB", "SBS", "BSB"], {"B": "minecraft:brick", "S": "minecraft:sand"}, count=4)
+shaped("refractory_bricks", ["BCB", "CFC", "BCB"], {"B": "minecraft:brick", "C": "minecraft:clay_ball", "F": "minecraft:flint"}, count=4)
+shaped("machine_casing", ["ISI", "S S", "ISI"], {"I": "minecraft:iron_ingot", "S": "minecraft:smooth_stone"}, count=4)
+shaped("industrial_glass", [" G ", "GIG", " G "], {"G": "minecraft:glass", "I": "minecraft:iron_ingot"}, count=4)
+shapeless("insulation", ["#minecraft:wool", "minecraft:clay_ball"], count=4)
+shapeless("limestone", ["minecraft:cobblestone", "minecraft:bone_meal"], count=2)
+shapeless("limestone_from_calcite", ["minecraft:calcite"], result="limestone")
+shaped("wrench", ["I I", " I ", " I "], {"I": "minecraft:iron_ingot"})
+shaped("carbon_electrode", ["K", "K", "K"], {"K": "coke"})
+
+# 端口：机壳 + 介质件 + 漏斗（进料）/ 投掷器（出料）
+for port, medium in (("item", "minecraft:chest"), ("fluid", "minecraft:bucket"), ("lv_energy", "lv_cable"),
+                     ("mv_energy", "mv_cable"), ("shaft", "shaft"), ("link", "minecraft:piston")):
+    in_name = f"{port}_input_port" if port in ("item", "fluid", "link") else f"{port}_port"
+    out_name = f"{port}_output_port"
+    shapeless(in_name, ["machine_casing", medium, "minecraft:hopper"])
+    shapeless(out_name, ["machine_casing", medium, "minecraft:dropper"])
+
+# ---------- T1：铁 + 铜 ----------
+shaped("copper_coil", ["CCC", "CIC", "CCC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot"}, count=2)
+shaped("turbine_rotor", ["I I", " B ", "I I"], {"I": "minecraft:iron_ingot", "B": "minecraft:iron_block"})
+shaped("jaw_plate", ["IFI", "IFI"], {"I": "minecraft:iron_ingot", "F": "minecraft:flint"}, count=2)
+shaped("lv_cable", ["NNN", "CCC", "NNN"], {"N": "insulation", "C": "minecraft:copper_ingot"}, count=12)
+shaped("mv_cable", ["NNN", "CCC", "NNN"], {"N": "insulation", "C": "minecraft:copper_block"}, count=12)
+shaped("shaft", ["I", "I", "I"], {"I": "minecraft:iron_ingot"}, count=4)
+shaped("electric_motor", ["ICI", "CRC", "ISI"], {"I": "minecraft:iron_ingot", "C": "copper_coil", "R": "minecraft:redstone", "S": "shaft"})
+shaped("air_blower", ["IBI", "BMB", "IBI"], {"I": "minecraft:iron_ingot", "B": "minecraft:iron_bars", "M": "electric_motor"})
+
+# ---------- T2：钢 ----------
+shaped("steel_frame", ["SBS", "B B", "SBS"], {"S": "mi:steel_ingot", "B": "minecraft:iron_bars"}, count=4)
+shaped("flat_roll", ["SBS"], {"S": "mi:steel_ingot", "B": "minecraft:iron_block"})
+shaped("groove_roll", ["SFS"], {"S": "mi:steel_ingot", "F": "minecraft:flint"})
+shaped("piercing_roll", ["SPS"], {"S": "mi:steel_ingot", "P": "minecraft:pointed_dripstone"})
+
+# ---------- 控制器：外壳 ×7 + 关键件 + 红石 ----------
+CONTROLLERS = {
+    "coke_oven_controller": ("coke_oven_bricks", "minecraft:furnace"),
+    "blast_furnace_controller": ("refractory_bricks", "minecraft:blast_furnace"),
+    "hot_stove_controller": ("refractory_bricks", "minecraft:furnace"),
+    "converter_controller": ("refractory_bricks", "minecraft:cauldron"),
+    "jaw_crusher_controller": ("machine_casing", "jaw_plate"),
+    "small_boiler_controller": ("machine_casing", "minecraft:furnace"),
+    "large_boiler_controller": ("steel_frame", "small_boiler_controller"),
+    "steam_turbine_controller": ("machine_casing", "turbine_rotor"),
+    "substation_controller": ("machine_casing", "copper_coil"),
+    "electric_arc_furnace_controller": ("machine_casing", "carbon_electrode"),
+    "caster_controller": ("machine_casing", "minecraft:cauldron"),
+    "flying_shear_controller": ("machine_casing", "minecraft:shears"),
+    "rolling_stand_controller": ("steel_frame", "minecraft:piston"),
+    "coiler_controller": ("steel_frame", "minecraft:sticky_piston"),
+    "flotation_plant_controller": ("steel_frame", "industrial_glass"),
+}
+for c, (frame, key) in CONTROLLERS.items():
+    shaped(c, ["FKF", "FRF", "FFF"], {"F": frame, "K": key, "R": "minecraft:redstone"})
+
+# ---------- 手工金属板：2 锭 → 2 板 ----------
+for f in sorted(os.listdir(MAT)):
+    m = json.load(open(os.path.join(MAT, f), encoding="utf-8"))
+    name = f[:-5]
+    forms = m.get("forms", [])
+    if "mi:ingot" not in forms or "mi:plate" not in forms:
+        continue
+    ingot = m.get("existing_items", {}).get("mi:ingot", f"mi:{name}_ingot")
+    shaped(f"{name}_plate_by_hand", ["I", "I"], {"I": ingot}, result=f"mi:{name}_plate", count=2)
+
+if os.path.isdir(OUT):
+    shutil.rmtree(OUT)
+os.makedirs(OUT)
+for n, r in recipes.items():
+    with open(os.path.join(OUT, n + ".json"), "w", encoding="utf-8", newline="\n") as fp:
+        fp.write(json.dumps(r, ensure_ascii=False, indent=2) + "\n")
+print(f"已生成合成配方 {len(recipes)} 个")

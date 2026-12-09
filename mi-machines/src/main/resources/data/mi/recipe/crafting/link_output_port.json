@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mi:machine_casing"
+    },
+    {
+      "item": "minecraft:piston"
+    },
+    {
+      "item": "minecraft:dropper"
+    }
+  ],
+  "result": {
+    "id": "mi:link_output_port",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SBS",
+    "B B",
+    "SBS"
+  ],
+  "key": {
+    "S": {
+      "item": "mi:steel_ingot"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "result": {
+    "id": "mi:steel_frame",
+    "count": 4
+  }
+}

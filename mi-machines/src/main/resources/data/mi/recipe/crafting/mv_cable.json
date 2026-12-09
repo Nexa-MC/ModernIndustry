@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NNN",
+    "CCC",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "item": "mi:insulation"
+    },
+    "C": {
+      "item": "minecraft:copper_block"
+    }
+  },
+  "result": {
+    "id": "mi:mv_cable",
+    "count": 12
+  }
+}

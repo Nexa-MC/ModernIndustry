@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I",
+    "I"
+  ],
+  "key": {
+    "I": {
+      "item": "mi:brass_ingot"
+    }
+  },
+  "result": {
+    "id": "mi:brass_plate",
+    "count": 2
+  }
+}

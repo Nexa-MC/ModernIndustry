@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I",
+    "I"
+  ],
+  "key": {
+    "I": {
+      "item": "mi:tin_ingot"
+    }
+  },
+  "result": {
+    "id": "mi:tin_plate",
+    "count": 2
+  }
+}
