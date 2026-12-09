@@ -67,6 +67,13 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> ALUMINA_REFINERY_CONTROLLER = controller("alumina_refinery_controller");
     public static final RegistryRef<ControllerBlock> ALUMINUM_SMELTER_CONTROLLER = controller("aluminum_smelter_controller");
 
+    public static final RegistryRef<ControllerBlock> MACHINING_CENTER_CONTROLLER = controller("machining_center_controller");
+    /** 机加工中心的机床模块：车、铣、钻、磨，各提供一种工序能力。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> LATHE = operation("lathe", "turning");
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> MILLING_MACHINE = operation("milling_machine", "milling");
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> DRILL_PRESS = operation("drill_press", "drilling");
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> GRINDER = operation("grinder", "grinding");
+
     /** 五氧化二钒催化床：制酸塔的模块槽。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> CATALYST_BED =
             module("catalyst_bed", Map.of(StructureCapability.catalyst(io.github.muxue1230.mi.api.MiConstants.id("vanadium_pentoxide")), 1L));
@@ -90,6 +97,10 @@ public final class MiBlocks {
                 .mapColor(MapColor.METAL).strength(5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
         ControllerBlock.track(ref);
         return ref;
+    }
+
+    static RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> operation(String name, String op) {
+        return module(name, Map.of(StructureCapability.operation(io.github.muxue1230.mi.api.MiConstants.id(op)), 1L));
     }
 
     static RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> module(String name, Map<StructureCapability, Long> caps) {

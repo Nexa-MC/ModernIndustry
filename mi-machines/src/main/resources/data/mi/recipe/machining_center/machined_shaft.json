@@ -1,0 +1,40 @@
+{
+  "type": "mi:process",
+  "process": "mi:machining_center",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:steel_rod"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:machined_shaft",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:steel_scrap",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.2
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:operation/turning": 1,
+      "mi:operation/grinding": 1
+    }
+  },
+  "duration": 200,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 12000
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TGT",
+    "CMC"
+  ],
+  "key": {
+    "T": {
+      "item": "mi:hss_tool"
+    },
+    "G": {
+      "item": "mi:steel_gear"
+    },
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    }
+  },
+  "result": {
+    "id": "mi:milling_machine",
+    "count": 1
+  }
+}

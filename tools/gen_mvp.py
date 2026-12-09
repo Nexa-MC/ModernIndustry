@@ -203,5 +203,44 @@ LIQ = {"sulfuric_acid": {"density": 1830, "specific_heat": 1400, "corrosive": Tr
 for l, props in LIQ.items():
     write(f"mi/fluid/{l}.json", props)
 
+
+
+# ======================== 加工 ========================
+
+# 机加工中心：5×5×4，4 个工位槽放车床 / 铣床 / 钻床 / 磨床；配方需要哪些工序，结构里就要有对应机床。
+# MVP 简化：一个零件依次走完所有工序（耗时相加），能耗按工序数 × 6 kW。刀具每 500 件换一把。
+OPS = {"turning": "mi:lathe", "milling": "mi:milling_machine", "drilling": "mi:drill_press", "grinding": "mi:grinder"}
+structure("machining_center", {
+    "kind": "fixed", "controller": "mi:machining_center_controller",
+    "keys": {"C": "mi:machine_casing", "F": "mi:steel_frame", "P": port(["item", "fluid", "energy"]),
+             "1": {"slot": "station_1"}, "2": {"slot": "station_2"}, "3": {"slot": "station_3"}, "4": {"slot": "station_4"}},
+    "slots": {f"station_{i}": {"modules": list(OPS.values()), "required": False} for i in range(1, 5)},
+    "layers": [{"rows": ["CCCCC"] * 5},
+               {"rows": ["PP@PP", "C1.2C", "C...C", "C3.4C", "CCPCC"]},
+               {"rows": ["FCCCF", "C...C", "C...C", "C...C", "FCCCF"]},
+               {"rows": ["CCCCC"] * 5}],
+    "ports": {"item": {"min": 2, "max": 4}, "fluid": {"min": 0, "max": 1}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:machining_center", "tick_interval": 5,
+                   "wear": [{"part": "tool", "life": 500, "per": "batch", "replace": {"item": "mi:hss_tool", "count": 1}}]}})
+
+
+def machining(name, items_in, items_out, ops, scrap="mi:steel_scrap"):
+    """ops: [(工序, 秒)]；切屑 20% 概率。"""
+    caps = {f"mi:operation/{o}": 1 for o, _ in ops}
+    out = list(items_out) + ([(scrap, 1, 0.2, True)] if scrap else [])
+    recipe("machining_center", name, items_in, [], out, duration=20 * sum(t for _, t in ops),
+           energy=("electric", 6000 * len(ops)), conditions={"capabilities": caps})
+
+
+machining("steel_gear", [("mi:steel_plate", 1)], [("mi:steel_gear", 2)], [("milling", 8)])
+machining("brass_gear", [("mi:brass_plate", 1)], [("mi:brass_gear", 2)], [("milling", 8)], scrap=None)
+machining("machined_shaft", [("mi:steel_rod", 1)], [("mi:machined_shaft", 1)], [("turning", 6), ("grinding", 4)])
+machining("steel_ball", [("mi:steel_rod", 1)], [("mi:steel_ball", 8)], [("turning", 2), ("grinding", 2)])
+machining("bearing", [("mi:steel_pipe", 1), ("mi:steel_ball", 4)], [("mi:bearing", 2)], [("turning", 6), ("grinding", 6)])
+machining("turbine_blade", [("mi:steel_plate", 1)], [("mi:turbine_blade", 2)], [("milling", 10), ("grinding", 6)])
+machining("bolt", [("mi:steel_rod", 1)], [("mi:bolt", 8)], [("turning", 2), ("drilling", 2)])
+
+
 if __name__ == "__main__":
     print(f"wrote {len(written)} files")

@@ -66,6 +66,15 @@ public final class MiItems {
     /** 五氧化二钒：制酸塔催化剂。 */
     public static final RegistryRef<Item> VANADIUM_PENTOXIDE = simple("vanadium_pentoxide");
 
+    // ---- 机加工 ----
+    /** 高速钢刀具：机加工中心的耗损件（500 件换一把）。 */
+    public static final RegistryRef<Item> HSS_TOOL = simple("hss_tool");
+    public static final RegistryRef<Item> MACHINED_SHAFT = simple("machined_shaft");
+    public static final RegistryRef<Item> STEEL_BALL = simple("steel_ball");
+    public static final RegistryRef<Item> BEARING = simple("bearing");
+    public static final RegistryRef<Item> TURBINE_BLADE = simple("turbine_blade");
+    public static final RegistryRef<Item> BOLT = simple("bolt");
+
     private MiItems() {}
 
     private static RegistryRef<Item> simple(String name) {

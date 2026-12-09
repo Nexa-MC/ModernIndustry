@@ -1,0 +1,46 @@
+{
+  "type": "mi:process",
+  "process": "mi:machining_center",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:steel_pipe"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "mi:steel_ball"
+      },
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:bearing",
+        "count": 2
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:steel_scrap",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.2
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:operation/turning": 1,
+      "mi:operation/grinding": 1
+    }
+  },
+  "duration": 240,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 12000
+  }
+}

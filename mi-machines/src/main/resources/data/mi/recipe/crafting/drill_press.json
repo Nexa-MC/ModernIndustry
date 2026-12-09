@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TPT",
+    "CMC"
+  ],
+  "key": {
+    "T": {
+      "item": "mi:hss_tool"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    }
+  },
+  "result": {
+    "id": "mi:drill_press",
+    "count": 1
+  }
+}

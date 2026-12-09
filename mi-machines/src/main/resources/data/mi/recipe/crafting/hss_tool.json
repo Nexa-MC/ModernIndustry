@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V",
+    "S "
+  ],
+  "key": {
+    "V": {
+      "item": "mi:vanadium_pentoxide"
+    },
+    "S": {
+      "item": "mi:steel_ingot"
+    }
+  },
+  "result": {
+    "id": "mi:hss_tool",
+    "count": 1
+  }
+}

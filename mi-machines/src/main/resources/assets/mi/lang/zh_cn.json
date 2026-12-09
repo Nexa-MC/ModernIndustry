@@ -300,5 +300,20 @@
   "mi.filter.set": "过滤：%s",
   "mi.filter.none": "未设置过滤（潜行右键清除，手持物品右键设置）",
   "mi.filter.any": "任意物品",
-  "mi.robotic_arm.status": "机械臂：过滤 %s，已搬运 %s 个"
+  "mi.robotic_arm.status": "机械臂：过滤 %s，已搬运 %s 个",
+  "block.mi.machining_center_controller": "机加工中心控制器",
+  "mi.structure.mi.machining_center": "机加工中心",
+  "block.mi.lathe": "车床",
+  "block.mi.milling_machine": "铣床",
+  "block.mi.drill_press": "钻床",
+  "block.mi.grinder": "磨床",
+  "item.mi.hss_tool": "高速钢刀具",
+  "item.mi.machined_shaft": "精加工轴",
+  "item.mi.steel_ball": "钢珠",
+  "item.mi.bearing": "轴承",
+  "item.mi.turbine_blade": "汽轮机叶片",
+  "item.mi.bolt": "螺栓",
+  "mi.datapoint.tool": "刀具",
+  "mi.datapoint.tool.remaining": "刀具剩余",
+  "mi.datapoint.tool.worn_out": "刀具磨尽"
 }

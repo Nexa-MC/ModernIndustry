@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TST",
+    "CMC"
+  ],
+  "key": {
+    "T": {
+      "item": "mi:hss_tool"
+    },
+    "S": {
+      "item": "mi:steel_rod"
+    },
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    }
+  },
+  "result": {
+    "id": "mi:lathe",
+    "count": 1
+  }
+}

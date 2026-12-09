@@ -375,4 +375,45 @@ public final class MvpGameTests {
             h.succeed();
         });
     }
+
+    // ---------------- 机加工 ----------------
+
+    static net.minecraft.world.item.Item part(String material, String form) {
+        return MiMaterials.item(MiConstants.id(material), MiConstants.id(form)).orElseThrow();
+    }
+
+    /** 只有铣床：钢板铣成齿轮（产切屑），需要车床的钢棒配方不可用。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1000)
+    public static void machiningCenterMillsGears(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "machining_center", ctrl, F, new int[0]);
+        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, -1, 0, 0);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 2, 0, 0, 2, 0, -1);
+        put(h, at(h, ctrl, F, -1, 0, 1), MiBlocks.MILLING_MACHINE.get().defaultBlockState());
+        form(h, be, "机加工中心");
+        in.setItem(0, new ItemStack(part("steel", "plate"), 2));
+        in.setItem(1, new ItemStack(part("steel", "rod"), 1));
+        h.succeedWhen(() -> {
+            int gears = out.count(s -> s.is(part("steel", "gear")));
+            check(h, gears == 4, "2 块钢板应铣成 4 个齿轮，实际 " + gears + "，状态 " + reason(be));
+            check(h, in.count(s -> s.is(part("steel", "rod"))) == 1, "没有车床时钢棒不应被加工");
+        });
+    }
+
+    /** 车床 + 磨床：钢棒车、磨成精加工轴（6 s + 4 s）。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void machiningCenterTurnsAndGrindsShaft(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "machining_center", ctrl, F, new int[0]);
+        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, -1, 0, 0);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 2, 0, 0, 2, 0, -1);
+        put(h, at(h, ctrl, F, -1, 0, 1), MiBlocks.LATHE.get().defaultBlockState());
+        put(h, at(h, ctrl, F, 1, 0, 3), MiBlocks.GRINDER.get().defaultBlockState());
+        form(h, be, "机加工中心");
+        in.setItem(0, new ItemStack(part("steel", "rod"), 1));
+        h.succeedWhen(() -> check(h, out.count(s -> s.is(MiItems.MACHINED_SHAFT.get())) == 1,
+                "钢棒应加工成精加工轴，状态 " + reason(be)));
+    }
 }

@@ -134,6 +134,15 @@ shaped("conveyor", ["LLL", "IRI"], {"L": "minecraft:leather", "I": "minecraft:ir
 shaped("sorter", ["C", "Q"], {"C": "conveyor", "Q": "minecraft:comparator"})
 shaped("robotic_arm", [" I ", " P ", "CMC"], {"I": "minecraft:iron_ingot", "P": "minecraft:piston", "C": "machine_casing", "M": "electric_motor"})
 
+
+# ---------- 机加工 ----------
+shaped("machining_center_controller", ["FKF", "FRF", "FFF"], {"F": "steel_frame", "K": "minecraft:grindstone", "R": "minecraft:redstone"})
+shaped("hss_tool", [" V", "S "], {"V": "vanadium_pentoxide", "S": "mi:steel_ingot"})
+shaped("lathe", ["TST", "CMC"], {"T": "hss_tool", "S": "mi:steel_rod", "C": "machine_casing", "M": "electric_motor"})
+shaped("milling_machine", ["TGT", "CMC"], {"T": "hss_tool", "G": "mi:steel_gear", "C": "machine_casing", "M": "electric_motor"})
+shaped("drill_press", ["TPT", "CMC"], {"T": "hss_tool", "P": "minecraft:piston", "C": "machine_casing", "M": "electric_motor"})
+shaped("grinder", ["TGT", "CMC"], {"T": "hss_tool", "G": "minecraft:grindstone", "C": "machine_casing", "M": "electric_motor"})
+
 # ---------- 手工金属板：2 锭 → 2 板 ----------
 for f in sorted(os.listdir(MAT)):
     m = json.load(open(os.path.join(MAT, f), encoding="utf-8"))

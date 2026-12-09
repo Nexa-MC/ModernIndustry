@@ -300,5 +300,20 @@
   "mi.filter.set": "Filter: %s",
   "mi.filter.none": "No filter (right-click with an item to set, sneak to clear)",
   "mi.filter.any": "any item",
-  "mi.robotic_arm.status": "Robotic arm: filter %s, moved %s items"
+  "mi.robotic_arm.status": "Robotic arm: filter %s, moved %s items",
+  "block.mi.machining_center_controller": "Machining Center Controller",
+  "mi.structure.mi.machining_center": "Machining Center",
+  "block.mi.lathe": "Lathe",
+  "block.mi.milling_machine": "Milling Machine",
+  "block.mi.drill_press": "Drill Press",
+  "block.mi.grinder": "Grinder",
+  "item.mi.hss_tool": "High-Speed Steel Tool",
+  "item.mi.machined_shaft": "Machined Shaft",
+  "item.mi.steel_ball": "Steel Ball",
+  "item.mi.bearing": "Bearing",
+  "item.mi.turbine_blade": "Turbine Blade",
+  "item.mi.bolt": "Bolt",
+  "mi.datapoint.tool": "Tool",
+  "mi.datapoint.tool.remaining": "Tool life left",
+  "mi.datapoint.tool.worn_out": "Tool worn out"
 }
