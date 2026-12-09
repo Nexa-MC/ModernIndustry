@@ -638,4 +638,54 @@ public final class MvpGameTests {
         check(h, drops.stream().anyMatch(s -> s.is(MiItems.SPHALERITE.get())), "闪锌矿石应掉落闪锌矿，实际 " + drops);
         h.succeed();
     }
+
+    // ---------------- 性能验收 ----------------
+
+    /**
+     * 性能验收（主规格：1000 座结构每 tick 增加不超过 5 ms）：1000 座砖砌熔炉全部成型并在炼矿，
+     * 比较放置前后服务器的平均 tick 时间。单独一批运行，不和其他测试混在一起。
+     */
+    @GameTest(template = TEMPLATE, batch = "perf", timeoutTicks = 1200)
+    public static void thousandStructuresUnderFiveMs(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        long[] baseline = new long[1];
+        List<ControllerBlockEntity> all = new java.util.ArrayList<>();
+        h.runAfterDelay(110, () -> {
+            baseline[0] = server.getAverageTickTimeNanos();
+            BlockPos origin = new BlockPos(64, 4, 0);
+            BlockPos a = h.absolutePos(origin);
+            for (int cx = (a.getX() >> 4) - 1; cx <= ((a.getX() + 48) >> 4) + 1; cx++) {
+                for (int cz = (a.getZ() >> 4) - 1; cz <= ((a.getZ() + 48) >> 4) + 1; cz++) h.getLevel().setChunkForced(cx, cz, true);
+            }
+            for (int gx = 0; gx < 10; gx++) {
+                for (int gy = 0; gy < 10; gy++) {
+                    for (int gz = 0; gz < 10; gz++) {
+                        BlockPos ctrl = origin.offset(gx * 4 + 1, gy * 4 + 1, gz * 4);
+                        ControllerBlockEntity be = build(h, "brick_furnace", ctrl, F, new int[0]);
+                        ItemPortBlockEntity in = itemIn(h, ctrl, -1, 0, 0);
+                        itemOut(h, ctrl, 1, 0, 0);
+                        check(h, be.tryForm(null, true), "第 " + all.size() + " 座应成型：" + be.lastErrors());
+                        ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(1150));
+                        in.setItem(0, new ItemStack(MiItems.CRUSHED_IRON_ORE.get(), 64));
+                        in.setItem(1, new ItemStack(Items.COAL, 64));
+                        all.add(be);
+                    }
+                }
+            }
+        });
+        h.runAfterDelay(500, () -> {
+            long after = server.getAverageTickTimeNanos();
+            long running = all.stream().filter(b -> b.machine().status() == io.github.muxue1230.mi.api.machine.MachineStatus.RUNNING).count();
+            double deltaMs = (after - baseline[0]) / 1e6;
+            System.out.printf("[MI perf] 1000 structures (%d running): tick %.2f ms -> %.2f ms, +%.2f ms%n",
+                    running, baseline[0] / 1e6, after / 1e6, deltaMs);
+            check(h, running >= 900, "大部分熔炉应在运行，实际 " + running);
+            check(h, deltaMs <= 5.0, String.format("1000 座结构每 tick 增加 %.2f ms，超过 5 ms", deltaMs));
+            BlockPos a = h.absolutePos(new BlockPos(64, 4, 0));
+            for (int cx = (a.getX() >> 4) - 1; cx <= ((a.getX() + 48) >> 4) + 1; cx++) {
+                for (int cz = (a.getZ() >> 4) - 1; cz <= ((a.getZ() + 48) >> 4) + 1; cz++) h.getLevel().setChunkForced(cx, cz, false);
+            }
+            h.succeed();
+        });
+    }
 }
