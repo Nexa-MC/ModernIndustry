@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mi:steel_fluid_pipe"
+    },
+    {
+      "item": "mi:refractory_bricks"
+    }
+  ],
+  "result": {
+    "id": "mi:lined_fluid_pipe",
+    "count": 1
+  }
+}

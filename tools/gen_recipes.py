@@ -71,6 +71,15 @@ shaped("flat_roll", ["SBS"], {"S": "mi:steel_ingot", "B": "minecraft:iron_block"
 shaped("groove_roll", ["SFS"], {"S": "mi:steel_ingot", "F": "minecraft:flint"})
 shaped("piercing_roll", ["SPS"], {"S": "mi:steel_ingot", "P": "minecraft:pointed_dripstone"})
 
+# ---------- 管道、水泵、齿轮箱 ----------
+shaped("copper_fluid_pipe", ["PPP"], {"P": "mi:copper_plate"}, count=4)
+shapeless("copper_fluid_pipe_from_pipe", ["mi:copper_pipe"], result="copper_fluid_pipe", count=2)
+shaped("steel_fluid_pipe", ["PPP"], {"P": "mi:steel_plate"}, count=4)
+shapeless("steel_fluid_pipe_from_pipe", ["mi:steel_pipe"], result="steel_fluid_pipe", count=2)
+shapeless("lined_fluid_pipe", ["steel_fluid_pipe", "refractory_bricks"])
+shaped("water_pump", ["IBI", "IMI", "IPI"], {"I": "minecraft:iron_ingot", "B": "minecraft:bucket", "M": "electric_motor", "P": "copper_fluid_pipe"})
+shaped("gearbox", ["ISI", "SBS", "ISI"], {"I": "minecraft:iron_ingot", "S": "shaft", "B": "minecraft:iron_block"})
+
 # ---------- 控制器：外壳 ×7 + 关键件 + 红石 ----------
 CONTROLLERS = {
     "coke_oven_controller": ("coke_oven_bricks", "minecraft:furnace"),

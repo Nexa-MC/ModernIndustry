@@ -5,6 +5,8 @@ import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.PortType;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.logistics.fluid.FluidPropertiesManager;
+import io.github.muxue1230.mi.logistics.pipe.FluidNetworks;
+import io.github.muxue1230.mi.logistics.pipe.PipeBlock;
 import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
 import io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity;
 import io.github.muxue1230.mi.logistics.port.PortBlock;
@@ -37,7 +39,20 @@ public final class MiLogistics {
             MiRegistries.BLOCK_ENTITIES.register("fluid_port", () -> MiPlatform.get().createBlockEntityType(
                     FluidPortBlockEntity::new, FLUID_INPUT_PORT.get(), FLUID_OUTPUT_PORT.get()));
 
+    /** 流体管道：铜管（≤ 250 °C，500 mB/s）、钢管（≤ 600 °C，1000 mB/s）、耐火内衬管（≤ 1800 °C，500 mB/s，散热小，运金属液）。 */
+    public static final RegistryRef<PipeBlock> COPPER_FLUID_PIPE = pipe("copper_fluid_pipe", 250, 500, 0.5);
+    public static final RegistryRef<PipeBlock> STEEL_FLUID_PIPE = pipe("steel_fluid_pipe", 600, 1000, 0.5);
+    public static final RegistryRef<PipeBlock> LINED_FLUID_PIPE = pipe("lined_fluid_pipe", 1800, 500, 0.1);
+
     private MiLogistics() {}
+
+    private static RegistryRef<PipeBlock> pipe(String name, double maxCelsius, long mbPerSecond, double loss) {
+        RegistryRef<PipeBlock> block = MiRegistries.BLOCKS.register(name, () -> new PipeBlock(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.COPPER).noOcclusion(), maxCelsius, mbPerSecond, loss));
+        RegistryRef<BlockItem> item = MiRegistries.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        MiRegistries.addToCreativeTab(item);
+        return block;
+    }
 
     private static RegistryRef<PortBlock> port(String name, PortType type, PortRole role,
                                                BiFunction<BlockPos, BlockState, ? extends PortBlockEntity> factory) {
@@ -50,5 +65,6 @@ public final class MiLogistics {
 
     public static void init() {
         MiPlatform.get().events().registerServerReloadListener(MiConstants.id("fluid_properties"), FluidPropertiesManager.INSTANCE);
+        MiPlatform.get().events().onLevelTickEnd(FluidNetworks::tickEnd);
     }
 }

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "mi:copper_plate"
+    }
+  },
+  "result": {
+    "id": "mi:copper_fluid_pipe",
+    "count": 4
+  }
+}

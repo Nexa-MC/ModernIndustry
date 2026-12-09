@@ -482,4 +482,84 @@ public final class ProcessGameTests {
                 "7 耐火砖 + 高炉 + 红石应合成高炉控制器");
         helper.succeed();
     }
+
+    /** 小型锅炉：顶上的出料口经一串管道接到自己的进水口（锅炉没有燃料，不会用掉水）。 */
+    private static ControllerBlockEntity pipeRig(GameTestHelper helper, net.minecraft.world.level.block.Block pipe,
+                                                 FluidPortBlockEntity[] ports, java.util.List<BlockPos> pipes) {
+        BlockPos ctrl = new BlockPos(4, 1, 2);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "small_boiler", ctrl, f, new int[0]);
+        place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.ITEM_INPUT_PORT.get(), ItemPortBlockEntity.class);
+        ports[0] = place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        ports[1] = place(helper, at(helper, ctrl, f, 0, 3, 0), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "小型锅炉应当成型：" + be.lastErrors());
+        if (pipe != null) {
+            for (int y = 3; y >= 0; y--) pipes.add(at(helper, ctrl, f, 0, y, -1));
+            pipes.add(at(helper, ctrl, f, 1, 0, -1));
+            for (BlockPos p : pipes) put(helper, p, pipe.defaultBlockState());
+        }
+        return be;
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void steelPipeCarriesWaterBetweenPorts(GameTestHelper helper) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        java.util.List<BlockPos> pipes = new java.util.ArrayList<>();
+        pipeRig(helper, MiLogistics.STEEL_FLUID_PIPE.get(), ports, pipes);
+        ports[1].tank().fill(new TemperedFluid(Fluids.WATER, 1000, Temperature.ofCelsius(25)), false);
+        helper.succeedWhen(() -> {
+            check(helper, ports[0].tank().amount() == 1000, "1000 mB 水应经管道进到进水口，实际 " + ports[0].tank().amount());
+            check(helper, ports[1].tank().isEmpty(), "出料口应排空");
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void copperPipeBurnsThroughWithMoltenSteel(GameTestHelper helper) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        java.util.List<BlockPos> pipes = new java.util.ArrayList<>();
+        pipeRig(helper, MiLogistics.COPPER_FLUID_PIPE.get(), ports, pipes);
+        ports[1].tank().fill(new TemperedFluid(molten("steel"), 144, Temperature.ofCelsius(1600)), false);
+        helper.succeedWhen(() -> {
+            for (BlockPos p : pipes) check(helper, helper.getLevel().getBlockState(p).isAir(), "1600 °C 钢水应烧穿铜管 " + p);
+            check(helper, ports[1].tank().amount() == 144, "钢水应留在出料口");
+            check(helper, ports[0].tank().isEmpty(), "钢水不应送到进料口");
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 300)
+    public static void waterPumpFillsBoilerThroughPipe(GameTestHelper helper) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        pipeRig(helper, null, ports, new java.util.ArrayList<>());
+        BlockPos ctrl = new BlockPos(4, 1, 2);
+        Direction f = Direction.NORTH;
+        put(helper, at(helper, ctrl, f, 1, 0, -1), MiLogistics.COPPER_FLUID_PIPE.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, 1, 0, -2), MiPower.WATER_PUMP.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, 2, 0, -2), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, 1, 0, -3), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+        helper.succeedWhen(() -> check(helper, ports[0].tank().fluid() == Fluids.WATER && ports[0].tank().amount() >= 2000,
+                "水泵应抽水经管道送进锅炉，实际 " + ports[0].tank().amount() + " mB"));
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 300)
+    public static void gearboxDoublesShaftSpeed(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(2, 2, 2);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "jaw_crusher", ctrl, f, new int[0]);
+        place(helper, at(helper, ctrl, f, 0, 2, 1), MiLogistics.ITEM_INPUT_PORT.get(), ItemPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 0, -1, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
+        EnergyPortBlockEntity shaftPort = place(helper, at(helper, ctrl, f, -1, -1, 1), MiPower.SHAFT_PORT.get(), EnergyPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "颚式破碎机应当成型：" + be.lastErrors());
+        BlockPos near = at(helper, ctrl, f, -2, -1, 1);
+        BlockPos box = at(helper, ctrl, f, -3, -1, 1);
+        BlockPos far = at(helper, ctrl, f, -4, -1, 1);
+        Direction out = Direction.fromDelta(near.getX() - box.getX(), near.getY() - box.getY(), near.getZ() - box.getZ());
+        put(helper, near, line(MiPower.SHAFT.get(), out.getAxis()));
+        put(helper, box, MiPower.GEARBOX.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, out));
+        put(helper, far, line(MiPower.SHAFT.get(), out.getAxis()));
+        put(helper, at(helper, ctrl, f, -5, -1, 1), MiPower.CREATIVE_MOTOR.get().defaultBlockState());
+        var gearbox = (io.github.muxue1230.mi.machines.power.GearboxBlock.GearboxBlockEntity) helper.getLevel().getBlockEntity(box);
+        check(helper, gearbox != null && gearbox.ratio() == 2, "齿轮箱默认变速比 ×2");
+        helper.succeedWhen(() -> check(helper, Math.abs(shaftPort.rpm() - 240) < 1,
+                "120 rpm 经 ×2 齿轮箱应在轴口得到 240 rpm，实际 " + shaftPort.rpm()));
+    }
 }

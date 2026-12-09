@@ -141,6 +141,21 @@ public final class LineNetworks {
             solve(period);
         }
 
+        /** 边界位置上的设备端；分面设备（齿轮箱）按贴着本网络线路的那几面取端。 */
+        private List<EnergyEndpoint> endpointsAt(BlockPos pos) {
+            if (level.getBlockEntity(pos) instanceof EnergyEndpoints.Sided) {
+                List<EnergyEndpoint> list = new ArrayList<>(1);
+                for (Direction d : Direction.values()) {
+                    if (!lines.contains(pos.relative(d).asLong())) continue;
+                    EnergyEndpoint e = EnergyEndpoints.find(level, pos, type.medium(), d);
+                    if (e != null && !list.contains(e)) list.add(e);
+                }
+                return list;
+            }
+            EnergyEndpoint e = EnergyEndpoints.find(level, pos, type.medium());
+            return e == null ? List.of() : List.of(e);
+        }
+
         private void solve(long periodTicks) {
             List<EnergyEndpoint> producers = new ArrayList<>();
             List<EnergyEndpoint> consumers = new ArrayList<>();
@@ -148,14 +163,14 @@ public final class LineNetworks {
             for (long p : boundary) {
                 BlockPos pos = BlockPos.of(p);
                 if (!level.isLoaded(pos)) continue;
-                EnergyEndpoint e = EnergyEndpoints.find(level, pos, type.medium());
-                if (e == null) continue;
-                if (tier != null && e.tier() != null && e.tier() != tier) {
-                    // 低压设备接到高压线上：过压损毁；高压设备接到低压线上：欠压，收不到电
-                    if (!e.isProducer() && e.tier().ordinal() < tier.ordinal()) e.overvoltage();
-                    continue;
+                for (EnergyEndpoint e : endpointsAt(pos)) {
+                    if (tier != null && e.tier() != null && e.tier() != tier) {
+                        // 低压设备接到高压线上：过压损毁；高压设备接到低压线上：欠压，收不到电
+                        if (!e.isProducer() && e.tier().ordinal() < tier.ordinal()) e.overvoltage();
+                        continue;
+                    }
+                    (e.isProducer() ? producers : consumers).add(e);
                 }
-                (e.isProducer() ? producers : consumers).add(e);
             }
             if (producers.isEmpty() || consumers.isEmpty()) {
                 lastPower = 0;

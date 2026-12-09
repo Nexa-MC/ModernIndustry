@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "mi:block/gearbox"
+    },
+    "facing=down": {
+      "model": "mi:block/gearbox",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "mi:block/gearbox",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "mi:block/gearbox",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "mi:block/gearbox",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "mi:block/gearbox",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

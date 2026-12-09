@@ -7,6 +7,8 @@ import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.PortType;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.machines.power.AirBlowerBlock;
+import io.github.muxue1230.mi.machines.power.GearboxBlock;
+import io.github.muxue1230.mi.machines.power.WaterPumpBlock;
 import io.github.muxue1230.mi.machines.power.CreativeSourceBlock;
 import io.github.muxue1230.mi.machines.power.ElectricMotorBlock;
 import io.github.muxue1230.mi.machines.power.LineBlock;
@@ -63,6 +65,13 @@ public final class MiPower {
     public static final RegistryRef<AirBlowerBlock> AIR_BLOWER = register("air_blower",
             () -> new AirBlowerBlock(props()), Rarity.COMMON);
 
+    /** 水泵：贴着水源，LV 4 kW → 1000 mB/s 冷水。 */
+    public static final RegistryRef<WaterPumpBlock> WATER_PUMP = register("water_pump",
+            () -> new WaterPumpBlock(props()), Rarity.COMMON);
+    /** 齿轮箱：背面进、正面出，扳手切换变速比。 */
+    public static final RegistryRef<GearboxBlock> GEARBOX = register("gearbox",
+            () -> new GearboxBlock(props()), Rarity.COMMON);
+
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
             () -> new CreativeSourceBlock(props(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_GENERATOR = register("creative_generator",
@@ -78,6 +87,12 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<AirBlowerBlock.BlowerBlockEntity>> BLOWER_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("air_blower", () -> MiPlatform.get().createBlockEntityType(
                     AirBlowerBlock.BlowerBlockEntity::new, AIR_BLOWER.get()));
+    public static final RegistryRef<BlockEntityType<WaterPumpBlock.PumpBlockEntity>> PUMP_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("water_pump", () -> MiPlatform.get().createBlockEntityType(
+                    WaterPumpBlock.PumpBlockEntity::new, WATER_PUMP.get()));
+    public static final RegistryRef<BlockEntityType<GearboxBlock.GearboxBlockEntity>> GEARBOX_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("gearbox", () -> MiPlatform.get().createBlockEntityType(
+                    GearboxBlock.GearboxBlockEntity::new, GEARBOX.get()));
     public static final RegistryRef<BlockEntityType<CreativeSourceBlock.CreativeSourceBlockEntity>> CREATIVE_SOURCE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("creative_source", () -> MiPlatform.get().createBlockEntityType(
                     CreativeSourceBlock.CreativeSourceBlockEntity::new, CREATIVE_MOTOR.get(), CREATIVE_GENERATOR.get()));

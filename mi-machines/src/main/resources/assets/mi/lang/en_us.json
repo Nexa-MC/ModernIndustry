@@ -217,5 +217,11 @@
   "mi.datapoint.station": "Station",
   "mi.datapoint.roll": "Roll",
   "mi.datapoint.holding": "Holding workpiece",
-  "mi.datapoint.produced": "Pieces processed"
+  "mi.datapoint.produced": "Pieces processed",
+  "block.mi.copper_fluid_pipe": "Copper Fluid Pipe",
+  "block.mi.steel_fluid_pipe": "Steel Fluid Pipe",
+  "block.mi.lined_fluid_pipe": "Refractory-Lined Fluid Pipe",
+  "block.mi.water_pump": "Water Pump",
+  "block.mi.gearbox": "Gearbox",
+  "mi.gearbox.ratio": "Gear ratio: %s"
 }

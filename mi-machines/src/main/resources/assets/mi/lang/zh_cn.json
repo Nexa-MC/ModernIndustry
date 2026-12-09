@@ -217,5 +217,11 @@
   "mi.datapoint.station": "站类型",
   "mi.datapoint.roll": "轧辊",
   "mi.datapoint.holding": "有工件",
-  "mi.datapoint.produced": "累计件数"
+  "mi.datapoint.produced": "累计件数",
+  "block.mi.copper_fluid_pipe": "铜管道",
+  "block.mi.steel_fluid_pipe": "钢管道",
+  "block.mi.lined_fluid_pipe": "耐火内衬管道",
+  "block.mi.water_pump": "水泵",
+  "block.mi.gearbox": "齿轮箱",
+  "mi.gearbox.ratio": "变速比：%s"
 }

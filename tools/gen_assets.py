@@ -193,7 +193,10 @@ PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "lv_energy_output_port": (250, 240, 120), "mv_energy_port": (240, 160, 40),
          "mv_energy_output_port": (250, 200, 90), "shaft_output_port": (190, 140, 90),
          "electric_motor": (90, 170, 240), "air_blower": (170, 220, 240),
-         "link_input_port": (120, 240, 120), "link_output_port": (240, 120, 240)}
+         "link_input_port": (120, 240, 120), "link_output_port": (240, 120, 240),
+         "water_pump": (60, 120, 230)}
+# 流体管道：名字 → 贴图底色
+PIPES = {"copper_fluid_pipe": (196, 112, 64), "steel_fluid_pipe": (130, 136, 146), "lined_fluid_pipe": (190, 90, 60)}
 # 线路方块：名字 → (贴图底色, 是否传动轴)
 LINES = {"lv_cable": ((200, 110, 60), False), "mv_cable": ((150, 70, 40), False), "shaft": ((150, 154, 160), True)}
 ITEMS = {"coke": ((70, 72, 78), 14, "lump"), "coke_dust": ((60, 62, 66), 12, "dust"),
@@ -274,6 +277,28 @@ def main():
             f"axis={a}": dict({"model": f"mi:block/{ln}"}, **r) for a, r in rot.items()}})
         write_json(os.path.join(ASSETS, "models", "item", f"{ln}.json"), {"parent": f"mi:block/{ln}"})
 
+    for i, (pn, base) in enumerate(PIPES.items()):
+        save(noise_tile(base, 10, 60 + i, border=tuple(max(0, c - 40) for c in base)), os.path.join(tex, f"{pn}.png"))
+        faces = {f: {"texture": "#all"} for f in ("north", "south", "east", "west", "up", "down")}
+        write_json(os.path.join(ASSETS, "models", "block", f"{pn}.json"), {
+            "parent": "minecraft:block/block", "textures": {"all": f"mi:block/{pn}", "particle": f"mi:block/{pn}"},
+            "elements": [{"from": [4, 4, 4], "to": [12, 12, 12], "faces": faces}]})
+        write_json(os.path.join(ASSETS, "blockstates", f"{pn}.json"), {"variants": {"": {"model": f"mi:block/{pn}"}}})
+        write_json(os.path.join(ASSETS, "models", "item", f"{pn}.json"), {"parent": f"mi:block/{pn}"})
+
+    # 齿轮箱：正面（输出）用控制器面板风格，六个朝向
+    img = controller_front(70)
+    ImageDraw.Draw(img).ellipse([4, 4, 11, 11], outline=(200, 200, 90, 255))
+    save(img, os.path.join(tex, "gearbox_front.png"))
+    write_json(os.path.join(ASSETS, "models", "block", "gearbox.json"), {
+        "parent": "minecraft:block/orientable_vertical",
+        "textures": {"front": "mi:block/gearbox_front", "side": "mi:block/machine_casing"}})
+    write_json(os.path.join(ASSETS, "blockstates", "gearbox.json"), {"variants": {
+        f"facing={f}": dict({"model": "mi:block/gearbox"}, **r) for f, r in {
+            "up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180},
+            "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}.items()}})
+    write_json(os.path.join(ASSETS, "models", "item", "gearbox.json"), {"parent": "mi:block/gearbox"})
+
     # 可放置的液体：方块状态 + 只有粒子贴图的模型（渲染由流体本身负责）；桶用 NeoForge 的流体容器模型
     liquids = list(LIQUIDS)
     for ns in os.listdir(MATERIAL_DATA):
@@ -290,7 +315,7 @@ def main():
                    {"parent": "neoforge:item/bucket", "loader": "neoforge:fluid_container", "fluid": f"mi:{lq}"})
 
     # 战利品表与挖掘工具标签
-    drops = blocks + list(CONTROLLERS) + list(PORTS) + list(LINES)
+    drops = blocks + list(CONTROLLERS) + list(PORTS) + list(LINES) + list(PIPES) + ["gearbox"]
     for b in drops:
         write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{b}.json"), self_drop(b))
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json"),

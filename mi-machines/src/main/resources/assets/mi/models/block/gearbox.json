@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/orientable_vertical",
+  "textures": {
+    "front": "mi:block/gearbox_front",
+    "side": "mi:block/machine_casing"
+  }
+}

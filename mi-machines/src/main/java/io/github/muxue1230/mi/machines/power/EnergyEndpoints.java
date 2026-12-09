@@ -15,8 +15,19 @@ public final class EnergyEndpoints {
         @Nullable EnergyEndpoint endpoint(EnergyMedium medium);
     }
 
+    /** 不同的面是不同的端（齿轮箱：输入面取能、输出面送能）。 */
+    public interface Sided {
+        @Nullable EnergyEndpoint endpoint(EnergyMedium medium, Direction side);
+    }
+
     public static @Nullable EnergyEndpoint find(ServerLevel level, BlockPos pos, EnergyMedium medium) {
+        return find(level, pos, medium, null);
+    }
+
+    /** @param side 从设备哪一面接入；null 表示不区分（分面设备此时找不到端）。 */
+    public static @Nullable EnergyEndpoint find(ServerLevel level, BlockPos pos, EnergyMedium medium, @Nullable Direction side) {
         var be = level.getBlockEntity(pos);
+        if (be instanceof Sided s) return side == null ? null : s.endpoint(medium, side);
         if (be instanceof Multi m) return m.endpoint(medium);
         if (be instanceof EnergyEndpoint e && e.medium().equals(medium)) return e;
         return null;
@@ -31,7 +42,7 @@ public final class EnergyEndpoints {
         for (Direction d : Direction.values()) {
             long have = source.available();
             if (have <= 0) break;
-            EnergyEndpoint e = find(level, pos.relative(d), source.medium());
+            EnergyEndpoint e = find(level, pos.relative(d), source.medium(), d.getOpposite());
             if (e == null || e.isProducer() || e == source) continue;
             if (source.tier() != null && e.tier() != null && source.tier() != e.tier()) continue;
             long n = e.accept(Math.min(have, e.demand()), source.rpm());

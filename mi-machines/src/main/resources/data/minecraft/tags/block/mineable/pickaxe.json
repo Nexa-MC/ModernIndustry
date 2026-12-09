@@ -42,8 +42,13 @@
     "mi:air_blower",
     "mi:link_input_port",
     "mi:link_output_port",
+    "mi:water_pump",
     "mi:lv_cable",
     "mi:mv_cable",
-    "mi:shaft"
+    "mi:shaft",
+    "mi:copper_fluid_pipe",
+    "mi:steel_fluid_pipe",
+    "mi:lined_fluid_pipe",
+    "mi:gearbox"
   ]
 }

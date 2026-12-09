@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 流体口：单种流体的带温储罐，液体与气体共用（多方块框架 6.1）。
  * 外部（管道、其他模组）只能向进料口注入、从出料口抽出，且只在成型时。
  */
-public class FluidPortBlockEntity extends PortBlockEntity {
+public class FluidPortBlockEntity extends PortBlockEntity implements io.github.muxue1230.mi.logistics.pipe.FluidEndpoint {
     public static final long CAPACITY = 16_000;
     private final TemperedTank tank = new TemperedTank(CAPACITY);
 
@@ -42,6 +42,21 @@ public class FluidPortBlockEntity extends PortBlockEntity {
     public TemperedFluid drainExternal(long amount, boolean simulate) {
         if (!isOutput() || !isFormed()) return TemperedFluid.EMPTY;
         return tank.drain(null, amount, simulate);
+    }
+
+    @Override
+    public TemperedFluid offer() {
+        return isOutput() && isFormed() ? tank.content() : TemperedFluid.EMPTY;
+    }
+
+    @Override
+    public TemperedFluid take(long amount) {
+        return drainExternal(amount, false);
+    }
+
+    @Override
+    public long receive(TemperedFluid fluid, boolean simulate) {
+        return fillExternal(fluid, simulate);
     }
 
     @Override
@@ -71,6 +86,10 @@ public class FluidPortBlockEntity extends PortBlockEntity {
     @Override
     protected void pushToNeighbor(ServerLevel level, BlockPos target, Direction side) {
         if (tank.isEmpty()) return;
+        if (level.getBlockState(target).getBlock() instanceof io.github.muxue1230.mi.logistics.pipe.PipeBlock) {
+            io.github.muxue1230.mi.logistics.pipe.FluidNetworks.get(level).activate(target);
+            return;
+        }
         long n = platform().transfer().insertFluid(level, target, side, tank.fluid(), tank.amount(), tank.temperature(), false);
         if (n > 0) tank.drain(null, n, false);
     }

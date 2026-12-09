@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mi:block/lined_fluid_pipe"
+    }
+  }
+}
