@@ -57,6 +57,17 @@
     "process": "mi:jaw_crusher",
     "tick_interval": 4,
     "rated_rpm": 60,
-    "max_rpm": 240
+    "max_rpm": 240,
+    "wear": [
+      {
+        "part": "jaw_plate",
+        "life": 5000,
+        "per": "batch",
+        "replace": {
+          "item": "mi:jaw_plate",
+          "count": 2
+        }
+      }
+    ]
   }
 }

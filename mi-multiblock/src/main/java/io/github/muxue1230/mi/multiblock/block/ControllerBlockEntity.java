@@ -91,6 +91,17 @@ public class ControllerBlockEntity extends BlockEntity {
         return logic;
     }
 
+    /**
+     * 玩家手持物品右键控制器：已成型时交给逻辑处理（更换磨损部件之类）。
+     * @return 逻辑是否用掉了这次交互
+     */
+    public boolean useItem(net.minecraft.world.entity.player.Player player, net.minecraft.world.item.ItemStack stack) {
+        if (state != StructureState.FORMED || logic == null) return false;
+        boolean used = logic.useItem(context, stack, player);
+        if (used) setChanged();
+        return used;
+    }
+
     public List<MatchError> lastErrors() {
         return lastErrors;
     }
@@ -456,6 +467,12 @@ public class ControllerBlockEntity extends BlockEntity {
         @Override
         public void fault(ReasonCode reason) {
             machine.fault(reason, gameTime());
+        }
+
+        @Override
+        public void clearFault() {
+            machine.clearFault(gameTime());
+            if (instance != null) instance.setIdle(false);
         }
 
         @Override

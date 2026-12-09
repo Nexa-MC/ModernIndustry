@@ -4,10 +4,9 @@ import io.github.muxue1230.mi.api.machine.DataPointSink;
 import net.minecraft.nbt.CompoundTag;
 
 /**
- * 设备磨损（主规格 8.1，已定）：正常运行不磨损；只有超温、超压、过载等异常工况才损耗内衬或部件。
+ * 设备磨损（主规格 8.1，12-09 修订）：正常运行按部件寿命磨损（颚板按次数、内衬按运行时间）；
+ * 超温、超压、过载等异常工况按严重度额外加速损耗。磨尽后停机，需要更换或维修。
  * 损耗程度作为数据点暴露给 PLC，便于玩家编写联锁保护。
- * <p>
- * 耐久以「异常工况下可承受的 tick 数 × 严重度」计；严重度 1.0 表示刚好越界，2.0 表示越界一倍。
  */
 public final class WearState {
     private final String name;
@@ -25,7 +24,18 @@ public final class WearState {
     }
 
     /**
-     * 记录一段异常工况。severity ≤ 0 表示工况正常，不产生损耗。
+     * 正常运行的磨损（规格 12-09 改为正常工况也磨损）：units 按部件自己的计量，例如颚板按破碎次数、内衬按运行 tick。
+     *
+     * @return 本次是否把部件磨尽
+     */
+    public boolean applyNormal(long units) {
+        if (units <= 0 || isWornOut()) return false;
+        damage = Math.min(capacity, damage + units);
+        return isWornOut();
+    }
+
+    /**
+     * 记录一段异常工况（在正常磨损之外按严重度额外损耗）。severity ≤ 0 表示工况正常，不产生损耗。
      *
      * @return 本次是否把部件磨尽
      */
@@ -40,6 +50,14 @@ public final class WearState {
     public static double severity(long value, long limit) {
         if (limit <= 0 || value <= limit) return 0;
         return (double) value / limit;
+    }
+
+    public String name() {
+        return name;
+    }
+
+    public long capacity() {
+        return capacity;
     }
 
     public boolean isWornOut() {

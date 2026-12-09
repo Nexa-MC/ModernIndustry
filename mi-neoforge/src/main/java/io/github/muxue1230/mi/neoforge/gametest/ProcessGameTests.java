@@ -166,6 +166,8 @@ public final class ProcessGameTests {
                 int crushed = out.count(s -> s.is(MiItems.CRUSHED_IRON_ORE.get()));
                 check(helper, crushed == 16, "8 粗铁应破碎成 16 碎铁矿，实际 " + crushed + "，转速 " + shaft.rpm());
                 check(helper, in.count(s -> true) == 0, "原矿应全部投入");
+                var plate = ((ProcessMachineLogic) be.logic()).wear("jaw_plate");
+                check(helper, plate != null && plate.damage() == 8, "破碎 8 次颚板应磨损 8，实际 " + (plate == null ? "无" : plate.damage()));
             });
         });
     }
@@ -221,6 +223,37 @@ public final class ProcessGameTests {
             int slurry = out.count(s -> s.is(MiItems.IRON_ORE_SLURRY.get()));
             check(helper, slurry == 2, "缺药剂时应只磨出 2 未分选矿浆，实际 " + slurry);
             check(helper, out.count(s -> s.is(MiItems.IRON_CONCENTRATE.get())) == 0, "缺药剂时不应出精矿");
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void wornJawPlatesStopCrusherUntilReplaced(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "jaw_crusher", ctrl, f, new int[0]);
+        ItemPortBlockEntity in = place(helper, at(helper, ctrl, f, 0, 2, 1), MiLogistics.ITEM_INPUT_PORT.get(), ItemPortBlockEntity.class);
+        ItemPortBlockEntity out = place(helper, at(helper, ctrl, f, 0, -1, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, -1, -1, 1), MiPower.SHAFT_PORT.get(), EnergyPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "颚式破碎机应当成型：" + be.lastErrors());
+        var plate = ((ProcessMachineLogic) be.logic()).wear("jaw_plate");
+        check(helper, plate != null, "应有颚板耗损部件");
+        plate.applyNormal(plate.capacity() - 1); // 只剩最后一次
+        helper.getLevel().setBlock(at(helper, ctrl, f, -2, -1, 1), MiPower.CREATIVE_MOTOR.get().defaultBlockState(), 3);
+        in.setItem(0, new ItemStack(Items.RAW_IRON, 3));
+
+        helper.runAfterDelay(120, () -> {
+            check(helper, out.count(s -> s.is(MiItems.CRUSHED_IRON_ORE.get())) == 2, "颚板磨尽前只应再破碎 1 次");
+            check(helper, be.machine().status() == io.github.muxue1230.mi.api.machine.MachineStatus.FAULT
+                    && be.machine().reason().id().getPath().equals("worn_out"), "颚板磨尽应停机，实际 " + be.machine().status());
+            var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            ItemStack plates = new ItemStack(MiBlocks.JAW_PLATE.get(), 2);
+            check(helper, be.useItem(player, plates), "手持颚板右键控制器应更换");
+            check(helper, plates.isEmpty(), "更换应用掉 2 块颚板");
+            check(helper, plate.damage() == 0, "更换后颚板应全新");
+            helper.succeedWhen(() -> {
+                int crushed = out.count(s -> s.is(MiItems.CRUSHED_IRON_ORE.get()));
+                check(helper, crushed == 6, "换上颚板后应继续破碎，实际 " + crushed + "，状态 " + be.machine().status());
+            });
         });
     }
 }

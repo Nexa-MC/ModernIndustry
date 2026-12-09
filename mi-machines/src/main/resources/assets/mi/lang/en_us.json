@@ -158,5 +158,11 @@
   "item.mi.flotation_reagent_bucket": "Flotation Reagent Bucket",
   "mi.structure.mi.jaw_crusher": "Jaw Crusher",
   "mi.structure.mi.flotation_plant": "Grinding & Flotation Plant",
-  "mi.datapoint.rpm": "Speed (rpm)"
+  "mi.datapoint.rpm": "Speed (rpm)",
+  "mi.datapoint.lining": "lining",
+  "mi.datapoint.jaw_plate": "jaw plates",
+  "mi.datapoint.jaw_plate.remaining": "Jaw plates remaining",
+  "mi.datapoint.jaw_plate.worn_out": "Jaw plates worn out",
+  "mi.wear.replaced": "Replaced %s",
+  "mi.wear.need_items": "Needs %s × %s"
 }

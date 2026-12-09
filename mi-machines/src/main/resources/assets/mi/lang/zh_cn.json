@@ -158,5 +158,11 @@
   "item.mi.flotation_reagent_bucket": "浮选药剂桶",
   "mi.structure.mi.jaw_crusher": "颚式破碎机",
   "mi.structure.mi.flotation_plant": "磨矿浮选机组",
-  "mi.datapoint.rpm": "转速 (rpm)"
+  "mi.datapoint.rpm": "转速 (rpm)",
+  "mi.datapoint.lining": "内衬",
+  "mi.datapoint.jaw_plate": "颚板",
+  "mi.datapoint.jaw_plate.remaining": "颚板剩余",
+  "mi.datapoint.jaw_plate.worn_out": "颚板磨尽",
+  "mi.wear.replaced": "已更换%s",
+  "mi.wear.need_items": "需要 %s 个%s"
 }

@@ -49,6 +49,9 @@ public interface StructureContext {
     /** 需要人工处理的故障。 */
     void fault(ReasonCode reason);
 
+    /** 维修完成，解除故障（之后由逻辑重新报告运行 / 空闲 / 阻塞）。 */
+    void clearFault();
+
     /** 设置成员方块的 active 外观（点亮窗口等），不触发邻居更新。 */
     void setActive(boolean active);
 

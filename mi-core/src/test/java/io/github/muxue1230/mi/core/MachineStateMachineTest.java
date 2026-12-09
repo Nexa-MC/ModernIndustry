@@ -36,12 +36,22 @@ class MachineStateMachineTest {
     @Test
     void wearOnlyUnderAbnormalConditions() {
         WearState lining = new WearState("lining", 100);
-        assertFalse(lining.applyAbnormal(WearState.severity(1500, 1800), 1000), "正常工况不磨损");
+        assertFalse(lining.applyAbnormal(WearState.severity(1500, 1800), 1000), "未越界不产生异常损耗");
         assertEquals(0, lining.damage());
         assertFalse(lining.applyAbnormal(1.0, 60));
         assertTrue(lining.applyAbnormal(2.0, 20)); // 60 + 40 = 100
         assertTrue(lining.isWornOut());
         lining.repair();
         assertEquals(1.0, lining.remaining());
+    }
+
+    @Test
+    void normalWearCountsUnitsAndStacksWithAbnormal() {
+        WearState plate = new WearState("jaw_plate", 10);
+        assertFalse(plate.applyNormal(6));
+        assertFalse(plate.applyAbnormal(1.5, 2)); // 6 + 3 = 9
+        assertTrue(plate.applyNormal(4));
+        assertEquals(10, plate.damage());
+        assertFalse(plate.applyNormal(1), "磨尽后不再累计");
     }
 }

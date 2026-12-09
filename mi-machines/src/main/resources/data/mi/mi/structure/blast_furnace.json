@@ -90,8 +90,19 @@
       "fuels": {
         "mi:coke": 5000000
       },
-      "overheat": 1800,
-      "lining_hours": 100
-    }
+      "overheat": 1800
+    },
+    "wear": [
+      {
+        "part": "lining",
+        "life_hours": 100,
+        "per": "running",
+        "overheat": true,
+        "replace": {
+          "item": "mi:refractory_bricks",
+          "count": 32
+        }
+      }
+    ]
   }
 }

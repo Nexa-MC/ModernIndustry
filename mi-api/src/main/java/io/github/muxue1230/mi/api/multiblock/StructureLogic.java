@@ -24,6 +24,14 @@ public interface StructureLogic extends DataPointProvider {
     default void onDismantled(StructureContext ctx, DropSink drops) {}
 
     /** 建议的 tick 间隔：1 / 2 / 4 / 10 / 20。 */
+    /**
+     * 玩家手持物品右键已成型结构的控制器，例如热替换磨损部件。逻辑自己扣除物品（创造模式除外）。
+     * @return true 表示用掉了这次交互
+     */
+    default boolean useItem(StructureContext ctx, net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.player.Player player) {
+        return false;
+    }
+
     default int tickInterval() {
         return 1;
     }

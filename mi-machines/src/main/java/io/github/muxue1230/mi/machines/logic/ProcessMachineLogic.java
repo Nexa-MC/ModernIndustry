@@ -66,7 +66,7 @@ public final class ProcessMachineLogic implements StructureLogic {
     private final boolean parallelPerSegment;
     private final int tickInterval;
     private final @Nullable ThermalModel thermal;
-    private final @Nullable WearState lining;
+    private final List<WearPart> wear = new ArrayList<>();
     private final double ratedRpm;
     private final double maxRpm;
 
@@ -86,7 +86,9 @@ public final class ProcessMachineLogic implements StructureLogic {
         this.thermal = p.contains("thermal") ? ThermalModel.parse(p.getCompound("thermal")) : null;
         this.ratedRpm = p.contains("rated_rpm") ? p.getDouble("rated_rpm") : 60;
         this.maxRpm = p.contains("max_rpm") ? p.getDouble("max_rpm") : 240;
-        this.lining = thermal != null && thermal.liningTicks() > 0 ? new WearState("lining", thermal.liningTicks()) : null;
+        for (net.minecraft.nbt.Tag t : p.getList("wear", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            wear.add(WearPart.parse((CompoundTag) t));
+        }
     }
 
     @Override
@@ -115,7 +117,7 @@ public final class ProcessMachineLogic implements StructureLogic {
 
     @Override
     public void tick(StructureContext ctx, int dt) {
-        if (lining != null && lining.isWornOut()) {
+        if (wornOut() != null) {
             ctx.fault(ReasonCode.WORN_OUT);
             ctx.setActive(false);
             return;
@@ -193,6 +195,7 @@ public final class ProcessMachineLogic implements StructureLogic {
             if (thermal != null && current.heat() > 0) {
                 kelvin += current.heat() * batches * Math.min(1.0, advanced / current.duration()) / (thermal.heatCapacity() * scale);
             }
+            for (WearPart w : wear) if (!w.perBatch()) w.state().applyNormal(step);
             if (done > 0) finished = true;
             ctx.running();
             ctx.setActive(true);
@@ -200,6 +203,7 @@ public final class ProcessMachineLogic implements StructureLogic {
 
         if (finished) {
             if (output(current, ports, ctx.level().getRandom())) {
+                for (WearPart w : wear) if (w.perBatch()) w.state().applyNormal(batches);
                 resetBatch();
                 ctx.running();
             } else {
@@ -208,6 +212,43 @@ public final class ProcessMachineLogic implements StructureLogic {
         }
         ctx.markDirty();
         ports.autoPush();
+    }
+
+    private @Nullable WearPart wornOut() {
+        for (WearPart w : wear) if (w.state().isWornOut()) return w;
+        return null;
+    }
+
+    /** 某个耗损部件（测试与调试用）。 */
+    public @Nullable WearState wear(String part) {
+        for (WearPart w : wear) if (w.name().equals(part)) return w.state();
+        return null;
+    }
+
+    /** 手持替换件右键控制器：更换最磨损的、能用这个物品更换的部件。运行中也可以换（热替换）。 */
+    @Override
+    public boolean useItem(StructureContext ctx, ItemStack stack, net.minecraft.world.entity.player.Player player) {
+        WearPart target = null;
+        for (WearPart w : wear) {
+            if (w.replaceItem() == null || !stack.is(w.replaceItem()) || w.state().damage() == 0) continue;
+            if (target == null || w.state().remaining() < target.state().remaining()) target = w;
+        }
+        if (target == null) return false;
+        if (!player.getAbilities().instabuild) {
+            if (stack.getCount() < target.replaceCount()) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mi.wear.need_items",
+                        target.replaceCount(), stack.getHoverName()), true);
+                return true;
+            }
+            stack.shrink(target.replaceCount());
+        }
+        boolean wasWorn = target.state().isWornOut();
+        target.state().repair();
+        if (wasWorn && wornOut() == null) ctx.clearFault();
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mi.wear.replaced",
+                net.minecraft.network.chat.Component.translatable("mi.datapoint." + target.name())), true);
+        ctx.markDirty();
+        return true;
     }
 
     private void resetBatch() {
@@ -313,9 +354,9 @@ public final class ProcessMachineLogic implements StructureLogic {
             heatBuffer -= used;
             kelvin += used / capacity;
         }
-        if (lining != null && kelvin > t.overheat()) {
+        if (kelvin > t.overheat()) {
             double severity = WearState.severity(Math.round(kelvin * 10), Math.round(t.overheat() * 10));
-            lining.applyAbnormal(severity, (int) Math.round(seconds * 20));
+            for (WearPart w : wear) if (w.overheat()) w.state().applyAbnormal(severity, (int) Math.round(seconds * 20));
         }
     }
 
@@ -379,7 +420,7 @@ public final class ProcessMachineLogic implements StructureLogic {
         sink.put("batches", batches);
         if (thermal != null) sink.put("temperature", Temperature.toCelsius(temperature()));
         if (lastRpm > 0) sink.put("rpm", Math.round(lastRpm));
-        if (lining != null) lining.writeDataPoints(sink);
+        for (WearPart w : wear) w.state().writeDataPoints(sink);
     }
 
     /** 进度 0..1（无批次时为 0）。 */
@@ -395,11 +436,9 @@ public final class ProcessMachineLogic implements StructureLogic {
         tag.putBoolean("finished", finished);
         tag.putDouble("kelvin", kelvin);
         tag.putDouble("heat_buffer", heatBuffer);
-        if (lining != null) {
-            CompoundTag l = new CompoundTag();
-            lining.save(l);
-            tag.put("lining", l);
-        }
+        CompoundTag w = new CompoundTag();
+        for (WearPart part : wear) part.state().save(w);
+        tag.put("wear", w);
     }
 
     @Override
@@ -409,6 +448,7 @@ public final class ProcessMachineLogic implements StructureLogic {
         finished = tag.getBoolean("finished");
         kelvin = tag.contains("kelvin") ? tag.getDouble("kelvin") : ThermalModel.AMBIENT_K;
         heatBuffer = tag.getDouble("heat_buffer");
-        if (lining != null && tag.contains("lining")) lining.load(tag.getCompound("lining"));
+        CompoundTag w = tag.contains("wear") ? tag.getCompound("wear") : tag.getCompound("lining");
+        for (WearPart part : wear) part.state().load(w);
     }
 }
