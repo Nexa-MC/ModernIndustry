@@ -277,6 +277,17 @@ assembly("pump_assembly", ("mi:pump_casing", 1),
 # ======================== 石化 ========================
 # 基础石化装置拆成三座联动的多方块：常压蒸馏塔（模块化塔段）、裂解炉、反应釜（2 个模块槽），外加抽油机。
 COAL_FUELS = {"minecraft:coal": 4000000, "minecraft:charcoal": 4000000, "mi:coke": 5000000}
+# 液体 / 气体燃料每 mB 的热值 J（设施规格：1000 mB 燃料油 = 40 MJ、焦炉煤气 = 2 MJ、高炉煤气 = 1 MJ；
+# 炼厂气和裂解燃料气规格未给，取 4 MJ）。热模型会先从进料口取，再烧本设施自产还没送走的副产。
+FLUID_FUELS = {"mi:fuel_oil": 40000, "mi:refinery_gas": 4000, "mi:fuel_gas": 4000,
+               "mi:coke_oven_gas": 2000, "mi:blast_furnace_gas": 1000}
+
+# 锅炉烧液体燃料：和焦炉煤气配方等热值换算（小锅炉每批 2 MJ，大锅炉每批 3 MJ）
+for fuel, j in (("fuel_oil", 40000), ("refinery_gas", 4000), ("fuel_gas", 4000)):
+    recipe("small_boiler", fuel, [], [(f"mi:{fuel}", 2_000_000 // j), ("minecraft:water", 800)], [],
+           [("mi:low_pressure_steam", 800, 180, False, 10)], duration=133, conditions={"min_temperature": 170}, heat=213000)
+    recipe("large_boiler", fuel, [], [(f"mi:{fuel}", 3_000_000 // j), ("minecraft:water", 800)], [],
+           [("mi:high_pressure_steam", 800, 400, False, 40)], duration=20, conditions={"min_temperature": 390}, heat=192500)
 
 # 抽油机：3×3×5，建在地下油藏上方，8 kW 机械或 LV，50 mB/s 原油
 structure("oil_pump", {
@@ -302,7 +313,8 @@ structure("distillation_tower", {
     "ports": {"item": {"min": 1, "max": 3}, "fluid": {"min": 2, "max": 19}},
     "logic": "mi:process_machine",
     "parameters": {"process": "mi:distillation", "tick_interval": 10,
-                   "thermal": {"heat_capacity": 30000, "loss": 60, "target": 380, "max_heating": 250000, "fuels": COAL_FUELS}}})
+                   "thermal": {"heat_capacity": 30000, "loss": 60, "target": 380, "max_heating": 250000, "fuels": COAL_FUELS,
+                               "fluid_fuels": FLUID_FUELS}}})
 recipe("distillation", "crude_oil", [], [("mi:crude_oil", 1000)], [],
        [("mi:naphtha", 300, 60), ("mi:diesel", 250, 60), ("mi:fuel_oil", 200, 60), ("mi:heavy_oil", 150, 80),
         ("mi:refinery_gas", 100, 60, True)],
@@ -321,7 +333,8 @@ structure("cracking_furnace", {
     "ports": {"item": {"min": 1, "max": 2}, "fluid": {"min": 4, "max": 6}},
     "logic": "mi:process_machine",
     "parameters": {"process": "mi:cracking", "tick_interval": 10,
-                   "thermal": {"heat_capacity": 40000, "loss": 80, "target": 880, "max_heating": 400000, "fuels": COAL_FUELS}}})
+                   "thermal": {"heat_capacity": 40000, "loss": 80, "target": 880, "max_heating": 400000, "fuels": COAL_FUELS,
+                               "fluid_fuels": FLUID_FUELS}}})
 recipe("cracking", "naphtha", [], [("mi:naphtha", 1000), ("mi:low_pressure_steam", 500)], [],
        [("mi:ethylene", 500, 40, False, 12), ("mi:propylene", 200, 40, False, 12), ("mi:fuel_gas", 300, 60, True)],
        duration=400, conditions={"min_temperature": 850})

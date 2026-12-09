@@ -1,0 +1,28 @@
+{
+  "type": "mi:process",
+  "process": "mi:small_boiler",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:refinery_gas",
+      "amount": 500
+    },
+    {
+      "fluid": "minecraft:water",
+      "amount": 800
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:low_pressure_steam",
+      "amount": 800,
+      "temperature": 180,
+      "byproduct": false,
+      "pressure_bar": 10
+    }
+  ],
+  "conditions": {
+    "min_temperature": 170
+  },
+  "duration": 133,
+  "heat": 213000
+}

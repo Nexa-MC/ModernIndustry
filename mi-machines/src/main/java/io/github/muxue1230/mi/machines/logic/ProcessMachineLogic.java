@@ -377,10 +377,22 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         overheat = WearState.acceleration(Math.round(kelvin * 10), Math.round(t.overheat() * 10));
     }
 
+    private static final long FLUID_FUEL_CHUNK = 1_000_000;
+
     private boolean burnOneFuel(PortSet ports, ThermalModel t) {
         for (var e : t.fuels().entrySet()) {
             if (ports.extractItems(s -> s.is(e.getKey()), 1) == 1) {
                 heatBuffer += e.getValue();
+                return true;
+            }
+        }
+        // 液体 / 气体燃料：每次烧够 1 MJ 的量（燃料油 25 mB、煤气 250 mB 左右）
+        for (var e : t.fluidFuels().entrySet()) {
+            long perMb = Math.max(1, e.getValue());
+            long amount = Math.max(1, FLUID_FUEL_CHUNK / perMb);
+            TemperedFluid got = ports.extractFuel(e.getKey(), amount);
+            if (got != null && got.amount() > 0) {
+                heatBuffer += got.amount() * perMb;
                 return true;
             }
         }

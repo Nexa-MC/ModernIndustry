@@ -566,6 +566,25 @@ public final class MvpGameTests {
         });
     }
 
+    /** 液体燃料：裂解炉不放煤，只给燃料油，从 700 °C 烧到 850 °C 以上并开始裂解。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 2400)
+    public static void crackingFurnaceBurnsFuelOil(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "cracking_furnace", ctrl, F, new int[0]);
+        itemIn(h, ctrl, -1, 0, 0);
+        fluidIn(h, ctrl, 1, 0, 0).tank().fill(new TemperedFluid(MiFluids.NAPHTHA.get(), 1000, Temperature.ofCelsius(25)), false);
+        fluidIn(h, ctrl, -1, 1, 1).tank().fill(new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), 500, Temperature.ofCelsius(180)), false);
+        FluidPortBlockEntity oil = fluidIn(h, ctrl, 0, 0, 4);
+        oil.tank().fill(new TemperedFluid(MiFluids.FUEL_OIL.get(), 1000, Temperature.ofCelsius(25)), false);
+        List<FluidPortBlockEntity> outs = List.of(fluidOut(h, ctrl, 1, 1, 1), fluidOut(h, ctrl, -1, 1, 3), fluidOut(h, ctrl, 1, 1, 3));
+        form(h, be, "裂解炉");
+        ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(700));
+        h.succeedWhen(() -> {
+            check(h, hasFluid(outs, MiFluids.ETHYLENE.get(), 500), "烧燃料油升温后应裂解出乙烯，状态 " + reason(be));
+            check(h, oil.tank().amount() < 1000, "应消耗燃料油");
+        });
+    }
+
     /** 反应釜装搅拌器 + 冷却盘管：10 bar 以上的乙烯聚合成聚乙烯，催化剂大部分回收。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 600)
     public static void reactorPolymerizesEthylene(GameTestHelper h) {

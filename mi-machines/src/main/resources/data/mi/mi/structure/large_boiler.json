@@ -110,6 +110,13 @@
         "minecraft:coal": 4000000,
         "minecraft:charcoal": 4000000,
         "mi:coke": 5000000
+      },
+      "fluid_fuels": {
+        "mi:fuel_oil": 40000,
+        "mi:refinery_gas": 4000,
+        "mi:fuel_gas": 4000,
+        "mi:coke_oven_gas": 2000,
+        "mi:blast_furnace_gas": 1000
       }
     }
   }

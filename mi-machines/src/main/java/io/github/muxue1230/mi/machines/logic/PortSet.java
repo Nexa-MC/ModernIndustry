@@ -92,9 +92,20 @@ final class PortSet {
 
     /** @return 取出的流体（多个端口的按体积混合温度） */
     TemperedFluid extractFluid(Fluid fluid, long amount, Predicate<Integer> temperatureOk) {
+        return drainFrom(fluidIn, fluid, amount, temperatureOk);
+    }
+
+    /** 自烧燃料：先取进料口，再取本设施自己产出、还没送走的副产 / 产品（例如裂解炉烧自产燃料气）。 */
+    TemperedFluid extractFuel(Fluid fluid, long amount) {
+        TemperedFluid out = drainFrom(fluidIn, fluid, amount, t -> true);
+        if (out.amount() < amount) out = out.mix(drainFrom(fluidByproduct, fluid, amount - out.amount(), t -> true));
+        return out;
+    }
+
+    private static TemperedFluid drainFrom(List<FluidPortBlockEntity> ports, Fluid fluid, long amount, Predicate<Integer> temperatureOk) {
         TemperedFluid out = TemperedFluid.EMPTY;
         long left = amount;
-        for (FluidPortBlockEntity p : fluidIn) {
+        for (FluidPortBlockEntity p : ports) {
             if (left <= 0) break;
             TemperedTank t = p.tank();
             if (t.isEmpty() || t.fluid() != fluid || !temperatureOk.test(t.temperature())) continue;
