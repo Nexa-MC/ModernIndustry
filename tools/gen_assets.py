@@ -195,6 +195,10 @@ CONTROLLERS["alumina_refinery_controller"] = (240, 240, 240)
 CONTROLLERS["aluminum_smelter_controller"] = (200, 210, 230)
 CONTROLLERS["machining_center_controller"] = (120, 170, 220)
 CONTROLLERS["assembly_line_controller"] = (240, 200, 90)
+CONTROLLERS["oil_pump_controller"] = (60, 50, 40)
+CONTROLLERS["distillation_tower_controller"] = (200, 170, 90)
+CONTROLLERS["cracking_furnace_controller"] = (230, 110, 50)
+CONTROLLERS["chemical_reactor_controller"] = (130, 200, 130)
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
          "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
@@ -252,13 +256,17 @@ ITEMS["motor_housing"] = ((130, 135, 145), 8, "lump")
 ITEMS["pump_casing"] = ((110, 120, 140), 8, "lump")
 ITEMS["motor_assembly"] = ((200, 120, 60), 10, "lump")
 ITEMS["pump_assembly"] = ((70, 130, 200), 10, "lump")
+ITEMS["prospector"] = ((200, 180, 60), 6, "rod")
+ITEMS["polyethylene"] = ((235, 240, 245), 6, "dust")
+ITEMS["polymerization_catalyst"] = ((160, 90, 160), 10, "dust")
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
+LIQUIDS += ["crude_oil", "naphtha", "diesel", "fuel_oil", "heavy_oil", "light_oil_mix", "titanium_tetrachloride"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]  # 气体（蒸汽、煤气）没有方块和桶
 
 
 def main():
     blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
-              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed"]
+              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))

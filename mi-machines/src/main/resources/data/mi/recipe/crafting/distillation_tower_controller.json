@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FKF",
+    "FRF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "mi:steel_frame"
+    },
+    "K": {
+      "item": "mi:steel_pipe"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "mi:distillation_tower_controller",
+    "count": 1
+  }
+}

@@ -27,6 +27,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
+
 import static io.github.muxue1230.mi.neoforge.gametest.MultiblockGameTests.build;
 import static io.github.muxue1230.mi.neoforge.gametest.MultiblockGameTests.check;
 import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.at;
@@ -452,5 +454,134 @@ public final class MvpGameTests {
             int n = out.count(s -> s.is(MiItems.MOTOR_ASSEMBLY.get()));
             check(h, n == 2, "应装出 2 个电动机组件，实际 " + n + "，状态 " + reason(be));
         });
+    }
+
+    // ---------------- 石化 ----------------
+
+    static boolean hasFluid(List<FluidPortBlockEntity> ports, Fluid f, long amount) {
+        for (FluidPortBlockEntity p : ports) if (!p.tank().isEmpty() && p.tank().fluid() == f && p.tank().amount() >= amount) return true;
+        return false;
+    }
+
+    static ControllerBlockEntity oilPump(GameTestHelper h, BlockPos ctrl) {
+        ControllerBlockEntity be = build(h, "oil_pump", ctrl, F, new int[0]);
+        fluidOut(h, ctrl, -1, 0, 0);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 1, 0, 0, 1, 0, -1);
+        form(h, be, "抽油机");
+        return be;
+    }
+
+    /** 没有油藏的地方抽油机不工作。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void oilPumpNeedsReservoir(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        var chunk = new net.minecraft.world.level.ChunkPos(h.absolutePos(ctrl));
+        io.github.muxue1230.mi.machines.world.OilReservoirs.place(h.getLevel(), chunk, 0);
+        ControllerBlockEntity be = oilPump(h, ctrl);
+        h.runAfterDelay(60, () -> {
+            check(h, be.machine().reason().equals(io.github.muxue1230.mi.machines.logic.OilPumpLogic.NO_RESERVOIR),
+                    "储量为 0 的地方应报「没有油藏」，实际 " + reason(be));
+            h.succeed();
+        });
+    }
+
+    /** 油藏上的抽油机产 50 mB/s 原油；采出 90% 后降到 5 mB/s。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 300)
+    public static void oilPumpExtractsAndDepletes(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        var level = h.getLevel();
+        var chunk = new net.minecraft.world.level.ChunkPos(h.absolutePos(ctrl));
+        io.github.muxue1230.mi.machines.world.OilReservoirs.place(level, chunk, 1_000_000);
+        io.github.muxue1230.mi.machines.world.OilReservoirs.setExtracted(level, chunk, 0);
+        ControllerBlockEntity be = oilPump(h, ctrl);
+        FluidPortBlockEntity out = (FluidPortBlockEntity) level.getBlockEntity(at(h, ctrl, F, -1, 0, 0));
+        h.runAfterDelay(100, () -> {
+            long n = out.tank().amount();
+            check(h, out.tank().fluid() == MiFluids.CRUDE_OIL.get() && n >= 150 && n <= 250, "约 4 秒应产 150–250 mB 原油，实际 " + n + "，状态 " + reason(be));
+            out.tank().drain(MiFluids.CRUDE_OIL.get(), n, false);
+            io.github.muxue1230.mi.machines.world.OilReservoirs.setExtracted(level, chunk, 950_000);
+        });
+        h.runAfterDelay(200, () -> {
+            long n = out.tank().amount();
+            check(h, n > 0 && n <= 40, "枯竭后 5 秒应只产约 25 mB，实际 " + n);
+            h.succeed();
+        });
+    }
+
+    static ControllerBlockEntity tower(GameTestHelper h, BlockPos ctrl, int trays, List<FluidPortBlockEntity> outs) {
+        ControllerBlockEntity be = build(h, "distillation_tower", ctrl, F, new int[]{trays});
+        ItemPortBlockEntity coal = itemIn(h, ctrl, -1, 0, 0);
+        coal.setItem(0, new ItemStack(Items.COAL, 16));
+        fluidIn(h, ctrl, 1, 0, 0).tank().fill(new TemperedFluid(MiFluids.CRUDE_OIL.get(), 1000, Temperature.ofCelsius(25)), false);
+        outs.add(fluidOut(h, ctrl, 0, 1, 0));
+        for (int i = 0; i < trays; i++) outs.add(fluidOut(h, ctrl, 1, 0, 2 + i));
+        form(h, be, "蒸馏塔");
+        ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(370));
+        return be;
+    }
+
+    /** 5 层塔板：原油完全分馏成石脑油、柴油、燃料油、重油和炼厂气。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void distillationTowerFractionatesCrude(GameTestHelper h) {
+        List<FluidPortBlockEntity> outs = new java.util.ArrayList<>();
+        ControllerBlockEntity be = tower(h, new BlockPos(4, 2, 0), 5, outs);
+        h.succeedWhen(() -> {
+            check(h, hasFluid(outs, MiFluids.NAPHTHA.get(), 300) && hasFluid(outs, MiFluids.DIESEL.get(), 250)
+                    && hasFluid(outs, MiFluids.FUEL_OIL.get(), 200) && hasFluid(outs, MiFluids.HEAVY_OIL.get(), 150)
+                    && hasFluid(outs, MiFluids.REFINERY_GAS.get(), 100), "应分出五种馏分，状态 " + reason(be));
+        });
+    }
+
+    /** 3 层塔板：只能分出轻质混合油和重油。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void shortTowerMakesLightMix(GameTestHelper h) {
+        List<FluidPortBlockEntity> outs = new java.util.ArrayList<>();
+        ControllerBlockEntity be = tower(h, new BlockPos(4, 2, 0), 3, outs);
+        h.succeedWhen(() -> {
+            check(h, hasFluid(outs, MiFluids.LIGHT_OIL_MIX.get(), 750) && hasFluid(outs, MiFluids.HEAVY_OIL.get(), 250),
+                    "应分出轻质混合油与重油，状态 " + reason(be));
+            check(h, !hasFluid(outs, MiFluids.NAPHTHA.get(), 1), "不足 5 层不应出石脑油");
+        });
+    }
+
+    /** 裂解炉 850 °C 以上：石脑油 + 蒸汽 → 12 bar 乙烯、丙烯、燃料气。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void crackingFurnaceMakesEthylene(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "cracking_furnace", ctrl, F, new int[0]);
+        itemIn(h, ctrl, -1, 0, 0).setItem(0, new ItemStack(Items.COAL, 16));
+        fluidIn(h, ctrl, 1, 0, 0).tank().fill(new TemperedFluid(MiFluids.NAPHTHA.get(), 1000, Temperature.ofCelsius(25)), false);
+        fluidIn(h, ctrl, -1, 1, 1).tank().fill(new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), 500, Temperature.ofCelsius(180)), false);
+        List<FluidPortBlockEntity> outs = List.of(fluidOut(h, ctrl, 1, 1, 1), fluidOut(h, ctrl, -1, 1, 3), fluidOut(h, ctrl, 1, 1, 3));
+        form(h, be, "裂解炉");
+        ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(880));
+        h.succeedWhen(() -> {
+            check(h, hasFluid(outs, MiFluids.ETHYLENE.get(), 500) && hasFluid(outs, MiFluids.PROPYLENE.get(), 200),
+                    "应得 500 乙烯和 200 丙烯，状态 " + reason(be));
+            for (FluidPortBlockEntity p : outs) {
+                if (!p.tank().isEmpty() && p.tank().fluid() == MiFluids.ETHYLENE.get()) {
+                    check(h, p.tank().content().pressure() >= Units.bar(12), "乙烯应为 12 bar");
+                }
+            }
+        });
+    }
+
+    /** 反应釜装搅拌器 + 冷却盘管：10 bar 以上的乙烯聚合成聚乙烯，催化剂大部分回收。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void reactorPolymerizesEthylene(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "chemical_reactor", ctrl, F, new int[0]);
+        ItemPortBlockEntity cat = itemIn(h, ctrl, -1, 0, 0);
+        FluidPortBlockEntity eth = fluidIn(h, ctrl, 1, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, -1, 1, 1);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 0, 0, 2, 0, 0, 3);
+        put(h, at(h, ctrl, F, 0, 0, 1), MiBlocks.AGITATOR.get().defaultBlockState());
+        put(h, at(h, ctrl, F, 0, 1, 1), MiBlocks.COOLING_COIL.get().defaultBlockState());
+        form(h, be, "反应釜");
+        cat.setItem(0, new ItemStack(MiItems.POLYMERIZATION_CATALYST.get(), 1));
+        eth.tank().fill(new TemperedFluid(MiFluids.ETHYLENE.get(), 1000, Temperature.ofCelsius(40), Units.bar(12),
+                TemperedFluid.DEFAULT_PURITY), false);
+        h.succeedWhen(() -> check(h, out.count(s -> s.is(MiItems.POLYETHYLENE.get())) == 8,
+                "应得 8 聚乙烯粒，状态 " + reason(be)));
     }
 }

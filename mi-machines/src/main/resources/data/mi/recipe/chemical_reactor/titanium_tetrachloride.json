@@ -1,0 +1,45 @@
+{
+  "type": "mi:process",
+  "process": "mi:chemical_reactor",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:vanadium_titanium_slag"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:chlorine",
+      "amount": 250
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:vanadium_pentoxide",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:titanium_tetrachloride",
+      "amount": 250,
+      "temperature": 80,
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:operation/heating": 1
+    }
+  },
+  "duration": 200,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 8000
+  }
+}

@@ -37,6 +37,26 @@ public final class MiFluids {
             FluidSpec.gas("compressed_air", 0xCFE3F0, Temperature.ofCelsius(25)));
 
     /** 二氧化硫：冶炼与焙烧的烟气，进制酸塔。 */
+    // ---- 石化 ----
+    /** 原油：抽油机从地下油藏采出。 */
+    public static final FluidHandle CRUDE_OIL = liquid("crude_oil", 0x1A1712, 25, 870, 3000);
+    public static final FluidHandle NAPHTHA = liquid("naphtha", 0xE8D890, 25, 720, 600);
+    public static final FluidHandle DIESEL = liquid("diesel", 0xD8B040, 25, 840, 1200);
+    public static final FluidHandle FUEL_OIL = liquid("fuel_oil", 0x8A5A20, 25, 920, 2000);
+    public static final FluidHandle HEAVY_OIL = liquid("heavy_oil", 0x302418, 25, 980, 6000);
+    /** 轻质混合油：塔段不足 5 层时蒸馏塔只能分出这个。 */
+    public static final FluidHandle LIGHT_OIL_MIX = liquid("light_oil_mix", 0xB89850, 25, 780, 900);
+    public static final FluidHandle REFINERY_GAS = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("refinery_gas", 0xC8C8B0, Temperature.ofCelsius(40)));
+    public static final FluidHandle ETHYLENE = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("ethylene", 0xE0F0E0, Temperature.ofCelsius(40)));
+    public static final FluidHandle PROPYLENE = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("propylene", 0xF0E0D0, Temperature.ofCelsius(40)));
+    public static final FluidHandle FUEL_GAS = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("fuel_gas", 0xB0A890, Temperature.ofCelsius(40)));
+    /** 四氯化钛：钒钛渣氯化产出，聚合催化剂原料。 */
+    public static final FluidHandle TITANIUM_TETRACHLORIDE = liquid("titanium_tetrachloride", 0xE8E8D0, 25, 1730, 800);
+
     public static final FluidHandle SULFUR_DIOXIDE = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
             FluidSpec.gas("sulfur_dioxide", 0xD8D2A0, Temperature.ofCelsius(300)));
     /** 硫酸（腐蚀性）：制酸塔产出，用于电解、锌浸出、冰晶石合成和浮选药剂。 */
@@ -64,5 +84,9 @@ public final class MiFluids {
     private MiFluids() {}
 
     public static void init() {
+    }
+
+    private static FluidHandle liquid(String name, int rgb, int celsius, int density, int viscosity) {
+        return MiPlatform.get().registerFluid(MiConstants.MOD_ID, FluidSpec.liquid(name, rgb, Temperature.ofCelsius(celsius), density, viscosity, 0));
     }
 }

@@ -1,0 +1,40 @@
+{
+  "type": "mi:process",
+  "process": "mi:cracking",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:naphtha",
+      "amount": 1000
+    },
+    {
+      "fluid": "mi:low_pressure_steam",
+      "amount": 500
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:ethylene",
+      "amount": 500,
+      "temperature": 40,
+      "byproduct": false,
+      "pressure_bar": 12
+    },
+    {
+      "fluid": "mi:propylene",
+      "amount": 200,
+      "temperature": 40,
+      "byproduct": false,
+      "pressure_bar": 12
+    },
+    {
+      "fluid": "mi:fuel_gas",
+      "amount": 300,
+      "temperature": 60,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_temperature": 850
+  },
+  "duration": 400
+}

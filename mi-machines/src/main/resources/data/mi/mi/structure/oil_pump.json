@@ -1,0 +1,67 @@
+{
+  "kind": "fixed",
+  "controller": "mi:oil_pump_controller",
+  "keys": {
+    "S": "mi:steel_frame",
+    "C": "mi:machine_casing",
+    "P": {
+      "port": [
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "CCC",
+        "CCC",
+        "CCC"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "C.C",
+        "CPC"
+      ]
+    },
+    {
+      "rows": [
+        "S.S",
+        "...",
+        "S.S"
+      ]
+    },
+    {
+      "rows": [
+        "S.S",
+        "...",
+        "S.S"
+      ]
+    },
+    {
+      "rows": [
+        "SSS",
+        "SCS",
+        "SSS"
+      ]
+    }
+  ],
+  "ports": {
+    "fluid": {
+      "min": 1,
+      "max": 2
+    },
+    "energy": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  "logic": "mi:oil_pump",
+  "parameters": {
+    "rate": 50,
+    "power": 8000
+  }
+}

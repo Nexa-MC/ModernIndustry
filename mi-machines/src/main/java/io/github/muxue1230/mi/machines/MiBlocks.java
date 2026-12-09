@@ -69,6 +69,16 @@ public final class MiBlocks {
 
     public static final RegistryRef<ControllerBlock> MACHINING_CENTER_CONTROLLER = controller("machining_center_controller");
     public static final RegistryRef<ControllerBlock> ASSEMBLY_LINE_CONTROLLER = controller("assembly_line_controller");
+    public static final RegistryRef<ControllerBlock> OIL_PUMP_CONTROLLER = controller("oil_pump_controller");
+    public static final RegistryRef<ControllerBlock> DISTILLATION_TOWER_CONTROLLER = controller("distillation_tower_controller");
+    public static final RegistryRef<ControllerBlock> CRACKING_FURNACE_CONTROLLER = controller("cracking_furnace_controller");
+    public static final RegistryRef<ControllerBlock> CHEMICAL_REACTOR_CONTROLLER = controller("chemical_reactor_controller");
+    /** 反应釜模块：搅拌器、加热套、冷却盘管。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> AGITATOR =
+            module("agitator", Map.of(StructureCapability.STIRRING, 4000L));
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> HEATING_JACKET = operation("heating_jacket", "heating");
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> COOLING_COIL =
+            module("cooling_coil", Map.of(StructureCapability.COOLING, 8000L));
     /** 机加工中心的机床模块：车、铣、钻、磨，各提供一种工序能力。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> LATHE = operation("lathe", "turning");
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> MILLING_MACHINE = operation("milling_machine", "milling");

@@ -193,13 +193,19 @@ recipe("electric_arc_furnace", "cryolite", [("mi:cryolite", 4)], [], [], [("mi:m
 GASES = {"blast_furnace_gas": {}, "hot_air": {}, "coke_oven_gas": {}, "compressed_air": {},
          "low_pressure_steam": {"boiling_point": 100}, "high_pressure_steam": {"boiling_point": 100},
          "sulfur_dioxide": {"hazardous": True}, "chlorine": {"hazardous": True, "corrosive": True},
-         "hydrogen": {}, "flue_gas": {"hazardous": True}}
+         "hydrogen": {}, "flue_gas": {"hazardous": True},
+         "refinery_gas": {"hazardous": True}, "ethylene": {"hazardous": True}, "propylene": {"hazardous": True},
+         "fuel_gas": {"hazardous": True}}
 for g, extra in GASES.items():
     write(f"mi/fluid/{g}.json", dict({"specific_heat": 1000, "density": 5, "gaseous": True}, **extra))
 LIQ = {"sulfuric_acid": {"density": 1830, "specific_heat": 1400, "corrosive": True},
        "caustic_soda": {"density": 1500, "specific_heat": 3500, "corrosive": True},
        "brine": {"density": 1200, "specific_heat": 3300},
-       "molten_cryolite": {"density": 2100, "specific_heat": 1800, "freezing_point": 950}}
+       "molten_cryolite": {"density": 2100, "specific_heat": 1800, "freezing_point": 950},
+       "crude_oil": {"density": 870, "specific_heat": 2000}, "naphtha": {"density": 720, "specific_heat": 2200},
+       "diesel": {"density": 840, "specific_heat": 2000}, "fuel_oil": {"density": 920, "specific_heat": 1900},
+       "heavy_oil": {"density": 980, "specific_heat": 1800}, "light_oil_mix": {"density": 780, "specific_heat": 2100},
+       "titanium_tetrachloride": {"density": 1730, "specific_heat": 800, "hazardous": True, "corrosive": True}}
 for l, props in LIQ.items():
     write(f"mi/fluid/{l}.json", props)
 
@@ -266,6 +272,89 @@ assembly("motor_assembly", ("mi:motor_housing", 1),
          [("mi:copper_coil", 2), ("mi:machined_shaft", 1), ("mi:bearing", 2), ("mi:bolt", 4)], ("mi:motor_assembly", 1))
 assembly("pump_assembly", ("mi:pump_casing", 1),
          [("mi:steel_gear", 1), ("mi:machined_shaft", 1), ("mi:motor_assembly", 1), ("mi:bolt", 4)], ("mi:pump_assembly", 1))
+
+
+# ======================== 石化 ========================
+# 基础石化装置拆成三座联动的多方块：常压蒸馏塔（模块化塔段）、裂解炉、反应釜（2 个模块槽），外加抽油机。
+COAL_FUELS = {"minecraft:coal": 4000000, "minecraft:charcoal": 4000000, "mi:coke": 5000000}
+
+# 抽油机：3×3×5，建在地下油藏上方，8 kW 机械或 LV，50 mB/s 原油
+structure("oil_pump", {
+    "kind": "fixed", "controller": "mi:oil_pump_controller",
+    "keys": {"S": "mi:steel_frame", "C": "mi:machine_casing", "P": port(["fluid", "energy"])},
+    "layers": [{"rows": ["CCC", "CCC", "CCC"]},
+               {"rows": ["P@P", "C.C", "CPC"]},
+               {"rows": ["S.S", "...", "S.S"]},
+               {"rows": ["S.S", "...", "S.S"]},
+               {"rows": ["SSS", "SCS", "SSS"]}],
+    "ports": {"fluid": {"min": 1, "max": 2}, "energy": {"min": 1, "max": 2}},
+    "logic": "mi:oil_pump",
+    "parameters": {"rate": 50, "power": 8000}})
+
+# 常压蒸馏塔：模块化，每段一层塔板（可开 1 个侧线出口），烧煤加热到 350 °C；5 层以上才能完全分馏
+structure("distillation_tower", {
+    "kind": "modular", "controller": "mi:distillation_tower_controller",
+    "keys": {"S": "mi:steel_frame", "C": "mi:machine_casing", "I": "mi:insulation",
+             "P": port(["item", "fluid"]), "Q": port(["fluid"], "mi:steel_frame")},
+    "head": [["CCC", "CCC"], ["P@P", "C.C"], ["CPC", "CCC"]],
+    "segments": [{"name": "tray", "layers": [["SSS"], ["I.Q"], ["SSS"]], "min": 1, "max": 16}],
+    "tail": [["SSS"], ["SSS"], ["SSS"]],
+    "ports": {"item": {"min": 1, "max": 3}, "fluid": {"min": 2, "max": 19}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:distillation", "tick_interval": 10,
+                   "thermal": {"heat_capacity": 30000, "loss": 60, "target": 380, "max_heating": 250000, "fuels": COAL_FUELS}}})
+recipe("distillation", "crude_oil", [], [("mi:crude_oil", 1000)], [],
+       [("mi:naphtha", 300, 60), ("mi:diesel", 250, 60), ("mi:fuel_oil", 200, 60), ("mi:heavy_oil", 150, 80),
+        ("mi:refinery_gas", 100, 60, True)],
+       duration=200, conditions={"min_temperature": 350, "capabilities": {"mi:segments": 5}}, priority=1)
+recipe("distillation", "crude_oil_short", [], [("mi:crude_oil", 1000)], [],
+       [("mi:light_oil_mix", 750, 60), ("mi:heavy_oil", 250, 80)], duration=200, conditions={"min_temperature": 350})
+
+# 裂解炉：3×5×4 耐火砖，烧煤到 850 °C；石脑油 + 蒸汽 → 乙烯（压缩到 12 bar）+ 丙烯 + 燃料气
+structure("cracking_furnace", {
+    "kind": "fixed", "controller": "mi:cracking_furnace_controller",
+    "keys": {"R": "mi:refractory_bricks", "C": "mi:machine_casing", "P": port(["item", "fluid"], "mi:refractory_bricks")},
+    "layers": [{"rows": ["RRR"] * 5},
+               {"rows": ["P@P", "R.R", "R.R", "R.R", "RPR"]},
+               {"rows": ["RRR", "P.P", "R.R", "P.P", "RRR"]},
+               {"rows": ["CCC"] * 5}],
+    "ports": {"item": {"min": 1, "max": 2}, "fluid": {"min": 4, "max": 6}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:cracking", "tick_interval": 10,
+                   "thermal": {"heat_capacity": 40000, "loss": 80, "target": 880, "max_heating": 400000, "fuels": COAL_FUELS}}})
+recipe("cracking", "naphtha", [], [("mi:naphtha", 1000), ("mi:low_pressure_steam", 500)], [],
+       [("mi:ethylene", 500, 40, False, 12), ("mi:propylene", 200, 40, False, 12), ("mi:fuel_gas", 300, 60, True)],
+       duration=400, conditions={"min_temperature": 850})
+recipe("cracking", "light_oil_mix", [], [("mi:light_oil_mix", 1000), ("mi:low_pressure_steam", 500)], [],
+       [("mi:ethylene", 300, 40, False, 12), ("mi:propylene", 150, 40, False, 12), ("mi:fuel_gas", 550, 60, True)],
+       duration=400, conditions={"min_temperature": 850}, priority=-1)
+
+# 反应釜：3×3×4，2 个模块槽（搅拌器 / 加热套 / 冷却盘管 / 催化床），装什么模块决定能做什么反应
+REACTOR_MODULES = ["mi:agitator", "mi:heating_jacket", "mi:cooling_coil", "mi:catalyst_bed"]
+structure("chemical_reactor", {
+    "kind": "fixed", "controller": "mi:chemical_reactor_controller",
+    "keys": {"C": "mi:machine_casing", "P": port(["item", "fluid", "energy"]),
+             "1": {"slot": "module_1"}, "2": {"slot": "module_2"}},
+    "slots": {"module_1": {"modules": REACTOR_MODULES, "required": False},
+              "module_2": {"modules": REACTOR_MODULES, "required": False}},
+    "layers": [{"rows": ["CCC", "CCC", "CCC"]},
+               {"rows": ["P@P", "C1C", "CPC"]},
+               {"rows": ["CCC", "P2P", "CCC"]},
+               {"rows": ["CPC", "PCP", "CPC"]}],
+    "ports": {"item": {"min": 1, "max": 4}, "fluid": {"min": 1, "max": 6}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:chemical_reactor", "tick_interval": 10}})
+STIR = {"mi:stirring": 1}
+recipe("chemical_reactor", "polyethylene", [("mi:polymerization_catalyst", 1)], [("mi:ethylene", 1000)],
+       [("mi:polyethylene", 8), ("mi:polymerization_catalyst", 1, 0.9, True)], duration=400, energy=("electric", 16000),
+       conditions={"min_pressure": 10, "capabilities": {"mi:stirring": 1, "mi:cooling": 1}})
+recipe("chemical_reactor", "titanium_tetrachloride", [("mi:vanadium_titanium_slag", 1)], [("mi:chlorine", 250)],
+       [("mi:vanadium_pentoxide", 1)], [("mi:titanium_tetrachloride", 250, 80)], duration=200, energy=("electric", 8000),
+       conditions={"capabilities": {"mi:operation/heating": 1}})
+recipe("chemical_reactor", "polymerization_catalyst", [("mi:aluminum_dust", 1)], [("mi:titanium_tetrachloride", 100)],
+       [("mi:polymerization_catalyst", 4)], duration=200, energy=("electric", 4000), conditions={"capabilities": STIR})
+recipe("chemical_reactor", "flotation_reagent", [], [("mi:diesel", 100), ("mi:sulfuric_acid", 50)], [],
+       [("mi:flotation_reagent", 200, 40)], duration=100, energy=("electric", 4000), conditions={"capabilities": STIR})
 
 if __name__ == "__main__":
     print(f"wrote {len(written)} files")

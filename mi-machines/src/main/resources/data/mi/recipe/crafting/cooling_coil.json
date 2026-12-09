@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "P P",
+    "CPC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "P": {
+      "item": "mi:copper_pipe"
+    }
+  },
+  "result": {
+    "id": "mi:cooling_coil",
+    "count": 1
+  }
+}

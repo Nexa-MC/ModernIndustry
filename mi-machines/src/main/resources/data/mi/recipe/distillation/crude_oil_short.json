@@ -1,0 +1,28 @@
+{
+  "type": "mi:process",
+  "process": "mi:distillation",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:crude_oil",
+      "amount": 1000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:light_oil_mix",
+      "amount": 750,
+      "temperature": 60,
+      "byproduct": false
+    },
+    {
+      "fluid": "mi:heavy_oil",
+      "amount": 250,
+      "temperature": 80,
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_temperature": 350
+  },
+  "duration": 200
+}

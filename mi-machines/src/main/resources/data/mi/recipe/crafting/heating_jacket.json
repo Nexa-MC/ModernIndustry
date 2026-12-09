@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CWC",
+    "W W",
+    "CWC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "W": {
+      "item": "mi:copper_wire"
+    }
+  },
+  "result": {
+    "id": "mi:heating_jacket",
+    "count": 1
+  }
+}

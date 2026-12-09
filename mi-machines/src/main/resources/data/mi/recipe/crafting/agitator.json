@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CMC",
+    " S ",
+    " B "
+  ],
+  "key": {
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "M": {
+      "item": "mi:motor_assembly"
+    },
+    "S": {
+      "item": "mi:machined_shaft"
+    },
+    "B": {
+      "item": "mi:turbine_blade"
+    }
+  },
+  "result": {
+    "id": "mi:agitator",
+    "count": 1
+  }
+}

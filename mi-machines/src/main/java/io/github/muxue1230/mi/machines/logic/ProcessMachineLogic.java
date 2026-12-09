@@ -57,6 +57,10 @@ import java.util.List;
  * 投料在一批开始时扣除；产物在完成时放入输出口，放不下则停在「出料满」等待（不丢产物、不再进料）。
  */
 public final class ProcessMachineLogic implements StructureLogic, io.github.muxue1230.mi.api.machine.WearView.Provider {
+    /** 结构的段数（模块化结构），供配方条件使用。 */
+    public static final io.github.muxue1230.mi.api.capability.StructureCapability SEGMENTS =
+            io.github.muxue1230.mi.api.capability.StructureCapability.register(MiConstants.id("segments"),
+                    io.github.muxue1230.mi.api.capability.MergeRule.MAX);
     public static final ResourceLocation TYPE = MiConstants.id("process_machine");
     public static final ReasonCode PREHEATING = ReasonCode.of("preheating");
     private static final long AMBIENT_PRESSURE = Units.bar(1.01325);
@@ -405,7 +409,9 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             long w = factor <= 0 ? 0 : Math.round(stored * 20.0 / Math.max(1, step) / Math.max(1, batches) / factor);
             power.put(use.medium(), w);
         }
-        return new Env(thermal != null ? temperature() : Temperature.AMBIENT, ctx.capabilities(), power,
+        // 段数作为一项能力（mi:segments），配方可以要求「至少 N 段」（例如蒸馏塔 5 层以上才能完全分馏）
+        CapabilitySet caps = ctx.capabilities().merge(CapabilitySet.builder().add(SEGMENTS, ctx.segmentCount()).build());
+        return new Env(thermal != null ? temperature() : Temperature.AMBIENT, caps, power,
                 Math.max(ports.inputPressure(), batches > 0 && progress.recipeId() != null ? batchPressure : 0));
     }
 

@@ -1,0 +1,50 @@
+{
+  "type": "mi:process",
+  "process": "mi:distillation",
+  "priority": 1,
+  "fluid_inputs": [
+    {
+      "fluid": "mi:crude_oil",
+      "amount": 1000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:naphtha",
+      "amount": 300,
+      "temperature": 60,
+      "byproduct": false
+    },
+    {
+      "fluid": "mi:diesel",
+      "amount": 250,
+      "temperature": 60,
+      "byproduct": false
+    },
+    {
+      "fluid": "mi:fuel_oil",
+      "amount": 200,
+      "temperature": 60,
+      "byproduct": false
+    },
+    {
+      "fluid": "mi:heavy_oil",
+      "amount": 150,
+      "temperature": 80,
+      "byproduct": false
+    },
+    {
+      "fluid": "mi:refinery_gas",
+      "amount": 100,
+      "temperature": 60,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_temperature": 350,
+    "capabilities": {
+      "mi:segments": 5
+    }
+  },
+  "duration": 200
+}

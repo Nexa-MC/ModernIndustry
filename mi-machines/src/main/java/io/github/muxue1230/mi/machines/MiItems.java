@@ -82,7 +82,20 @@ public final class MiItems {
     public static final RegistryRef<Item> MOTOR_ASSEMBLY = simple("motor_assembly");
     public static final RegistryRef<Item> PUMP_ASSEMBLY = simple("pump_assembly");
 
+    // ---- 石化 ----
+    /** 勘探仪：探测附近的地下油藏。 */
+    public static final RegistryRef<Item> PROSPECTOR = register("prospector",
+            () -> new io.github.muxue1230.mi.machines.world.ProspectorItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryRef<Item> POLYETHYLENE = simple("polyethylene");
+    public static final RegistryRef<Item> POLYMERIZATION_CATALYST = simple("polymerization_catalyst");
+
     private MiItems() {}
+
+    private static RegistryRef<Item> register(String name, java.util.function.Supplier<Item> factory) {
+        RegistryRef<Item> ref = MiRegistries.ITEMS.register(name, factory);
+        MiRegistries.addToCreativeTab(ref);
+        return ref;
+    }
 
     private static RegistryRef<Item> simple(String name) {
         RegistryRef<Item> ref = MiRegistries.ITEMS.register(name, () -> new Item(new Item.Properties()));

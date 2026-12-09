@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/oil_pump_controller"
+    },
+    "facing=east": {
+      "model": "mi:block/oil_pump_controller",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/oil_pump_controller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/oil_pump_controller",
+      "y": 270
+    }
+  }
+}

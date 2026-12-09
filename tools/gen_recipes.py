@@ -150,6 +150,19 @@ shaped("assembly_line_controller", ["FKF", "FRF", "FFF"], {"F": "steel_frame", "
 shaped("motor_housing", ["PPP", "P P", "PPP"], {"P": "mi:steel_plate"}, count=2)
 shaped("pump_casing", ["P P", "P P", "PPP"], {"P": "mi:steel_plate"}, count=2)
 
+
+# ---------- 石化 ----------
+shaped("prospector", [" G ", "ICI", " R "], {"G": "minecraft:glass_pane", "I": "minecraft:iron_ingot", "C": "minecraft:compass", "R": "minecraft:redstone"})
+CONTROLLERS3 = {"oil_pump_controller": ("steel_frame", "pump_assembly"),
+                "distillation_tower_controller": ("steel_frame", "mi:steel_pipe"),
+                "cracking_furnace_controller": ("refractory_bricks", "pump_assembly"),
+                "chemical_reactor_controller": ("machine_casing", "motor_assembly")}
+for c, (frame, key) in CONTROLLERS3.items():
+    shaped(c, ["FKF", "FRF", "FFF"], {"F": frame, "K": key, "R": "minecraft:redstone"})
+shaped("agitator", ["CMC", " S ", " B "], {"C": "machine_casing", "M": "motor_assembly", "S": "machined_shaft", "B": "turbine_blade"})
+shaped("heating_jacket", ["CWC", "W W", "CWC"], {"C": "machine_casing", "W": "mi:copper_wire"})
+shaped("cooling_coil", ["CPC", "P P", "CPC"], {"C": "machine_casing", "P": "mi:copper_pipe"})
+
 # ---------- 手工金属板：2 锭 → 2 板 ----------
 for f in sorted(os.listdir(MAT)):
     m = json.load(open(os.path.join(MAT, f), encoding="utf-8"))

@@ -176,7 +176,7 @@ final class PortSet {
                 if (left <= 0) break;
                 TemperedTank t = p.tank();
                 if (pass == 0 ? (t.isEmpty() || t.fluid() != f.fluid()) : !t.isEmpty()) continue;
-                left -= t.fill(f.fluid(), left, f.temperature(), false);
+                left -= t.fill(new TemperedFluid(f.fluid(), left, f.temperature(), f.pressure(), f.purity()), false);
             }
         }
     }

@@ -1,0 +1,32 @@
+{
+  "type": "mi:process",
+  "process": "mi:chemical_reactor",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:diesel",
+      "amount": 100
+    },
+    {
+      "fluid": "mi:sulfuric_acid",
+      "amount": 50
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:flotation_reagent",
+      "amount": 200,
+      "temperature": 40,
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:stirring": 1
+    }
+  },
+  "duration": 100,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 4000
+  }
+}

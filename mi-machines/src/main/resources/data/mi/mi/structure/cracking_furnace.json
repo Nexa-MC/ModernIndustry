@@ -1,0 +1,79 @@
+{
+  "kind": "fixed",
+  "controller": "mi:cracking_furnace_controller",
+  "keys": {
+    "R": "mi:refractory_bricks",
+    "C": "mi:machine_casing",
+    "P": {
+      "port": [
+        "item",
+        "fluid"
+      ],
+      "else": "mi:refractory_bricks"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "RRR",
+        "RRR",
+        "RRR",
+        "RRR",
+        "RRR"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "R.R",
+        "R.R",
+        "R.R",
+        "RPR"
+      ]
+    },
+    {
+      "rows": [
+        "RRR",
+        "P.P",
+        "R.R",
+        "P.P",
+        "RRR"
+      ]
+    },
+    {
+      "rows": [
+        "CCC",
+        "CCC",
+        "CCC",
+        "CCC",
+        "CCC"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 1,
+      "max": 2
+    },
+    "fluid": {
+      "min": 4,
+      "max": 6
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:cracking",
+    "tick_interval": 10,
+    "thermal": {
+      "heat_capacity": 40000,
+      "loss": 80,
+      "target": 880,
+      "max_heating": 400000,
+      "fuels": {
+        "minecraft:coal": 4000000,
+        "minecraft:charcoal": 4000000,
+        "mi:coke": 5000000
+      }
+    }
+  }
+}

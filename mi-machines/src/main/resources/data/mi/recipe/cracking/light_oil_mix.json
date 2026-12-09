@@ -1,0 +1,41 @@
+{
+  "type": "mi:process",
+  "process": "mi:cracking",
+  "priority": -1,
+  "fluid_inputs": [
+    {
+      "fluid": "mi:light_oil_mix",
+      "amount": 1000
+    },
+    {
+      "fluid": "mi:low_pressure_steam",
+      "amount": 500
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:ethylene",
+      "amount": 300,
+      "temperature": 40,
+      "byproduct": false,
+      "pressure_bar": 12
+    },
+    {
+      "fluid": "mi:propylene",
+      "amount": 150,
+      "temperature": 40,
+      "byproduct": false,
+      "pressure_bar": 12
+    },
+    {
+      "fluid": "mi:fuel_gas",
+      "amount": 550,
+      "temperature": 60,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_temperature": 850
+  },
+  "duration": 400
+}
