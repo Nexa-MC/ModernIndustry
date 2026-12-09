@@ -20,6 +20,8 @@ public final class MiItems {
     public static final RegistryRef<Item> TAILINGS = simple("tailings");
     /** 石英砂：铁矿浮选的伴生副产物。 */
     public static final RegistryRef<Item> QUARTZ_SAND = simple("quartz_sand");
+    /** 灰渣：锅炉烧煤、焦炭的副产物，以后可制砖。 */
+    public static final RegistryRef<Item> ASH = simple("ash");
     /** 炉渣：高炉副产物，以后可做建材。 */
     public static final RegistryRef<Item> SLAG = simple("slag");
     /** 碳电极：电弧炉、铝电解槽消耗。 */

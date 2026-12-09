@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
  * ]
  * }</pre>
  * per = batch：每完成一批磨损 1；per = running：运行中每 tick 磨损 1。overheat = true 时，
- * 超过热模型的 overheat 温度还会按严重度额外损耗。手持 replace 的物品右键控制器即可更换（运行中也可以）。
+ * 超过热模型的 overheat 温度按超限倍数加速（最多 10 倍）。手持 replace 的物品右键控制器即可更换（运行中也可以）。
  */
 record WearPart(WearState state, boolean perBatch, boolean overheat, @Nullable Item replaceItem, int replaceCount) {
     static WearPart parse(CompoundTag t) {

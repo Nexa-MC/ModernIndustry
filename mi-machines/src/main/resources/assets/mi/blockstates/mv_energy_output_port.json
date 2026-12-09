@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mi:block/mv_energy_output_port"
+    }
+  }
+}

@@ -3,6 +3,7 @@ package io.github.muxue1230.mi.machines;
 import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.energy.EnergyMedium;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
+import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.PortType;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.machines.power.CreativeSourceBlock;
@@ -21,14 +22,26 @@ import net.minecraft.world.level.material.MapColor;
 
 import java.util.function.Supplier;
 
-/** 能源口与创造模式能源。电网、传动轴网络在后续里程碑接入世界。 */
+/** 能源口与创造模式能源。 */
 public final class MiPower {
     /** LV 电能输入口：缓冲 1 秒的 LV 回路上限（32 kJ）。 */
-    public static final RegistryRef<EnergyPortBlock> LV_ENERGY_PORT = register("lv_energy_port", () -> new EnergyPortBlock(props(),
-            PortType.ENERGY, EnergyMedium.ELECTRIC, VoltageTier.LV, VoltageTier.LV.lineCapacity()), Rarity.COMMON);
+    public static final RegistryRef<EnergyPortBlock> LV_ENERGY_PORT = port("lv_energy_port", PortType.ENERGY, PortRole.CONSUME,
+            EnergyMedium.ELECTRIC, VoltageTier.LV, VoltageTier.LV.lineCapacity());
+    /** LV 电能输出口（变电站出线）。 */
+    public static final RegistryRef<EnergyPortBlock> LV_ENERGY_OUTPUT_PORT = port("lv_energy_output_port", PortType.ENERGY, PortRole.PRODUCE,
+            EnergyMedium.ELECTRIC, VoltageTier.LV, VoltageTier.LV.lineCapacity());
+    /** MV 电能输入口：缓冲 1 秒的 MV 回路上限（1 MJ）。 */
+    public static final RegistryRef<EnergyPortBlock> MV_ENERGY_PORT = port("mv_energy_port", PortType.ENERGY, PortRole.CONSUME,
+            EnergyMedium.ELECTRIC, VoltageTier.MV, VoltageTier.MV.lineCapacity());
+    /** MV 电能输出口（汽轮发电机组）。 */
+    public static final RegistryRef<EnergyPortBlock> MV_ENERGY_OUTPUT_PORT = port("mv_energy_output_port", PortType.ENERGY, PortRole.PRODUCE,
+            EnergyMedium.ELECTRIC, VoltageTier.MV, VoltageTier.MV.lineCapacity());
     /** 机械轴口：缓冲 20 kJ，记录转速。 */
-    public static final RegistryRef<EnergyPortBlock> SHAFT_PORT = register("shaft_port", () -> new EnergyPortBlock(props(),
-            PortType.SHAFT, EnergyMedium.MECHANICAL, null, 20_000), Rarity.COMMON);
+    public static final RegistryRef<EnergyPortBlock> SHAFT_PORT = port("shaft_port", PortType.SHAFT, PortRole.CONSUME,
+            EnergyMedium.MECHANICAL, null, 20_000);
+    /** 机械轴输出口（汽轮机直接输出轴功）。 */
+    public static final RegistryRef<EnergyPortBlock> SHAFT_OUTPUT_PORT = port("shaft_output_port", PortType.SHAFT, PortRole.PRODUCE,
+            EnergyMedium.MECHANICAL, null, 1_000_000);
 
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
             () -> new CreativeSourceBlock(props(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
@@ -37,7 +50,8 @@ public final class MiPower {
 
     public static final RegistryRef<BlockEntityType<EnergyPortBlockEntity>> ENERGY_PORT_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("energy_port", () -> MiPlatform.get().createBlockEntityType(
-                    EnergyPortBlockEntity::new, LV_ENERGY_PORT.get(), SHAFT_PORT.get()));
+                    EnergyPortBlockEntity::new, LV_ENERGY_PORT.get(), LV_ENERGY_OUTPUT_PORT.get(),
+                    MV_ENERGY_PORT.get(), MV_ENERGY_OUTPUT_PORT.get(), SHAFT_PORT.get(), SHAFT_OUTPUT_PORT.get()));
     public static final RegistryRef<BlockEntityType<CreativeSourceBlock.CreativeSourceBlockEntity>> CREATIVE_SOURCE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("creative_source", () -> MiPlatform.get().createBlockEntityType(
                     CreativeSourceBlock.CreativeSourceBlockEntity::new, CREATIVE_MOTOR.get(), CREATIVE_GENERATOR.get()));
@@ -46,6 +60,11 @@ public final class MiPower {
 
     private static BlockBehaviour.Properties props() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops();
+    }
+
+    private static RegistryRef<EnergyPortBlock> port(String name, PortType type, PortRole role, EnergyMedium medium,
+                                                     VoltageTier tier, long capacity) {
+        return register(name, () -> new EnergyPortBlock(props(), type, role, medium, tier, capacity), Rarity.COMMON);
     }
 
     private static <B extends Block> RegistryRef<B> register(String name, Supplier<B> factory, Rarity rarity) {

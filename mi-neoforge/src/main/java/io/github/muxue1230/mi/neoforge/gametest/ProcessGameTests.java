@@ -256,4 +256,47 @@ public final class ProcessGameTests {
             });
         });
     }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 1600)
+    public static void smallBoilerRaisesPressureThenMakesSteam(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 1, 2);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "small_boiler", ctrl, f, new int[0]);
+        ItemPortBlockEntity fuel = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.ITEM_INPUT_PORT.get(), ItemPortBlockEntity.class);
+        FluidPortBlockEntity water = place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        FluidPortBlockEntity steam = place(helper, at(helper, ctrl, f, 0, 3, 0), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "小型锅炉应当成型：" + be.lastErrors());
+        fuel.setItem(0, new ItemStack(Items.COAL, 16));
+        water.fillExternal(new TemperedFluid(Fluids.WATER, 16000, Temperature.ofCelsius(25)), false);
+        helper.succeedWhen(() -> {
+            ProcessMachineLogic logic = (ProcessMachineLogic) be.logic();
+            check(helper, steam.tank().fluid() == MiFluids.LOW_PRESSURE_STEAM.get() && steam.tank().amount() >= 1600 * 2,
+                    "应出至少两份低压蒸汽，实际 " + steam.tank().amount() + " mB，炉温 " + Temperature.format(logic.temperature())
+                            + "，状态 " + be.machine().status() + "/" + be.machine().reason().id());
+            check(helper, logic.temperature() >= Temperature.ofCelsius(170), "炉温应维持在 170 °C 以上");
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void steamTurbineGeneratesAndThrottlesWhenFull(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 1, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "steam_turbine", ctrl, f, new int[]{2});
+        FluidPortBlockEntity in = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        EnergyPortBlockEntity mv = place(helper, at(helper, ctrl, f, -1, 0, 5), MiPower.MV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        FluidPortBlockEntity water = place(helper, at(helper, ctrl, f, 1, 0, 5), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "汽轮发电机组应当成型：" + be.lastErrors());
+        check(helper, be.context().segmentCount() == 2, "应有 2 个叶片级");
+        in.fillExternal(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 4000, Temperature.ofCelsius(400)), false);
+        // 2 级：效率 28%，发电机 95%；输出口 1 MJ 存满后调速阀关小，只用掉约 1253 mB 蒸汽
+        helper.succeedWhen(() -> {
+            check(helper, mv.buffer().stored() >= mv.buffer().capacity() - 2_000, "MV 输出口应存满，实际 " + mv.buffer().stored()
+                    + " J，状态 " + be.machine().reason().id());
+            long used = 4000 - in.tank().amount();
+            check(helper, used >= 1200 && used <= 1300, "存满后应停止进汽，实际用掉 " + used + " mB");
+            check(helper, water.tank().fluid() == Fluids.WATER && water.tank().amount() >= used * 85 / 100, "应回收约 90% 冷凝水");
+            check(helper, be.machine().reason().id().getPath().equals("output_full"), "存满后应显示出料满");
+        });
+    }
 }

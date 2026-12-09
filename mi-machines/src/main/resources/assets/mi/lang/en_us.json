@@ -164,5 +164,22 @@
   "mi.datapoint.jaw_plate.remaining": "Jaw plates remaining",
   "mi.datapoint.jaw_plate.worn_out": "Jaw plates worn out",
   "mi.wear.replaced": "Replaced %s",
-  "mi.wear.need_items": "Needs %s × %s"
+  "mi.wear.need_items": "Needs %s × %s",
+  "block.mi.turbine_rotor": "Turbine Rotor",
+  "block.mi.copper_coil": "Copper Coil",
+  "block.mi.small_boiler_controller": "Small Coal Boiler Controller",
+  "block.mi.large_boiler_controller": "Large Coal Boiler Controller",
+  "block.mi.steam_turbine_controller": "Steam Turbine Generator Controller",
+  "block.mi.lv_energy_output_port": "LV Energy Output Port",
+  "block.mi.mv_energy_port": "MV Energy Port",
+  "block.mi.mv_energy_output_port": "MV Energy Output Port",
+  "block.mi.shaft_output_port": "Shaft Output Port",
+  "item.mi.ash": "Ash",
+  "fluid_type.mi.low_pressure_steam": "Low-Pressure Steam",
+  "fluid_type.mi.high_pressure_steam": "High-Pressure Superheated Steam",
+  "mi.structure.mi.small_boiler": "Small Coal Boiler",
+  "mi.structure.mi.large_boiler": "Large Coal Boiler",
+  "mi.structure.mi.steam_turbine": "Steam Turbine Generator",
+  "mi.datapoint.power": "Power (W)",
+  "mi.datapoint.steam_flow": "Steam flow (mB/s)"
 }

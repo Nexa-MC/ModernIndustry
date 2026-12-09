@@ -37,7 +37,7 @@ final class PortSet {
         ServerLevel level = ctx.level();
         for (PortInfo p : ctx.ports()) {
             var be = level.getBlockEntity(p.pos());
-            if (be instanceof EnergyPortBlockEntity ep) {
+            if (be instanceof EnergyPortBlockEntity ep && !ep.isProducer()) {
                 s.energy.add(ep);
             } else if (p.type().equals(PortType.ITEM) && be instanceof ItemPortBlockEntity ip) {
                 switch (p.role()) {

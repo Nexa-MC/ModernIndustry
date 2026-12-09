@@ -24,6 +24,7 @@ public final class MiCommon {
         MiEnergy.init();
         MiLogistics.init();
         MiApi.structures().registerLogicType(ProcessMachineLogic.TYPE, ProcessMachineLogic::new);
+        MiApi.structures().registerLogicType(io.github.muxue1230.mi.machines.logic.SteamTurbineLogic.TYPE, io.github.muxue1230.mi.machines.logic.SteamTurbineLogic::new);
     }
 
     /** 设施内容的注册要先于方块实体类型（控制器列表），所以放在框架初始化之前。 */

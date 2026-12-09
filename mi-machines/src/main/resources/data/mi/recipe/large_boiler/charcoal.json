@@ -1,0 +1,41 @@
+{
+  "type": "mi:process",
+  "process": "mi:large_boiler",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "minecraft:charcoal"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 1067
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:ash",
+        "count": 1
+      },
+      "chance": 0.5,
+      "byproduct": true
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:high_pressure_steam",
+      "amount": 1067,
+      "temperature": 400,
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_temperature": 390
+  },
+  "duration": 26,
+  "heat": 250000
+}

@@ -1,0 +1,81 @@
+{
+  "kind": "modular",
+  "controller": "mi:steam_turbine_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "R": "mi:turbine_rotor",
+    "K": "mi:copper_coil",
+    "P": {
+      "port": [
+        "fluid",
+        "energy",
+        "shaft"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "head": [
+    [
+      "CCC"
+    ],
+    [
+      "P@P"
+    ],
+    [
+      "CPC"
+    ]
+  ],
+  "segments": [
+    {
+      "name": "stage",
+      "layers": [
+        [
+          "CCC"
+        ],
+        [
+          "CRC"
+        ],
+        [
+          "CCC"
+        ]
+      ],
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "tail": [
+    [
+      "CCC",
+      "CCC",
+      "CCC"
+    ],
+    [
+      "KRK",
+      "KRK",
+      "PCP"
+    ],
+    [
+      "CKC",
+      "CKC",
+      "CPC"
+    ]
+  ],
+  "ports": {
+    "fluid": {
+      "min": 2,
+      "max": 3
+    },
+    "energy": {
+      "min": 0,
+      "max": 1
+    },
+    "shaft": {
+      "min": 0,
+      "max": 1
+    }
+  },
+  "logic": "mi:steam_turbine",
+  "parameters": {
+    "tick_interval": 4
+  }
+}

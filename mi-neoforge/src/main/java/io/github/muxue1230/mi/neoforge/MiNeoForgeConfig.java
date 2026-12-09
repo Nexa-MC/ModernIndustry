@@ -19,6 +19,7 @@ public final class MiNeoForgeConfig {
     private static final ModConfigSpec.DoubleValue POLLUTION_EMISSION;
     private static final ModConfigSpec.DoubleValue POLLUTION_DIFFUSION;
     private static final ModConfigSpec.DoubleValue DEPOSIT_MULTIPLIER;
+    private static final ModConfigSpec.DoubleValue WEAR_MULTIPLIER;
     private static final ModConfigSpec.IntValue PLC_BUDGET;
     private static final ModConfigSpec.IntValue PLC_MIN_SCAN;
 
@@ -40,6 +41,9 @@ public final class MiNeoForgeConfig {
         POLLUTION = b.comment("污染是否扩散到世界。关闭后废气、废水仍作为副产物输出，但不影响世界。").define("enabled", true);
         POLLUTION_EMISSION = b.comment("排放倍率。").defineInRange("emissionMultiplier", 1.0, 0.0, 100.0);
         POLLUTION_DIFFUSION = b.comment("扩散速度倍率。").defineInRange("diffusionMultiplier", 1.0, 0.0, 100.0);
+        b.pop();
+        b.comment("设备磨损").push("wear");
+        WEAR_MULTIPLIER = b.comment("磨损倍率：1 为默认，0 为不磨损。").defineInRange("multiplier", 1.0, 0.0, 100.0);
         b.pop();
         b.comment("世界生成").push("worldgen");
         DEPOSIT_MULTIPLIER = b.comment("矿床储量倍率；0 表示无限储量。").defineInRange("depositReserveMultiplier", 1.0, 0.0, 1_000.0);
@@ -64,6 +68,7 @@ public final class MiNeoForgeConfig {
         MiServerConfig.pollutionEmissionMultiplier = POLLUTION_EMISSION.get();
         MiServerConfig.pollutionDiffusionMultiplier = POLLUTION_DIFFUSION.get();
         MiServerConfig.depositReserveMultiplier = DEPOSIT_MULTIPLIER.get();
+        MiServerConfig.wearMultiplier = WEAR_MULTIPLIER.get();
         MiServerConfig.plcInstructionBudget = PLC_BUDGET.get();
         MiServerConfig.plcMinScanInterval = PLC_MIN_SCAN.get();
     }

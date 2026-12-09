@@ -1,0 +1,78 @@
+{
+  "kind": "fixed",
+  "controller": "mi:small_boiler_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "R": "mi:refractory_bricks",
+    "P": {
+      "port": [
+        "item",
+        "fluid"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "RRR",
+        "RRR",
+        "RRR"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "R.R",
+        "RPR"
+      ]
+    },
+    {
+      "rows": [
+        "CCC",
+        "C.C",
+        "CCC"
+      ]
+    },
+    {
+      "rows": [
+        "CCC",
+        "C.C",
+        "CCC"
+      ]
+    },
+    {
+      "rows": [
+        "CPC",
+        "PPP",
+        "CPC"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 1,
+      "max": 2
+    },
+    "fluid": {
+      "min": 2,
+      "max": 4
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:small_boiler",
+    "tick_interval": 10,
+    "thermal": {
+      "heat_capacity": 58000,
+      "loss": 200,
+      "target": 185,
+      "max_heating": 300000,
+      "fuels": {
+        "minecraft:coal": 4000000,
+        "minecraft:charcoal": 4000000,
+        "mi:coke": 5000000
+      }
+    }
+  }
+}

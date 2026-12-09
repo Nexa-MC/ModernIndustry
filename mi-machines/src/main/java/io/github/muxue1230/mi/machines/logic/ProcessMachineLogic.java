@@ -76,6 +76,8 @@ public final class ProcessMachineLogic implements StructureLogic {
     private double kelvin = ThermalModel.AMBIENT_K;
     private double heatBuffer;
     private double lastRpm;
+    /** 当前超温倍数（1 = 未超温），用于超限加速磨损。 */
+    private double overheat = 1.0;
 
     public ProcessMachineLogic(CompoundTag p) {
         ResourceLocation proc = ResourceLocation.tryParse(p.getString("process"));
@@ -195,7 +197,7 @@ public final class ProcessMachineLogic implements StructureLogic {
             if (thermal != null && current.heat() > 0) {
                 kelvin += current.heat() * batches * Math.min(1.0, advanced / current.duration()) / (thermal.heatCapacity() * scale);
             }
-            for (WearPart w : wear) if (!w.perBatch()) w.state().applyNormal(step);
+            for (WearPart w : wear) if (!w.perBatch()) w.state().apply(step, w.overheat() ? overheat : 1.0);
             if (done > 0) finished = true;
             ctx.running();
             ctx.setActive(true);
@@ -203,7 +205,7 @@ public final class ProcessMachineLogic implements StructureLogic {
 
         if (finished) {
             if (output(current, ports, ctx.level().getRandom())) {
-                for (WearPart w : wear) if (w.perBatch()) w.state().applyNormal(batches);
+                for (WearPart w : wear) if (w.perBatch()) w.state().apply(batches, w.overheat() ? overheat : 1.0);
                 resetBatch();
                 ctx.running();
             } else {
@@ -354,10 +356,7 @@ public final class ProcessMachineLogic implements StructureLogic {
             heatBuffer -= used;
             kelvin += used / capacity;
         }
-        if (kelvin > t.overheat()) {
-            double severity = WearState.severity(Math.round(kelvin * 10), Math.round(t.overheat() * 10));
-            for (WearPart w : wear) if (w.overheat()) w.state().applyAbnormal(severity, (int) Math.round(seconds * 20));
-        }
+        overheat = WearState.acceleration(Math.round(kelvin * 10), Math.round(t.overheat() * 10));
     }
 
     private boolean burnOneFuel(PortSet ports, ThermalModel t) {

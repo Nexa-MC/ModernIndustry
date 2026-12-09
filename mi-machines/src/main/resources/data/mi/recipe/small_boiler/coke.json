@@ -1,0 +1,41 @@
+{
+  "type": "mi:process",
+  "process": "mi:small_boiler",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:coke"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 2000
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:ash",
+        "count": 1
+      },
+      "chance": 0.25,
+      "byproduct": true
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:low_pressure_steam",
+      "amount": 2000,
+      "temperature": 180,
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_temperature": 170
+  },
+  "duration": 333,
+  "heat": 533000
+}

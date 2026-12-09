@@ -164,5 +164,22 @@
   "mi.datapoint.jaw_plate.remaining": "颚板剩余",
   "mi.datapoint.jaw_plate.worn_out": "颚板磨尽",
   "mi.wear.replaced": "已更换%s",
-  "mi.wear.need_items": "需要 %s 个%s"
+  "mi.wear.need_items": "需要 %s 个%s",
+  "block.mi.turbine_rotor": "汽轮机转子",
+  "block.mi.copper_coil": "铜线圈",
+  "block.mi.small_boiler_controller": "小型燃煤锅炉控制器",
+  "block.mi.large_boiler_controller": "大型燃煤锅炉控制器",
+  "block.mi.steam_turbine_controller": "汽轮发电机组控制器",
+  "block.mi.lv_energy_output_port": "低压电能输出口",
+  "block.mi.mv_energy_port": "中压电能口",
+  "block.mi.mv_energy_output_port": "中压电能输出口",
+  "block.mi.shaft_output_port": "机械轴输出口",
+  "item.mi.ash": "灰渣",
+  "fluid_type.mi.low_pressure_steam": "低压蒸汽",
+  "fluid_type.mi.high_pressure_steam": "高压过热蒸汽",
+  "mi.structure.mi.small_boiler": "小型燃煤锅炉",
+  "mi.structure.mi.large_boiler": "大型燃煤锅炉",
+  "mi.structure.mi.steam_turbine": "汽轮发电机组",
+  "mi.datapoint.power": "功率 (W)",
+  "mi.datapoint.steam_flow": "进汽 (mB/s)"
 }

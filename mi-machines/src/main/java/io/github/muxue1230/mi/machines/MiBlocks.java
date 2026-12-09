@@ -38,6 +38,14 @@ public final class MiBlocks {
 
     public static final RegistryRef<ControllerBlock> JAW_CRUSHER_CONTROLLER = controller("jaw_crusher_controller");
     public static final RegistryRef<ControllerBlock> FLOTATION_PLANT_CONTROLLER = controller("flotation_plant_controller");
+    /** 汽轮机叶片级：转子 + 钢叶片。 */
+    public static final RegistryRef<CasingBlock> TURBINE_ROTOR = casing("turbine_rotor", MapColor.METAL, SoundType.METAL, 5f);
+    /** 发电机线圈：铜线圈 + 铁芯（汽轮发电机组、变电站）。 */
+    public static final RegistryRef<CasingBlock> COPPER_COIL = casing("copper_coil", MapColor.COLOR_ORANGE, SoundType.METAL, 4f);
+
+    public static final RegistryRef<ControllerBlock> SMALL_BOILER_CONTROLLER = controller("small_boiler_controller");
+    public static final RegistryRef<ControllerBlock> LARGE_BOILER_CONTROLLER = controller("large_boiler_controller");
+    public static final RegistryRef<ControllerBlock> STEAM_TURBINE_CONTROLLER = controller("steam_turbine_controller");
     public static final RegistryRef<ControllerBlock> BLAST_FURNACE_CONTROLLER = controller("blast_furnace_controller");
     public static final RegistryRef<ControllerBlock> HOT_STOVE_CONTROLLER = controller("hot_stove_controller");
     public static final RegistryRef<ControllerBlock> COKE_OVEN_CONTROLLER = controller("coke_oven_controller");

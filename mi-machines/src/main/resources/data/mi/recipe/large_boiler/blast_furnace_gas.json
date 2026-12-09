@@ -1,0 +1,27 @@
+{
+  "type": "mi:process",
+  "process": "mi:large_boiler",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:blast_furnace_gas",
+      "amount": 3000
+    },
+    {
+      "fluid": "minecraft:water",
+      "amount": 800
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:high_pressure_steam",
+      "amount": 800,
+      "temperature": 400,
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_temperature": 390
+  },
+  "duration": 20,
+  "heat": 192500
+}

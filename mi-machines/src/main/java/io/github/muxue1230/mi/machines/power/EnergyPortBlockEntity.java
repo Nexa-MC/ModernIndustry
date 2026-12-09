@@ -53,9 +53,14 @@ public class EnergyPortBlockEntity extends PortBlockEntity {
         return rpm;
     }
 
-    /** 外部供能：只有已成型的端口接收。@return 实际接收的 J */
+    /** 设施产出的能源口（发电机、汽轮机轴）。 */
+    public boolean isProducer() {
+        return role() == io.github.muxue1230.mi.api.multiblock.PortRole.PRODUCE;
+    }
+
+    /** 外部供能（电网、传动轴、创造模式能源）：只有已成型的取用口接收。@return 实际接收的 J */
     public long supply(long joules, double rpm) {
-        if (!isFormed() || level == null) return 0;
+        if (isProducer() || !isFormed() || level == null) return 0;
         resetIfNewTick();
         this.rpm = rpm;
         this.lastSupply = level.getGameTime();
@@ -64,7 +69,18 @@ public class EnergyPortBlockEntity extends PortBlockEntity {
         return n;
     }
 
-    /** 设施取用能量。@return 实际取出的 J */
+    /** 设施往产出口放能量（发电）。@return 实际放入的 J */
+    public long produce(long joules, double rpm) {
+        if (level == null) return 0;
+        resetIfNewTick();
+        this.rpm = rpm;
+        this.lastSupply = level.getGameTime();
+        long n = buffer.insert(joules, false);
+        if (n > 0) setChanged();
+        return n;
+    }
+
+    /** 设施取用能量，或电网从产出口取走能量。@return 实际取出的 J */
     public long draw(long joules) {
         resetIfNewTick();
         long n = buffer.extract(joules, false);
