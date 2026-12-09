@@ -584,4 +584,38 @@ public final class MvpGameTests {
         h.succeedWhen(() -> check(h, out.count(s -> s.is(MiItems.POLYETHYLENE.get())) == 8,
                 "应得 8 聚乙烯粒，状态 " + reason(be)));
     }
+
+    // ---------------- T0 ----------------
+
+    /** 手摇破碎台：每个生铁矿摇 8 下，弹出 1–2 个破碎铁矿。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void handCrusherCranks(GameTestHelper h) {
+        BlockPos pos = h.absolutePos(new BlockPos(2, 1, 2));
+        put(h, pos, io.github.muxue1230.mi.machines.MiTransport.HAND_CRUSHER.get().defaultBlockState());
+        var c = (io.github.muxue1230.mi.machines.transport.HandCrusherBlock.CrusherBlockEntity) h.getLevel().getBlockEntity(pos);
+        c.insert(new ItemStack(Items.RAW_IRON, 2));
+        int done = 0;
+        for (int i = 0; i < 16; i++) if (c.crank(h.getLevel(), null)) done++;
+        check(h, done == 2 && c.input().isEmpty(), "摇 16 下应破碎 2 个，实际 " + done);
+        int crushed = 0;
+        for (var e : h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(2))) {
+            if (e.getItem().is(MiItems.CRUSHED_IRON_ORE.get())) crushed += e.getItem().getCount();
+        }
+        check(h, crushed >= 2 && crushed <= 4, "应弹出 2–4 个破碎铁矿，实际 " + crushed);
+        h.succeed();
+    }
+
+    /** 砖砌熔炉 1100 °C 以上：破碎铁矿 1 : 1 炼成铁锭。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void brickFurnaceSmeltsCrushedOre(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        ControllerBlockEntity be = build(h, "brick_furnace", ctrl, F, new int[0]);
+        ItemPortBlockEntity in = itemIn(h, ctrl, -1, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, 1, 0, 0);
+        form(h, be, "砖砌熔炉");
+        ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(1150));
+        in.setItem(0, new ItemStack(MiItems.CRUSHED_IRON_ORE.get(), 2));
+        in.setItem(1, new ItemStack(Items.COAL, 8));
+        h.succeedWhen(() -> check(h, out.count(s -> s.is(Items.IRON_INGOT)) == 2, "2 份破碎铁矿应炼成 2 个铁锭，状态 " + reason(be)));
+    }
 }

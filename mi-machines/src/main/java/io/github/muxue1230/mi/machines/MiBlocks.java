@@ -69,6 +69,8 @@ public final class MiBlocks {
 
     public static final RegistryRef<ControllerBlock> MACHINING_CENTER_CONTROLLER = controller("machining_center_controller");
     public static final RegistryRef<ControllerBlock> ASSEMBLY_LINE_CONTROLLER = controller("assembly_line_controller");
+    /** 砖砌熔炉（T0 小型多方块）：烧煤，把破碎矿石炼成锭。 */
+    public static final RegistryRef<ControllerBlock> BRICK_FURNACE_CONTROLLER = controller("brick_furnace_controller");
     public static final RegistryRef<ControllerBlock> OIL_PUMP_CONTROLLER = controller("oil_pump_controller");
     public static final RegistryRef<ControllerBlock> DISTILLATION_TOWER_CONTROLLER = controller("distillation_tower_controller");
     public static final RegistryRef<ControllerBlock> CRACKING_FURNACE_CONTROLLER = controller("cracking_furnace_controller");

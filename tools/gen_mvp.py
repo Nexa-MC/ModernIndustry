@@ -356,5 +356,33 @@ recipe("chemical_reactor", "polymerization_catalyst", [("mi:aluminum_dust", 1)],
 recipe("chemical_reactor", "flotation_reagent", [], [("mi:diesel", 100), ("mi:sulfuric_acid", 50)], [],
        [("mi:flotation_reagent", 200, 40)], duration=100, energy=("electric", 4000), conditions={"capabilities": STIR})
 
+
+# ======================== T0：开局不用电 ========================
+# 手摇破碎台（单方块）：duration = 摇柄次数；产量低于颚式破碎机（平均 1.5 对 2）
+for name, inp, out, extra in [("raw_iron", "minecraft:raw_iron", "mi:crushed_iron_ore", True),
+                              ("raw_copper", "minecraft:raw_copper", "mi:crushed_copper_ore", True),
+                              ("sphalerite", "mi:sphalerite", "mi:crushed_zinc_ore", True),
+                              ("bauxite", "mi:bauxite", "mi:crushed_bauxite", True),
+                              ("cobblestone", "minecraft:cobblestone", "minecraft:gravel", False),
+                              ("gravel", "minecraft:gravel", "minecraft:sand", False)]:
+    outs = [(out, 1)] + ([(out, 1, 0.5, True)] if extra else [])
+    recipe("hand_crusher", name, [(inp, 1)], [], outs, duration=8 if extra else 4)
+
+# 砖砌熔炉：3×3×3 红砖，烧煤（木炭）到 1100 °C 以上，1 份破碎矿石 → 1 锭（每份 10 s）
+structure("brick_furnace", {
+    "kind": "fixed", "controller": "mi:brick_furnace_controller",
+    "keys": {"B": "minecraft:bricks", "P": port(["item"], "minecraft:bricks")},
+    "layers": [{"rows": ["BBB", "BBB", "BBB"]},
+               {"rows": ["P@P", "B.B", "BPB"]},
+               {"rows": ["BBB", "B.B", "BBB"]}],
+    "ports": {"item": {"min": 2, "max": 3}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:brick_furnace", "tick_interval": 10,
+                   "thermal": {"heat_capacity": 6000, "loss": 15, "target": 1150, "max_heating": 40000,
+                               "fuels": {"minecraft:coal": 4000000, "minecraft:charcoal": 4000000, "mi:coke": 5000000}}}})
+for ore, ingot in [("iron", "minecraft:iron_ingot"), ("copper", "minecraft:copper_ingot")]:
+    recipe("brick_furnace", ore, [(f"mi:crushed_{ore}_ore", 1)], [], [(ingot, 1)], duration=200,
+           conditions={"min_temperature": 1100})
+
 if __name__ == "__main__":
     print(f"wrote {len(written)} files")

@@ -26,6 +26,11 @@ public final class MiTransport {
             () -> new io.github.muxue1230.mi.machines.transport.AssemblyBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .strength(2.5f).sound(SoundType.WOOD)));
 
+    /** 手摇破碎台（T0，不用电）。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.transport.HandCrusherBlock> HAND_CRUSHER = MiControl.register("hand_crusher",
+            () -> new io.github.muxue1230.mi.machines.transport.HandCrusherBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                    .strength(2.5f).sound(SoundType.STONE).requiresCorrectToolForDrops()));
+
     public static final RegistryRef<BlockEntityType<ConveyorBlock.ConveyorBlockEntity>> CONVEYOR_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("conveyor", () -> MiPlatform.get().createBlockEntityType(
                     ConveyorBlock.ConveyorBlockEntity::new, CONVEYOR.get(), SORTER.get()));
@@ -36,6 +41,10 @@ public final class MiTransport {
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.transport.AssemblyBenchBlock.BenchBlockEntity>> BENCH_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("hand_assembly_bench", () -> MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.transport.AssemblyBenchBlock.BenchBlockEntity::new, HAND_ASSEMBLY_BENCH.get()));
+
+    public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.transport.HandCrusherBlock.CrusherBlockEntity>> HAND_CRUSHER_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("hand_crusher", () -> MiPlatform.get().createBlockEntityType(
+                    io.github.muxue1230.mi.machines.transport.HandCrusherBlock.CrusherBlockEntity::new, HAND_CRUSHER.get()));
 
     private MiTransport() {}
 

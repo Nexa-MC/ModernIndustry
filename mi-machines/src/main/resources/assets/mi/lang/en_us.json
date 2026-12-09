@@ -368,5 +368,9 @@
   "mi.prospector.none": "No oil reservoir within %s chunks",
   "mi.prospector.here": "Oil reservoir right here: %s m³ left of %s m³",
   "mi.prospector.near": "Nearest reservoir is around (%s, %s), about %s blocks away, %s m³ left",
-  "mi.reason.mi.no_reservoir": "No oil reservoir below"
+  "mi.reason.mi.no_reservoir": "No oil reservoir below",
+  "block.mi.brick_furnace_controller": "Brick Furnace Controller",
+  "mi.structure.mi.brick_furnace": "Brick Furnace",
+  "block.mi.hand_crusher": "Hand Crusher",
+  "mi.hand_crusher.progress": "Crank %s / %s"
 }

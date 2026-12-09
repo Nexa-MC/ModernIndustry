@@ -1,0 +1,58 @@
+{
+  "kind": "fixed",
+  "controller": "mi:brick_furnace_controller",
+  "keys": {
+    "B": "minecraft:bricks",
+    "P": {
+      "port": [
+        "item"
+      ],
+      "else": "minecraft:bricks"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "BBB",
+        "BBB",
+        "BBB"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "B.B",
+        "BPB"
+      ]
+    },
+    {
+      "rows": [
+        "BBB",
+        "B.B",
+        "BBB"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 2,
+      "max": 3
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:brick_furnace",
+    "tick_interval": 10,
+    "thermal": {
+      "heat_capacity": 6000,
+      "loss": 15,
+      "target": 1150,
+      "max_heating": 40000,
+      "fuels": {
+        "minecraft:coal": 4000000,
+        "minecraft:charcoal": 4000000,
+        "mi:coke": 5000000
+      }
+    }
+  }
+}

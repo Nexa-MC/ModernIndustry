@@ -199,6 +199,7 @@ CONTROLLERS["oil_pump_controller"] = (60, 50, 40)
 CONTROLLERS["distillation_tower_controller"] = (200, 170, 90)
 CONTROLLERS["cracking_furnace_controller"] = (230, 110, 50)
 CONTROLLERS["chemical_reactor_controller"] = (130, 200, 130)
+CONTROLLERS["brick_furnace_controller"] = (180, 90, 60)
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
          "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
@@ -244,7 +245,8 @@ SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "data_cable": ((80
                  "level_sensor": ((60, 200, 200), "facing"), "inventory_sensor": ((200, 160, 60), "facing"),
                  "power_sensor": ((230, 220, 70), "facing"), "lv_breaker": ((200, 110, 60), "small"),
                  "mv_breaker": ((150, 70, 40), "small"), "overvoltage_protector": ((230, 200, 60), "cube"),
-                 "conveyor": ((60, 60, 66), "belt"), "sorter": ((90, 80, 120), "hfacing"), "robotic_arm": ((220, 150, 40), "hfacing")}
+                 "conveyor": ((60, 60, 66), "belt"), "sorter": ((90, 80, 120), "hfacing"), "robotic_arm": ((220, 150, 40), "hfacing"),
+                 "hand_assembly_bench": ((150, 110, 70), "cube"), "hand_crusher": ((120, 120, 120), "cube")}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50)}
 ITEMS["hss_tool"] = ((180, 190, 200), 6, "rod")
 ITEMS["machined_shaft"] = ((170, 175, 185), 6, "rod")

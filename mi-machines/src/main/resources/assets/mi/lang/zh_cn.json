@@ -368,5 +368,9 @@
   "mi.prospector.none": "周围 %s 个区块内没有油藏",
   "mi.prospector.here": "脚下就是油藏：剩余 %s 立方米 / 总储量 %s 立方米",
   "mi.prospector.near": "最近的油藏在 (%s, %s) 附近，约 %s 格外，剩余 %s 立方米",
-  "mi.reason.mi.no_reservoir": "脚下没有油藏"
+  "mi.reason.mi.no_reservoir": "脚下没有油藏",
+  "block.mi.brick_furnace_controller": "砖砌熔炉控制器",
+  "mi.structure.mi.brick_furnace": "砖砌熔炉",
+  "block.mi.hand_crusher": "手摇破碎台",
+  "mi.hand_crusher.progress": "摇柄 %s / %s"
 }

@@ -163,6 +163,11 @@ shaped("agitator", ["CMC", " S ", " B "], {"C": "machine_casing", "M": "motor_as
 shaped("heating_jacket", ["CWC", "W W", "CWC"], {"C": "machine_casing", "W": "mi:copper_wire"})
 shaped("cooling_coil", ["CPC", "P P", "CPC"], {"C": "machine_casing", "P": "mi:copper_pipe"})
 
+
+# ---------- T0 ----------
+shaped("hand_crusher", [" S ", "CFC", "CCC"], {"S": "minecraft:stick", "C": "minecraft:cobblestone", "F": "minecraft:flint"})
+shaped("brick_furnace_controller", ["BFB", "B B", "BBB"], {"B": "minecraft:bricks", "F": "minecraft:furnace"})
+
 # ---------- 手工金属板：2 锭 → 2 板 ----------
 for f in sorted(os.listdir(MAT)):
     m = json.load(open(os.path.join(MAT, f), encoding="utf-8"))
