@@ -41,8 +41,11 @@ public final class MiLine {
         return block;
     }
 
+    /** 轧辊寿命：每过一块坯磨损 1（设施规格只说「辊有耐久」，数值取 2000 块坯，约半小时满负荷）。 */
+    public static final int ROLL_LIFE = 2000;
+
     private static RegistryRef<Item> roll(String name) {
-        RegistryRef<Item> ref = MiRegistries.ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(16)));
+        RegistryRef<Item> ref = MiRegistries.ITEMS.register(name, () -> new Item(new Item.Properties().durability(ROLL_LIFE)));
         MiRegistries.addToCreativeTab(ref);
         return ref;
     }

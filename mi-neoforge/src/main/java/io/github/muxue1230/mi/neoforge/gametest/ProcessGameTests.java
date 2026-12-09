@@ -486,6 +486,51 @@ public final class ProcessGameTests {
         });
     }
 
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void wornRollBreaksAndStopsLine(GameTestHelper helper) {
+        Direction f = Direction.NORTH;
+        BlockPos casterCtrl = new BlockPos(7, 1, 1);
+        BlockPos standCtrl = new BlockPos(4, 1, 1);
+        BlockPos shearCtrl = new BlockPos(1, 1, 1);
+        // 朝北时图样 X+ 是西：确认三站真的是沿着 X+ 排开
+        check(helper, at(helper, casterCtrl, f, 3, 0, 0).equals(helper.absolutePos(standCtrl)), "测试布局假设：图样 X+ 指向下一站");
+        ControllerBlockEntity caster = build(helper, "caster", casterCtrl, f, new int[0]);
+        ControllerBlockEntity stand = build(helper, "rolling_stand", standCtrl, f, new int[0]);
+        ControllerBlockEntity shear = build(helper, "flying_shear", shearCtrl, f, new int[0]);
+
+        put(helper, at(helper, casterCtrl, f, 1, 0, 0), io.github.muxue1230.mi.machines.MiLine.LINK_OUTPUT_PORT.get().defaultBlockState());
+        FluidPortBlockEntity metal = place(helper, at(helper, casterCtrl, f, 0, 1, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        FluidPortBlockEntity water = place(helper, at(helper, casterCtrl, f, 0, 0, 2), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, casterCtrl, f, 0, 2, 1), MiPower.LV_ENERGY_PORT.get(), EnergyPortBlockEntity.class);
+
+        put(helper, at(helper, standCtrl, f, -1, 0, 0), io.github.muxue1230.mi.machines.MiLine.LINK_INPUT_PORT.get().defaultBlockState());
+        put(helper, at(helper, standCtrl, f, 1, 0, 0), io.github.muxue1230.mi.machines.MiLine.LINK_OUTPUT_PORT.get().defaultBlockState());
+        place(helper, at(helper, standCtrl, f, 0, 1, 0), MiPower.MV_ENERGY_PORT.get(), EnergyPortBlockEntity.class);
+
+        put(helper, at(helper, shearCtrl, f, -1, 0, 0), io.github.muxue1230.mi.machines.MiLine.LINK_INPUT_PORT.get().defaultBlockState());
+        ItemPortBlockEntity out = place(helper, at(helper, shearCtrl, f, 0, 1, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
+
+        check(helper, caster.tryForm(null, true), "连铸机应当成型：" + caster.lastErrors());
+        check(helper, stand.tryForm(null, true), "轧机机架应当成型：" + stand.lastErrors());
+        check(helper, shear.tryForm(null, true), "飞剪应当成型：" + shear.lastErrors());
+        var standLogic = (io.github.muxue1230.mi.machines.line.LineStationLogic) stand.logic();
+        standLogic.setRoll("flat");
+        standLogic.rollStack().setDamageValue(standLogic.rollStack().getMaxDamage() - 2); // 只剩两块坯的寿命
+
+        put(helper, at(helper, casterCtrl, f, 0, 3, 1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        put(helper, at(helper, standCtrl, f, 0, 1, -1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        water.fillExternal(new TemperedFluid(Fluids.WATER, 1000, Temperature.ofCelsius(25)), false);
+        metal.fillExternal(new TemperedFluid(molten("steel"), 144 * 3, Temperature.ofCelsius(1600)), false);
+
+        Item plate = MiMaterials.item(MiConstants.id("steel"), MiConstants.id("plate")).orElseThrow();
+        helper.succeedWhen(() -> {
+            int plates = out.count(s -> s.is(plate));
+            check(helper, plates == 2, "轧辊只剩 2 块的寿命，应只出 2 块钢板，实际 " + plates);
+            check(helper, standLogic.roll().isEmpty() && standLogic.rollStack().isEmpty(), "轧辊应报废");
+            check(helper, stand.machine().reason().id().getPath().equals("no_roll"), "机架应停在缺轧辊，实际 " + stand.machine().reason().id());
+        });
+    }
+
     /** 生存模式可玩：除了创造模式能源和原型控制器，MI 的每个方块和零件都有工作台配方。 */
     @GameTest(template = TEMPLATE)
     public static void everyBlockAndPartIsCraftable(GameTestHelper helper) {

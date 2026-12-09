@@ -96,6 +96,8 @@ public final class LineStationLogic implements StructureLogic {
     private boolean rolled;
     /** 机架装的轧辊：flat / groove / piercing，空串 = 没装。 */
     private String roll = "";
+    /** 装着的轧辊（带耐久），磨损记在这个物品上，换下来的辊保留磨损。 */
+    private ItemStack rollStack = ItemStack.EMPTY;
     private int produced;
 
     public LineStationLogic(CompoundTag p) {
@@ -196,6 +198,16 @@ public final class LineStationLogic implements StructureLogic {
         piece = piece.pass(roll);
         rolled = true;
         produced++;
+        // 轧辊磨损：耐久用尽时辊报废，机架停在「缺轧辊」，整线随之暂停
+        if (!rollStack.isEmpty()) {
+            rollStack.setDamageValue(rollStack.getDamageValue() + 1);
+            if (rollStack.getDamageValue() >= rollStack.getMaxDamage()) {
+                rollStack = ItemStack.EMPTY;
+                roll = "";
+                level.playSound(null, ctx.controllerPos(), net.minecraft.sounds.SoundEvents.ITEM_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 0.8f);
+            }
+            ctx.markDirty();
+        }
         ctx.running();
     }
 
@@ -320,22 +332,36 @@ public final class LineStationLogic implements StructureLogic {
 
     // ---------------- 交互与存档 ----------------
 
+    /** 拆除时装着的轧辊（连同磨损）还给玩家。 */
+    @Override
+    public void onDismantled(StructureContext ctx, io.github.muxue1230.mi.api.multiblock.DropSink drops) {
+        if (!rollStack.isEmpty()) drops.item(rollStack);
+        rollStack = ItemStack.EMPTY;
+        roll = "";
+    }
+
     /** 手持轧辊右键机架控制器：装上（换下的旧辊还给玩家）。 */
     @Override
     public boolean useItem(StructureContext ctx, ItemStack stack, Player player) {
         if (kind != Kind.STAND) return false;
         String type = stack.is(MiLine.FLAT_ROLL.get()) ? "flat" : stack.is(MiLine.GROOVE_ROLL.get()) ? "groove"
                 : stack.is(MiLine.PIERCING_ROLL.get()) ? "piercing" : null;
-        if (type == null || type.equals(roll)) return false;
-        Item old = rollItem(roll);
+        if (type == null) return false;
+        if (type.equals(roll) && rollStack.getDamageValue() <= stack.getDamageValue()) return false; // 同型号只换更新的辊
+        ItemStack old = rollStack;
         roll = type;
+        rollStack = stack.copyWithCount(1);
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
-            if (old != null) player.getInventory().placeItemBackInInventory(new ItemStack(old));
+            if (!old.isEmpty()) player.getInventory().placeItemBackInInventory(old);
         }
         player.displayClientMessage(Component.translatable("mi.line.roll_installed", Component.translatable("item.mi." + type + "_roll")), true);
         ctx.markDirty();
         return true;
+    }
+
+    public ItemStack rollStack() {
+        return rollStack;
     }
 
     private static @Nullable Item rollItem(String type) {
@@ -350,12 +376,17 @@ public final class LineStationLogic implements StructureLogic {
     /** 测试与调试：直接装辊。 */
     public void setRoll(String type) {
         this.roll = type;
+        Item item = rollItem(type);
+        this.rollStack = item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     @Override
     public void writeDataPoints(DataPointSink sink) {
         sink.put("station", kind.name().toLowerCase(java.util.Locale.ROOT));
-        if (kind == Kind.STAND) sink.put("roll", roll);
+        if (kind == Kind.STAND) {
+            sink.put("roll", roll);
+            if (!rollStack.isEmpty()) sink.put("roll_life", rollStack.getMaxDamage() - rollStack.getDamageValue());
+        }
         sink.put("holding", piece != null);
         sink.put("produced", produced);
     }
@@ -365,6 +396,7 @@ public final class LineStationLogic implements StructureLogic {
         if (piece != null) tag.put("piece", piece.save());
         tag.putBoolean("rolled", rolled);
         tag.putString("roll", roll);
+        if (!rollStack.isEmpty()) tag.put("roll_stack", rollStack.save(registries));
         tag.putInt("produced", produced);
     }
 
@@ -373,6 +405,12 @@ public final class LineStationLogic implements StructureLogic {
         piece = tag.contains("piece") ? Workpiece.load(tag.getCompound("piece")) : null;
         rolled = tag.getBoolean("rolled");
         roll = tag.getString("roll");
+        rollStack = tag.contains("roll_stack") ? ItemStack.parse(registries, tag.getCompound("roll_stack")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+        // 旧存档：装着辊但没有存物品，补一根全新的
+        if (rollStack.isEmpty() && !roll.isEmpty()) {
+            Item item = rollItem(roll);
+            if (item != null) rollStack = new ItemStack(item);
+        }
         produced = tag.getInt("produced");
     }
 }
