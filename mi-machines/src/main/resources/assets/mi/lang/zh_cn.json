@@ -223,5 +223,9 @@
   "block.mi.lined_fluid_pipe": "耐火内衬管道",
   "block.mi.water_pump": "水泵",
   "block.mi.gearbox": "齿轮箱",
-  "mi.gearbox.ratio": "变速比：%s"
+  "mi.gearbox.ratio": "变速比：%s",
+  "block.mi.valve": "阀门",
+  "mi.valve.opening": "阀门开度：%s",
+  "block.mi.fluid_tank_controller": "流体储罐控制器",
+  "mi.structure.mi.fluid_tank": "流体储罐"
 }

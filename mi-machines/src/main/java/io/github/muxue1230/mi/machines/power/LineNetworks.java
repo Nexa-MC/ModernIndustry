@@ -120,6 +120,12 @@ public final class LineNetworks {
         /** 上次求解的结果（调试与数据点）：送出功率 W、线损 W。 */
         long lastPower;
         long lastLoss;
+        /** 机械网络上次求解的实际转速。 */
+        double lastRpm;
+
+        public double lastRpm() {
+            return lastRpm;
+        }
 
         Net(LineBlock type) {
             this.type = type;
@@ -182,6 +188,24 @@ public final class LineNetworks {
                 supply += e.available();
                 rpm = Math.max(rpm, e.rpm());
             }
+            if (tier == null) {
+                // 机械网络：刚体共享转速；负载扭矩超过产出端的最大扭矩则堵转，功率不够则降速
+                double load = 0, maxTorque = 0, power = 0;
+                for (EnergyEndpoint c : consumers) load += c.loadTorque();
+                for (EnergyEndpoint e : producers) {
+                    maxTorque += e.maxTorque();
+                    power += e.ratedPower();
+                }
+                rpm = loadedRpm(rpm, power, load, maxTorque);
+                lastRpm = rpm;
+                for (EnergyEndpoint e : producers) {
+                    e.onLoad(supply > 0 ? load * e.available() / (double) supply : load / producers.size());
+                }
+                if (rpm <= 0) {
+                    lastPower = 0;
+                    return;
+                }
+            }
             // I²R 线损：按本周期平均功率计算，从可送出的能量里扣
             long loss = 0;
             if (tier != null && supply > 0) {
@@ -204,6 +228,21 @@ public final class LineNetworks {
             lastPower = delivered * 20 / periodTicks;
             lastLoss = loss * 20 / periodTicks;
         }
+    }
+
+    /**
+     * 带载转速：负载扭矩超过产出端最大扭矩 → 0（堵转）；否则受功率限制 ω = min(ω₀, P / T)。
+     *
+     * @param rpm       空载转速
+     * @param power     产出端能提供的功率 W
+     * @param load      负载扭矩 N·m
+     * @param maxTorque 产出端最大扭矩之和 N·m
+     */
+    public static double loadedRpm(double rpm, double power, double load, double maxTorque) {
+        if (load <= 0) return rpm;
+        if (load > maxTorque) return 0;
+        double omega = Math.min(EnergyEndpoint.radPerSecond(rpm), power / load);
+        return omega * 30 / Math.PI;
     }
 
     static boolean explosions() {

@@ -300,6 +300,7 @@ public final class LineStationLogic implements StructureLogic {
         }
         for (EnergyPortBlockEntity p : ports) {
             boolean shaft = p.medium().equals(EnergyMedium.MECHANICAL);
+            if (shaft && allowShaft) p.setLoadTorque(joules / io.github.muxue1230.mi.machines.power.EnergyEndpoint.radPerSecond(120));
             if (shaft && (!allowShaft || p.rpm() < 120)) continue;
             if (p.buffer().stored() >= joules) {
                 p.draw(joules);

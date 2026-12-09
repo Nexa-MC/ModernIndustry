@@ -27,6 +27,21 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
     private double rpm;
     private long lastSupply = Long.MIN_VALUE / 2;
     private long lastReset = Long.MIN_VALUE;
+    private double loadTorque;
+    private long loadSetAt = Long.MIN_VALUE / 2;
+
+    /** 设施逻辑设定本口的负载扭矩 N·m（运行时每次 tick 设定；超过 2 秒没设定视为空载）。 */
+    public void setLoadTorque(double torque) {
+        if (level == null) return;
+        loadTorque = torque;
+        loadSetAt = level.getGameTime();
+    }
+
+    @Override
+    public double loadTorque() {
+        if (level == null || level.getGameTime() - loadSetAt > 40) return 0;
+        return loadTorque;
+    }
 
     public EnergyPortBlockEntity(BlockPos pos, BlockState state) {
         super(MiPower.ENERGY_PORT_BLOCK_ENTITY.get(), pos, state);

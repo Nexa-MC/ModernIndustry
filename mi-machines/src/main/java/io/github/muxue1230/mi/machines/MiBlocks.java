@@ -49,6 +49,7 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> SUBSTATION_CONTROLLER = controller("substation_controller");
     public static final RegistryRef<ControllerBlock> CONVERTER_CONTROLLER = controller("converter_controller");
     public static final RegistryRef<ControllerBlock> ELECTRIC_ARC_FURNACE_CONTROLLER = controller("electric_arc_furnace_controller");
+    public static final RegistryRef<ControllerBlock> FLUID_TANK_CONTROLLER = controller("fluid_tank_controller");
     public static final RegistryRef<ControllerBlock> CASTER_CONTROLLER = controller("caster_controller");
     public static final RegistryRef<ControllerBlock> ROLLING_STAND_CONTROLLER = controller("rolling_stand_controller");
     public static final RegistryRef<ControllerBlock> FLYING_SHEAR_CONTROLLER = controller("flying_shear_controller");

@@ -16,7 +16,8 @@
       "fluid": "mi:high_pressure_steam",
       "amount": 800,
       "temperature": 400,
-      "byproduct": false
+      "byproduct": false,
+      "pressure_bar": 40
     }
   ],
   "conditions": {

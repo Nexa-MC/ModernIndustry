@@ -207,6 +207,16 @@ final class PortSet {
     }
 
     /** 机械轴口的最高转速 rpm。 */
+    /** 运行中的设施给机械轴口报负载扭矩。 */
+    void setShaftLoad(double torque) {
+        int n = 0;
+        for (EnergyPortBlockEntity p : energy) if (p.medium().equals(EnergyMedium.MECHANICAL) && !p.isProducer()) n++;
+        if (n == 0) return;
+        for (EnergyPortBlockEntity p : energy) {
+            if (p.medium().equals(EnergyMedium.MECHANICAL) && !p.isProducer()) p.setLoadTorque(torque / n);
+        }
+    }
+
     double rpm() {
         double r = 0;
         for (EnergyPortBlockEntity p : energy) if (p.medium().equals(EnergyMedium.MECHANICAL)) r = Math.max(r, p.rpm());

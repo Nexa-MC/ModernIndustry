@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/orientable_vertical",
+  "textures": {
+    "front": "mi:block/valve_front",
+    "side": "mi:block/steel_fluid_pipe"
+  }
+}

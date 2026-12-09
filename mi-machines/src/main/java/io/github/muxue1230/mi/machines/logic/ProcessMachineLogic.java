@@ -178,6 +178,14 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         }
 
         if (!finished) {
+            // 机械负载扭矩 = 额定功率 / 额定角速度：轴网据此判断过载降速或堵转（堵转时配方还在，负载照报）
+            double torque = 0;
+            for (ProcessRecipe.EnergyUse use : current.energy()) {
+                if (use.medium().equals(EnergyMedium.MECHANICAL)) {
+                    torque += use.power() * batches / io.github.muxue1230.mi.machines.power.EnergyEndpoint.radPerSecond(ratedRpm);
+                }
+            }
+            if (torque > 0) ports.setShaftLoad(torque);
             // 用能源的配方每次最多推进一个周期，避免空闲后累积的 dt 一次透支能源口
             int step = current.energy().isEmpty() ? dt : Math.min(dt, tickInterval);
             ProcessEvaluator.Check check = ProcessEvaluator.check(current, env(ctx, ports, current, batches, step));
@@ -312,7 +320,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         List<TemperedFluid> fMain = new ArrayList<>();
         List<TemperedFluid> fBy = new ArrayList<>();
         for (ProcessRecipe.FluidOutput o : r.fluidOutputs()) {
-            (o.byproduct() ? fBy : fMain).add(new TemperedFluid(o.fluid(), o.amount() * batches, o.temperature()));
+            (o.byproduct() ? fBy : fMain).add(new TemperedFluid(o.fluid(), o.amount() * batches, o.temperature(), o.pressure(), TemperedFluid.DEFAULT_PURITY));
         }
         // 主产物与副产物可能共用出料口：合并后一起模拟
         boolean sharedItems = ports.itemTargets(true) == ports.itemTargets(false);

@@ -40,6 +40,8 @@ public final class FluidNetworks {
     public static final int SOLVE_INTERVAL = 5;
     /** 每格管道的容积 mB（只用于估算流体在管道里停留的时间）。 */
     static final long VOLUME_PER_BLOCK = 250;
+    /** 蒸汽冷凝放出的热 J/mB（与低压蒸汽 1 mB = 2 kJ 的可用焓降一致）。 */
+    static final double LATENT_J_PER_MB = 2000;
     private static final int MAX_PIPES = 65_536;
     private static final Map<ServerLevel, FluidNetworks> BY_LEVEL = new WeakHashMap<>();
 
@@ -151,6 +153,13 @@ public final class FluidNetworks {
         long lastFlow;
         boolean frozen;
         int rotate;
+        double condenseCarry;
+        long totalCondensed;
+
+        /** 累计冷凝的蒸汽 mB（测试与调试）。 */
+        public long totalCondensed() {
+            return totalCondensed;
+        }
 
         public int size() {
             return pipes.size();
@@ -179,7 +188,13 @@ public final class FluidNetworks {
                 BlockPos pos = BlockPos.of(p);
                 if (!level.isLoaded(pos)) continue;
                 BlockEntity be = level.getBlockEntity(pos);
-                if (be instanceof FluidEndpoint e) {
+                if (be instanceof FluidEndpoint.Sided sided) {
+                    for (Direction d : Direction.values()) {
+                        if (!pipes.contains(pos.relative(d).asLong())) continue;
+                        FluidEndpoint e = sided.endpoint(d);
+                        if (e != null && !endpoints.contains(e)) endpoints.add(e);
+                    }
+                } else if (be instanceof FluidEndpoint e) {
                     endpoints.add(e);
                 } else if (be != null && !(be instanceof PortBlockEntity)) {
                     for (Direction d : Direction.values()) {
@@ -210,7 +225,7 @@ public final class FluidNetworks {
 
             long available = mixed.amount();
             int temperature = mixed.temperature();
-            if (burn(temperature)) {
+            if (burn(temperature, mixed.pressure())) {
                 lastFlow = 0;
                 return false;
             }
@@ -231,6 +246,10 @@ public final class FluidNetworks {
             }
             frozen = false;
             TemperedFluid sample = mixed.withTemperature(arrive);
+            // 蒸汽沿途散热：散掉的热按汽化潜热折成冷凝水（凝结在管里，从流量里扣除，能接收水的设备收走，否则排掉）
+            if (props.gaseous()) {
+                condenseCarry += Math.max(0, lossK * (temperature - Temperature.AMBIENT) / 10.0) * period / 20.0 / LATENT_J_PER_MB;
+            }
 
             // 先模拟分配，再从源头取出实际要送的量
             int n = endpoints.size() + externals.size();
@@ -256,7 +275,10 @@ public final class FluidNetworks {
                 if (taken >= total) break;
                 taken += s.take(total - taken).amount();
             }
-            long left = taken;
+            long condensed = Math.min(taken, (long) condenseCarry);
+            condenseCarry -= condensed;
+            totalCondensed += condensed;
+            long left = taken - condensed;
             for (int i = 0; i < n && left > 0; i++) {
                 if (plan[i] <= 0) continue;
                 long amount = Math.min(plan[i], left);
@@ -265,16 +287,25 @@ public final class FluidNetworks {
                         : MiPlatform.get().transfer().insertFluid(level, externals.get(i - endpoints.size()),
                         externalSides.get(i - endpoints.size()), fluid, amount, arrive, false);
             }
-            lastFlow = (taken - left) * 20 / period;
+            if (condensed > 0) {
+                TemperedFluid water = new TemperedFluid(net.minecraft.world.level.material.Fluids.WATER, condensed, Temperature.ofCelsius(100));
+                long cw = condensed;
+                for (FluidEndpoint e : endpoints) {
+                    if (cw <= 0) break;
+                    cw -= e.receive(water.withAmount(cw), false);
+                }
+            }
+            lastFlow = (taken - condensed - left) * 20 / period;
             return true;
         }
 
-        /** 流体温度超出某格管道的耐温上限：那几格烧穿。@return 是否有管道烧穿 */
-        private boolean burn(int temperature) {
+        /** 流体温度或压力超出某格管道的上限：那几格烧穿 / 爆管。@return 是否有管道损毁 */
+        private boolean burn(int temperature, long pressure) {
             List<BlockPos> weak = new ArrayList<>();
             for (long p : pipes) {
                 BlockPos pos = BlockPos.of(p);
-                if (level.getBlockState(pos).getBlock() instanceof PipeBlock pipe && pipe.maxTemperature() < temperature) weak.add(pos);
+                if (level.getBlockState(pos).getBlock() instanceof PipeBlock pipe
+                        && (pipe.maxTemperature() < temperature || pipe.maxPressure() < pressure)) weak.add(pos);
             }
             for (BlockPos pos : weak) level.destroyBlock(pos, false);
             return !weak.isEmpty();

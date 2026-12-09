@@ -38,6 +38,8 @@ public class GearboxBlock extends Block implements EntityBlock {
     public static final double[] RATIOS = {2, 4, 0.5, 0.25};
     public static final double EFFICIENCY = 0.97;
     public static final long CAPACITY = 20_000;
+    /** 输出轴最大扭矩 N·m：超过则输出网络堵转。 */
+    public static final double MAX_OUTPUT_TORQUE = 2_000;
 
     public GearboxBlock(Properties properties) {
         super(properties);
@@ -97,6 +99,8 @@ public class GearboxBlock extends Block implements EntityBlock {
         private double inRpm;
         private long lastInput = -100;
         private int ratioIndex;
+        private double outLoad;
+        private long outLoadAt = -100;
 
         private final EnergyEndpoint input = new EnergyEndpoint() {
             @Override public EnergyMedium medium() { return EnergyMedium.MECHANICAL; }
@@ -105,6 +109,11 @@ public class GearboxBlock extends Block implements EntityBlock {
             @Override public long available() { return 0; }
             @Override public long extract(long joules) { return 0; }
             @Override public long demand() { return CAPACITY - stored; }
+            /** 输入轴的负载扭矩 = 输出负载 × 变速比 / 效率（升速比要更大的输入扭矩）。 */
+            @Override public double loadTorque() {
+                if (level == null || level.getGameTime() - outLoadAt > 40) return 0;
+                return outLoad * ratio() / EFFICIENCY;
+            }
             @Override public long accept(long joules, double rpm) {
                 long n = Math.max(0, Math.min(joules, CAPACITY - stored));
                 stored += n;
@@ -129,6 +138,11 @@ public class GearboxBlock extends Block implements EntityBlock {
                 return n;
             }
             @Override public double rpm() { return level instanceof ServerLevel s ? outputRpm(s) : 0; }
+            @Override public double maxTorque() { return MAX_OUTPUT_TORQUE; }
+            @Override public void onLoad(double torque) {
+                outLoad = torque;
+                if (level != null) outLoadAt = level.getGameTime();
+            }
             @Override public long demand() { return 0; }
             @Override public long accept(long joules, double rpm) { return 0; }
         };
@@ -178,11 +192,11 @@ public class GearboxBlock extends Block implements EntityBlock {
         }
 
         void tick(ServerLevel level) {
-            if (stored <= 0) return;
+            // 没存能量也要让输出网络求解：负载扭矩靠它传回输入侧，堵转才不会自己解开
             Direction f = facing();
             // 输出面直接贴着机械轴口：直接送；接着传动轴：让输出网络求解
             EnergyEndpoint direct = EnergyEndpoints.find(level, worldPosition.relative(f), EnergyMedium.MECHANICAL, f.getOpposite());
-            if (direct != null && !direct.isProducer()) {
+            if (stored > 0 && direct != null && !direct.isProducer()) {
                 long n = direct.accept(Math.min(output.available(), direct.demand()), outputRpm(level));
                 if (n > 0) output.extract(n);
             }

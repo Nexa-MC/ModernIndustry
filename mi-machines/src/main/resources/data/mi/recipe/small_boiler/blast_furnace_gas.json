@@ -16,7 +16,8 @@
       "fluid": "mi:low_pressure_steam",
       "amount": 400,
       "temperature": 180,
-      "byproduct": false
+      "byproduct": false,
+      "pressure_bar": 10
     }
   ],
   "conditions": {

@@ -185,7 +185,8 @@ CONTROLLERS = {"prototype_controller": (90, 220, 120), "blast_furnace_controller
                "steam_turbine_controller": (120, 200, 250), "substation_controller": (250, 230, 80),
                "converter_controller": (250, 150, 60), "electric_arc_furnace_controller": (180, 120, 255),
                "caster_controller": (255, 120, 120), "rolling_stand_controller": (200, 200, 210),
-               "flying_shear_controller": (240, 240, 120), "coiler_controller": (140, 230, 160)}
+               "flying_shear_controller": (240, 240, 120), "coiler_controller": (140, 230, 160),
+               "fluid_tank_controller": (80, 180, 240)}
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
          "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
@@ -299,6 +300,22 @@ def main():
             "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}.items()}})
     write_json(os.path.join(ASSETS, "models", "item", "gearbox.json"), {"parent": "mi:block/gearbox"})
 
+    # 阀门：正面（输出）画手轮，六个朝向
+    img = controller_front(40)
+    d = ImageDraw.Draw(img)
+    d.ellipse([3, 3, 12, 12], outline=(220, 60, 60, 255))
+    d.line([7, 3, 7, 12], fill=(220, 60, 60, 255))
+    d.line([3, 7, 12, 7], fill=(220, 60, 60, 255))
+    save(img, os.path.join(tex, "valve_front.png"))
+    write_json(os.path.join(ASSETS, "models", "block", "valve.json"), {
+        "parent": "minecraft:block/orientable_vertical",
+        "textures": {"front": "mi:block/valve_front", "side": "mi:block/steel_fluid_pipe"}})
+    write_json(os.path.join(ASSETS, "blockstates", "valve.json"), {"variants": {
+        f"facing={f}": dict({"model": "mi:block/valve"}, **r) for f, r in {
+            "up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180},
+            "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}.items()}})
+    write_json(os.path.join(ASSETS, "models", "item", "valve.json"), {"parent": "mi:block/valve"})
+
     # 可放置的液体：方块状态 + 只有粒子贴图的模型（渲染由流体本身负责）；桶用 NeoForge 的流体容器模型
     liquids = list(LIQUIDS)
     for ns in os.listdir(MATERIAL_DATA):
@@ -315,7 +332,7 @@ def main():
                    {"parent": "neoforge:item/bucket", "loader": "neoforge:fluid_container", "fluid": f"mi:{lq}"})
 
     # 战利品表与挖掘工具标签
-    drops = blocks + list(CONTROLLERS) + list(PORTS) + list(LINES) + list(PIPES) + ["gearbox"]
+    drops = blocks + list(CONTROLLERS) + list(PORTS) + list(LINES) + list(PIPES) + ["gearbox", "valve"]
     for b in drops:
         write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{b}.json"), self_drop(b))
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json"),

@@ -223,5 +223,9 @@
   "block.mi.lined_fluid_pipe": "Refractory-Lined Fluid Pipe",
   "block.mi.water_pump": "Water Pump",
   "block.mi.gearbox": "Gearbox",
-  "mi.gearbox.ratio": "Gear ratio: %s"
+  "mi.gearbox.ratio": "Gear ratio: %s",
+  "block.mi.valve": "Valve",
+  "mi.valve.opening": "Valve opening: %s",
+  "block.mi.fluid_tank_controller": "Fluid Tank Controller",
+  "mi.structure.mi.fluid_tank": "Fluid Tank"
 }

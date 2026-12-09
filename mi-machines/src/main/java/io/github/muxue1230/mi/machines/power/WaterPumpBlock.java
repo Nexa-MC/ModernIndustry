@@ -85,7 +85,7 @@ public class WaterPumpBlock extends Block implements EntityBlock {
         // ---- 水 ----
         @Override
         public TemperedFluid offer() {
-            return water > 0 ? new TemperedFluid(Fluids.WATER, water, Temperature.AMBIENT) : TemperedFluid.EMPTY;
+            return water > 0 ? pumped(water) : TemperedFluid.EMPTY;
         }
 
         @Override
@@ -93,12 +93,18 @@ public class WaterPumpBlock extends Block implements EntityBlock {
             long n = Math.min(amount, water);
             water -= n;
             if (n > 0) setChanged();
-            return n > 0 ? new TemperedFluid(Fluids.WATER, n, Temperature.AMBIENT) : TemperedFluid.EMPTY;
+            return n > 0 ? pumped(n) : TemperedFluid.EMPTY;
         }
 
         @Override
         public long receive(TemperedFluid fluid, boolean simulate) {
             return 0;
+        }
+
+        /** 泵出的水：扬程约 3 bar。 */
+        private static TemperedFluid pumped(long amount) {
+            return new TemperedFluid(Fluids.WATER, amount, Temperature.AMBIENT, io.github.muxue1230.mi.api.unit.Units.bar(3),
+                    TemperedFluid.DEFAULT_PURITY);
         }
 
         public long water() {
@@ -128,7 +134,7 @@ public class WaterPumpBlock extends Block implements EntityBlock {
                 if (water <= 0) break;
                 BlockPos n = worldPosition.relative(d);
                 if (level.getBlockEntity(n) instanceof FluidPortBlockEntity port) {
-                    long got = port.fillExternal(new TemperedFluid(Fluids.WATER, water, Temperature.AMBIENT), false);
+                    long got = port.fillExternal(pumped(water), false);
                     water -= got;
                 } else if (level.getBlockState(n).getBlock() instanceof PipeBlock) {
                     FluidNetworks.get(level).activate(n);

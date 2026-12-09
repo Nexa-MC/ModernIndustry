@@ -26,6 +26,7 @@
     "mi:rolling_stand_controller",
     "mi:flying_shear_controller",
     "mi:coiler_controller",
+    "mi:fluid_tank_controller",
     "mi:item_input_port",
     "mi:item_output_port",
     "mi:fluid_input_port",
@@ -49,6 +50,7 @@
     "mi:copper_fluid_pipe",
     "mi:steel_fluid_pipe",
     "mi:lined_fluid_pipe",
-    "mi:gearbox"
+    "mi:gearbox",
+    "mi:valve"
   ]
 }

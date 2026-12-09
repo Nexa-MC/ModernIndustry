@@ -83,12 +83,15 @@ public record ProcessRecipe(ResourceLocation process, List<ItemInput> itemInputs
     }
 
     /** 流体产出，带出料温度。 */
-    public record FluidOutput(Fluid fluid, long amount, int temperature, boolean byproduct) {
+    /** @param pressure 绝对压力 Pa；JSON 里写 {@code pressure_bar}，缺省一个大气压。 */
+    public record FluidOutput(Fluid fluid, long amount, int temperature, boolean byproduct, long pressure) {
+        private static final Codec<Long> BAR = Codec.DOUBLE.xmap(Units::bar, Units::toBar);
         public static final Codec<FluidOutput> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BuiltInRegistries.FLUID.byNameCodec().fieldOf("fluid").forGetter(FluidOutput::fluid),
                 Codec.LONG.fieldOf("amount").forGetter(FluidOutput::amount),
                 CELSIUS.optionalFieldOf("temperature", Temperature.AMBIENT).forGetter(FluidOutput::temperature),
-                Codec.BOOL.optionalFieldOf("byproduct", false).forGetter(FluidOutput::byproduct)
+                Codec.BOOL.optionalFieldOf("byproduct", false).forGetter(FluidOutput::byproduct),
+                BAR.optionalFieldOf("pressure_bar", Units.ATMOSPHERE_PA).forGetter(FluidOutput::pressure)
         ).apply(i, FluidOutput::new));
     }
 

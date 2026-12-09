@@ -78,6 +78,7 @@ shaped("steel_fluid_pipe", ["PPP"], {"P": "mi:steel_plate"}, count=4)
 shapeless("steel_fluid_pipe_from_pipe", ["mi:steel_pipe"], result="steel_fluid_pipe", count=2)
 shapeless("lined_fluid_pipe", ["steel_fluid_pipe", "refractory_bricks"])
 shaped("water_pump", ["IBI", "IMI", "IPI"], {"I": "minecraft:iron_ingot", "B": "minecraft:bucket", "M": "electric_motor", "P": "copper_fluid_pipe"})
+shaped("valve", ["PIP"], {"P": "steel_fluid_pipe", "I": "minecraft:iron_ingot"}, count=2)
 shaped("gearbox", ["ISI", "SBS", "ISI"], {"I": "minecraft:iron_ingot", "S": "shaft", "B": "minecraft:iron_block"})
 
 # ---------- 控制器：外壳 ×7 + 关键件 + 红石 ----------
@@ -97,6 +98,7 @@ CONTROLLERS = {
     "rolling_stand_controller": ("steel_frame", "minecraft:piston"),
     "coiler_controller": ("steel_frame", "minecraft:sticky_piston"),
     "flotation_plant_controller": ("steel_frame", "industrial_glass"),
+    "fluid_tank_controller": ("machine_casing", "minecraft:bucket"),
 }
 for c, (frame, key) in CONTROLLERS.items():
     shaped(c, ["FKF", "FRF", "FFF"], {"F": frame, "K": key, "R": "minecraft:redstone"})

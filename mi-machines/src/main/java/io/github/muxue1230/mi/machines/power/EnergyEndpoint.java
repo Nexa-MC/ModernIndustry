@@ -36,4 +36,28 @@ public interface EnergyEndpoint {
 
     /** 接入了电压更高的网络（没有保护装置）：设备损毁。 */
     default void overvoltage() {}
+
+    // ---- 机械网络的扭矩（主规格 4.3：过载时转速下降，扭矩不足则停转）----
+
+    /** 产出端：额定功率 W（电动机 10 kW）；不限为 Long.MAX_VALUE。 */
+    default long ratedPower() {
+        return Long.MAX_VALUE;
+    }
+
+    /** 产出端：能提供的最大扭矩 N·m（堵转扭矩）；不限为无穷大。 */
+    default double maxTorque() {
+        return Double.POSITIVE_INFINITY;
+    }
+
+    /** 产出端：网络求解后告知它承担的负载扭矩 N·m（齿轮箱据此向上游要扭矩）。 */
+    default void onLoad(double torque) {}
+
+    /** 取用端：当前负载扭矩 N·m（设备运行时由设施逻辑设定；空闲为 0）。 */
+    default double loadTorque() {
+        return 0;
+    }
+
+    static double radPerSecond(double rpm) {
+        return rpm * Math.PI / 30;
+    }
 }

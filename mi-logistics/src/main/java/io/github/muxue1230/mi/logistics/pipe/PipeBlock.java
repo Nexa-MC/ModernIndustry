@@ -21,14 +21,17 @@ public class PipeBlock extends Block {
     private final int maxTemperature;
     private final long mbPerSecond;
     private final double lossPerBlock;
+    private final long maxPressure;
 
     /**
      * @param maxCelsius   耐温上限 °C
      * @param mbPerSecond  流量上限 mB/s
      * @param lossPerBlock 每格散热系数 W/K（内衬、保温管更小）
+     * @param maxBar       耐压上限 bar（绝对压力）
      */
-    public PipeBlock(Properties properties, double maxCelsius, long mbPerSecond, double lossPerBlock) {
+    public PipeBlock(Properties properties, double maxCelsius, long mbPerSecond, double lossPerBlock, double maxBar) {
         super(properties);
+        this.maxPressure = io.github.muxue1230.mi.api.unit.Units.bar(maxBar);
         this.maxTemperature = Temperature.ofCelsius(maxCelsius);
         this.mbPerSecond = mbPerSecond;
         this.lossPerBlock = lossPerBlock;
@@ -36,6 +39,10 @@ public class PipeBlock extends Block {
 
     public int maxTemperature() {
         return maxTemperature;
+    }
+
+    public long maxPressure() {
+        return maxPressure;
     }
 
     public long mbPerSecond() {

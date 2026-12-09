@@ -563,6 +563,142 @@ public final class ProcessGameTests {
                 "120 rpm 经 ×2 齿轮箱应在轴口得到 240 rpm，实际 " + shaftPort.rpm()));
     }
 
+    /** 阀门：有红石信号时关断，撤掉信号后放行。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 300)
+    public static void valveClosedByRedstoneThenOpens(GameTestHelper helper) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        java.util.List<BlockPos> pipes = new java.util.ArrayList<>();
+        pipeRig(helper, MiLogistics.STEEL_FLUID_PIPE.get(), ports, pipes);
+        BlockPos ctrl = new BlockPos(4, 1, 2);
+        Direction f = Direction.NORTH;
+        BlockPos valve = at(helper, ctrl, f, 0, 1, -1);
+        put(helper, valve, MiLogistics.VALVE.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.DOWN));
+        BlockPos torch = at(helper, ctrl, f, -1, 1, -1);
+        put(helper, torch, Blocks.REDSTONE_BLOCK.defaultBlockState());
+        ports[1].tank().fill(new TemperedFluid(Fluids.WATER, 1000, Temperature.ofCelsius(25)), false);
+        helper.runAfterDelay(60, () -> {
+            check(helper, ports[0].tank().isEmpty(), "红石信号下阀门应关断，实际送到 " + ports[0].tank().amount());
+            put(helper, torch, Blocks.AIR.defaultBlockState());
+        });
+        helper.succeedWhen(() -> {
+            check(helper, helper.getTick() > 60, "等待关断检查");
+            check(helper, ports[0].tank().amount() == 1000, "撤掉红石后应放行 1000 mB，实际 " + ports[0].tank().amount());
+        });
+    }
+
+    /** 40 bar 蒸汽超出铜管 16 bar 的耐压：爆管。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void copperPipeBurstsUnderHighPressureSteam(GameTestHelper helper) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        java.util.List<BlockPos> pipes = new java.util.ArrayList<>();
+        pipeRig(helper, MiLogistics.COPPER_FLUID_PIPE.get(), ports, pipes);
+        ports[1].tank().fill(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 500, Temperature.ofCelsius(200),
+                io.github.muxue1230.mi.api.unit.Units.bar(40), TemperedFluid.DEFAULT_PURITY), false);
+        helper.succeedWhen(() -> {
+            for (BlockPos p : pipes) check(helper, helper.getLevel().getBlockState(p).isAir(), "40 bar 应爆裂铜管 " + p);
+            check(helper, ports[1].tank().amount() == 500, "蒸汽应留在出料口");
+        });
+    }
+
+    /** 蒸汽沿管道散热，部分冷凝成水，送达的蒸汽相应减少。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void steamCondensesInPipes(GameTestHelper helper) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        java.util.List<BlockPos> pipes = new java.util.ArrayList<>();
+        pipeRig(helper, MiLogistics.STEEL_FLUID_PIPE.get(), ports, pipes);
+        ports[1].tank().fill(new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), 16_000, Temperature.ofCelsius(180),
+                io.github.muxue1230.mi.api.unit.Units.bar(10), TemperedFluid.DEFAULT_PURITY), false);
+        var nets = io.github.muxue1230.mi.logistics.pipe.FluidNetworks.get(helper.getLevel());
+        helper.succeedWhen(() -> {
+            check(helper, ports[1].tank().isEmpty(), "出料口应排空，剩 " + ports[1].tank().amount());
+            var net = nets.netAt(pipes.get(0));
+            long condensed = net == null ? 0 : net.totalCondensed();
+            check(helper, condensed > 0, "应有蒸汽冷凝");
+            check(helper, ports[0].tank().amount() == 16_000 - condensed,
+                    "送达 " + ports[0].tank().amount() + " + 冷凝 " + condensed + " 应等于 16000");
+        });
+    }
+
+    /** 储罐容量按段数计算：两段 32 m³ 收下两个进料口各 16 m³ 的水；超压的流体让储罐报故障。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void fluidTankCapacityScalesWithSections(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "fluid_tank", ctrl, f, new int[]{2});
+        FluidPortBlockEntity a = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        FluidPortBlockEntity b = place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "储罐应当成型：" + be.lastErrors());
+        a.tank().fill(new TemperedFluid(Fluids.WATER, 16_000, Temperature.ofCelsius(25)), false);
+        b.tank().fill(new TemperedFluid(Fluids.WATER, 16_000, Temperature.ofCelsius(25)), false);
+        helper.succeedWhen(() -> {
+            var tank = ((io.github.muxue1230.mi.machines.logic.FluidTankLogic) be.logic()).tank();
+            check(helper, tank.capacity() == 32_000, "两段储罐应为 32000 mB，实际 " + tank.capacity());
+            check(helper, tank.amount() == 32_000 && a.tank().isEmpty() && b.tank().isEmpty(), "两口的水应全部入罐，实际 " + tank.amount());
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void fluidTankFaultsOnOverpressure(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "fluid_tank", ctrl, f, new int[]{1});
+        FluidPortBlockEntity a = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "储罐应当成型：" + be.lastErrors());
+        a.tank().fill(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 1000, Temperature.ofCelsius(400),
+                io.github.muxue1230.mi.api.unit.Units.bar(40), TemperedFluid.DEFAULT_PURITY), false);
+        helper.succeedWhen(() -> {
+            check(helper, be.machine().reason().id().getPath().equals("overpressure"), "40 bar 超出 16 bar 耐压应报超压，实际 " + be.machine().reason().id());
+            check(helper, a.tank().amount() == 1000, "超压流体不应入罐");
+        });
+    }
+
+    /** 齿轮箱 ×4 把破碎机的负载扭矩放大到电动机的堵转扭矩以上：整条轴停转；换成 ×2 就转起来。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void gearboxOverloadStallsMotor(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(5, 2, 2);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "jaw_crusher", ctrl, f, new int[0]);
+        ItemPortBlockEntity in = place(helper, at(helper, ctrl, f, 0, 2, 1), MiLogistics.ITEM_INPUT_PORT.get(), ItemPortBlockEntity.class);
+        ItemPortBlockEntity out = place(helper, at(helper, ctrl, f, 0, -1, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
+        EnergyPortBlockEntity shaftPort = place(helper, at(helper, ctrl, f, -1, -1, 1), MiPower.SHAFT_PORT.get(), EnergyPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "颚式破碎机应当成型：" + be.lastErrors());
+        BlockPos near = at(helper, ctrl, f, -2, -1, 1);
+        BlockPos box = at(helper, ctrl, f, -3, -1, 1);
+        BlockPos far = at(helper, ctrl, f, -4, -1, 1);
+        Direction outDir = Direction.fromDelta(near.getX() - box.getX(), near.getY() - box.getY(), near.getZ() - box.getZ());
+        put(helper, near, line(MiPower.SHAFT.get(), outDir.getAxis()));
+        put(helper, box, MiPower.GEARBOX.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, outDir));
+        put(helper, far, line(MiPower.SHAFT.get(), outDir.getAxis()));
+        put(helper, at(helper, ctrl, f, -5, -1, 1), MiPower.ELECTRIC_MOTOR.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, -5, -1, 2), MiPower.LV_CABLE.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, -5, -1, 3), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        var gearbox = (io.github.muxue1230.mi.machines.power.GearboxBlock.GearboxBlockEntity) helper.getLevel().getBlockEntity(box);
+        gearbox.setRatio(4);
+        in.setItem(0, new ItemStack(Items.RAW_IRON, 8));
+        // 起转时齿轮箱里存的能量还能让破碎机走一小段，之后堵转
+        int[] before = {-1};
+        helper.runAfterDelay(200, () -> {
+            check(helper, shaftPort.rpm() == 0,
+                    "×4 时负载扭矩约 1640 N·m，超过电动机堵转扭矩 1592 N·m，轴口应为 0 rpm，实际 " + shaftPort.rpm());
+            before[0] = out.count(s -> s.is(MiItems.CRUSHED_IRON_ORE.get()));
+            StringBuilder trace = new StringBuilder();
+            for (int t = 1; t < 60; t += 3) {
+                helper.runAfterDelay(t, () -> trace.append(String.format(java.util.Locale.ROOT, "%.0f/%.0f/%d ", shaftPort.rpm(),
+                        shaftPort.loadTorque(), out.count(s -> s.is(MiItems.CRUSHED_IRON_ORE.get())))));
+            }
+            helper.runAfterDelay(60, () -> {
+                check(helper, out.count(s -> s.is(MiItems.CRUSHED_IRON_ORE.get())) == before[0], "堵转期间不应有产出 " + trace);
+                gearbox.setRatio(2);
+            });
+        });
+        helper.succeedWhen(() -> {
+            check(helper, before[0] >= 0 && helper.getTick() > 260, "等待堵转检查");
+            check(helper, out.count(s -> s.is(MiItems.CRUSHED_IRON_ORE.get())) > before[0], "换成 ×2 后应恢复破碎");
+        });
+    }
+
     // ---------------- S0：给衍生模组的接口（issue #1） ----------------
 
     /** 流体的压力与纯度随管道原样送达。 */

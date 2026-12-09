@@ -91,6 +91,9 @@ public class ElectricMotorBlock extends Block implements EntityBlock {
                 return n;
             }
             @Override public double rpm() { return running ? RPM : 0; }
+            @Override public long ratedPower() { return RATED_POWER; }
+            /** 堵转扭矩 = 2 × 额定扭矩（约 1592 N·m）。 */
+            @Override public double maxTorque() { return 2 * RATED_POWER / EnergyEndpoint.radPerSecond(RPM); }
             @Override public long demand() { return 0; }
             @Override public long accept(long joules, double rpm) { return 0; }
         };

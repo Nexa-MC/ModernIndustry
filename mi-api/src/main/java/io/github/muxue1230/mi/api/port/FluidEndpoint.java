@@ -18,4 +18,10 @@ public interface FluidEndpoint {
 
     /** 送来流体。@return 实际接收的 mB */
     long receive(TemperedFluid fluid, boolean simulate);
+
+    /** 不同的面是不同的端（阀门：背面进、正面出）。管道网络按贴着自己管道的那一面取端。 */
+    @ApiStatus.Experimental
+    interface Sided {
+        @org.jetbrains.annotations.Nullable FluidEndpoint endpoint(net.minecraft.core.Direction side);
+    }
 }
