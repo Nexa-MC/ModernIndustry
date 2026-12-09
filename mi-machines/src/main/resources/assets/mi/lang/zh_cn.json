@@ -315,5 +315,15 @@
   "item.mi.bolt": "螺栓",
   "mi.datapoint.tool": "刀具",
   "mi.datapoint.tool.remaining": "刀具剩余",
-  "mi.datapoint.tool.worn_out": "刀具磨尽"
+  "mi.datapoint.tool.worn_out": "刀具磨尽",
+  "block.mi.assembly_line_controller": "自动装配线控制器",
+  "mi.structure.mi.assembly_line": "自动装配线",
+  "block.mi.hand_assembly_bench": "手工装配台",
+  "item.mi.motor_housing": "电动机外壳",
+  "item.mi.pump_casing": "泵壳",
+  "item.mi.motor_assembly": "电动机组件",
+  "item.mi.pump_assembly": "离心泵组件",
+  "mi.assembly_bench.status": "手工装配台：当前工件已完成 %s 道工序，累计 %s 件（空手潜行右键退回零件）",
+  "mi.datapoint.stations": "工位",
+  "mi.datapoint.pieces": "在线工件"
 }

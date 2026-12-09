@@ -416,4 +416,41 @@ public final class MvpGameTests {
         h.succeedWhen(() -> check(h, out.count(s -> s.is(MiItems.MACHINED_SHAFT.get())) == 1,
                 "钢棒应加工成精加工轴，状态 " + reason(be)));
     }
+
+    // ---------------- 装配 ----------------
+
+    static void motorKit(java.util.function.BiConsumer<Integer, ItemStack> set, int n) {
+        set.accept(0, new ItemStack(MiItems.MOTOR_HOUSING.get(), n));
+        set.accept(1, new ItemStack(MiBlocks.COPPER_COIL.get(), 2 * n));
+        set.accept(2, new ItemStack(MiItems.MACHINED_SHAFT.get(), n));
+        set.accept(3, new ItemStack(MiItems.BEARING.get(), 2 * n));
+        set.accept(4, new ItemStack(MiItems.BOLT.get(), 4 * n));
+    }
+
+    /** 手工装配台：不用电，4 道工序各 20 s 装出 1 个电动机组件。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1800)
+    public static void handBenchAssemblesMotor(GameTestHelper h) {
+        BlockPos pos = h.absolutePos(new BlockPos(2, 1, 2));
+        put(h, pos, io.github.muxue1230.mi.machines.MiTransport.HAND_ASSEMBLY_BENCH.get().defaultBlockState());
+        var bench = (io.github.muxue1230.mi.machines.transport.AssemblyBenchBlock.BenchBlockEntity) h.getLevel().getBlockEntity(pos);
+        motorKit(bench::setItem, 1);
+        h.runAfterDelay(1200, () -> check(h, bench.getItem(9).isEmpty(), "20 s 一道工序，1200 tick 内不应完成"));
+        h.succeedWhen(() -> check(h, bench.getItem(9).is(MiItems.MOTOR_ASSEMBLY.get()), "应装出电动机组件"));
+    }
+
+    /** 4 工位装配线：每道 4 s，两套零件装出 2 个电动机组件。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 800)
+    public static void assemblyLineBuildsMotors(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "assembly_line", ctrl, F, new int[]{4});
+        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, 2, 0, 0);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), -1, 1, 0, -1, 2, 0);
+        form(h, be, "自动装配线");
+        motorKit(in::setItem, 2);
+        h.succeedWhen(() -> {
+            int n = out.count(s -> s.is(MiItems.MOTOR_ASSEMBLY.get()));
+            check(h, n == 2, "应装出 2 个电动机组件，实际 " + n + "，状态 " + reason(be));
+        });
+    }
 }

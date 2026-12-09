@@ -38,6 +38,7 @@
     "mi:alumina_refinery_controller",
     "mi:aluminum_smelter_controller",
     "mi:machining_center_controller",
+    "mi:assembly_line_controller",
     "mi:item_input_port",
     "mi:item_output_port",
     "mi:fluid_input_port",

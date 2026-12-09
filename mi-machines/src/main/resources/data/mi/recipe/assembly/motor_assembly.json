@@ -1,0 +1,50 @@
+{
+  "type": "mi:process",
+  "process": "mi:assembly",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:motor_housing"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "mi:copper_coil"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "mi:machined_shaft"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "mi:bearing"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "mi:bolt"
+      },
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:motor_assembly",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 80,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 4000
+  }
+}

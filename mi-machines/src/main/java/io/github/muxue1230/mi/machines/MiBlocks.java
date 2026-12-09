@@ -68,6 +68,7 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> ALUMINUM_SMELTER_CONTROLLER = controller("aluminum_smelter_controller");
 
     public static final RegistryRef<ControllerBlock> MACHINING_CENTER_CONTROLLER = controller("machining_center_controller");
+    public static final RegistryRef<ControllerBlock> ASSEMBLY_LINE_CONTROLLER = controller("assembly_line_controller");
     /** 机加工中心的机床模块：车、铣、钻、磨，各提供一种工序能力。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> LATHE = operation("lathe", "turning");
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> MILLING_MACHINE = operation("milling_machine", "milling");

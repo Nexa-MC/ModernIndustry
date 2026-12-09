@@ -194,6 +194,7 @@ CONTROLLERS["electrolysis_plant_controller"] = (90, 220, 240)
 CONTROLLERS["alumina_refinery_controller"] = (240, 240, 240)
 CONTROLLERS["aluminum_smelter_controller"] = (200, 210, 230)
 CONTROLLERS["machining_center_controller"] = (120, 170, 220)
+CONTROLLERS["assembly_line_controller"] = (240, 200, 90)
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
          "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
@@ -247,6 +248,10 @@ ITEMS["steel_ball"] = ((200, 205, 215), 6, "lump")
 ITEMS["bearing"] = ((150, 155, 165), 8, "lump")
 ITEMS["turbine_blade"] = ((190, 200, 215), 8, "rod")
 ITEMS["bolt"] = ((120, 125, 135), 6, "rod")
+ITEMS["motor_housing"] = ((130, 135, 145), 8, "lump")
+ITEMS["pump_casing"] = ((110, 120, 140), 8, "lump")
+ITEMS["motor_assembly"] = ((200, 120, 60), 10, "lump")
+ITEMS["pump_assembly"] = ((70, 130, 200), 10, "lump")
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]  # 气体（蒸汽、煤气）没有方块和桶
 

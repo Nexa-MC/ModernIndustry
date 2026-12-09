@@ -75,6 +75,13 @@ public final class MiItems {
     public static final RegistryRef<Item> TURBINE_BLADE = simple("turbine_blade");
     public static final RegistryRef<Item> BOLT = simple("bolt");
 
+    // ---- 装配 ----
+    public static final RegistryRef<Item> MOTOR_HOUSING = simple("motor_housing");
+    public static final RegistryRef<Item> PUMP_CASING = simple("pump_casing");
+    /** 电动机组件：装配线产品，用于抽油机、石化装置等后期设施。 */
+    public static final RegistryRef<Item> MOTOR_ASSEMBLY = simple("motor_assembly");
+    public static final RegistryRef<Item> PUMP_ASSEMBLY = simple("pump_assembly");
+
     private MiItems() {}
 
     private static RegistryRef<Item> simple(String name) {

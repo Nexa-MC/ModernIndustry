@@ -29,6 +29,9 @@ final class MiCapabilities {
                 (be, side) -> new PortFluidHandler(be));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, io.github.muxue1230.mi.machines.MiTransport.CONVEYOR_BLOCK_ENTITY.get(),
                 ConveyorItemHandler::new);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, io.github.muxue1230.mi.machines.MiTransport.BENCH_BLOCK_ENTITY.get(),
+                (be, side) -> side == null ? new net.neoforged.neoforge.items.wrapper.InvWrapper(be)
+                        : new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(be, side));
     }
 
     /** 传送带的 IItemHandler：一格，从出口以外的面放入。 */

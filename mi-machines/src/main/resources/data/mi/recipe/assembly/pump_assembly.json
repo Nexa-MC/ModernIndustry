@@ -1,0 +1,50 @@
+{
+  "type": "mi:process",
+  "process": "mi:assembly",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:pump_casing"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "mi:steel_gear"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "mi:machined_shaft"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "mi:motor_assembly"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "mi:bolt"
+      },
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:pump_assembly",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 80,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 4000
+  }
+}

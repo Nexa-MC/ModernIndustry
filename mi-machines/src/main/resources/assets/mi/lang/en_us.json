@@ -315,5 +315,15 @@
   "item.mi.bolt": "Bolt",
   "mi.datapoint.tool": "Tool",
   "mi.datapoint.tool.remaining": "Tool life left",
-  "mi.datapoint.tool.worn_out": "Tool worn out"
+  "mi.datapoint.tool.worn_out": "Tool worn out",
+  "block.mi.assembly_line_controller": "Assembly Line Controller",
+  "mi.structure.mi.assembly_line": "Assembly Line",
+  "block.mi.hand_assembly_bench": "Hand Assembly Bench",
+  "item.mi.motor_housing": "Motor Housing",
+  "item.mi.pump_casing": "Pump Casing",
+  "item.mi.motor_assembly": "Motor Assembly",
+  "item.mi.pump_assembly": "Centrifugal Pump Assembly",
+  "mi.assembly_bench.status": "Assembly bench: %s steps done on the current piece, %s finished (sneak-use with empty hand to take parts back)",
+  "mi.datapoint.stations": "Stations",
+  "mi.datapoint.pieces": "Pieces on line"
 }

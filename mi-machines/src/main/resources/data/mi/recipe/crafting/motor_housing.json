@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "mi:steel_plate"
+    }
+  },
+  "result": {
+    "id": "mi:motor_housing",
+    "count": 2
+  }
+}

@@ -242,5 +242,30 @@ machining("turbine_blade", [("mi:steel_plate", 1)], [("mi:turbine_blade", 2)], [
 machining("bolt", [("mi:steel_rod", 1)], [("mi:bolt", 8)], [("turning", 2), ("drilling", 2)])
 
 
+
+# ======================== 装配 ========================
+
+# 自动装配线：模块化，每段一个装配工位（1–8），中间是传送带主线；每道工序 4 s，每个干活的工位 4 kW。
+structure("assembly_line", {
+    "kind": "modular", "controller": "mi:assembly_line_controller",
+    "keys": {"C": "mi:machine_casing", "G": "mi:industrial_glass", "K": "mi:conveyor", "P": port(["item", "energy"])},
+    "head": [["CCCCC", "CCCCC"], ["PP@PP", "C.K.C"], ["CPCPC", "CCCCC"]],
+    "segments": [{"name": "station", "layers": [["CCCCC"], ["G.K.G"], ["CCCCC"]], "min": 1, "max": 8}],
+    "tail": [["CCCCC"], ["CPKPC"], ["CCCCC"]],
+    "ports": {"item": {"min": 2, "max": 8}, "energy": {"min": 1, "max": 2}},
+    "logic": "mi:assembly_line",
+    "parameters": {"step_ticks": 80, "power_per_station": 4000}})
+
+
+def assembly(name, base, steps, result):
+    """装配配方：基件 + 有序工序（每道一种零件）；手工装配台每道 20 s，装配线每道 4 s。"""
+    recipe("assembly", name, [base] + steps, [], [result], duration=80, energy=("electric", 4000))
+
+
+assembly("motor_assembly", ("mi:motor_housing", 1),
+         [("mi:copper_coil", 2), ("mi:machined_shaft", 1), ("mi:bearing", 2), ("mi:bolt", 4)], ("mi:motor_assembly", 1))
+assembly("pump_assembly", ("mi:pump_casing", 1),
+         [("mi:steel_gear", 1), ("mi:machined_shaft", 1), ("mi:motor_assembly", 1), ("mi:bolt", 4)], ("mi:pump_assembly", 1))
+
 if __name__ == "__main__":
     print(f"wrote {len(written)} files")

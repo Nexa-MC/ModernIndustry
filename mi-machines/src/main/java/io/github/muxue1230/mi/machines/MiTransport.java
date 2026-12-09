@@ -22,12 +22,20 @@ public final class MiTransport {
     public static final RegistryRef<RoboticArmBlock> ROBOTIC_ARM = MiControl.register("robotic_arm",
             () -> new RoboticArmBlock(MiControl.props().noOcclusion()));
 
+    public static final RegistryRef<io.github.muxue1230.mi.machines.transport.AssemblyBenchBlock> HAND_ASSEMBLY_BENCH = MiControl.register("hand_assembly_bench",
+            () -> new io.github.muxue1230.mi.machines.transport.AssemblyBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+                    .strength(2.5f).sound(SoundType.WOOD)));
+
     public static final RegistryRef<BlockEntityType<ConveyorBlock.ConveyorBlockEntity>> CONVEYOR_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("conveyor", () -> MiPlatform.get().createBlockEntityType(
                     ConveyorBlock.ConveyorBlockEntity::new, CONVEYOR.get(), SORTER.get()));
     public static final RegistryRef<BlockEntityType<RoboticArmBlock.ArmBlockEntity>> ARM_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("robotic_arm", () -> MiPlatform.get().createBlockEntityType(
                     RoboticArmBlock.ArmBlockEntity::new, ROBOTIC_ARM.get()));
+
+    public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.transport.AssemblyBenchBlock.BenchBlockEntity>> BENCH_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("hand_assembly_bench", () -> MiPlatform.get().createBlockEntityType(
+                    io.github.muxue1230.mi.machines.transport.AssemblyBenchBlock.BenchBlockEntity::new, HAND_ASSEMBLY_BENCH.get()));
 
     private MiTransport() {}
 
