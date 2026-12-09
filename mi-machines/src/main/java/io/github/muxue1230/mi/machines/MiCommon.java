@@ -24,6 +24,7 @@ public final class MiCommon {
         MiEnergy.init();
         MiLogistics.init();
         MiApi.structures().registerLogicType(ProcessMachineLogic.TYPE, ProcessMachineLogic::new);
+        MiApi.structures().registerLogicType(io.github.muxue1230.mi.machines.line.LineStationLogic.TYPE, io.github.muxue1230.mi.machines.line.LineStationLogic::new);
         MiApi.structures().registerLogicType(io.github.muxue1230.mi.machines.logic.SubstationLogic.TYPE, io.github.muxue1230.mi.machines.logic.SubstationLogic::new);
         MiApi.structures().registerLogicType(io.github.muxue1230.mi.machines.logic.SteamTurbineLogic.TYPE, io.github.muxue1230.mi.machines.logic.SteamTurbineLogic::new);
     }
@@ -35,6 +36,7 @@ public final class MiCommon {
             MiItems.init();
             MiFluids.init();
             MiPower.init();
+            MiLine.init();
         }
     }
 }

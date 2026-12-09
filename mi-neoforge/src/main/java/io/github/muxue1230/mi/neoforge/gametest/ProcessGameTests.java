@@ -22,6 +22,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -403,6 +404,50 @@ public final class ProcessGameTests {
                     "9 废钢应熔成 1296 mB 钢水，实际 " + out.tank().amount() + "，状态 " + be.machine().reason().id());
             var electrodes = ((ProcessMachineLogic) be.logic()).wear("electrodes");
             check(helper, electrodes != null && electrodes.damage() == 1, "一炉应消耗 1/60 电极寿命");
+        });
+    }
+
+    /** 连铸机 → 1 架平辊机架 → 飞剪：每坯出 1 块钢板。三站面对面相邻，连接口出口贴入口。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void castingLineRollsSteelIntoPlates(GameTestHelper helper) {
+        Direction f = Direction.NORTH;
+        BlockPos casterCtrl = new BlockPos(7, 1, 1);
+        BlockPos standCtrl = new BlockPos(4, 1, 1);
+        BlockPos shearCtrl = new BlockPos(1, 1, 1);
+        // 朝北时图样 X+ 是西：确认三站真的是沿着 X+ 排开
+        check(helper, at(helper, casterCtrl, f, 3, 0, 0).equals(helper.absolutePos(standCtrl)), "测试布局假设：图样 X+ 指向下一站");
+        ControllerBlockEntity caster = build(helper, "caster", casterCtrl, f, new int[0]);
+        ControllerBlockEntity stand = build(helper, "rolling_stand", standCtrl, f, new int[0]);
+        ControllerBlockEntity shear = build(helper, "flying_shear", shearCtrl, f, new int[0]);
+
+        put(helper, at(helper, casterCtrl, f, 1, 0, 0), io.github.muxue1230.mi.machines.MiLine.LINK_OUTPUT_PORT.get().defaultBlockState());
+        FluidPortBlockEntity metal = place(helper, at(helper, casterCtrl, f, 0, 1, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        FluidPortBlockEntity water = place(helper, at(helper, casterCtrl, f, 0, 0, 2), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, casterCtrl, f, 0, 2, 1), MiPower.LV_ENERGY_PORT.get(), EnergyPortBlockEntity.class);
+
+        put(helper, at(helper, standCtrl, f, -1, 0, 0), io.github.muxue1230.mi.machines.MiLine.LINK_INPUT_PORT.get().defaultBlockState());
+        put(helper, at(helper, standCtrl, f, 1, 0, 0), io.github.muxue1230.mi.machines.MiLine.LINK_OUTPUT_PORT.get().defaultBlockState());
+        place(helper, at(helper, standCtrl, f, 0, 1, 0), MiPower.MV_ENERGY_PORT.get(), EnergyPortBlockEntity.class);
+
+        put(helper, at(helper, shearCtrl, f, -1, 0, 0), io.github.muxue1230.mi.machines.MiLine.LINK_INPUT_PORT.get().defaultBlockState());
+        ItemPortBlockEntity out = place(helper, at(helper, shearCtrl, f, 0, 1, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
+
+        check(helper, caster.tryForm(null, true), "连铸机应当成型：" + caster.lastErrors());
+        check(helper, stand.tryForm(null, true), "轧机机架应当成型：" + stand.lastErrors());
+        check(helper, shear.tryForm(null, true), "飞剪应当成型：" + shear.lastErrors());
+        ((io.github.muxue1230.mi.machines.line.LineStationLogic) stand.logic()).setRoll("flat");
+
+        put(helper, at(helper, casterCtrl, f, 0, 3, 1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        put(helper, at(helper, standCtrl, f, 0, 1, -1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        water.fillExternal(new TemperedFluid(Fluids.WATER, 1000, Temperature.ofCelsius(25)), false);
+        metal.fillExternal(new TemperedFluid(molten("steel"), 144 * 3, Temperature.ofCelsius(1600)), false);
+
+        Item plate = MiMaterials.item(MiConstants.id("steel"), MiConstants.id("plate")).orElseThrow();
+        helper.succeedWhen(() -> {
+            int plates = out.count(s -> s.is(plate));
+            check(helper, plates == 3, "3 坯应轧成 3 块钢板，实际 " + plates + "；连铸机 " + caster.machine().reason().id()
+                    + "，机架 " + stand.machine().reason().id() + "，飞剪 " + shear.machine().reason().id());
+            check(helper, metal.tank().isEmpty(), "钢水应用完");
         });
     }
 }

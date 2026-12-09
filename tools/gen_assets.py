@@ -183,14 +183,17 @@ CONTROLLERS = {"prototype_controller": (90, 220, 120), "blast_furnace_controller
                "jaw_crusher_controller": (200, 200, 90), "flotation_plant_controller": (90, 190, 200),
                "small_boiler_controller": (230, 90, 60), "large_boiler_controller": (250, 60, 40),
                "steam_turbine_controller": (120, 200, 250), "substation_controller": (250, 230, 80),
-               "converter_controller": (250, 150, 60), "electric_arc_furnace_controller": (180, 120, 255)}
+               "converter_controller": (250, 150, 60), "electric_arc_furnace_controller": (180, 120, 255),
+               "caster_controller": (255, 120, 120), "rolling_stand_controller": (200, 200, 210),
+               "flying_shear_controller": (240, 240, 120), "coiler_controller": (140, 230, 160)}
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
          "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
          "creative_motor": (200, 60, 220), "creative_generator": (240, 80, 200),
          "lv_energy_output_port": (250, 240, 120), "mv_energy_port": (240, 160, 40),
          "mv_energy_output_port": (250, 200, 90), "shaft_output_port": (190, 140, 90),
-         "electric_motor": (90, 170, 240), "air_blower": (170, 220, 240)}
+         "electric_motor": (90, 170, 240), "air_blower": (170, 220, 240),
+         "link_input_port": (120, 240, 120), "link_output_port": (240, 120, 240)}
 # 线路方块：名字 → (贴图底色, 是否传动轴)
 LINES = {"lv_cable": ((200, 110, 60), False), "mv_cable": ((150, 70, 40), False), "shaft": ((150, 154, 160), True)}
 ITEMS = {"coke": ((70, 72, 78), 14, "lump"), "coke_dust": ((60, 62, 66), 12, "dust"),
@@ -198,7 +201,9 @@ ITEMS = {"coke": ((70, 72, 78), 14, "lump"), "coke_dust": ((60, 62, 66), 12, "du
          "carbon_electrode": ((50, 50, 54), 8, "rod"),
          "crushed_iron_ore": ((140, 110, 95), 20, "lump"), "iron_ore_slurry": ((110, 90, 80), 12, "dust"),
          "tailings": ((170, 160, 140), 14, "dust"), "quartz_sand": ((225, 215, 195), 12, "dust"),
-         "ash": ((95, 92, 88), 12, "dust"), "steel_slag": ((110, 105, 100), 16, "lump")}
+         "ash": ((95, 92, 88), 12, "dust"), "steel_slag": ((110, 105, 100), 16, "lump"),
+         "flat_roll": ((170, 175, 185), 8, "rod"), "groove_roll": ((150, 160, 175), 10, "rod"),
+         "piercing_roll": ((130, 135, 150), 12, "rod")}
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]  # 气体（蒸汽、煤气）没有方块和桶
 
 
