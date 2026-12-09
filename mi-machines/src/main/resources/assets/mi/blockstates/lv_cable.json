@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mi:block/lv_cable"
+    },
+    "axis=y": {
+      "model": "mi:block/lv_cable"
+    },
+    "axis=z": {
+      "model": "mi:block/lv_cable"
+    }
+  }
+}

@@ -181,5 +181,11 @@
   "mi.structure.mi.large_boiler": "大型燃煤锅炉",
   "mi.structure.mi.steam_turbine": "汽轮发电机组",
   "mi.datapoint.power": "功率 (W)",
-  "mi.datapoint.steam_flow": "进汽 (mB/s)"
+  "mi.datapoint.steam_flow": "进汽 (mB/s)",
+  "block.mi.lv_cable": "低压铜电缆",
+  "block.mi.mv_cable": "中压铜电缆",
+  "block.mi.shaft": "传动轴",
+  "block.mi.electric_motor": "电动机",
+  "block.mi.substation_controller": "变电站控制器",
+  "mi.structure.mi.substation": "变电站"
 }

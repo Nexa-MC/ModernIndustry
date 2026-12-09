@@ -299,4 +299,64 @@ public final class ProcessGameTests {
             check(helper, be.machine().reason().id().getPath().equals("output_full"), "存满后应显示出料满");
         });
     }
+
+    private static void put(GameTestHelper helper, BlockPos abs, net.minecraft.world.level.block.state.BlockState state) {
+        helper.getLevel().setBlock(abs, state, 3);
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState line(Block block, Direction.Axis axis) {
+        return block.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, axis);
+    }
+
+    /** 创造模式发电机 → LV 电缆 → 电动机 → 传动轴 → 颚式破碎机。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 800)
+    public static void cableMotorAndShaftDriveTheCrusher(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "jaw_crusher", ctrl, f, new int[0]);
+        ItemPortBlockEntity in = place(helper, at(helper, ctrl, f, 0, 2, 1), MiLogistics.ITEM_INPUT_PORT.get(), ItemPortBlockEntity.class);
+        ItemPortBlockEntity out = place(helper, at(helper, ctrl, f, 0, -1, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, -1, -1, 1), MiPower.SHAFT_PORT.get(), EnergyPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "颚式破碎机应当成型：" + be.lastErrors());
+        BlockPos shaftPos = at(helper, ctrl, f, -2, -1, 1);
+        Direction.Axis axis = new Transform(f, false).apply(BlockPos.ZERO, 1, 0, 0).getX() != 0 ? Direction.Axis.X : Direction.Axis.Z;
+        put(helper, shaftPos, line(MiPower.SHAFT.get(), axis));
+        put(helper, at(helper, ctrl, f, -3, -1, 1), MiPower.ELECTRIC_MOTOR.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, -3, -1, 2), MiPower.LV_CABLE.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, -3, -1, 3), MiPower.LV_CABLE.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, -3, -1, 4), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        in.setItem(0, new ItemStack(Items.RAW_IRON, 8));
+        helper.succeedWhen(() -> {
+            int crushed = out.count(s -> s.is(MiItems.CRUSHED_IRON_ORE.get()));
+            check(helper, crushed == 16, "电动机经传动轴带动破碎机，8 粗铁应出 16 碎铁矿，实际 " + crushed
+                    + "，状态 " + be.machine().reason().id());
+        });
+    }
+
+    /** 创造模式发电机 → MV 电缆 → 变电站 → LV 电缆 → 电动机；低压端口误接 MV 电缆会过压损毁。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void substationStepsDownAndOvervoltageBreaksLvPort(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 1, 2);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "substation", ctrl, f, new int[0]);
+        place(helper, at(helper, ctrl, f, -1, 0, 0), MiPower.MV_ENERGY_PORT.get(), EnergyPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 0), MiPower.LV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "变电站应当成型：" + be.lastErrors());
+        BlockPos mvCable = at(helper, ctrl, f, -1, 0, -1);
+        BlockPos lvCable = at(helper, ctrl, f, 1, 0, -1);
+        BlockPos wrongPort = at(helper, ctrl, f, -2, 0, -1);
+        put(helper, mvCable, MiPower.MV_CABLE.get().defaultBlockState());
+        put(helper, lvCable, MiPower.LV_CABLE.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, 1, 0, -2), MiPower.ELECTRIC_MOTOR.get().defaultBlockState());
+        boolean explode = io.github.muxue1230.mi.core.config.MiServerConfig.overvoltageExplosion;
+        io.github.muxue1230.mi.core.config.MiServerConfig.overvoltageExplosion = false;
+        put(helper, wrongPort, MiPower.LV_ENERGY_PORT.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, -1, 0, -2), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        helper.succeedWhen(() -> {
+            var lv = io.github.muxue1230.mi.machines.power.LineNetworks.get(helper.getLevel()).netAt(lvCable);
+            check(helper, lv != null && lv.lastPower() > 0, "LV 电缆上应有电流向电动机");
+            check(helper, helper.getLevel().getBlockState(wrongPort).isAir(), "接在 MV 电缆上的低压端口应过压损毁");
+            io.github.muxue1230.mi.core.config.MiServerConfig.overvoltageExplosion = explode;
+        });
+    }
 }

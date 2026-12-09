@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mi:block/shaft",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "mi:block/shaft"
+    },
+    "axis=z": {
+      "model": "mi:block/shaft",
+      "x": 90
+    }
+  }
+}

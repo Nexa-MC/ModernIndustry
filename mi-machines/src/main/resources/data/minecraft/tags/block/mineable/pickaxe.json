@@ -19,6 +19,7 @@
     "mi:small_boiler_controller",
     "mi:large_boiler_controller",
     "mi:steam_turbine_controller",
+    "mi:substation_controller",
     "mi:item_input_port",
     "mi:item_output_port",
     "mi:fluid_input_port",
@@ -30,6 +31,10 @@
     "mi:lv_energy_output_port",
     "mi:mv_energy_port",
     "mi:mv_energy_output_port",
-    "mi:shaft_output_port"
+    "mi:shaft_output_port",
+    "mi:electric_motor",
+    "mi:lv_cable",
+    "mi:mv_cable",
+    "mi:shaft"
   ]
 }

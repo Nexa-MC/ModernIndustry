@@ -7,6 +7,8 @@ import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.PortType;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.machines.power.CreativeSourceBlock;
+import io.github.muxue1230.mi.machines.power.ElectricMotorBlock;
+import io.github.muxue1230.mi.machines.power.LineBlock;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlock;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
 import io.github.muxue1230.mi.platform.MiPlatform;
@@ -43,6 +45,19 @@ public final class MiPower {
     public static final RegistryRef<EnergyPortBlock> SHAFT_OUTPUT_PORT = port("shaft_output_port", PortType.SHAFT, PortRole.PRODUCE,
             EnergyMedium.MECHANICAL, null, 1_000_000);
 
+    /** LV 铜电缆：每格 0.8 mΩ。 */
+    public static final RegistryRef<LineBlock> LV_CABLE = register("lv_cable", () -> new LineBlock(lineProps(),
+            EnergyMedium.ELECTRIC, VoltageTier.LV, 0.0008), Rarity.COMMON);
+    /** MV 铜电缆：每格 0.5 mΩ。 */
+    public static final RegistryRef<LineBlock> MV_CABLE = register("mv_cable", () -> new LineBlock(lineProps(),
+            EnergyMedium.ELECTRIC, VoltageTier.MV, 0.0005), Rarity.COMMON);
+    /** 传动轴：沿轴向连接，同一网络共享转速。 */
+    public static final RegistryRef<LineBlock> SHAFT = register("shaft", () -> new LineBlock(lineProps(),
+            EnergyMedium.MECHANICAL, null, 0), Rarity.COMMON);
+    /** 电动机：LV 电 → 120 rpm 轴功，额定 10 kW。 */
+    public static final RegistryRef<ElectricMotorBlock> ELECTRIC_MOTOR = register("electric_motor",
+            () -> new ElectricMotorBlock(props()), Rarity.COMMON);
+
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
             () -> new CreativeSourceBlock(props(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_GENERATOR = register("creative_generator",
@@ -52,6 +67,9 @@ public final class MiPower {
             MiRegistries.BLOCK_ENTITIES.register("energy_port", () -> MiPlatform.get().createBlockEntityType(
                     EnergyPortBlockEntity::new, LV_ENERGY_PORT.get(), LV_ENERGY_OUTPUT_PORT.get(),
                     MV_ENERGY_PORT.get(), MV_ENERGY_OUTPUT_PORT.get(), SHAFT_PORT.get(), SHAFT_OUTPUT_PORT.get()));
+    public static final RegistryRef<BlockEntityType<ElectricMotorBlock.MotorBlockEntity>> MOTOR_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("electric_motor", () -> MiPlatform.get().createBlockEntityType(
+                    ElectricMotorBlock.MotorBlockEntity::new, ELECTRIC_MOTOR.get()));
     public static final RegistryRef<BlockEntityType<CreativeSourceBlock.CreativeSourceBlockEntity>> CREATIVE_SOURCE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("creative_source", () -> MiPlatform.get().createBlockEntityType(
                     CreativeSourceBlock.CreativeSourceBlockEntity::new, CREATIVE_MOTOR.get(), CREATIVE_GENERATOR.get()));
@@ -60,6 +78,10 @@ public final class MiPower {
 
     private static BlockBehaviour.Properties props() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops();
+    }
+
+    private static BlockBehaviour.Properties lineProps() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1f, 3f).sound(SoundType.METAL).noOcclusion();
     }
 
     private static RegistryRef<EnergyPortBlock> port(String name, PortType type, PortRole role, EnergyMedium medium,

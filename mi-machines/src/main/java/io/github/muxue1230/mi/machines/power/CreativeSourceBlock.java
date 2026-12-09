@@ -35,17 +35,29 @@ public class CreativeSourceBlock extends Block implements EntityBlock {
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide) return null;
         return (l, pos, s, be) -> {
-            for (Direction d : Direction.values()) {
-                if (l.getBlockEntity(pos.relative(d)) instanceof EnergyPortBlockEntity port && port.medium().equals(medium)) {
-                    port.supply(port.buffer().capacity(), rpm);
-                }
-            }
+            if (!(l instanceof net.minecraft.server.level.ServerLevel sl) || !(be instanceof CreativeSourceBlockEntity src)) return;
+            EnergyEndpoints.feedAdjacent(sl, pos, src);
+            LineNetworks.get(sl).pump(pos, medium);
         };
     }
 
-    public static class CreativeSourceBlockEntity extends BlockEntity {
+    /** 无限能源：每个求解周期最多送出 1 MJ（电）或 100 kJ（机械）。 */
+    public static class CreativeSourceBlockEntity extends BlockEntity implements EnergyEndpoint {
         public CreativeSourceBlockEntity(BlockPos pos, BlockState state) {
             super(io.github.muxue1230.mi.machines.MiPower.CREATIVE_SOURCE_BLOCK_ENTITY.get(), pos, state);
         }
+
+        private CreativeSourceBlock block() {
+            return (CreativeSourceBlock) getBlockState().getBlock();
+        }
+
+        @Override public EnergyMedium medium() { return block().medium; }
+        @Override public @Nullable io.github.muxue1230.mi.api.energy.VoltageTier tier() { return null; }
+        @Override public boolean isProducer() { return true; }
+        @Override public long available() { return medium().equals(EnergyMedium.MECHANICAL) ? 100_000 : 1_000_000; }
+        @Override public long extract(long joules) { return Math.max(0, Math.min(joules, available())); }
+        @Override public double rpm() { return block().rpm; }
+        @Override public long demand() { return 0; }
+        @Override public long accept(long joules, double rpm) { return 0; }
     }
 }

@@ -181,5 +181,11 @@
   "mi.structure.mi.large_boiler": "Large Coal Boiler",
   "mi.structure.mi.steam_turbine": "Steam Turbine Generator",
   "mi.datapoint.power": "Power (W)",
-  "mi.datapoint.steam_flow": "Steam flow (mB/s)"
+  "mi.datapoint.steam_flow": "Steam flow (mB/s)",
+  "block.mi.lv_cable": "LV Copper Cable",
+  "block.mi.mv_cable": "MV Copper Cable",
+  "block.mi.shaft": "Drive Shaft",
+  "block.mi.electric_motor": "Electric Motor",
+  "block.mi.substation_controller": "Substation Controller",
+  "mi.structure.mi.substation": "Substation"
 }

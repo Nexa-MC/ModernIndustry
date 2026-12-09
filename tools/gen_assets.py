@@ -182,13 +182,16 @@ CONTROLLERS = {"prototype_controller": (90, 220, 120), "blast_furnace_controller
                "hot_stove_controller": (240, 190, 80), "coke_oven_controller": (160, 110, 70),
                "jaw_crusher_controller": (200, 200, 90), "flotation_plant_controller": (90, 190, 200),
                "small_boiler_controller": (230, 90, 60), "large_boiler_controller": (250, 60, 40),
-               "steam_turbine_controller": (120, 200, 250)}
+               "steam_turbine_controller": (120, 200, 250), "substation_controller": (250, 230, 80)}
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
          "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
          "creative_motor": (200, 60, 220), "creative_generator": (240, 80, 200),
          "lv_energy_output_port": (250, 240, 120), "mv_energy_port": (240, 160, 40),
-         "mv_energy_output_port": (250, 200, 90), "shaft_output_port": (190, 140, 90)}
+         "mv_energy_output_port": (250, 200, 90), "shaft_output_port": (190, 140, 90),
+         "electric_motor": (90, 170, 240)}
+# 线路方块：名字 → (贴图底色, 是否传动轴)
+LINES = {"lv_cable": ((200, 110, 60), False), "mv_cable": ((150, 70, 40), False), "shaft": ((150, 154, 160), True)}
 ITEMS = {"coke": ((70, 72, 78), 14, "lump"), "coke_dust": ((60, 62, 66), 12, "dust"),
          "iron_concentrate": ((120, 70, 60), 16, "dust"), "slag": ((150, 140, 120), 18, "lump"),
          "carbon_electrode": ((50, 50, 54), 8, "rod"),
@@ -252,6 +255,19 @@ def main():
         write_json(os.path.join(ASSETS, "models", "item", f"{iname}.json"),
                    {"parent": "minecraft:item/generated", "textures": {"layer0": f"mi:item/{iname}"}})
 
+    for i, (ln, (base, is_shaft)) in enumerate(LINES.items()):
+        save(noise_tile(base, 10, 40 + i, border=tuple(max(0, c - 40) for c in base)), os.path.join(tex, f"{ln}.png"))
+        lo, hi = (6, 10) if is_shaft else (5, 11)
+        frm, to = ([lo, 0, lo], [hi, 16, hi]) if is_shaft else ([lo, lo, lo], [hi, hi, hi])
+        faces = {f: {"texture": "#all"} for f in ("north", "south", "east", "west", "up", "down")}
+        write_json(os.path.join(ASSETS, "models", "block", f"{ln}.json"), {
+            "parent": "minecraft:block/block", "textures": {"all": f"mi:block/{ln}", "particle": f"mi:block/{ln}"},
+            "elements": [{"from": frm, "to": to, "faces": faces}]})
+        rot = {"x": {"x": 90, "y": 90}, "y": {}, "z": {"x": 90}} if is_shaft else {"x": {}, "y": {}, "z": {}}
+        write_json(os.path.join(ASSETS, "blockstates", f"{ln}.json"), {"variants": {
+            f"axis={a}": dict({"model": f"mi:block/{ln}"}, **r) for a, r in rot.items()}})
+        write_json(os.path.join(ASSETS, "models", "item", f"{ln}.json"), {"parent": f"mi:block/{ln}"})
+
     # 可放置的液体：方块状态 + 只有粒子贴图的模型（渲染由流体本身负责）；桶用 NeoForge 的流体容器模型
     liquids = list(LIQUIDS)
     for ns in os.listdir(MATERIAL_DATA):
@@ -268,7 +284,7 @@ def main():
                    {"parent": "neoforge:item/bucket", "loader": "neoforge:fluid_container", "fluid": f"mi:{lq}"})
 
     # 战利品表与挖掘工具标签
-    drops = blocks + list(CONTROLLERS) + list(PORTS)
+    drops = blocks + list(CONTROLLERS) + list(PORTS) + list(LINES)
     for b in drops:
         write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{b}.json"), self_drop(b))
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json"),

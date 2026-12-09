@@ -1,0 +1,143 @@
+package io.github.muxue1230.mi.machines.power;
+
+import io.github.muxue1230.mi.api.energy.EnergyMedium;
+import io.github.muxue1230.mi.api.energy.VoltageTier;
+import io.github.muxue1230.mi.energy.EnergyBuffer;
+import io.github.muxue1230.mi.machines.MiPower;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Locale;
+
+/**
+ * 电动机（主规格 4.1 的机械能来源之一，单方块）：从 LV 电网取电，额定 10 kW、120 rpm、效率 90%，
+ * 轴功送给相邻的机械轴口或传动轴网络。
+ */
+public class ElectricMotorBlock extends Block implements EntityBlock {
+    public static final long RATED_POWER = 10_000;
+    public static final double RPM = 120;
+    public static final double EFFICIENCY = 0.9;
+
+    public ElectricMotorBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new MotorBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide) return null;
+        return (l, pos, s, be) -> {
+            if (l instanceof ServerLevel sl && be instanceof MotorBlockEntity m) m.tick(sl);
+        };
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof MotorBlockEntity m) {
+            player.displayClientMessage(Component.translatable(getDescriptionId()).append(String.format(Locale.ROOT,
+                    ": %d / %d J, %.0f rpm", m.electric.stored(), m.electric.capacity(), m.running ? RPM : 0)), true);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    public static class MotorBlockEntity extends BlockEntity implements EnergyEndpoints.Multi {
+        final EnergyBuffer electric = new EnergyBuffer(EnergyMedium.ELECTRIC, VoltageTier.LV, RATED_POWER, RATED_POWER, RATED_POWER);
+        final EnergyBuffer shaft = new EnergyBuffer(EnergyMedium.MECHANICAL, null, RATED_POWER, RATED_POWER, RATED_POWER);
+        boolean running;
+        private final EnergyEndpoint electricEnd = new EnergyEndpoint() {
+            @Override public EnergyMedium medium() { return EnergyMedium.ELECTRIC; }
+            @Override public VoltageTier tier() { return VoltageTier.LV; }
+            @Override public boolean isProducer() { return false; }
+            @Override public long available() { return 0; }
+            @Override public long extract(long joules) { return 0; }
+            @Override public long demand() { return electric.capacity() - electric.stored(); }
+            @Override public long accept(long joules, double rpm) {
+                electric.resetTick();
+                long n = electric.insert(joules, false);
+                if (n > 0) setChanged();
+                return n;
+            }
+            @Override public void overvoltage() {
+                if (level instanceof ServerLevel sl) sl.destroyBlock(worldPosition, false);
+            }
+        };
+        private final EnergyEndpoint shaftEnd = new EnergyEndpoint() {
+            @Override public EnergyMedium medium() { return EnergyMedium.MECHANICAL; }
+            @Override public @Nullable VoltageTier tier() { return null; }
+            @Override public boolean isProducer() { return true; }
+            @Override public long available() { return shaft.stored(); }
+            @Override public long extract(long joules) {
+                shaft.resetTick();
+                long n = shaft.extract(joules, false);
+                if (n > 0) setChanged();
+                return n;
+            }
+            @Override public double rpm() { return running ? RPM : 0; }
+            @Override public long demand() { return 0; }
+            @Override public long accept(long joules, double rpm) { return 0; }
+        };
+
+        public MotorBlockEntity(BlockPos pos, BlockState state) {
+            super(MiPower.MOTOR_BLOCK_ENTITY.get(), pos, state);
+        }
+
+        @Override
+        public @Nullable EnergyEndpoint endpoint(EnergyMedium medium) {
+            if (medium.equals(EnergyMedium.ELECTRIC)) return electricEnd;
+            if (medium.equals(EnergyMedium.MECHANICAL)) return shaftEnd;
+            return null;
+        }
+
+        void tick(ServerLevel level) {
+            electric.resetTick();
+            shaft.resetTick();
+            // 每 tick 最多转换额定功率的 1/20
+            long room = shaft.capacity() - shaft.stored();
+            long want = Math.min(RATED_POWER / 20, Math.round(room / EFFICIENCY));
+            long got = electric.extract(want, false);
+            if (got > 0) shaft.insert(Math.round(got * EFFICIENCY), false);
+            running = got > 0 || shaft.stored() > 0;
+            if (shaft.stored() > 0) {
+                EnergyEndpoints.feedAdjacent(level, worldPosition, shaftEnd);
+                LineNetworks.get(level).pump(worldPosition, EnergyMedium.MECHANICAL);
+            }
+            if (got > 0) setChanged();
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            CompoundTag e = new CompoundTag();
+            electric.save(e);
+            tag.put("electric", e);
+            CompoundTag s = new CompoundTag();
+            shaft.save(s);
+            tag.put("shaft", s);
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            electric.load(tag.getCompound("electric"));
+            shaft.load(tag.getCompound("shaft"));
+        }
+    }
+}

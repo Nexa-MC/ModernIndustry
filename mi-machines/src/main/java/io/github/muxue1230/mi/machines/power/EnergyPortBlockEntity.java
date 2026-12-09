@@ -21,7 +21,7 @@ import java.util.Locale;
  * 内部是焦耳缓冲，供能方（发电机、传动轴、创造模式能源）往里送，设施逻辑按需取用。
  * 供能方超过 1 秒没有补充时，机械轴口视为停转。
  */
-public class EnergyPortBlockEntity extends PortBlockEntity {
+public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndpoint {
     private static final int STALE_TICKS = 20;
     private final EnergyBuffer buffer;
     private double rpm;
@@ -35,10 +35,12 @@ public class EnergyPortBlockEntity extends PortBlockEntity {
         this.buffer = new EnergyBuffer(b.medium(), b.tier(), capacity, capacity, capacity);
     }
 
+    @Override
     public EnergyMedium medium() {
         return buffer.medium();
     }
 
+    @Override
     public @Nullable VoltageTier tier() {
         return buffer.tier();
     }
@@ -48,12 +50,14 @@ public class EnergyPortBlockEntity extends PortBlockEntity {
     }
 
     /** 当前转速 rpm（机械轴口；供能方断开超过 1 秒为 0）。 */
+    @Override
     public double rpm() {
         if (level == null || level.getGameTime() - lastSupply > STALE_TICKS) return 0;
         return rpm;
     }
 
     /** 设施产出的能源口（发电机、汽轮机轴）。 */
+    @Override
     public boolean isProducer() {
         return role() == io.github.muxue1230.mi.api.multiblock.PortRole.PRODUCE;
     }
@@ -77,7 +81,42 @@ public class EnergyPortBlockEntity extends PortBlockEntity {
         this.lastSupply = level.getGameTime();
         long n = buffer.insert(joules, false);
         if (n > 0) setChanged();
+        if (level instanceof ServerLevel sl) LineNetworks.get(sl).pump(worldPosition, medium());
         return n;
+    }
+
+    // ---------------- 线路网络端 ----------------
+
+    @Override
+    public long available() {
+        return isProducer() ? buffer.stored() : 0;
+    }
+
+    @Override
+    public long extract(long joules) {
+        return isProducer() ? draw(joules) : 0;
+    }
+
+    @Override
+    public long demand() {
+        return isProducer() || !isFormed() ? 0 : buffer.capacity() - buffer.stored();
+    }
+
+    @Override
+    public long accept(long joules, double rpm) {
+        return supply(joules, rpm);
+    }
+
+    /** 接到了更高电压的线路上（MVP 没有断路器）：端口损毁，按配置决定是否爆炸。 */
+    @Override
+    public void overvoltage() {
+        if (!(level instanceof ServerLevel sl)) return;
+        BlockPos pos = worldPosition;
+        sl.destroyBlock(pos, false);
+        if (io.github.muxue1230.mi.core.config.MiServerConfig.overvoltageExplosion) {
+            sl.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                    io.github.muxue1230.mi.core.config.MiServerConfig.overvoltageExplosionPower, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+        }
     }
 
     /** 设施取用能量，或电网从产出口取走能量。@return 实际取出的 J */
