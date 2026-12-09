@@ -42,6 +42,14 @@
         "count": 1
       },
       "byproduct": true
+    },
+    {
+      "result": {
+        "id": "mi:galena_concentrate",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.05
     }
   ],
   "fluid_outputs": [
@@ -52,6 +60,11 @@
       "byproduct": true
     }
   ],
+  "conditions": {
+    "capabilities": {
+      "mi:separation/flotation": 1
+    }
+  },
   "duration": 100,
   "energy": [
     {

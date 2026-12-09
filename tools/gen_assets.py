@@ -238,6 +238,9 @@ ITEMS["cryolite"] = ((230, 225, 215), 10, "lump")
 ITEMS["carbon_anode"] = ((40, 40, 44), 6, "lump")
 ITEMS["rock_salt"] = ((230, 210, 210), 14, "lump")
 ITEMS["vanadium_titanium_slag"] = ((70, 60, 80), 16, "lump")
+ITEMS["sulfur_concentrate"] = ((220, 200, 60), 12, "dust")
+ITEMS["galena_concentrate"] = ((110, 110, 125), 12, "dust")
+ITEMS["gallium_slag"] = ((150, 160, 170), 16, "lump")
 ITEMS["vanadium_pentoxide"] = ((220, 150, 40), 12, "dust")
 # 矿石：名字 → (斑点颜色, 掉落物)
 ORES = {"sphalerite_ore": ((90, 80, 60), "mi:sphalerite"), "bauxite_ore": ((190, 100, 60), "mi:bauxite"),
@@ -251,7 +254,7 @@ SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "data_cable": ((80
                  "mv_breaker": ((150, 70, 40), "small"), "overvoltage_protector": ((230, 200, 60), "cube"),
                  "conveyor": ((60, 60, 66), "belt"), "sorter": ((90, 80, 120), "hfacing"), "robotic_arm": ((220, 150, 40), "hfacing"),
                  "hand_assembly_bench": ((150, 110, 70), "cube"), "hand_crusher": ((120, 120, 120), "cube")}
-BLOCK_COLORS = {"catalyst_bed": (200, 140, 50)}
+BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60)}
 ITEMS["hss_tool"] = ((180, 190, 200), 6, "rod")
 ITEMS["machined_shaft"] = ((170, 175, 185), 6, "rod")
 ITEMS["steel_ball"] = ((200, 205, 215), 6, "lump")
@@ -272,7 +275,7 @@ LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]  # 气�
 
 def main():
     blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
-              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed"]
+              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))

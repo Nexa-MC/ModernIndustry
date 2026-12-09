@@ -13,6 +13,9 @@
         "energy"
       ],
       "else": "mi:machine_casing"
+    },
+    "S": {
+      "slot": "separator"
     }
   },
   "head": [
@@ -42,7 +45,7 @@
       "name": "cell",
       "layers": [
         [
-          "CCCCC",
+          "CCSCC",
           "CCCCC"
         ],
         [
@@ -104,6 +107,19 @@
     "parallel_per_segment": true,
     "tick_interval": 4,
     "rated_rpm": 60,
-    "max_rpm": 240
+    "max_rpm": 240,
+    "batch_capabilities": [
+      "mi:separation/flotation",
+      "mi:separation/magnetic"
+    ]
+  },
+  "slots": {
+    "separator": {
+      "modules": [
+        "mi:flotation_cell",
+        "mi:magnetic_separator"
+      ],
+      "required": false
+    }
   }
 }

@@ -87,6 +87,13 @@ public final class MiBlocks {
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> HEATING_JACKET = operation("heating_jacket", "heating");
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> COOLING_COIL =
             module("cooling_coil", Map.of(StructureCapability.COOLING, 8000L));
+    /** 浮选机组每段的分选模块：浮选（通用，耗药剂）或磁选（仅铁矿，不耗药剂，耗电 ×1.5）。 */
+    public static final io.github.muxue1230.mi.api.capability.StructureCapability FLOTATION =
+            StructureCapability.register(io.github.muxue1230.mi.api.MiConstants.id("separation/flotation"), io.github.muxue1230.mi.api.capability.MergeRule.SUM);
+    public static final io.github.muxue1230.mi.api.capability.StructureCapability MAGNETIC =
+            StructureCapability.register(io.github.muxue1230.mi.api.MiConstants.id("separation/magnetic"), io.github.muxue1230.mi.api.capability.MergeRule.SUM);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> FLOTATION_CELL = module("flotation_cell", Map.of(FLOTATION, 1L));
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> MAGNETIC_SEPARATOR = module("magnetic_separator", Map.of(MAGNETIC, 1L));
     /** 机加工中心的机床模块：车、铣、钻、磨，各提供一种工序能力。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> LATHE = operation("lathe", "turning");
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> MILLING_MACHINE = operation("milling_machine", "milling");

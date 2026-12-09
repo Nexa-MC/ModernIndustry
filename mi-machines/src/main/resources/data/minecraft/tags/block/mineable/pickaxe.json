@@ -18,6 +18,8 @@
     "mi:drill_press",
     "mi:grinder",
     "mi:catalyst_bed",
+    "mi:flotation_cell",
+    "mi:magnetic_separator",
     "mi:prototype_controller",
     "mi:blast_furnace_controller",
     "mi:hot_stove_controller",

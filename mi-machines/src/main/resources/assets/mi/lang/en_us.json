@@ -381,5 +381,10 @@
   "mi.prospector.ore": "Nearest deposit: %s (%s), centre (%s, %s, %s), about %s blocks away horizontally, ~%s ore blocks",
   "mi.grade.1": "low grade",
   "mi.grade.2": "medium grade",
-  "mi.grade.3": "high grade"
+  "mi.grade.3": "high grade",
+  "block.mi.flotation_cell": "Flotation Cell Module",
+  "block.mi.magnetic_separator": "Magnetic Separator Module",
+  "item.mi.sulfur_concentrate": "Sulfur Concentrate",
+  "item.mi.galena_concentrate": "Galena Concentrate",
+  "item.mi.gallium_slag": "Gallium Slag"
 }

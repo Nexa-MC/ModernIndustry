@@ -63,6 +63,10 @@ public final class MiItems {
     public static final RegistryRef<Item> ROCK_SALT = simple("rock_salt");
     /** 钒钛渣：铁矿浮选的伴生副产物。 */
     public static final RegistryRef<Item> VANADIUM_TITANIUM_SLAG = simple("vanadium_titanium_slag");
+    /** 浮选伴生副产物：黄铜矿 → 硫精矿（可焙烧制二氧化硫），闪锌矿 → 方铅精矿，铝土矿 → 镓渣（后两者留给后续时代）。 */
+    public static final RegistryRef<Item> SULFUR_CONCENTRATE = simple("sulfur_concentrate");
+    public static final RegistryRef<Item> GALENA_CONCENTRATE = simple("galena_concentrate");
+    public static final RegistryRef<Item> GALLIUM_SLAG = simple("gallium_slag");
     /** 五氧化二钒：制酸塔催化剂。 */
     public static final RegistryRef<Item> VANADIUM_PENTOXIDE = simple("vanadium_pentoxide");
 

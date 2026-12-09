@@ -381,5 +381,10 @@
   "mi.prospector.ore": "最近的矿床：%s（%s），中心 (%s, %s, %s)，水平约 %s 格外，约 %s 块矿石",
   "mi.grade.1": "贫矿",
   "mi.grade.2": "中品位",
-  "mi.grade.3": "富矿"
+  "mi.grade.3": "富矿",
+  "block.mi.flotation_cell": "浮选槽模块",
+  "block.mi.magnetic_separator": "磁选机模块",
+  "item.mi.sulfur_concentrate": "硫精矿",
+  "item.mi.galena_concentrate": "方铅精矿",
+  "item.mi.gallium_slag": "镓渣"
 }

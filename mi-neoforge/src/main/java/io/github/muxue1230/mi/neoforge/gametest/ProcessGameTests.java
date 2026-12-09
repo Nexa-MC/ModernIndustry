@@ -175,9 +175,15 @@ public final class ProcessGameTests {
 
     /** 1 段浮选槽的磨矿浮选机组，返回 [控制器, 物品入, 物品出, 水入, 药剂入, 回收水出]。 */
     private static Object[] flotationPlant(GameTestHelper helper) {
+        return flotationPlant(helper, MiBlocks.FLOTATION_CELL.get());
+    }
+
+    /** @param separator 浮选槽段底部分选模块槽里装的模块（null 为不装） */
+    private static Object[] flotationPlant(GameTestHelper helper, net.minecraft.world.level.block.Block separator) {
         BlockPos ctrl = new BlockPos(4, 1, 1);
         Direction f = Direction.NORTH;
         ControllerBlockEntity be = build(helper, "flotation_plant", ctrl, f, new int[]{1});
+        if (separator != null) helper.getLevel().setBlock(at(helper, ctrl, f, 0, -1, 3), separator.defaultBlockState(), 3);
         ItemPortBlockEntity in = place(helper, at(helper, ctrl, f, -2, 0, 0), MiLogistics.ITEM_INPUT_PORT.get(), ItemPortBlockEntity.class);
         ItemPortBlockEntity out = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
         FluidPortBlockEntity water = place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
@@ -210,6 +216,35 @@ public final class ProcessGameTests {
             check(helper, conc >= 4 && conc <= 8, "4 碎矿应出 4–8 精矿，实际 " + conc);
             check(helper, back.tank().fluid() == Fluids.WATER && back.tank().amount() == 800, "应回收 800 mB 水，实际 " + back.tank().amount());
             check(helper, water.tank().isEmpty() && reagent.tank().isEmpty(), "水和药剂应用完");
+        });
+    }
+
+    /** 磁选模块：铁矿不耗药剂也能选出精矿；没有分选模块时只磨不选。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 800)
+    public static void magneticSeparatorNeedsNoReagent(GameTestHelper helper) {
+        Object[] p = flotationPlant(helper, MiBlocks.MAGNETIC_SEPARATOR.get());
+        ItemPortBlockEntity in = (ItemPortBlockEntity) p[1];
+        ItemPortBlockEntity out = (ItemPortBlockEntity) p[2];
+        ((FluidPortBlockEntity) p[3]).fillExternal(new TemperedFluid(Fluids.WATER, 1000, Temperature.ofCelsius(25)), false);
+        in.setItem(0, new ItemStack(MiItems.CRUSHED_IRON_ORE.get(), 3));
+        helper.succeedWhen(() -> {
+            int conc = out.count(s -> s.is(MiItems.IRON_CONCENTRATE.get()));
+            check(helper, conc >= 3, "磁选 3 碎铁矿应出至少 3 精矿，实际 " + conc + "，状态 " + ((ControllerBlockEntity) p[0]).machine().reason().id());
+            check(helper, out.count(s -> s.is(MiItems.IRON_ORE_SLURRY.get())) == 0, "磁选不应出矿浆");
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void flotationWithoutModuleOnlyGrinds(GameTestHelper helper) {
+        Object[] p = flotationPlant(helper, null);
+        ItemPortBlockEntity in = (ItemPortBlockEntity) p[1];
+        ItemPortBlockEntity out = (ItemPortBlockEntity) p[2];
+        ((FluidPortBlockEntity) p[3]).fillExternal(new TemperedFluid(Fluids.WATER, 1000, Temperature.ofCelsius(25)), false);
+        ((FluidPortBlockEntity) p[4]).fillExternal(new TemperedFluid(MiFluids.FLOTATION_REAGENT.get(), 40, Temperature.ofCelsius(25)), false);
+        in.setItem(0, new ItemStack(MiItems.CRUSHED_IRON_ORE.get(), 2));
+        helper.succeedWhen(() -> {
+            check(helper, out.count(s -> s.is(MiItems.IRON_ORE_SLURRY.get())) == 2, "没有分选模块应只磨出矿浆");
+            check(helper, out.count(s -> s.is(MiItems.IRON_CONCENTRATE.get())) == 0, "没有分选模块不应出精矿");
         });
     }
 

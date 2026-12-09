@@ -30,10 +30,26 @@
     },
     {
       "result": {
+        "id": "mi:copper_concentrate",
+        "count": 1
+      },
+      "byproduct": false,
+      "chance": 0.1
+    },
+    {
+      "result": {
         "id": "mi:tailings",
         "count": 1
       },
       "byproduct": true
+    },
+    {
+      "result": {
+        "id": "mi:sulfur_concentrate",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.08
     }
   ],
   "fluid_outputs": [
@@ -44,6 +60,11 @@
       "byproduct": true
     }
   ],
+  "conditions": {
+    "capabilities": {
+      "mi:separation/flotation": 1
+    }
+  },
   "duration": 100,
   "energy": [
     {

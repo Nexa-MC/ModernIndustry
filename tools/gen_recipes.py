@@ -160,6 +160,8 @@ CONTROLLERS3 = {"oil_pump_controller": ("steel_frame", "pump_assembly"),
 for c, (frame, key) in CONTROLLERS3.items():
     shaped(c, ["FKF", "FRF", "FFF"], {"F": frame, "K": key, "R": "minecraft:redstone"})
 shaped("agitator", ["CMC", " S ", " B "], {"C": "machine_casing", "M": "motor_assembly", "S": "machined_shaft", "B": "turbine_blade"})
+shaped("flotation_cell", ["CGC", "PMP", "CCC"], {"C": "machine_casing", "G": "industrial_glass", "P": "mi:copper_pipe", "M": "electric_motor"})
+shaped("magnetic_separator", ["CWC", "WIW", "CMC"], {"C": "machine_casing", "W": "copper_coil", "I": "minecraft:iron_block", "M": "electric_motor"})
 shaped("heating_jacket", ["CWC", "W W", "CWC"], {"C": "machine_casing", "W": "mi:copper_wire"})
 shaped("cooling_coil", ["CPC", "P P", "CPC"], {"C": "machine_casing", "P": "mi:copper_pipe"})
 

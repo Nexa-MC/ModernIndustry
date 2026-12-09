@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC",
+    "PMP",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "G": {
+      "item": "mi:industrial_glass"
+    },
+    "P": {
+      "item": "mi:copper_pipe"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    }
+  },
+  "result": {
+    "id": "mi:flotation_cell",
+    "count": 1
+  }
+}

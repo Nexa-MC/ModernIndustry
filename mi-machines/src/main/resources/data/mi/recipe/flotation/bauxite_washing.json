@@ -30,6 +30,14 @@
       },
       "byproduct": true,
       "chance": 0.3
+    },
+    {
+      "result": {
+        "id": "mi:gallium_slag",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.03
     }
   ],
   "fluid_outputs": [

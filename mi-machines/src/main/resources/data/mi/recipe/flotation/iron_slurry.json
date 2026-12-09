@@ -50,6 +50,14 @@
       },
       "byproduct": true,
       "chance": 0.05
+    },
+    {
+      "result": {
+        "id": "mi:vanadium_titanium_slag",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.02
     }
   ],
   "fluid_outputs": [
@@ -60,7 +68,12 @@
       "byproduct": true
     }
   ],
-  "duration": 80,
+  "conditions": {
+    "capabilities": {
+      "mi:separation/flotation": 1
+    }
+  },
+  "duration": 100,
   "energy": [
     {
       "medium": "mi:mechanical",

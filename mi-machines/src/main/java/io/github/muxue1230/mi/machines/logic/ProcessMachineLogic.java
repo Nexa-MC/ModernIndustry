@@ -47,6 +47,8 @@ import java.util.List;
  *   "process": "mi:blast_furnace",
  *   "parallel": 1,                  // 每次最多同时做几批
  *   "parallel_per_segment": false,  // true 时并行批数 = 段数
+ *   "batch_capabilities": ["mi:separation/flotation"], // 配方要求其中某项能力时，并行批数不超过该能力的数量
+ *                                   //（例如每段一个分选模块槽：浮选配方只用装了浮选模块的段）
  *   "tick_interval": 10,
  *   "rated_rpm": 60,                // 机械轴口：额定转速，转速越高越快
  *   "max_rpm": 240,                 // 超过这个转速不再加快
@@ -68,6 +70,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     private final ResourceLocation process;
     private final int parallel;
     private final boolean parallelPerSegment;
+    private final java.util.Set<ResourceLocation> batchCapabilities = new java.util.HashSet<>();
     private final int tickInterval;
     private final @Nullable ThermalModel thermal;
     private final List<WearPart> wear = new ArrayList<>();
@@ -90,6 +93,10 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         this.process = proc != null ? proc : MiConstants.id("none");
         this.parallel = Math.max(1, p.contains("parallel") ? p.getInt("parallel") : 1);
         this.parallelPerSegment = p.getBoolean("parallel_per_segment");
+        for (net.minecraft.nbt.Tag t : p.getList("batch_capabilities", net.minecraft.nbt.Tag.TAG_STRING)) {
+            ResourceLocation id = ResourceLocation.tryParse(t.getAsString());
+            if (id != null) batchCapabilities.add(id);
+        }
         this.tickInterval = p.contains("tick_interval") ? p.getInt("tick_interval") : 4;
         this.thermal = p.contains("thermal") ? ThermalModel.parse(p.getCompound("thermal")) : null;
         this.ratedRpm = p.contains("rated_rpm") ? p.getDouble("rated_rpm") : 60;
@@ -121,6 +128,15 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         return parallelPerSegment ? Math.max(1, ctx.segmentCount()) : parallel;
     }
 
+    /** 这条配方最多并行几批：配方要求 batch_capabilities 里的能力时，不超过结构里该能力的数量。 */
+    private int maxBatches(StructureContext ctx, ProcessRecipe r, int k) {
+        if (batchCapabilities.isEmpty()) return k;
+        for (var e : r.conditions().requiredCapabilities().keySet()) {
+            if (batchCapabilities.contains(e.id())) k = (int) Math.min(k, Math.max(1, ctx.capabilities().getOrZero(e)));
+        }
+        return k;
+    }
+
     // ---------------- tick ----------------
 
     @Override
@@ -147,7 +163,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         if (current == null) {
             for (RecipeHolder<ProcessRecipe> h : recipes(rm)) {
                 ProcessRecipe r = h.value();
-                int n = availableBatches(r, ports, k);
+                int n = availableBatches(r, ports, maxBatches(ctx, r, k));
                 if (n <= 0) continue;
                 wantHeat = true;
                 ProcessEvaluator.Check check = ProcessEvaluator.check(r, env(ctx, ports, r, n, Math.min(dt, tickInterval)));

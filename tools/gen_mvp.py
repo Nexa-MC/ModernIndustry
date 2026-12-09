@@ -174,16 +174,42 @@ recipe("jaw_crusher", "copper_ore", [("#c:ores/copper", 1)], [], [("mi:crushed_c
 recipe("jaw_crusher", "sphalerite", [("mi:sphalerite", 1)], [], [("mi:crushed_zinc_ore", 2), ("minecraft:gravel", 1, 0.1, True)],
        duration=40, energy=("mechanical", 2500))
 recipe("jaw_crusher", "bauxite", [("mi:bauxite", 1)], [], [("mi:crushed_bauxite", 2)], duration=40, energy=("mechanical", 2500))
-for ore, conc in [("copper", "copper"), ("zinc", "zinc")]:
-    recipe("flotation", ore, [(f"mi:crushed_{ore}_ore", 1)], [("minecraft:water", 250), ("mi:flotation_reagent", 10)],
-           [(f"mi:{conc}_concentrate", 1), (f"mi:{conc}_concentrate", 1, 0.25), ("mi:tailings", 1, 1, True)],
-           [("minecraft:water", 200, 25, True)], duration=100, energy=[("mechanical", 2500), ("electric", 4000)], priority=10)
-    recipe("flotation", f"{ore}_pine_oil", [(f"mi:crushed_{ore}_ore", 1)], [("minecraft:water", 250), ("mi:pine_oil", 20)],
-           [(f"mi:{conc}_concentrate", 1), ("mi:tailings", 1, 1, True)],
-           [("minecraft:water", 200, 25, True)], duration=100, energy=[("mechanical", 2500), ("electric", 4000)], priority=5)
+# 浮选：每段一个分选模块槽（浮选或磁选），配方要求对应模块，并行批数 = 装了该模块的段数。
+# 伴生副产物（设施规格 1.2）：黄铜矿 8% 硫精矿、闪锌矿 5% 方铅精矿、铝土矿 3% 镓渣、铁矿 5% 石英砂 + 2% 钒钛渣。
+FLOT = {"mi:separation/flotation": 1}
+MAG = {"mi:separation/magnetic": 1}
+SEP_ENERGY = {"iron": 1500, "copper": 2500, "zinc": 2500}
+BYPRODUCTS = {"iron": [("mi:quartz_sand", 1, 0.05, True), ("mi:vanadium_titanium_slag", 1, 0.02, True)],
+              "copper": [("mi:sulfur_concentrate", 1, 0.08, True)],
+              "zinc": [("mi:galena_concentrate", 1, 0.05, True)]}
+WATER_BACK = [("minecraft:water", 200, 25, True)]
+for ore in ("iron", "copper", "zinc"):
+    e = [("mechanical", SEP_ENERGY[ore]), ("electric", 4000)]
+    feeds = [(f"mi:crushed_{ore}_ore", "")] + ([("mi:iron_ore_slurry", "_slurry")] if ore == "iron" else [])
+    for feed, suffix in feeds:
+        prio = 10 if not suffix else 8
+        recipe("flotation", f"{ore}{suffix}", [(feed, 1)], [("minecraft:water", 250), ("mi:flotation_reagent", 10)],
+               [(f"mi:{ore}_concentrate", 1), (f"mi:{ore}_concentrate", 1, 0.25), ("mi:tailings", 1, 1, True)] + BYPRODUCTS[ore],
+               WATER_BACK, duration=100, energy=e, priority=prio, conditions={"capabilities": FLOT})
+        # T1 替代：松油（低效率，加成降到 10%）
+        recipe("flotation", f"{ore}{suffix}_pine_oil", [(feed, 1)], [("minecraft:water", 250), ("mi:pine_oil", 40 if ore == "iron" else 20)],
+               [(f"mi:{ore}_concentrate", 1), (f"mi:{ore}_concentrate", 1, 0.1), ("mi:tailings", 1, 1, True)] + BYPRODUCTS[ore][:1],
+               WATER_BACK, duration=100, energy=e, priority=prio - 5, conditions={"capabilities": FLOT})
+        if ore == "iron":
+            # 磁选：只选铁矿，不耗药剂，电耗 ×1.5
+            recipe("flotation", f"iron{suffix}_magnetic", [(feed, 1)], [("minecraft:water", 250)],
+                   [("mi:iron_concentrate", 1), ("mi:iron_concentrate", 1, 0.25), ("mi:tailings", 1, 1, True)] + BYPRODUCTS["iron"],
+                   WATER_BACK, duration=100, energy=[("mechanical", 1500), ("electric", 6000)], priority=prio + 1,
+                   conditions={"capabilities": MAG})
+# 缺药剂（或没有分选模块）时只磨不选，出未分选矿浆，之后可再送回来分选
+recipe("flotation", "iron_grind_only", [("mi:crushed_iron_ore", 1)], [], [("mi:iron_ore_slurry", 1)],
+       duration=100, energy=[("mechanical", 1500), ("electric", 4000)], priority=-10)
 recipe("flotation", "bauxite_washing", [("mi:crushed_bauxite", 1)], [("minecraft:water", 250)],
-       [("mi:bauxite_concentrate", 1), ("mi:tailings", 1, 0.3, True)], [("minecraft:water", 200, 25, True)],
+       [("mi:bauxite_concentrate", 1), ("mi:tailings", 1, 0.3, True), ("mi:gallium_slag", 1, 0.03, True)], WATER_BACK,
        duration=100, energy=[("mechanical", 2500), ("electric", 4000)])
+# 硫精矿在铜锌冶炼炉里焙烧，产二氧化硫送去制酸
+recipe("copper_smelter", "sulfur_roasting", [("mi:sulfur_concentrate", 2), ("minecraft:coal", 1)], [], [("mi:slag", 1, 1, True)],
+       [("mi:sulfur_dioxide", 1000, 300)], duration=200, priority=-1)
 recipe("coke_oven", "carbon_anode", [("mi:coke_dust", 4)], [("mi:coal_tar", 100)], [("mi:carbon_anode", 2)],
        duration=2400, conditions={"min_temperature": 1000}, priority=-1)
 recipe("electric_arc_furnace", "cryolite", [("mi:cryolite", 4)], [], [], [("mi:molten_cryolite", 1000, 1000)],
