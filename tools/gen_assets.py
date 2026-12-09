@@ -456,16 +456,23 @@ def main():
         save(img, os.path.join(tex, f"{n}.png"))
         write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"),
                    {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{n}"}})
-        write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"), {"variants": {"": {"model": f"mi:block/{n}"}}})
+        write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"),
+                   {"variants": {f"grade={g}": {"model": f"mi:block/{n}"} for g in (1, 2, 3)}})
         write_json(os.path.join(ASSETS, "models", "item", f"{n}.json"), {"parent": f"mi:block/{n}"})
         silk = {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
             {"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}
+        # 品位决定掉落：贫矿平均 0.7、中品位 1、富矿 1.5 份矿物，再叠加时运；精准采集保留品位
+        counts = {1: {"type": "minecraft:binomial", "n": 2, "p": 0.35}, 2: 1, 3: {"type": "minecraft:uniform", "min": 1, "max": 2}}
+        children = [{"type": "minecraft:item", "name": f"mi:{n}", "conditions": [silk], "functions": [
+            {"function": "minecraft:copy_state", "block": f"mi:{n}", "properties": ["grade"]}]}]
+        for g, c in counts.items():
+            children.append({"type": "minecraft:item", "name": drop, "conditions": [
+                {"condition": "minecraft:block_state_property", "block": f"mi:{n}", "properties": {"grade": str(g)}}],
+                "functions": [{"function": "minecraft:set_count", "count": c},
+                              {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+                              {"function": "minecraft:explosion_decay"}]})
         write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{n}.json"), {"type": "minecraft:block", "pools": [{
-            "rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:alternatives", "children": [
-                {"type": "minecraft:item", "name": f"mi:{n}", "conditions": [silk]},
-                {"type": "minecraft:item", "name": drop, "functions": [
-                    {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
-                    {"function": "minecraft:explosion_decay"}]}]}]}]})
+            "rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:alternatives", "children": children}]}]})
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "needs_stone_tool.json"), {"values": [f"mi:{n}" for n in ORES]})
     write_json(os.path.join(DATA, "c", "tags", "block", "ores.json"), {"values": [f"mi:{n}" for n in ORES]})
     write_json(os.path.join(DATA, "c", "tags", "item", "ores.json"), {"values": [f"mi:{n}" for n in ORES]})

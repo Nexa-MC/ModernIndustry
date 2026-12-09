@@ -405,30 +405,17 @@ def wg(rel, data):
     write(rel[len("mi/"):], data)
 
 
-def deposit(name, block, size, rarity, count, low, high, biomes="#minecraft:is_overworld", stone_only=False):
-    targets = [{"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"},
-                "state": {"Name": block}}]
-    if not stone_only:
-        targets.append({"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:deepslate_ore_replaceables"},
-                        "state": {"Name": block}})
-    wg(f"mi/worldgen/configured_feature/{name}.json",
-       {"type": "minecraft:ore", "config": {"size": size, "discard_chance_on_air_exposure": 0.0, "targets": targets}})
-    wg(f"mi/worldgen/placed_feature/{name}.json", {"feature": f"mi:{name}", "placement": [
-        {"type": "minecraft:rarity_filter", "chance": rarity},
-        {"type": "minecraft:count", "count": count},
-        {"type": "minecraft:in_square"},
-        {"type": "minecraft:height_range", "height": {"type": "minecraft:trapezoid",
-                                                      "min_inclusive": {"absolute": low}, "max_inclusive": {"absolute": high}}},
-        {"type": "minecraft:biome"}]})
-    wg(f"mi/neoforge/biome_modifier/{name}.json",
-       {"type": "neoforge:add_features", "biomes": biomes, "features": f"mi:{name}", "step": "underground_ores"})
+def deposit(name, biomes="#minecraft:is_overworld"):
+    """矿床：mi:deposit 特征每区块跑一次，矿体的位置、大小、品位在 OreDeposits.java 里按种子算（改数值改那边）。"""
+    wg(f"mi/worldgen/configured_feature/{name}_deposit.json", {"type": "mi:deposit", "config": {"deposit": name}})
+    wg(f"mi/worldgen/placed_feature/{name}_deposit.json", {"feature": f"mi:{name}_deposit", "placement": []})
+    wg(f"mi/neoforge/biome_modifier/{name}_deposit.json",
+       {"type": "neoforge:add_features", "biomes": biomes, "features": f"mi:{name}_deposit", "step": "underground_ores"})
 
 
-deposit("sphalerite_deposit", "mi:sphalerite_ore", 32, 8, 12, -24, 48)
-deposit("bauxite_deposit", "mi:bauxite_ore", 40, 10, 10, 30, 90, stone_only=True)
-deposit("fluorite_deposit", "mi:fluorite_ore", 16, 16, 6, -48, 16)
-deposit("rock_salt_deposit", "mi:rock_salt_ore", 40, 6, 8, 20, 70, biomes="#c:is_dry/overworld", stone_only=True)
-deposit("limestone_deposit", "mi:limestone", 64, 4, 6, 40, 100, stone_only=True)
+for n in ("sphalerite", "bauxite", "fluorite", "limestone"):
+    deposit(n)
+deposit("rock_salt", biomes="#c:is_dry/overworld")
 
 if __name__ == "__main__":
     print(f"wrote {len(written)} files")

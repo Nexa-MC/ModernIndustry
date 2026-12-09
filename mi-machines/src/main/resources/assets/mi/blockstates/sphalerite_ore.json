@@ -1,6 +1,12 @@
 {
   "variants": {
-    "": {
+    "grade=1": {
+      "model": "mi:block/sphalerite_ore"
+    },
+    "grade=2": {
+      "model": "mi:block/sphalerite_ore"
+    },
+    "grade=3": {
       "model": "mi:block/sphalerite_ore"
     }
   }

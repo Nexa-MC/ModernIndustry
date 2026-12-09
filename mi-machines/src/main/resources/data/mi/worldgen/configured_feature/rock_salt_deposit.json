@@ -1,18 +1,6 @@
 {
-  "type": "minecraft:ore",
+  "type": "mi:deposit",
   "config": {
-    "size": 40,
-    "discard_chance_on_air_exposure": 0.0,
-    "targets": [
-      {
-        "target": {
-          "predicate_type": "minecraft:tag_match",
-          "tag": "minecraft:stone_ore_replaceables"
-        },
-        "state": {
-          "Name": "mi:rock_salt_ore"
-        }
-      }
-    ]
+    "deposit": "rock_salt"
   }
 }

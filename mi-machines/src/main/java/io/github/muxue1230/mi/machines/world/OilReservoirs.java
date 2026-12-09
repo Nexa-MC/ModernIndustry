@@ -29,8 +29,9 @@ public final class OilReservoirs extends SavedData {
             return Math.max(0, reserve - extracted);
         }
 
-        /** 当前产量倍率：采出 90% 以后为 0.1。 */
+        /** 当前产量倍率：采出 90% 以后为 0.1；服务端配置为无限储量时恒为 1。 */
         public double rate() {
+            if (io.github.muxue1230.mi.core.config.MiServerConfig.infiniteDeposits()) return 1.0;
             return extracted >= reserve * 9 / 10 ? 0.1 : 1.0;
         }
     }
@@ -74,7 +75,9 @@ public final class OilReservoirs extends SavedData {
         if (level.dimension() != Level.OVERWORLD) return null;
         Reservoir r = generated(level.getSeed(), cp);
         if (r == null) return null;
-        return new Reservoir(cp, r.reserve(), data.extracted.get(cp.toLong()));
+        double mul = io.github.muxue1230.mi.core.config.MiServerConfig.infiniteDeposits() ? 1
+                : io.github.muxue1230.mi.core.config.MiServerConfig.depositReserveMultiplier;
+        return new Reservoir(cp, Math.max(1, Math.round(r.reserve() * mul)), data.extracted.get(cp.toLong()));
     }
 
     /** 以 center 为中心、半径 radius 区块内最近的油藏。 */

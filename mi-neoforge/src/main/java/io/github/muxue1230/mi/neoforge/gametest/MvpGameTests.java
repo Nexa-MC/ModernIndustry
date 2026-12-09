@@ -650,11 +650,30 @@ public final class MvpGameTests {
             check(h, placed.containsKey(MiConstants.id(d)), "缺少放置特征 " + d);
             check(h, modifiers.containsKey(MiConstants.id(d)), "缺少群系修改器 " + d);
         }
+        // 品位影响掉落：富矿每块平均 1.5 份，贫矿 0.7 份
         BlockPos pos = h.absolutePos(new BlockPos(2, 1, 2));
-        h.getLevel().setBlockAndUpdate(pos, MiBlocks.SPHALERITE_ORE.get().defaultBlockState());
-        var drops = net.minecraft.world.level.block.Block.getDrops(h.getLevel().getBlockState(pos), h.getLevel(), pos, null,
-                null, new ItemStack(Items.IRON_PICKAXE));
-        check(h, drops.stream().anyMatch(s -> s.is(MiItems.SPHALERITE.get())), "闪锌矿石应掉落闪锌矿，实际 " + drops);
+        var grade = io.github.muxue1230.mi.machines.world.GradedOreBlock.GRADE;
+        int[] total = new int[4];
+        for (int g = 1; g <= 3; g++) {
+            h.getLevel().setBlockAndUpdate(pos, MiBlocks.SPHALERITE_ORE.get().defaultBlockState().setValue(grade, g));
+            for (int i = 0; i < 200; i++) {
+                for (ItemStack s : net.minecraft.world.level.block.Block.getDrops(h.getLevel().getBlockState(pos), h.getLevel(), pos,
+                        null, null, new ItemStack(Items.IRON_PICKAXE))) {
+                    if (s.is(MiItems.SPHALERITE.get())) total[g] += s.getCount();
+                }
+            }
+        }
+        check(h, total[2] == 200, "中品位每块应掉 1 份，200 块实际 " + total[2]);
+        check(h, total[1] > 100 && total[1] < 180, "贫矿 200 块应掉约 140 份，实际 " + total[1]);
+        check(h, total[3] > 260 && total[3] < 340, "富矿 200 块应掉约 300 份，实际 " + total[3]);
+        // 矿床按种子确定、横跨多个区块；生成特征把落在区块里的部分写进去
+        var t = io.github.muxue1230.mi.machines.world.OreDeposits.SPHALERITE;
+        io.github.muxue1230.mi.machines.world.OreDeposits.Deposit d = null;
+        for (int rx = 0; d == null && rx < 50; rx++) d = io.github.muxue1230.mi.machines.world.OreDeposits.inRegion(12345L, t, rx, 0);
+        check(h, d != null, "应能找到闪锌矿床");
+        check(h, d.radius() >= 10 && d.estimatedBlocks() > 1000, "矿床应是大矿体，实际半径 " + d.radius() + "，约 " + d.estimatedBlocks() + " 块");
+        check(h, d.fill(d.center().getX(), d.center().getY(), d.center().getZ()) > 0, "中心应在矿体内");
+        check(h, d.fill(d.center().getX() + (int) d.radius() + 1, d.center().getY(), d.center().getZ()) == 0, "半径外不应有矿");
         h.succeed();
     }
 

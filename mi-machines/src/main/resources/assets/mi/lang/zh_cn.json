@@ -376,5 +376,10 @@
   "block.mi.sphalerite_ore": "闪锌矿石",
   "block.mi.bauxite_ore": "铝土矿石",
   "block.mi.fluorite_ore": "萤石矿石",
-  "block.mi.rock_salt_ore": "岩盐矿石"
+  "block.mi.rock_salt_ore": "岩盐矿石",
+  "mi.prospector.ore.none": "周围 %s 格内没有固体矿床",
+  "mi.prospector.ore": "最近的矿床：%s（%s），中心 (%s, %s, %s)，水平约 %s 格外，约 %s 块矿石",
+  "mi.grade.1": "贫矿",
+  "mi.grade.2": "中品位",
+  "mi.grade.3": "富矿"
 }

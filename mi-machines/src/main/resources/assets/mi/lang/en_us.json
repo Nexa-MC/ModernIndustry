@@ -376,5 +376,10 @@
   "block.mi.sphalerite_ore": "Sphalerite Ore",
   "block.mi.bauxite_ore": "Bauxite Ore",
   "block.mi.fluorite_ore": "Fluorite Ore",
-  "block.mi.rock_salt_ore": "Rock Salt Ore"
+  "block.mi.rock_salt_ore": "Rock Salt Ore",
+  "mi.prospector.ore.none": "No ore deposit within %s blocks",
+  "mi.prospector.ore": "Nearest deposit: %s (%s), centre (%s, %s, %s), about %s blocks away horizontally, ~%s ore blocks",
+  "mi.grade.1": "low grade",
+  "mi.grade.2": "medium grade",
+  "mi.grade.3": "high grade"
 }

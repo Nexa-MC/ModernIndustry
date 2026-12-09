@@ -42,6 +42,7 @@ public final class MiCommon {
             MiLine.init();
             MiControl.init();
             MiTransport.init();
+            MiWorldGen.init();
         }
     }
 }
