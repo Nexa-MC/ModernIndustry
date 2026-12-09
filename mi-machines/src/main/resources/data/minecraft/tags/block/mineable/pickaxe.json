@@ -85,7 +85,10 @@
     "mi:conveyor",
     "mi:sorter",
     "mi:robotic_arm",
-    "mi:hand_assembly_bench",
-    "mi:hand_crusher"
+    "mi:hand_crusher",
+    "mi:sphalerite_ore",
+    "mi:bauxite_ore",
+    "mi:fluorite_ore",
+    "mi:rock_salt_ore"
   ]
 }

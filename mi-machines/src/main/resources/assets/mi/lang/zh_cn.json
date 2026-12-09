@@ -372,5 +372,9 @@
   "block.mi.brick_furnace_controller": "砖砌熔炉控制器",
   "mi.structure.mi.brick_furnace": "砖砌熔炉",
   "block.mi.hand_crusher": "手摇破碎台",
-  "mi.hand_crusher.progress": "摇柄 %s / %s"
+  "mi.hand_crusher.progress": "摇柄 %s / %s",
+  "block.mi.sphalerite_ore": "闪锌矿石",
+  "block.mi.bauxite_ore": "铝土矿石",
+  "block.mi.fluorite_ore": "萤石矿石",
+  "block.mi.rock_salt_ore": "岩盐矿石"
 }

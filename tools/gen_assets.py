@@ -239,6 +239,10 @@ ITEMS["carbon_anode"] = ((40, 40, 44), 6, "lump")
 ITEMS["rock_salt"] = ((230, 210, 210), 14, "lump")
 ITEMS["vanadium_titanium_slag"] = ((70, 60, 80), 16, "lump")
 ITEMS["vanadium_pentoxide"] = ((220, 150, 40), 12, "dust")
+# 矿石：名字 → (斑点颜色, 掉落物)
+ORES = {"sphalerite_ore": ((90, 80, 60), "mi:sphalerite"), "bauxite_ore": ((190, 100, 60), "mi:bauxite"),
+        "fluorite_ore": ((150, 90, 200), "mi:fluorite"), "rock_salt_ore": ((235, 225, 225), "mi:rock_salt")}
+
 # 后加的单方块：名字 → (底色, "facing" | "small" | "cube")
 SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "data_cable": ((80, 160, 220), "small"),
                  "temperature_sensor": ((220, 90, 60), "facing"), "pressure_sensor": ((90, 160, 220), "facing"),
@@ -439,12 +443,40 @@ def main():
         write_json(os.path.join(ASSETS, "models", "item", f"{lq}_bucket.json"),
                    {"parent": "neoforge:item/bucket", "loader": "neoforge:fluid_container", "fluid": f"mi:{lq}"})
 
+    # 矿石：石头底 + 彩色斑点；掉落矿物（时运加成，精准采集掉矿石本身）
+    for i, (n, (spot, drop)) in enumerate(ORES.items()):
+        rnd = random.Random(500 + i)
+        img = noise_tile((125, 125, 125), 14, 500 + i)
+        px = img.load()
+        for _ in range(7):
+            x, y = rnd.randint(1, 13), rnd.randint(1, 13)
+            for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                if rnd.random() < 0.85:
+                    px[x + dx, y + dy] = tuple(max(0, min(255, c + rnd.randint(-20, 20))) for c in spot) + (255,)
+        save(img, os.path.join(tex, f"{n}.png"))
+        write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"),
+                   {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{n}"}})
+        write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"), {"variants": {"": {"model": f"mi:block/{n}"}}})
+        write_json(os.path.join(ASSETS, "models", "item", f"{n}.json"), {"parent": f"mi:block/{n}"})
+        silk = {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
+            {"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}
+        write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{n}.json"), {"type": "minecraft:block", "pools": [{
+            "rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:alternatives", "children": [
+                {"type": "minecraft:item", "name": f"mi:{n}", "conditions": [silk]},
+                {"type": "minecraft:item", "name": drop, "functions": [
+                    {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+                    {"function": "minecraft:explosion_decay"}]}]}]}]})
+    write_json(os.path.join(DATA, "minecraft", "tags", "block", "needs_stone_tool.json"), {"values": [f"mi:{n}" for n in ORES]})
+    write_json(os.path.join(DATA, "c", "tags", "block", "ores.json"), {"values": [f"mi:{n}" for n in ORES]})
+    write_json(os.path.join(DATA, "c", "tags", "item", "ores.json"), {"values": [f"mi:{n}" for n in ORES]})
+
     # 战利品表与挖掘工具标签
     drops = blocks + list(CONTROLLERS) + list(PORTS) + list(LINES) + list(PIPES) + ["gearbox", "valve"] + list(SIMPLE_BLOCKS)
     for b in drops:
         write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{b}.json"), self_drop(b))
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json"),
-               {"values": [f"mi:{b}" for b in drops]})
+               {"values": [f"mi:{b}" for b in drops + list(ORES) if b not in ("hand_assembly_bench",)]})
+    write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "axe.json"), {"values": ["mi:hand_assembly_bench"]})
     write_json(os.path.join(ASSETS, "models", "item", "wrench.json"),
                {"parent": "minecraft:item/handheld", "textures": {"layer0": "mi:item/wrench"}})
 

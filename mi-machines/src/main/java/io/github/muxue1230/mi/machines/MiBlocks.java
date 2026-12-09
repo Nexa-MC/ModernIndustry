@@ -36,6 +36,12 @@ public final class MiBlocks {
     public static final RegistryRef<Block> LIMESTONE = register("limestone", () -> new Block(BlockBehaviour.Properties.of()
             .mapColor(MapColor.SAND).strength(1.5f, 6f).sound(SoundType.STONE).requiresCorrectToolForDrops()));
 
+    // ---- 矿石（世界生成的矿床，见 data/mi/worldgen）----
+    public static final RegistryRef<Block> SPHALERITE_ORE = ore("sphalerite_ore", 3f);
+    public static final RegistryRef<Block> BAUXITE_ORE = ore("bauxite_ore", 2.5f);
+    public static final RegistryRef<Block> FLUORITE_ORE = ore("fluorite_ore", 3f);
+    public static final RegistryRef<Block> ROCK_SALT_ORE = ore("rock_salt_ore", 2f);
+
     /** 耐磨钢颚板：颚式破碎机中心两层。 */
     public static final RegistryRef<CasingBlock> JAW_PLATE = casing("jaw_plate", MapColor.COLOR_GRAY, SoundType.METAL, 6f);
 
@@ -120,6 +126,11 @@ public final class MiBlocks {
         return register(name, () -> new io.github.muxue1230.mi.machines.module.MachineModuleBlock(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL).strength(4f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops(),
                 io.github.muxue1230.mi.api.MiConstants.id(name), caps));
+    }
+
+    private static RegistryRef<Block> ore(String name, float strength) {
+        return register(name, () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                .strength(strength, 3f).sound(SoundType.STONE).requiresCorrectToolForDrops()));
     }
 
     private static RegistryRef<CasingBlock> casing(String name, MapColor color, SoundType sound, float strength) {

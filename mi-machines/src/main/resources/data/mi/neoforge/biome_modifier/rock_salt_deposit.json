@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#c:is_dry/overworld",
+  "features": "mi:rock_salt_deposit",
+  "step": "underground_ores"
+}

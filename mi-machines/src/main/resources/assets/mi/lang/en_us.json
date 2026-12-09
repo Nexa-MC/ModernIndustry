@@ -372,5 +372,9 @@
   "block.mi.brick_furnace_controller": "Brick Furnace Controller",
   "mi.structure.mi.brick_furnace": "Brick Furnace",
   "block.mi.hand_crusher": "Hand Crusher",
-  "mi.hand_crusher.progress": "Crank %s / %s"
+  "mi.hand_crusher.progress": "Crank %s / %s",
+  "block.mi.sphalerite_ore": "Sphalerite Ore",
+  "block.mi.bauxite_ore": "Bauxite Ore",
+  "block.mi.fluorite_ore": "Fluorite Ore",
+  "block.mi.rock_salt_ore": "Rock Salt Ore"
 }

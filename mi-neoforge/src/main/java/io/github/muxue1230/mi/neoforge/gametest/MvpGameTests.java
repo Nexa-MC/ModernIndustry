@@ -618,4 +618,24 @@ public final class MvpGameTests {
         in.setItem(1, new ItemStack(Items.COAL, 8));
         h.succeedWhen(() -> check(h, out.count(s -> s.is(Items.IRON_INGOT)) == 2, "2 份破碎铁矿应炼成 2 个铁锭，状态 " + reason(be)));
     }
+
+    // ---------------- 世界生成 ----------------
+
+    /** 五种矿床的放置特征和群系修改器都已加载；矿石掉落矿物。 */
+    @GameTest(template = TEMPLATE)
+    public static void depositsAreRegistered(GameTestHelper h) {
+        var access = h.getLevel().registryAccess();
+        var placed = access.registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+        var modifiers = access.registryOrThrow(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS);
+        for (String d : List.of("sphalerite_deposit", "bauxite_deposit", "fluorite_deposit", "rock_salt_deposit", "limestone_deposit")) {
+            check(h, placed.containsKey(MiConstants.id(d)), "缺少放置特征 " + d);
+            check(h, modifiers.containsKey(MiConstants.id(d)), "缺少群系修改器 " + d);
+        }
+        BlockPos pos = h.absolutePos(new BlockPos(2, 1, 2));
+        h.getLevel().setBlockAndUpdate(pos, MiBlocks.SPHALERITE_ORE.get().defaultBlockState());
+        var drops = net.minecraft.world.level.block.Block.getDrops(h.getLevel().getBlockState(pos), h.getLevel(), pos, null,
+                null, new ItemStack(Items.IRON_PICKAXE));
+        check(h, drops.stream().anyMatch(s -> s.is(MiItems.SPHALERITE.get())), "闪锌矿石应掉落闪锌矿，实际 " + drops);
+        h.succeed();
+    }
 }

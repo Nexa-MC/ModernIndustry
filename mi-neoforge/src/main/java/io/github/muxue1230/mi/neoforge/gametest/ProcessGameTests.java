@@ -466,7 +466,7 @@ public final class ProcessGameTests {
             var id = e.getKey().location();
             if (!id.getNamespace().equals(MiConstants.MOD_ID)) continue;
             String path = id.getPath();
-            if (path.startsWith("creative_") || path.startsWith("prototype_")) continue;
+            if (path.startsWith("creative_") || path.startsWith("prototype_") || path.endsWith("_ore")) continue; // 矿石靠世界生成
             boolean needed = e.getValue() instanceof net.minecraft.world.item.BlockItem || parts.contains(path);
             if (needed && !craftable.contains(e.getValue())) missing.add(path);
         }

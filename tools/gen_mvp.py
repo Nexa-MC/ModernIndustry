@@ -384,5 +384,38 @@ for ore, ingot in [("iron", "minecraft:iron_ingot"), ("copper", "minecraft:coppe
     recipe("brick_furnace", ore, [(f"mi:crushed_{ore}_ore", 1)], [], [(ingot, 1)], duration=200,
            conditions={"min_temperature": 1100})
 
+
+# ======================== 世界生成：矿床 ========================
+# 矿床 = 稀有区块里集中生成的一大团矿脉（rarity_filter 选区块，count 次大矿团），鼓励建选矿厂而不是零散手挖。
+def wg(rel, data):
+    """rel 以 mi/ 开头（相对 data/）；write() 的根已经是 data/mi。"""
+    write(rel[len("mi/"):], data)
+
+
+def deposit(name, block, size, rarity, count, low, high, biomes="#minecraft:is_overworld", stone_only=False):
+    targets = [{"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"},
+                "state": {"Name": block}}]
+    if not stone_only:
+        targets.append({"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:deepslate_ore_replaceables"},
+                        "state": {"Name": block}})
+    wg(f"mi/worldgen/configured_feature/{name}.json",
+       {"type": "minecraft:ore", "config": {"size": size, "discard_chance_on_air_exposure": 0.0, "targets": targets}})
+    wg(f"mi/worldgen/placed_feature/{name}.json", {"feature": f"mi:{name}", "placement": [
+        {"type": "minecraft:rarity_filter", "chance": rarity},
+        {"type": "minecraft:count", "count": count},
+        {"type": "minecraft:in_square"},
+        {"type": "minecraft:height_range", "height": {"type": "minecraft:trapezoid",
+                                                      "min_inclusive": {"absolute": low}, "max_inclusive": {"absolute": high}}},
+        {"type": "minecraft:biome"}]})
+    wg(f"mi/neoforge/biome_modifier/{name}.json",
+       {"type": "neoforge:add_features", "biomes": biomes, "features": f"mi:{name}", "step": "underground_ores"})
+
+
+deposit("sphalerite_deposit", "mi:sphalerite_ore", 32, 8, 12, -24, 48)
+deposit("bauxite_deposit", "mi:bauxite_ore", 40, 10, 10, 30, 90, stone_only=True)
+deposit("fluorite_deposit", "mi:fluorite_ore", 16, 16, 6, -48, 16)
+deposit("rock_salt_deposit", "mi:rock_salt_ore", 40, 6, 8, 20, 70, biomes="#c:is_dry/overworld", stone_only=True)
+deposit("limestone_deposit", "mi:limestone", 64, 4, 6, 40, 100, stone_only=True)
+
 if __name__ == "__main__":
     print(f"wrote {len(written)} files")
