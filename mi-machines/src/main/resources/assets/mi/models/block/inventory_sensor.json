@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/orientable_vertical",
+  "textures": {
+    "front": "mi:block/inventory_sensor_front",
+    "side": "mi:block/inventory_sensor"
+  }
+}

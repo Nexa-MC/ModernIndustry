@@ -52,7 +52,7 @@ import java.util.List;
  * 控制器方块实体：结构数据的唯一可信来源（多方块框架 8.1）。保存结构 ID、变换、段数、生命周期状态、
  * 机器状态和业务逻辑状态；成员位置不保存，由定义 + 变换 + 段数重新算出。
  */
-public class ControllerBlockEntity extends BlockEntity {
+public class ControllerBlockEntity extends BlockEntity implements io.github.muxue1230.mi.api.control.DataLabeled {
     private @Nullable ResourceLocation definitionId;
     private StructureState state = StructureState.UNFORMED;
     private boolean mirror;
@@ -65,6 +65,8 @@ public class ControllerBlockEntity extends BlockEntity {
     private List<MatchError> lastErrors = List.of();
     private @Nullable StructureInstance instance;
     private final Context context = new Context();
+
+    private String label = "";
 
     public ControllerBlockEntity(BlockPos pos, BlockState blockState) {
         super(MiMultiblock.CONTROLLER_BLOCK_ENTITY.get(), pos, blockState);
@@ -96,10 +98,28 @@ public class ControllerBlockEntity extends BlockEntity {
      * @return 逻辑是否用掉了这次交互
      */
     public boolean useItem(net.minecraft.world.entity.player.Player player, net.minecraft.world.item.ItemStack stack) {
+        if (stack.is(net.minecraft.world.item.Items.NAME_TAG) && stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+            setLabel(stack.getHoverName().getString());
+            player.displayClientMessage(Component.translatable("mi.data.labeled", label), true);
+            return true;
+        }
         if (state != StructureState.FORMED || logic == null) return false;
         boolean used = logic.useItem(context, stack, player);
         if (used) setChanged();
         return used;
+    }
+
+    /** 数据网络里的名字：命名牌改过就用它，否则用结构名（例如 small_boiler）。 */
+    @Override
+    public String label() {
+        if (!label.isEmpty()) return label;
+        return definitionId != null ? definitionId.getPath() : "machine";
+    }
+
+    @Override
+    public void setLabel(String label) {
+        this.label = label == null ? "" : label.trim();
+        setChanged();
     }
 
     public List<MatchError> lastErrors() {
@@ -377,6 +397,7 @@ public class ControllerBlockEntity extends BlockEntity {
         tag.putBoolean("mirror", mirror);
         tag.putIntArray("segments", segmentCounts);
         tag.putInt("instance_id", instanceId);
+        if (!label.isEmpty()) tag.putString("label", label);
         tag.putInt("definition_hash", definitionHash);
         tag.put("machine", machine.save());
         if (logic != null) {
@@ -397,6 +418,7 @@ public class ControllerBlockEntity extends BlockEntity {
         if (state == StructureState.FORMING) state = StructureState.UNFORMED;
         definitionId = tag.contains("structure") ? ResourceLocation.tryParse(tag.getString("structure")) : null;
         mirror = tag.getBoolean("mirror");
+        label = tag.getString("label");
         segmentCounts = tag.getIntArray("segments");
         instanceId = tag.getInt("instance_id");
         definitionHash = tag.getInt("definition_hash");

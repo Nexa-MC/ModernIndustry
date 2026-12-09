@@ -57,6 +57,16 @@
     "mi:steel_fluid_pipe",
     "mi:lined_fluid_pipe",
     "mi:gearbox",
-    "mi:valve"
+    "mi:valve",
+    "mi:basic_controller",
+    "mi:data_cable",
+    "mi:temperature_sensor",
+    "mi:pressure_sensor",
+    "mi:level_sensor",
+    "mi:inventory_sensor",
+    "mi:power_sensor",
+    "mi:lv_breaker",
+    "mi:mv_breaker",
+    "mi:overvoltage_protector"
   ]
 }

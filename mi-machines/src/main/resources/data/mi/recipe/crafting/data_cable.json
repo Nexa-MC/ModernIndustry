@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WRW"
+  ],
+  "key": {
+    "W": {
+      "item": "mi:copper_wire"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "mi:data_cable",
+    "count": 8
+  }
+}

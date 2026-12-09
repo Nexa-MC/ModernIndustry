@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/orientable_vertical",
+  "textures": {
+    "front": "mi:block/level_sensor_front",
+    "side": "mi:block/level_sensor"
+  }
+}

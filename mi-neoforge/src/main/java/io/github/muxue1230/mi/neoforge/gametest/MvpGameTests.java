@@ -222,4 +222,108 @@ public final class MvpGameTests {
             h.succeed();
         });
     }
+
+    // ---------------- 基础控制与保护 ----------------
+
+    static io.github.muxue1230.mi.machines.control.BasicControllerBlock.ControllerBE controller(GameTestHelper h, BlockPos rel, String program) {
+        put(h, h.absolutePos(rel), io.github.muxue1230.mi.machines.MiControl.BASIC_CONTROLLER.get().defaultBlockState());
+        var c = (io.github.muxue1230.mi.machines.control.BasicControllerBlock.ControllerBE) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        c.setProgram(program);
+        return c;
+    }
+
+    /** 温度传感器读流体口的温度，超过 80 °C 时关阀门、输出红石；降温后恢复。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void controllerClosesValveWhenHot(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos portPos = h.absolutePos(new BlockPos(5, 1, 1));
+        FluidPortBlockEntity port = place(h, portPos, MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        port.tank().fill(new TemperedFluid(Fluids.WATER, 1000, Temperature.ofCelsius(90)), false);
+        put(h, h.absolutePos(new BlockPos(4, 1, 1)), io.github.muxue1230.mi.machines.MiControl.TEMPERATURE_SENSOR.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.EAST));
+        put(h, h.absolutePos(new BlockPos(3, 1, 1)), io.github.muxue1230.mi.machines.MiControl.DATA_CABLE.get().defaultBlockState());
+        put(h, h.absolutePos(new BlockPos(2, 1, 1)), io.github.muxue1230.mi.machines.MiControl.DATA_CABLE.get().defaultBlockState());
+        BlockPos valvePos = h.absolutePos(new BlockPos(2, 1, 2));
+        put(h, valvePos, MiLogistics.VALVE.get().defaultBlockState());
+        var valve = (io.github.muxue1230.mi.logistics.pipe.ValveBlock.ValveBlockEntity) level.getBlockEntity(valvePos);
+        valve.setLabel("inlet");
+        var c = controller(h, new BlockPos(1, 1, 1), "# 过热保护\nIF temperature > 80 THEN VALVE inlet 0; SIGNAL 15 ELSE VALVE inlet 100; SIGNAL 0");
+        check(h, c.program().errors().isEmpty(), "程序应无错误：" + c.program().errors());
+        h.runAfterDelay(40, () -> {
+            check(h, valve.opening() == 0, "90 °C 时阀门应关闭，实际 " + valve.opening() + "，缺 " + c.missing());
+            check(h, c.signal() == 15 && level.getSignal(h.absolutePos(new BlockPos(1, 1, 1)), Direction.WEST) == 15, "应输出 15 级红石");
+            port.tank().setTemperature(Temperature.ofCelsius(40));
+        });
+        h.succeedWhen(() -> {
+            check(h, h.getTick() > 40, "等降温");
+            check(h, valve.opening() == 100 && c.signal() == 0, "降温后应重新开阀、红石归零");
+        });
+    }
+
+    /** 控制器按名字停机、开机：红石信号进来时停掉储罐，撤掉后恢复。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void controllerStopsMachineByName(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 3);
+        ControllerBlockEntity be = build(h, "fluid_tank", ctrl, F, new int[]{1});
+        fluidIn(h, ctrl, -1, 0, 0);
+        fluidOut(h, ctrl, 1, 0, 0);
+        form(h, be, "储罐");
+        be.setLabel("tank");
+        put(h, at(h, ctrl, F, 0, 0, -1), io.github.muxue1230.mi.machines.MiControl.DATA_CABLE.get().defaultBlockState());
+        BlockPos cpos = new BlockPos(4, 2, 1);
+        check(h, h.absolutePos(cpos).equals(at(h, ctrl, F, 0, 0, -2)), "控制器位置");
+        controller(h, cpos, "IF redstone > 0 THEN STOP tank ELSE START tank");
+        BlockPos rs = h.absolutePos(new BlockPos(4, 2, 0));
+        put(h, rs, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState());
+        h.runAfterDelay(30, () -> {
+            check(h, be.machine().status() == io.github.muxue1230.mi.api.machine.MachineStatus.OFF, "有红石时储罐应停机，实际 " + reason(be));
+            put(h, rs, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        });
+        h.succeedWhen(() -> {
+            check(h, h.getTick() > 30, "等撤掉红石");
+            check(h, be.machine().status() != io.github.muxue1230.mi.api.machine.MachineStatus.OFF, "撤掉红石后应恢复运行");
+        });
+    }
+
+    /** LV 断路器整定 25%（8 kW）：两个电解槽 24 kW 的负载让它跳闸。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void breakerTripsOnOverload(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 4);
+        ControllerBlockEntity be = build(h, "electrolysis_plant", ctrl, F, new int[]{2});
+        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
+        itemOut(h, ctrl, -1, 0, 0);
+        FluidPortBlockEntity acid = fluidIn(h, ctrl, 1, 0, 0);
+        put(h, at(h, ctrl, F, -1, 1, 0), MiPower.LV_ENERGY_PORT.get().defaultBlockState());
+        form(h, be, "电解车间");
+        var cable = net.minecraft.core.Direction.Axis.Z;
+        put(h, at(h, ctrl, F, -1, 1, -1), ProcessGameTests.line(MiPower.LV_CABLE.get(), cable));
+        BlockPos breaker = at(h, ctrl, F, -1, 1, -2);
+        put(h, breaker, io.github.muxue1230.mi.machines.MiControl.LV_BREAKER.get().defaultBlockState()
+                .setValue(io.github.muxue1230.mi.machines.power.BreakerBlock.SETTING, 0));
+        put(h, at(h, ctrl, F, -1, 1, -3), ProcessGameTests.line(MiPower.LV_CABLE.get(), cable));
+        put(h, at(h, ctrl, F, -1, 1, -4), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        in.setItem(0, new ItemStack(MiItems.COPPER_ANODE.get(), 8));
+        acid.tank().fill(new TemperedFluid(MiFluids.SULFURIC_ACID.get(), 1000, Temperature.ofCelsius(25)), false);
+        h.succeedWhen(() -> check(h, h.getLevel().getBlockState(breaker).getValue(io.github.muxue1230.mi.machines.power.BreakerBlock.OPEN),
+                "24 kW 负载应让 8 kW 整定的断路器跳闸，状态 " + reason(be)));
+    }
+
+    /** 低压端口接到 MV 电缆上：贴着过压保护器时端口完好（只是收不到电）。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void overvoltageProtectorSavesPort(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 4);
+        ControllerBlockEntity be = build(h, "electrolysis_plant", ctrl, F, new int[]{1});
+        itemIn(h, ctrl, -2, 0, 0);
+        fluidIn(h, ctrl, 1, 0, 0);
+        BlockPos portPos = at(h, ctrl, F, -1, 1, 0);
+        put(h, portPos, MiPower.LV_ENERGY_PORT.get().defaultBlockState());
+        form(h, be, "电解车间");
+        put(h, at(h, ctrl, F, -1, 2, 0), io.github.muxue1230.mi.machines.MiControl.OVERVOLTAGE_PROTECTOR.get().defaultBlockState());
+        put(h, at(h, ctrl, F, -1, 1, -1), ProcessGameTests.line(MiPower.MV_CABLE.get(), net.minecraft.core.Direction.Axis.Z));
+        put(h, at(h, ctrl, F, -1, 1, -2), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        h.runAfterDelay(60, () -> {
+            check(h, h.getLevel().getBlockState(portPos).is(MiPower.LV_ENERGY_PORT.get()), "有过压保护器时 LV 端口不应损毁");
+            h.succeed();
+        });
+    }
 }

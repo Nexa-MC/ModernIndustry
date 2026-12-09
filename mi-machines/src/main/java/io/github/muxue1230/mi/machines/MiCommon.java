@@ -38,6 +38,7 @@ public final class MiCommon {
             MiFluids.init();
             MiPower.init();
             MiLine.init();
+            MiControl.init();
         }
     }
 }

@@ -71,6 +71,13 @@ public class ValveBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(net.minecraft.world.item.Items.NAME_TAG) && stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof ValveBlockEntity v) {
+                v.setLabel(stack.getHoverName().getString());
+                player.displayClientMessage(Component.translatable("mi.data.labeled", v.label()), true);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!stack.is(MiMultiblock.WRENCH.get())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ValveBlockEntity v) {
             v.cycle();
@@ -89,9 +96,10 @@ public class ValveBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    public static class ValveBlockEntity extends BlockEntity implements FluidEndpoint.Sided {
+    public static class ValveBlockEntity extends BlockEntity implements FluidEndpoint.Sided, io.github.muxue1230.mi.api.control.DataLabeled {
         private TemperedFluid buffer = TemperedFluid.EMPTY;
-        private int openingIndex;
+        /** 开度 %（0–100）；扳手按 100 → 75 → 50 → 25 → 0 循环，控制器可写任意值。 */
+        private int opening = 100;
         private long lastTick = -1;
         private long passedThisTick;
 
@@ -145,12 +153,27 @@ public class ValveBlock extends Block implements EntityBlock {
             return null;
         }
 
+        private String label = "";
+
+        @Override
+        public String label() {
+            return label.isEmpty() ? "valve" : label;
+        }
+
+        @Override
+        public void setLabel(String label) {
+            this.label = label == null ? "" : label.trim();
+            setChanged();
+        }
+
         public int opening() {
-            return OPENINGS[openingIndex];
+            return opening;
         }
 
         public void setOpening(int percent) {
-            for (int i = 0; i < OPENINGS.length; i++) if (OPENINGS[i] == percent) openingIndex = i;
+            int p = Math.max(0, Math.min(100, percent));
+            if (p == opening) return;
+            opening = p;
             setChanged();
         }
 
@@ -164,8 +187,14 @@ public class ValveBlock extends Block implements EntityBlock {
         }
 
         void cycle() {
-            openingIndex = (openingIndex + 1) % OPENINGS.length;
-            setChanged();
+            int next = OPENINGS[0];
+            for (int i = 0; i < OPENINGS.length; i++) {
+                if (opening > OPENINGS[i] || (opening == OPENINGS[i])) {
+                    next = OPENINGS[(i + 1) % OPENINGS.length];
+                    break;
+                }
+            }
+            setOpening(next);
         }
 
         void tick(ServerLevel level) {
@@ -177,7 +206,8 @@ public class ValveBlock extends Block implements EntityBlock {
         @Override
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.saveAdditional(tag, registries);
-            tag.putInt("opening", openingIndex);
+            tag.putInt("opening_pct", opening);
+            if (!label.isEmpty()) tag.putString("label", label);
             if (!buffer.isEmpty()) TemperedFluid.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, buffer)
                     .result().ifPresent(t -> tag.put("buffer", t));
         }
@@ -185,7 +215,8 @@ public class ValveBlock extends Block implements EntityBlock {
         @Override
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
-            openingIndex = Math.floorMod(tag.getInt("opening"), OPENINGS.length);
+            opening = tag.contains("opening_pct") ? tag.getInt("opening_pct") : OPENINGS[Math.floorMod(tag.getInt("opening"), OPENINGS.length)];
+            label = tag.getString("label");
             buffer = tag.contains("buffer") ? TemperedFluid.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("buffer"))
                     .result().orElse(TemperedFluid.EMPTY) : TemperedFluid.EMPTY;
         }

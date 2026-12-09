@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " K ",
+    "CQC"
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:piston"
+    },
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "Q": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "id": "mi:pressure_sensor",
+    "count": 1
+  }
+}

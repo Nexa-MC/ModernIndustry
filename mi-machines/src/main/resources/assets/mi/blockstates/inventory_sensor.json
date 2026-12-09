@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "mi:block/inventory_sensor"
+    },
+    "facing=down": {
+      "model": "mi:block/inventory_sensor",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "mi:block/inventory_sensor",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "mi:block/inventory_sensor",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "mi:block/inventory_sensor",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "mi:block/inventory_sensor",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

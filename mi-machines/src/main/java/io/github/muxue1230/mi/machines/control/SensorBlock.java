@@ -1,0 +1,204 @@
+package io.github.muxue1230.mi.machines.control;
+
+import io.github.muxue1230.mi.api.MiApi;
+import io.github.muxue1230.mi.api.control.DataLabeled;
+import io.github.muxue1230.mi.api.machine.DataPointSink;
+import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.api.unit.Units;
+import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
+import io.github.muxue1230.mi.machines.MiControl;
+import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
+import io.github.muxue1230.mi.machines.power.LineBlock;
+import io.github.muxue1230.mi.machines.power.LineNetworks;
+import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * 传感器（主规格 5.4 MVP 的 5 种）：贴在设施控制器、端口、储罐、容器、电缆上，读正对着的那一格。
+ * 读数是一个数字，供基础控制器的规则表使用；右键查看当前读数。
+ */
+public class SensorBlock extends Block implements EntityBlock {
+    public enum Kind {
+        /** 温度 °C：设施的炉温 / 槽温，或流体口里流体的温度。 */
+        TEMPERATURE("temperature"),
+        /** 压力 bar：流体口里流体的压力。 */
+        PRESSURE("pressure"),
+        /** 液位 mB：流体口、储罐里的流体量。 */
+        LEVEL("level"),
+        /** 库存：容器（箱子、物品口……）里的物品总数。 */
+        INVENTORY("inventory"),
+        /** 功率 W：电缆 / 传动轴网络的实际传输功率，或能源口的缓冲能量（J）。 */
+        POWER("power");
+
+        public final String id;
+
+        Kind(String id) {
+            this.id = id;
+        }
+    }
+
+    private final Kind kind;
+
+    public SensorBlock(Properties properties, Kind kind) {
+        super(properties);
+        this.kind = kind;
+        registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.FACING, Direction.NORTH));
+    }
+
+    public Kind kind() {
+        return kind;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(BlockStateProperties.FACING);
+    }
+
+    /** FACING 指向被测的那一格（放置时点中的那一面的方块）。 */
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(BlockStateProperties.FACING, ctx.getClickedFace().getOpposite());
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SensorBlockEntity(pos, state);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
+        super.onPlace(state, level, pos, old, moving);
+        if (!old.is(state.getBlock())) DataNetwork.changed();
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        if (!newState.is(state.getBlock())) DataNetwork.changed();
+        super.onRemove(state, level, pos, newState, moving);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(Items.NAME_TAG) || !stack.has(DataComponents.CUSTOM_NAME)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof SensorBlockEntity s) {
+            s.setLabel(stack.getHoverName().getString());
+            player.displayClientMessage(Component.translatable("mi.data.labeled", s.label()), true);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof SensorBlockEntity s) {
+            double v = s.read();
+            player.displayClientMessage(Component.literal(s.label() + " = ")
+                    .append(Double.isNaN(v) ? Component.translatable("mi.sensor.no_target") : Component.literal(String.format(Locale.ROOT, "%.1f", v))), true);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    public static class SensorBlockEntity extends BlockEntity implements DataLabeled {
+        private String label = "";
+
+        public SensorBlockEntity(BlockPos pos, BlockState state) {
+            super(MiControl.SENSOR_BLOCK_ENTITY.get(), pos, state);
+        }
+
+        public Kind kind() {
+            return ((SensorBlock) getBlockState().getBlock()).kind();
+        }
+
+        @Override
+        public String label() {
+            return label.isEmpty() ? kind().id : label;
+        }
+
+        @Override
+        public void setLabel(String label) {
+            this.label = label == null ? "" : label.trim();
+            setChanged();
+        }
+
+        /** 当前读数；对面没有可读的东西时为 NaN。 */
+        public double read() {
+            if (!(level instanceof ServerLevel sl)) return Double.NaN;
+            Direction f = getBlockState().getValue(BlockStateProperties.FACING);
+            BlockPos target = worldPosition.relative(f);
+            if (!sl.isLoaded(target)) return Double.NaN;
+            BlockEntity be = sl.getBlockEntity(target);
+            Map<String, Double> dp = be instanceof ControllerBlockEntity c ? dataPoints(c) : Map.of();
+            return switch (kind()) {
+                case TEMPERATURE -> be instanceof FluidPortBlockEntity p
+                        ? (p.tank().isEmpty() ? Temperature.toCelsius(Temperature.AMBIENT) : Temperature.toCelsius(p.tank().temperature()))
+                        : dp.getOrDefault("temperature", Double.NaN);
+                case PRESSURE -> be instanceof FluidPortBlockEntity p
+                        ? Units.toBar(p.tank().isEmpty() ? Units.ATMOSPHERE_PA : p.tank().content().pressure())
+                        : dp.getOrDefault("pressure", Double.NaN);
+                case LEVEL -> be instanceof FluidPortBlockEntity p ? p.tank().amount() : dp.getOrDefault("amount", Double.NaN);
+                case INVENTORY -> {
+                    var view = MiApi.inventory().view(sl, target, f.getOpposite());
+                    yield view.slots() == 0 ? Double.NaN : view.count(s -> true);
+                }
+                case POWER -> {
+                    if (sl.getBlockState(target).getBlock() instanceof LineBlock) {
+                        var net = LineNetworks.get(sl).netAt(target);
+                        yield net == null ? 0 : net.lastPower();
+                    }
+                    if (be instanceof EnergyPortBlockEntity ep) yield ep.buffer().stored();
+                    yield dp.getOrDefault("power", Double.NaN);
+                }
+            };
+        }
+
+        static Map<String, Double> dataPoints(ControllerBlockEntity c) {
+            Map<String, Double> out = new HashMap<>();
+            if (c.logic() == null) return out;
+            c.logic().writeDataPoints(new DataPointSink() {
+                @Override public void put(String name, long value) { out.put(name, (double) value); }
+                @Override public void put(String name, double value) { out.put(name, value); }
+                @Override public void put(String name, boolean value) { out.put(name, value ? 1.0 : 0.0); }
+                @Override public void put(String name, String value) {}
+            });
+            return out;
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            if (!label.isEmpty()) tag.putString("label", label);
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            label = tag.getString("label");
+        }
+    }
+}

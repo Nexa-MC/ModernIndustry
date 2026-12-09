@@ -104,7 +104,10 @@ public final class LineNetworks {
                 }
             }
         }
-        for (long p : net.lines) byPos.put(p, net);
+        for (long p : net.lines) {
+            byPos.put(p, net);
+            if (level.getBlockState(BlockPos.of(p)).getBlock() instanceof BreakerBlock) net.breakers.add(p);
+        }
         return net;
     }
 
@@ -120,6 +123,10 @@ public final class LineNetworks {
         /** 上次求解的结果（调试与数据点）：送出功率 W、线损 W。 */
         long lastPower;
         long lastLoss;
+        /** 平滑后的传输功率 W（断路器判定用）。 */
+        double avgPower;
+        /** 网络里（闭合的）断路器位置。 */
+        final it.unimi.dsi.fastutil.longs.LongArrayList breakers = new it.unimi.dsi.fastutil.longs.LongArrayList();
         /** 机械网络上次求解的实际转速。 */
         double lastRpm;
 
@@ -215,7 +222,9 @@ public final class LineNetworks {
             }
             List<ElectricGridSolver.Consumer> req = new ArrayList<>(consumers.size());
             for (int i = 0; i < consumers.size(); i++) req.add(new ElectricGridSolver.Consumer(i, 0, consumers.get(i).demand()));
-            ElectricGridSolver.Result r = ElectricGridSolver.solve(supply - loss, req);
+            long deliverable = supply - loss;
+            if (tier != null) deliverable = Math.min(deliverable, tier.lineCapacity() * periodTicks / 20); // 回路容量
+            ElectricGridSolver.Result r = ElectricGridSolver.solve(deliverable, req);
             long delivered = 0;
             for (ElectricGridSolver.Allocation a : r.allocations()) {
                 if (a.granted() > 0) delivered += consumers.get(a.id()).accept(a.granted(), rpm);
@@ -227,6 +236,16 @@ public final class LineNetworks {
             }
             lastPower = delivered * 20 / periodTicks;
             lastLoss = loss * 20 / periodTicks;
+            // 断路器：按约 1 秒的平均功率判定（躲开端口缓冲刚接上时的冲击），超过整定值就跳闸
+            avgPower += (lastPower - avgPower) * 0.2;
+            for (int i = 0; i < breakers.size(); i++) {
+                BlockPos bp = BlockPos.of(breakers.getLong(i));
+                BlockState bs = level.getBlockState(bp);
+                if (bs.getBlock() instanceof BreakerBlock b && !bs.getValue(BreakerBlock.OPEN) && avgPower > b.tripPower(bs)) {
+                    b.trip(level, bp);
+                    return;
+                }
+            }
         }
     }
 

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "mi:copper_coil"
+    }
+  },
+  "result": {
+    "id": "mi:overvoltage_protector",
+    "count": 1
+  }
+}

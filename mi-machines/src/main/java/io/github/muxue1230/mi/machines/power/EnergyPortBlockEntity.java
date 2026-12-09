@@ -127,6 +127,10 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
     public void overvoltage() {
         if (!(level instanceof ServerLevel sl)) return;
         BlockPos pos = worldPosition;
+        // 贴着过压保护器：拒收高压电，端口完好
+        for (Direction d : Direction.values()) {
+            if (sl.getBlockState(pos.relative(d)).is(io.github.muxue1230.mi.machines.MiControl.OVERVOLTAGE_PROTECTOR.get())) return;
+        }
         sl.destroyBlock(pos, false);
         if (io.github.muxue1230.mi.core.config.MiServerConfig.overvoltageExplosion) {
             sl.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,

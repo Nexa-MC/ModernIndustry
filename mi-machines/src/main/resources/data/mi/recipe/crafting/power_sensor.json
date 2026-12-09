@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " K ",
+    "CQC"
+  ],
+  "key": {
+    "K": {
+      "item": "mi:copper_coil"
+    },
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "Q": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "id": "mi:power_sensor",
+    "count": 1
+  }
+}

@@ -1,0 +1,88 @@
+package io.github.muxue1230.mi.machines.power;
+
+import io.github.muxue1230.mi.api.energy.EnergyMedium;
+import io.github.muxue1230.mi.api.energy.VoltageTier;
+import io.github.muxue1230.mi.multiblock.MiMultiblock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * 断路器（主规格 6.2 保护装置）：串在 LV / MV 电缆里的一格。所在网络的传输功率超过整定值就跳闸断开，
+ * 空手右键合闸；扳手右键切换整定值 25% / 50% / 75% / 100% 回路容量。
+ */
+public class BreakerBlock extends LineBlock {
+    public static final BooleanProperty OPEN = BooleanProperty.create("open");
+    public static final IntegerProperty SETTING = IntegerProperty.create("setting", 0, 3);
+
+    public BreakerBlock(Properties properties, VoltageTier tier) {
+        super(properties, EnergyMedium.ELECTRIC, tier, 0.0001);
+        registerDefaultState(defaultBlockState().setValue(OPEN, false).setValue(SETTING, 3));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(OPEN, SETTING);
+    }
+
+    @Override
+    public boolean connects(BlockState state, Direction side) {
+        return !state.getValue(OPEN);
+    }
+
+    /** 整定值 W。 */
+    public long tripPower(BlockState state) {
+        return tier().lineCapacity() * (state.getValue(SETTING) + 1) / 4;
+    }
+
+    /** 跳闸：断开并让网络重建。 */
+    public void trip(ServerLevel level, BlockPos pos) {
+        BlockState s = level.getBlockState(pos);
+        if (!(s.getBlock() instanceof BreakerBlock) || s.getValue(OPEN)) return;
+        level.setBlock(pos, s.setValue(OPEN, true), 3);
+        level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1f, 0.6f);
+        LineNetworks.get(level).invalidate(pos);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(MiMultiblock.WRENCH.get())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (level instanceof ServerLevel sl) {
+            BlockState next = state.setValue(SETTING, (state.getValue(SETTING) + 1) % 4);
+            sl.setBlock(pos, next, 3);
+            player.displayClientMessage(Component.translatable("mi.breaker.setting", tripPower(next) / 1000), true);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level instanceof ServerLevel sl) {
+            if (state.getValue(OPEN)) {
+                sl.setBlock(pos, state.setValue(OPEN, false), 3);
+                LineNetworks.get(sl).invalidate(pos);
+                player.displayClientMessage(Component.translatable("mi.breaker.closed"), true);
+            } else {
+                player.displayClientMessage(Component.translatable("mi.breaker.status", tripPower(state) / 1000), true);
+            }
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+}

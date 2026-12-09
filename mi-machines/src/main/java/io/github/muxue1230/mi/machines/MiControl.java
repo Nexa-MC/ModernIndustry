@@ -1,0 +1,70 @@
+package io.github.muxue1230.mi.machines;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.energy.VoltageTier;
+import io.github.muxue1230.mi.core.registry.MiRegistries;
+import io.github.muxue1230.mi.machines.control.BasicControllerBlock;
+import io.github.muxue1230.mi.machines.control.DataCableBlock;
+import io.github.muxue1230.mi.machines.control.SensorBlock;
+import io.github.muxue1230.mi.machines.power.BreakerBlock;
+import io.github.muxue1230.mi.platform.MiPlatform;
+import io.github.muxue1230.mi.platform.RegistryRef;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+import java.util.function.Supplier;
+
+/** 基础控制（主规格 5.4 MVP）：基础控制器、5 种传感器、数据线缆；保护装置：断路器、过压保护器。 */
+public final class MiControl {
+    public static final RegistryRef<BasicControllerBlock> BASIC_CONTROLLER = register("basic_controller",
+            () -> new BasicControllerBlock(props()));
+    public static final RegistryRef<DataCableBlock> DATA_CABLE = register("data_cable",
+            () -> new DataCableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.5f).noOcclusion()));
+    public static final RegistryRef<SensorBlock> TEMPERATURE_SENSOR = sensor("temperature_sensor", SensorBlock.Kind.TEMPERATURE);
+    public static final RegistryRef<SensorBlock> PRESSURE_SENSOR = sensor("pressure_sensor", SensorBlock.Kind.PRESSURE);
+    public static final RegistryRef<SensorBlock> LEVEL_SENSOR = sensor("level_sensor", SensorBlock.Kind.LEVEL);
+    public static final RegistryRef<SensorBlock> INVENTORY_SENSOR = sensor("inventory_sensor", SensorBlock.Kind.INVENTORY);
+    public static final RegistryRef<SensorBlock> POWER_SENSOR = sensor("power_sensor", SensorBlock.Kind.POWER);
+    public static final RegistryRef<BreakerBlock> LV_BREAKER = register("lv_breaker",
+            () -> new BreakerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1f, 3f)
+                    .sound(SoundType.METAL).noOcclusion(), VoltageTier.LV));
+    public static final RegistryRef<BreakerBlock> MV_BREAKER = register("mv_breaker",
+            () -> new BreakerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1f, 3f)
+                    .sound(SoundType.METAL).noOcclusion(), VoltageTier.MV));
+    /** 过压保护器：贴在能源口旁，接错电压等级时端口拒收而不是损毁。 */
+    public static final RegistryRef<Block> OVERVOLTAGE_PROTECTOR = register("overvoltage_protector", () -> new Block(props()));
+
+    public static final RegistryRef<BlockEntityType<BasicControllerBlock.ControllerBE>> BASIC_CONTROLLER_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("basic_controller", () -> MiPlatform.get().createBlockEntityType(
+                    BasicControllerBlock.ControllerBE::new, BASIC_CONTROLLER.get()));
+    public static final RegistryRef<BlockEntityType<SensorBlock.SensorBlockEntity>> SENSOR_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("sensor", () -> MiPlatform.get().createBlockEntityType(
+                    SensorBlock.SensorBlockEntity::new, TEMPERATURE_SENSOR.get(), PRESSURE_SENSOR.get(), LEVEL_SENSOR.get(),
+                    INVENTORY_SENSOR.get(), POWER_SENSOR.get()));
+
+    private MiControl() {}
+
+    static BlockBehaviour.Properties props() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops();
+    }
+
+    private static RegistryRef<SensorBlock> sensor(String name, SensorBlock.Kind kind) {
+        return register(name, () -> new SensorBlock(props(), kind));
+    }
+
+    static <B extends Block> RegistryRef<B> register(String name, Supplier<B> factory) {
+        RegistryRef<B> block = MiRegistries.BLOCKS.register(name, factory);
+        RegistryRef<BlockItem> item = MiRegistries.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        MiRegistries.addToCreativeTab(item);
+        return block;
+    }
+
+    public static void init() {
+        MiConstants.id("control");
+    }
+}

@@ -232,6 +232,12 @@ ITEMS["carbon_anode"] = ((40, 40, 44), 6, "lump")
 ITEMS["rock_salt"] = ((230, 210, 210), 14, "lump")
 ITEMS["vanadium_titanium_slag"] = ((70, 60, 80), 16, "lump")
 ITEMS["vanadium_pentoxide"] = ((220, 150, 40), 12, "dust")
+# 后加的单方块：名字 → (底色, "facing" | "small" | "cube")
+SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "data_cable": ((80, 160, 220), "small"),
+                 "temperature_sensor": ((220, 90, 60), "facing"), "pressure_sensor": ((90, 160, 220), "facing"),
+                 "level_sensor": ((60, 200, 200), "facing"), "inventory_sensor": ((200, 160, 60), "facing"),
+                 "power_sensor": ((230, 220, 70), "facing"), "lv_breaker": ((200, 110, 60), "small"),
+                 "mv_breaker": ((150, 70, 40), "small"), "overvoltage_protector": ((230, 200, 60), "cube")}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50)}
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]  # 气体（蒸汽、煤气）没有方块和桶
@@ -348,6 +354,33 @@ def main():
             "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}.items()}})
     write_json(os.path.join(ASSETS, "models", "item", "valve.json"), {"parent": "mi:block/valve"})
 
+    # 后加的单方块：六向朝向（正面单独贴图）、细小方块（线缆类）、普通方块
+    for i, (n, (rgb, kind)) in enumerate(SIMPLE_BLOCKS.items()):
+        border = tuple(max(0, c - 50) for c in rgb)
+        save(noise_tile(rgb, 10, 80 + i, border=border), os.path.join(tex, f"{n}.png"))
+        if kind == "facing":
+            img = controller_front(80 + i)
+            ImageDraw.Draw(img).rectangle([5, 5, 10, 10], outline=rgb + (255,))
+            save(img, os.path.join(tex, f"{n}_front.png"))
+            write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"), {
+                "parent": "minecraft:block/orientable_vertical",
+                "textures": {"front": f"mi:block/{n}_front", "side": f"mi:block/{n}"}})
+            write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"), {"variants": {
+                f"facing={f}": dict({"model": f"mi:block/{n}"}, **r) for f, r in {
+                    "up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180},
+                    "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}.items()}})
+        elif kind == "small":
+            faces = {f: {"texture": "#all"} for f in ("north", "south", "east", "west", "up", "down")}
+            write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"), {
+                "parent": "minecraft:block/block", "textures": {"all": f"mi:block/{n}", "particle": f"mi:block/{n}"},
+                "elements": [{"from": [5, 5, 5], "to": [11, 11, 11], "faces": faces}]})
+            write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"), {"variants": {"": {"model": f"mi:block/{n}"}}})
+        else:
+            write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"),
+                       {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{n}"}})
+            write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"), {"variants": {"": {"model": f"mi:block/{n}"}}})
+        write_json(os.path.join(ASSETS, "models", "item", f"{n}.json"), {"parent": f"mi:block/{n}"})
+
     # 可放置的液体：方块状态 + 只有粒子贴图的模型（渲染由流体本身负责）；桶用 NeoForge 的流体容器模型
     liquids = list(LIQUIDS)
     for ns in os.listdir(MATERIAL_DATA):
@@ -364,7 +397,7 @@ def main():
                    {"parent": "neoforge:item/bucket", "loader": "neoforge:fluid_container", "fluid": f"mi:{lq}"})
 
     # 战利品表与挖掘工具标签
-    drops = blocks + list(CONTROLLERS) + list(PORTS) + list(LINES) + list(PIPES) + ["gearbox", "valve"]
+    drops = blocks + list(CONTROLLERS) + list(PORTS) + list(LINES) + list(PIPES) + ["gearbox", "valve"] + list(SIMPLE_BLOCKS)
     for b in drops:
         write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{b}.json"), self_drop(b))
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json"),

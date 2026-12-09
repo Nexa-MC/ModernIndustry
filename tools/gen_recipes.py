@@ -117,6 +117,17 @@ for c, (frame, key) in CONTROLLERS2.items():
 shaped("catalyst_bed", ["VVV", "VCV", "VVV"], {"V": "vanadium_pentoxide", "C": "machine_casing"})
 shapeless("brine_bucket", ["minecraft:water_bucket", "rock_salt", "rock_salt", "rock_salt", "rock_salt"])
 
+
+# ---------- 基础控制与保护 ----------
+shaped("basic_controller", ["CRC", "RQR", "CRC"], {"C": "machine_casing", "R": "minecraft:redstone", "Q": "minecraft:comparator"})
+shaped("data_cable", ["WRW"], {"W": "mi:copper_wire", "R": "minecraft:redstone"}, count=8)
+for n, k in [("temperature_sensor", "minecraft:copper_ingot"), ("pressure_sensor", "minecraft:piston"),
+             ("level_sensor", "minecraft:bucket"), ("inventory_sensor", "minecraft:hopper"), ("power_sensor", "copper_coil")]:
+    shaped(n, [" K ", "CQC"], {"K": k, "C": "machine_casing", "Q": "minecraft:comparator"})
+shaped("lv_breaker", ["CLC"], {"C": "lv_cable", "L": "minecraft:lever"})
+shaped("mv_breaker", ["CLC"], {"C": "mv_cable", "L": "minecraft:lever"})
+shaped("overvoltage_protector", ["RCR"], {"R": "minecraft:redstone", "C": "copper_coil"})
+
 # ---------- 手工金属板：2 锭 → 2 板 ----------
 for f in sorted(os.listdir(MAT)):
     m = json.load(open(os.path.join(MAT, f), encoding="utf-8"))
