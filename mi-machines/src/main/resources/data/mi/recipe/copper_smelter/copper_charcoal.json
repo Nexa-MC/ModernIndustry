@@ -1,0 +1,50 @@
+{
+  "type": "mi:process",
+  "process": "mi:copper_smelter",
+  "priority": -1,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:copper_concentrate"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "mi:quartz_sand"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:charcoal"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:copper_anode",
+        "count": 2
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:slag",
+        "count": 1
+      },
+      "byproduct": true
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:sulfur_dioxide",
+      "amount": 500,
+      "temperature": 300,
+      "byproduct": true
+    }
+  ],
+  "duration": 200
+}

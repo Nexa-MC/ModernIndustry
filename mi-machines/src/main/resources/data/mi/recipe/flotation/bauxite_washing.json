@@ -1,0 +1,54 @@
+{
+  "type": "mi:process",
+  "process": "mi:flotation",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:crushed_bauxite"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 250
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:bauxite_concentrate",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:tailings",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.3
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 200,
+      "temperature": 25,
+      "byproduct": true
+    }
+  ],
+  "duration": 100,
+  "energy": [
+    {
+      "medium": "mi:mechanical",
+      "power": 2500
+    },
+    {
+      "medium": "mi:electric",
+      "power": 4000
+    }
+  ]
+}

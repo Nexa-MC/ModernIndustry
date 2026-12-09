@@ -103,6 +103,20 @@ CONTROLLERS = {
 for c, (frame, key) in CONTROLLERS.items():
     shaped(c, ["FKF", "FRF", "FFF"], {"F": frame, "K": key, "R": "minecraft:redstone"})
 
+
+# ---------- 有色冶金 ----------
+CONTROLLERS2 = {
+    "copper_smelter_controller": ("refractory_bricks", "minecraft:smoker"),
+    "acid_plant_controller": ("machine_casing", "minecraft:glass_bottle"),
+    "electrolysis_plant_controller": ("machine_casing", "copper_coil"),
+    "alumina_refinery_controller": ("steel_frame", "minecraft:cauldron"),
+    "aluminum_smelter_controller": ("refractory_bricks", "copper_coil"),
+}
+for c, (frame, key) in CONTROLLERS2.items():
+    shaped(c, ["FKF", "FRF", "FFF"], {"F": frame, "K": key, "R": "minecraft:redstone"})
+shaped("catalyst_bed", ["VVV", "VCV", "VVV"], {"V": "vanadium_pentoxide", "C": "machine_casing"})
+shapeless("brine_bucket", ["minecraft:water_bucket", "rock_salt", "rock_salt", "rock_salt", "rock_salt"])
+
 # ---------- 手工金属板：2 锭 → 2 板 ----------
 for f in sorted(os.listdir(MAT)):
     m = json.load(open(os.path.join(MAT, f), encoding="utf-8"))

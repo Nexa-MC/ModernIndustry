@@ -50,6 +50,14 @@
       },
       "byproduct": true,
       "chance": 0.05
+    },
+    {
+      "result": {
+        "id": "mi:vanadium_titanium_slag",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.03
     }
   ],
   "fluid_outputs": [

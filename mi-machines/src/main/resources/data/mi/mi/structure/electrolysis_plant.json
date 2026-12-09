@@ -1,0 +1,79 @@
+{
+  "kind": "modular",
+  "controller": "mi:electrolysis_plant_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "G": "mi:industrial_glass",
+    "P": {
+      "port": [
+        "item",
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "head": [
+    [
+      "CCCCC",
+      "CCCCC"
+    ],
+    [
+      "PP@PP",
+      "CCCCC"
+    ],
+    [
+      "CPCPC",
+      "CCCCC"
+    ]
+  ],
+  "segments": [
+    {
+      "name": "cell",
+      "layers": [
+        [
+          "CCCCC"
+        ],
+        [
+          "G...G"
+        ],
+        [
+          "CCCCC"
+        ]
+      ],
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "tail": [
+    [
+      "CCCCC"
+    ],
+    [
+      "CPPPC"
+    ],
+    [
+      "CCCCC"
+    ]
+  ],
+  "ports": {
+    "item": {
+      "min": 1,
+      "max": 4
+    },
+    "fluid": {
+      "min": 1,
+      "max": 6
+    },
+    "energy": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:electrolysis",
+    "parallel_per_segment": true,
+    "tick_interval": 10
+  }
+}

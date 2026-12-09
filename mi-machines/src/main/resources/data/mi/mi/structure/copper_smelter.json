@@ -1,0 +1,84 @@
+{
+  "kind": "fixed",
+  "controller": "mi:copper_smelter_controller",
+  "keys": {
+    "R": "mi:refractory_bricks",
+    "C": "mi:machine_casing",
+    "Q": {
+      "port": [
+        "item",
+        "fluid"
+      ],
+      "else": "mi:refractory_bricks"
+    },
+    "P": {
+      "port": [
+        "item",
+        "fluid"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "RRRRR",
+        "RRRRR",
+        "RRRRR",
+        "RRRRR",
+        "RRRRR"
+      ]
+    },
+    {
+      "rows": [
+        "QQ@QQ",
+        "R...R",
+        "R...R",
+        "R...R",
+        "RRQRR"
+      ]
+    },
+    {
+      "rows": [
+        "RRRRR",
+        "R...R",
+        "R...R",
+        "R...R",
+        "RRRRR"
+      ]
+    },
+    {
+      "rows": [
+        "CCCCC",
+        "C...C",
+        "C...C",
+        "C...C",
+        "CCCCC"
+      ]
+    },
+    {
+      "rows": [
+        "CCCCC",
+        "CPPPC",
+        "CP.PC",
+        "CPPPC",
+        "CCCCC"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 2,
+      "max": 4
+    },
+    "fluid": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:copper_smelter",
+    "tick_interval": 10
+  }
+}

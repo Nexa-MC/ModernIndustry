@@ -46,11 +46,11 @@ public final class ProcessGameTests {
     private ProcessGameTests() {}
 
     /** 结构坐标（相对控制器，作者朝北）→ 世界坐标。 */
-    private static BlockPos at(GameTestHelper helper, BlockPos ctrlRel, Direction facing, int x, int y, int z) {
+    static BlockPos at(GameTestHelper helper, BlockPos ctrlRel, Direction facing, int x, int y, int z) {
         return new Transform(facing, false).apply(helper.absolutePos(ctrlRel), x, y, z);
     }
 
-    private static <T> T place(GameTestHelper helper, BlockPos abs, Block block, Class<T> type) {
+    static <T> T place(GameTestHelper helper, BlockPos abs, Block block, Class<T> type) {
         helper.getLevel().setBlock(abs, block.defaultBlockState(), 3);
         return type.cast(helper.getLevel().getBlockEntity(abs));
     }
@@ -301,11 +301,11 @@ public final class ProcessGameTests {
         });
     }
 
-    private static void put(GameTestHelper helper, BlockPos abs, net.minecraft.world.level.block.state.BlockState state) {
+    static void put(GameTestHelper helper, BlockPos abs, net.minecraft.world.level.block.state.BlockState state) {
         helper.getLevel().setBlock(abs, state, 3);
     }
 
-    private static net.minecraft.world.level.block.state.BlockState line(Block block, Direction.Axis axis) {
+    static net.minecraft.world.level.block.state.BlockState line(Block block, Direction.Axis axis) {
         return block.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, axis);
     }
 

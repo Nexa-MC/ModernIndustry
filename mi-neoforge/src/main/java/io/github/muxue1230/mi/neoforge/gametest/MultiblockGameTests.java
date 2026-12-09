@@ -58,6 +58,8 @@ public final class MultiblockGameTests {
             case BlockMatcher.TagIs tag -> MiBlocks.MACHINE_CASING.get().defaultBlockState();
             case BlockMatcher.Air air -> Blocks.AIR.defaultBlockState();
             case BlockMatcher.Port port -> stateFor(port.orElse(), facing);
+            case BlockMatcher.Slot slot -> Blocks.AIR.defaultBlockState(); // 模块由各测试自己装
+            case BlockMatcher.AnyOf any when any.options().isEmpty() -> Blocks.AIR.defaultBlockState();
             default -> throw new IllegalStateException("测试搭建器不支持匹配器 " + m);
         };
     }

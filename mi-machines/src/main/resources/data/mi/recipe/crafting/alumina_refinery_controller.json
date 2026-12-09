@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FKF",
+    "FRF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "mi:steel_frame"
+    },
+    "K": {
+      "item": "minecraft:cauldron"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "mi:alumina_refinery_controller",
+    "count": 1
+  }
+}

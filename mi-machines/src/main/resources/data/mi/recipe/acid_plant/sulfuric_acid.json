@@ -1,0 +1,32 @@
+{
+  "type": "mi:process",
+  "process": "mi:acid_plant",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:sulfur_dioxide",
+      "amount": 500
+    },
+    {
+      "fluid": "mi:compressed_air",
+      "amount": 250
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:sulfuric_acid",
+      "amount": 250,
+      "temperature": 60,
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:catalyst/vanadium_pentoxide": 1
+    }
+  },
+  "duration": 200,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 2000
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "type": "mi:process",
+  "process": "mi:alumina_refinery",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:bauxite_concentrate"
+      },
+      "count": 4
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:caustic_soda",
+      "amount": 250
+    },
+    {
+      "fluid": "mi:low_pressure_steam",
+      "amount": 1000
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:alumina",
+        "count": 2
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:red_mud",
+        "count": 1
+      },
+      "byproduct": true
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:caustic_soda",
+      "amount": 200,
+      "temperature": 80,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_pressure": 10
+  },
+  "duration": 400,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 16000
+  }
+}

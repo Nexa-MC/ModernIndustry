@@ -9,6 +9,7 @@
 import json
 import os
 import random
+import zlib
 
 from PIL import Image, ImageDraw
 
@@ -187,6 +188,11 @@ CONTROLLERS = {"prototype_controller": (90, 220, 120), "blast_furnace_controller
                "caster_controller": (255, 120, 120), "rolling_stand_controller": (200, 200, 210),
                "flying_shear_controller": (240, 240, 120), "coiler_controller": (140, 230, 160),
                "fluid_tank_controller": (80, 180, 240)}
+CONTROLLERS["copper_smelter_controller"] = (230, 140, 80)
+CONTROLLERS["acid_plant_controller"] = (230, 220, 90)
+CONTROLLERS["electrolysis_plant_controller"] = (90, 220, 240)
+CONTROLLERS["alumina_refinery_controller"] = (240, 240, 240)
+CONTROLLERS["aluminum_smelter_controller"] = (200, 210, 230)
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
          "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
@@ -208,12 +214,32 @@ ITEMS = {"coke": ((70, 72, 78), 14, "lump"), "coke_dust": ((60, 62, 66), 12, "du
          "ash": ((95, 92, 88), 12, "dust"), "steel_slag": ((110, 105, 100), 16, "lump"),
          "flat_roll": ((170, 175, 185), 8, "rod"), "groove_roll": ((150, 160, 175), 10, "rod"),
          "piercing_roll": ((130, 135, 150), 12, "rod")}
-LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]  # 气体（蒸汽、煤气）没有方块和桶
+ITEMS["crushed_copper_ore"] = ((190, 120, 90), 20, "lump")
+ITEMS["copper_concentrate"] = ((200, 110, 70), 16, "dust")
+ITEMS["copper_anode"] = ((180, 90, 50), 10, "lump")
+ITEMS["sphalerite"] = ((110, 100, 70), 20, "lump")
+ITEMS["crushed_zinc_ore"] = ((140, 130, 100), 20, "lump")
+ITEMS["zinc_concentrate"] = ((160, 160, 140), 14, "dust")
+ITEMS["zinc_calcine"] = ((200, 195, 170), 12, "dust")
+ITEMS["bauxite"] = ((180, 90, 60), 20, "lump")
+ITEMS["crushed_bauxite"] = ((190, 110, 80), 18, "lump")
+ITEMS["bauxite_concentrate"] = ((200, 130, 100), 14, "dust")
+ITEMS["alumina"] = ((240, 240, 240), 8, "dust")
+ITEMS["red_mud"] = ((150, 50, 40), 14, "dust")
+ITEMS["fluorite"] = ((150, 110, 200), 20, "lump")
+ITEMS["cryolite"] = ((230, 225, 215), 10, "lump")
+ITEMS["carbon_anode"] = ((40, 40, 44), 6, "lump")
+ITEMS["rock_salt"] = ((230, 210, 210), 14, "lump")
+ITEMS["vanadium_titanium_slag"] = ((70, 60, 80), 16, "lump")
+ITEMS["vanadium_pentoxide"] = ((220, 150, 40), 12, "dust")
+BLOCK_COLORS = {"catalyst_bed": (200, 140, 50)}
+LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
+LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]  # 气体（蒸汽、煤气）没有方块和桶
 
 
 def main():
     blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
-              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"]
+              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["catalyst_bed"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))
@@ -229,6 +255,12 @@ def main():
     save(noise_tile((196, 112, 64), 16, 10, border=(120, 70, 40)), os.path.join(tex, "copper_coil.png"))
     save(controller_front(5), os.path.join(tex, "prototype_controller_front.png"))
     save(wrench(), os.path.join(ASSETS, "textures", "item", "wrench.png"))
+
+    # 后加的方块：配了颜色就用，没配就按名字取一个稳定的颜色
+    for i, b in enumerate(blocks):
+        if not os.path.exists(os.path.join(tex, f"{b}.png")):
+            rgb = BLOCK_COLORS.get(b, tuple(60 + (zlib.crc32(b.encode()) >> k) % 150 for k in (0, 8, 16)))
+            save(noise_tile(rgb, 12, 60 + i, border=tuple(max(0, c - 50) for c in rgb)), os.path.join(tex, f"{b}.png"))
 
     for b in blocks:
         model = {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{b}"}}

@@ -1,0 +1,37 @@
+{
+  "type": "mi:process",
+  "process": "mi:copper_smelter",
+  "priority": -2,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:zinc_concentrate"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:coal"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:zinc_calcine",
+        "count": 2
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:sulfur_dioxide",
+      "amount": 500,
+      "temperature": 300,
+      "byproduct": true
+    }
+  ],
+  "duration": 200
+}

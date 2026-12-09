@@ -36,6 +36,31 @@ public final class MiFluids {
     public static final FluidHandle COMPRESSED_AIR = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
             FluidSpec.gas("compressed_air", 0xCFE3F0, Temperature.ofCelsius(25)));
 
+    /** 二氧化硫：冶炼与焙烧的烟气，进制酸塔。 */
+    public static final FluidHandle SULFUR_DIOXIDE = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("sulfur_dioxide", 0xD8D2A0, Temperature.ofCelsius(300)));
+    /** 硫酸（腐蚀性）：制酸塔产出，用于电解、锌浸出、冰晶石合成和浮选药剂。 */
+    public static final FluidHandle SULFURIC_ACID = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.liquid("sulfuric_acid", 0xE8E070, Temperature.ofCelsius(25), 1830, 2500, 0));
+    /** 盐水：岩盐溶于水，氯碱电解原料。 */
+    public static final FluidHandle BRINE = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.liquid("brine", 0xB8D8E8, Temperature.ofCelsius(25), 1200, 1100, 0));
+    /** 烧碱液（氢氧化钠溶液）：氯碱电解产出，拜耳法溶出铝土矿。 */
+    public static final FluidHandle CAUSTIC_SODA = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.liquid("caustic_soda", 0xE0E8F0, Temperature.ofCelsius(25), 1500, 1800, 0));
+    /** 氯气（有害）：氯碱电解产出，石化氯化。 */
+    public static final FluidHandle CHLORINE = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("chlorine", 0xC8E060, Temperature.ofCelsius(25)));
+    /** 氢气：氯碱电解产出，石化加氢。 */
+    public static final FluidHandle HYDROGEN = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("hydrogen", 0xF0F4FF, Temperature.ofCelsius(25)));
+    /** 冰晶石熔体：电弧炉熔化冰晶石得到，铝电解槽的电解质补充。 */
+    public static final FluidHandle MOLTEN_CRYOLITE = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.liquid("molten_cryolite", 0xF0E0C8, Temperature.ofCelsius(1000), 2100, 3000, 12));
+    /** 电解烟气（含氟）：铝电解副产，MVP 只能储存。 */
+    public static final FluidHandle FLUE_GAS = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("flue_gas", 0x8A8070, Temperature.ofCelsius(150)));
+
     private MiFluids() {}
 
     public static void init() {

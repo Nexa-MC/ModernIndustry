@@ -11,6 +11,9 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
+import io.github.muxue1230.mi.api.capability.StructureCapability;
+
+import java.util.Map;
 import java.util.function.Supplier;
 
 /**
@@ -58,6 +61,16 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> HOT_STOVE_CONTROLLER = controller("hot_stove_controller");
     public static final RegistryRef<ControllerBlock> COKE_OVEN_CONTROLLER = controller("coke_oven_controller");
 
+    public static final RegistryRef<ControllerBlock> COPPER_SMELTER_CONTROLLER = controller("copper_smelter_controller");
+    public static final RegistryRef<ControllerBlock> ACID_PLANT_CONTROLLER = controller("acid_plant_controller");
+    public static final RegistryRef<ControllerBlock> ELECTROLYSIS_PLANT_CONTROLLER = controller("electrolysis_plant_controller");
+    public static final RegistryRef<ControllerBlock> ALUMINA_REFINERY_CONTROLLER = controller("alumina_refinery_controller");
+    public static final RegistryRef<ControllerBlock> ALUMINUM_SMELTER_CONTROLLER = controller("aluminum_smelter_controller");
+
+    /** 五氧化二钒催化床：制酸塔的模块槽。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> CATALYST_BED =
+            module("catalyst_bed", Map.of(StructureCapability.catalyst(io.github.muxue1230.mi.api.MiConstants.id("vanadium_pentoxide")), 1L));
+
     /**
      * 原型控制器：不绑定任何具体设施，用于验证多方块框架（GameTest 与开发调试）。
      * 整合包作者也可以用它 + 数据包结构定义 + "logic": "mi:noop" 搭出纯装饰性的多方块。
@@ -77,6 +90,12 @@ public final class MiBlocks {
                 .mapColor(MapColor.METAL).strength(5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
         ControllerBlock.track(ref);
         return ref;
+    }
+
+    static RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> module(String name, Map<StructureCapability, Long> caps) {
+        return register(name, () -> new io.github.muxue1230.mi.machines.module.MachineModuleBlock(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL).strength(4f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops(),
+                io.github.muxue1230.mi.api.MiConstants.id(name), caps));
     }
 
     private static RegistryRef<CasingBlock> casing(String name, MapColor color, SoundType sound, float strength) {

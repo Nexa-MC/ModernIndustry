@@ -1,0 +1,32 @@
+{
+  "type": "mi:process",
+  "process": "mi:coke_oven",
+  "priority": -1,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:coke_dust"
+      },
+      "count": 4
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:coal_tar",
+      "amount": 100
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:carbon_anode",
+        "count": 2
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_temperature": 1000
+  },
+  "duration": 2400
+}

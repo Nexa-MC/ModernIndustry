@@ -217,6 +217,13 @@ final class PortSet {
         }
     }
 
+    /** 进料流体的最高压力 Pa（至少一个大气压）。 */
+    long inputPressure() {
+        long p = io.github.muxue1230.mi.api.unit.Units.ATMOSPHERE_PA;
+        for (FluidPortBlockEntity f : fluidIn) if (!f.tank().isEmpty()) p = Math.max(p, f.tank().content().pressure());
+        return p;
+    }
+
     double rpm() {
         double r = 0;
         for (EnergyPortBlockEntity p : energy) if (p.medium().equals(EnergyMedium.MECHANICAL)) r = Math.max(r, p.rpm());

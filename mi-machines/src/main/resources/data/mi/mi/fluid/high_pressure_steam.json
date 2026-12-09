@@ -1,6 +1,6 @@
 {
-  "boiling_point": 100,
-  "specific_heat": 2010,
+  "specific_heat": 1000,
   "density": 5,
-  "gaseous": true
+  "gaseous": true,
+  "boiling_point": 100
 }

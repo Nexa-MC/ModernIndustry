@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VVV",
+    "VCV",
+    "VVV"
+  ],
+  "key": {
+    "V": {
+      "item": "mi:vanadium_pentoxide"
+    },
+    "C": {
+      "item": "mi:machine_casing"
+    }
+  },
+  "result": {
+    "id": "mi:catalyst_bed",
+    "count": 1
+  }
+}

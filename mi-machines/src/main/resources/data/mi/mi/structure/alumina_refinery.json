@@ -1,0 +1,80 @@
+{
+  "kind": "modular",
+  "controller": "mi:alumina_refinery_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "S": "mi:steel_frame",
+    "I": "mi:insulation",
+    "P": {
+      "port": [
+        "item",
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "head": [
+    [
+      "CCCCC",
+      "CCCCC"
+    ],
+    [
+      "PP@PP",
+      "CCCCC"
+    ],
+    [
+      "CPCPC",
+      "CCCCC"
+    ]
+  ],
+  "segments": [
+    {
+      "name": "digester",
+      "layers": [
+        [
+          "SSSSS"
+        ],
+        [
+          "I...I"
+        ],
+        [
+          "SSSSS"
+        ]
+      ],
+      "min": 1,
+      "max": 4
+    }
+  ],
+  "tail": [
+    [
+      "CCCCC"
+    ],
+    [
+      "CPPPC"
+    ],
+    [
+      "CCCCC"
+    ]
+  ],
+  "ports": {
+    "item": {
+      "min": 2,
+      "max": 4
+    },
+    "fluid": {
+      "min": 3,
+      "max": 4
+    },
+    "energy": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:alumina_refinery",
+    "parallel_per_segment": true,
+    "tick_interval": 10
+  }
+}

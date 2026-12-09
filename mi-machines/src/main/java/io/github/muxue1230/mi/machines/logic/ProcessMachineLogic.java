@@ -75,6 +75,8 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     private boolean finished;
     private double kelvin = ThermalModel.AMBIENT_K;
     private double heatBuffer;
+    /** 本批投料时进料流体的压力 Pa。 */
+    private long batchPressure;
     private double lastRpm;
     /** 当前超温倍数（1 = 未超温），用于超限加速磨损。 */
     private double overheat = 1.0;
@@ -157,6 +159,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         }
 
         if (startable != null) {
+            batchPressure = ports.inputPressure(); // 投料后进料口可能空了：本批的工艺压力按投料时算
             consumeInputs(startable, ports, startBatches);
             batches = startBatches;
             finished = false;
@@ -315,12 +318,13 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             }
             if (count <= 0) continue;
             ItemStack s = o.stack().copyWithCount(count);
+            r.outputPurity().ifPresent(p -> s.set(io.github.muxue1230.mi.core.registry.MiDataComponents.PURITY.get(), p));
             (o.byproduct() ? by : main).add(s);
         }
         List<TemperedFluid> fMain = new ArrayList<>();
         List<TemperedFluid> fBy = new ArrayList<>();
         for (ProcessRecipe.FluidOutput o : r.fluidOutputs()) {
-            (o.byproduct() ? fBy : fMain).add(new TemperedFluid(o.fluid(), o.amount() * batches, o.temperature(), o.pressure(), TemperedFluid.DEFAULT_PURITY));
+            (o.byproduct() ? fBy : fMain).add(new TemperedFluid(o.fluid(), o.amount() * batches, o.temperature(), o.pressure(), r.outputPurity().orElse(TemperedFluid.DEFAULT_PURITY)));
         }
         // 主产物与副产物可能共用出料口：合并后一起模拟
         boolean sharedItems = ports.itemTargets(true) == ports.itemTargets(false);
@@ -360,6 +364,8 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             while (heatBuffer < want && burnOneFuel(ports, t)) {
                 // 一次烧一个燃料，多余的热量留在缓冲里
             }
+            // 电加热（铝电解槽预热、保温）：缺的热量从电能口取
+            if (t.electric() && heatBuffer < want) heatBuffer += ports.drawEnergy(EnergyMedium.ELECTRIC, (long) Math.ceil(want - heatBuffer));
             double used = Math.min(want, heatBuffer);
             heatBuffer -= used;
             kelvin += used / capacity;
@@ -399,11 +405,12 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             long w = factor <= 0 ? 0 : Math.round(stored * 20.0 / Math.max(1, step) / Math.max(1, batches) / factor);
             power.put(use.medium(), w);
         }
-        return new Env(thermal != null ? temperature() : Temperature.AMBIENT, ctx.capabilities(), power);
+        return new Env(thermal != null ? temperature() : Temperature.AMBIENT, ctx.capabilities(), power,
+                Math.max(ports.inputPressure(), batches > 0 && progress.recipeId() != null ? batchPressure : 0));
     }
 
-    private record Env(int temperature, CapabilitySet capabilities, Map<EnergyMedium, Long> power) implements ProcessEnvironment {
-        @Override public long pressure() { return AMBIENT_PRESSURE; }
+    /** @param pressure 工艺压力：进料流体（例如蒸汽）的最高压力，至少一个大气压 */
+    private record Env(int temperature, CapabilitySet capabilities, Map<EnergyMedium, Long> power, long pressure) implements ProcessEnvironment {
         @Override public long availablePower() { return 0; }
         @Override public long availablePower(EnergyMedium medium) { return power.getOrDefault(medium, 0L); }
     }
@@ -443,6 +450,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         tag.putBoolean("finished", finished);
         tag.putDouble("kelvin", kelvin);
         tag.putDouble("heat_buffer", heatBuffer);
+        tag.putLong("batch_pressure", batchPressure);
         CompoundTag w = new CompoundTag();
         for (WearPart part : wear) part.state().save(w);
         tag.put("wear", w);
@@ -455,6 +463,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         finished = tag.getBoolean("finished");
         kelvin = tag.contains("kelvin") ? tag.getDouble("kelvin") : ThermalModel.AMBIENT_K;
         heatBuffer = tag.getDouble("heat_buffer");
+        batchPressure = tag.getLong("batch_pressure");
         CompoundTag w = tag.contains("wear") ? tag.getCompound("wear") : tag.getCompound("lining");
         for (WearPart part : wear) part.state().load(w);
     }

@@ -29,6 +29,43 @@ public final class MiItems {
     /** 碳电极：电弧炉、铝电解槽消耗。 */
     public static final RegistryRef<Item> CARBON_ELECTRODE = simple("carbon_electrode");
 
+    /** 碎铜矿：颚式破碎机产出，进浮选。 */
+    public static final RegistryRef<Item> CRUSHED_COPPER_ORE = simple("crushed_copper_ore");
+    /** 铜精矿：浮选产出，进铜锌冶炼炉。 */
+    public static final RegistryRef<Item> COPPER_CONCENTRATE = simple("copper_concentrate");
+    /** 粗铜阳极板：冶炼炉产出，电解精炼成高纯铜。 */
+    public static final RegistryRef<Item> COPPER_ANODE = simple("copper_anode");
+    /** 闪锌矿：锌矿石。 */
+    public static final RegistryRef<Item> SPHALERITE = simple("sphalerite");
+    /** 碎锌矿。 */
+    public static final RegistryRef<Item> CRUSHED_ZINC_ORE = simple("crushed_zinc_ore");
+    /** 锌精矿。 */
+    public static final RegistryRef<Item> ZINC_CONCENTRATE = simple("zinc_concentrate");
+    /** 锌焙砂：焙烧产出，浸出电积成高纯锌。 */
+    public static final RegistryRef<Item> ZINC_CALCINE = simple("zinc_calcine");
+    /** 铝土矿。 */
+    public static final RegistryRef<Item> BAUXITE = simple("bauxite");
+    /** 碎铝土矿。 */
+    public static final RegistryRef<Item> CRUSHED_BAUXITE = simple("crushed_bauxite");
+    /** 铝土精矿：洗矿产出，进氧化铝精炼厂。 */
+    public static final RegistryRef<Item> BAUXITE_CONCENTRATE = simple("bauxite_concentrate");
+    /** 氧化铝：拜耳法产出，铝电解原料。 */
+    public static final RegistryRef<Item> ALUMINA = simple("alumina");
+    /** 赤泥：拜耳法废渣，MVP 只能堆存。 */
+    public static final RegistryRef<Item> RED_MUD = simple("red_mud");
+    /** 萤石：合成冰晶石的氟源。 */
+    public static final RegistryRef<Item> FLUORITE = simple("fluorite");
+    /** 冰晶石：铝电解的电解质，熔化后加入电解槽。 */
+    public static final RegistryRef<Item> CRYOLITE = simple("cryolite");
+    /** 预焙碳阳极：焦炉产出，铝电解消耗。 */
+    public static final RegistryRef<Item> CARBON_ANODE = simple("carbon_anode");
+    /** 岩盐：溶成盐水做氯碱电解。 */
+    public static final RegistryRef<Item> ROCK_SALT = simple("rock_salt");
+    /** 钒钛渣：铁矿浮选的伴生副产物。 */
+    public static final RegistryRef<Item> VANADIUM_TITANIUM_SLAG = simple("vanadium_titanium_slag");
+    /** 五氧化二钒：制酸塔催化剂。 */
+    public static final RegistryRef<Item> VANADIUM_PENTOXIDE = simple("vanadium_pentoxide");
+
     private MiItems() {}
 
     private static RegistryRef<Item> simple(String name) {

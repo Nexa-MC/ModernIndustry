@@ -1,0 +1,47 @@
+{
+  "type": "mi:process",
+  "process": "mi:aluminum_smelter",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:alumina"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "mi:carbon_anode"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:molten_cryolite",
+      "amount": 40
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:molten_aluminum",
+      "amount": 576,
+      "temperature": 960,
+      "byproduct": false
+    },
+    {
+      "fluid": "mi:flue_gas",
+      "amount": 400,
+      "temperature": 150,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_temperature": 920
+  },
+  "duration": 3200,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 60000
+  },
+  "heat": 4800000
+}

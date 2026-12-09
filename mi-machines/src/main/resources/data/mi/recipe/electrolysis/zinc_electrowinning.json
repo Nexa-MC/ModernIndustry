@@ -1,0 +1,33 @@
+{
+  "type": "mi:process",
+  "process": "mi:electrolysis",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:zinc_calcine"
+      },
+      "count": 2
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:sulfuric_acid",
+      "amount": 100
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:zinc_ingot",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 400,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 16000
+  },
+  "output_purity": "high"
+}

@@ -1,0 +1,36 @@
+{
+  "type": "mi:process",
+  "process": "mi:electrolysis",
+  "priority": -1,
+  "fluid_inputs": [
+    {
+      "fluid": "mi:brine",
+      "amount": 1000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:caustic_soda",
+      "amount": 250,
+      "temperature": 60,
+      "byproduct": false
+    },
+    {
+      "fluid": "mi:chlorine",
+      "amount": 250,
+      "temperature": 40,
+      "byproduct": true
+    },
+    {
+      "fluid": "mi:hydrogen",
+      "amount": 250,
+      "temperature": 40,
+      "byproduct": true
+    }
+  ],
+  "duration": 400,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 20000
+  }
+}

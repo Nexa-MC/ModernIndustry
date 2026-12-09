@@ -1,0 +1,58 @@
+{
+  "type": "mi:process",
+  "process": "mi:flotation",
+  "priority": 5,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:crushed_copper_ore"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 250
+    },
+    {
+      "fluid": "mi:pine_oil",
+      "amount": 20
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:copper_concentrate",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:tailings",
+        "count": 1
+      },
+      "byproduct": true
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 200,
+      "temperature": 25,
+      "byproduct": true
+    }
+  ],
+  "duration": 100,
+  "energy": [
+    {
+      "medium": "mi:mechanical",
+      "power": 2500
+    },
+    {
+      "medium": "mi:electric",
+      "power": 4000
+    }
+  ]
+}
