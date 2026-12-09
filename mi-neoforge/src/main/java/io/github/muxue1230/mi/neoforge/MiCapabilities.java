@@ -27,6 +27,19 @@ final class MiCapabilities {
                 (be, side) -> new PortItemHandler(be));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, MiLogistics.FLUID_PORT_BLOCK_ENTITY.get(),
                 (be, side) -> new PortFluidHandler(be));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, io.github.muxue1230.mi.machines.MiTransport.CONVEYOR_BLOCK_ENTITY.get(),
+                ConveyorItemHandler::new);
+    }
+
+    /** 传送带的 IItemHandler：一格，从出口以外的面放入。 */
+    record ConveyorItemHandler(io.github.muxue1230.mi.machines.transport.ConveyorBlock.ConveyorBlockEntity belt,
+                               net.minecraft.core.Direction side) implements IItemHandler {
+        @Override public int getSlots() { return 1; }
+        @Override public ItemStack getStackInSlot(int slot) { return belt.stack(); }
+        @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return belt.insert(stack, side, simulate); }
+        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return belt.extract(amount, simulate); }
+        @Override public int getSlotLimit(int slot) { return io.github.muxue1230.mi.machines.transport.ConveyorBlock.MAX_STACK; }
+        @Override public boolean isItemValid(int slot, ItemStack stack) { return true; }
     }
 
     /** 物品口的 IItemHandler：外部放入 / 取出走 {@link ItemPortBlockEntity} 的对外契约（成型、角色、限速）。 */

@@ -1,0 +1,186 @@
+package io.github.muxue1230.mi.machines.transport;
+
+import io.github.muxue1230.mi.api.energy.EnergyMedium;
+import io.github.muxue1230.mi.api.energy.VoltageTier;
+import io.github.muxue1230.mi.energy.EnergyBuffer;
+import io.github.muxue1230.mi.machines.MiTransport;
+import io.github.muxue1230.mi.machines.power.EnergyEndpoint;
+import io.github.muxue1230.mi.platform.MiPlatform;
+import io.github.muxue1230.mi.platform.Transfer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Predicate;
+
+/**
+ * 机械臂（主规格 5.3 MVP）：吃 LV 电，从背后的容器（或传送带）抓一叠（最多 16 个）放到正面的容器（或传送带）。
+ * 每 10 tick 动作一次，每次 500 J（约 1 kW）。手持物品右键设过滤，潜行空手右键清除；红石信号让它暂停。
+ */
+public class RoboticArmBlock extends Block implements EntityBlock {
+    public static final int PERIOD = 10;
+    public static final long JOULES_PER_MOVE = 500;
+    public static final int MAX_MOVE = 16;
+
+    public RoboticArmBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(BlockStateProperties.HORIZONTAL_FACING);
+    }
+
+    /** 正面（放东西的一面）朝玩家看的方向。 */
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, ctx.getHorizontalDirection());
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new ArmBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide) return null;
+        return (l, pos, s, be) -> {
+            if (l instanceof ServerLevel sl && be instanceof ArmBlockEntity a) a.tick(sl);
+        };
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        if (stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ArmBlockEntity a) {
+            a.setFilter(stack);
+            player.displayClientMessage(Component.translatable("mi.filter.set", stack.getHoverName()), true);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ArmBlockEntity a) {
+            if (player.isShiftKeyDown()) a.setFilter(ItemStack.EMPTY);
+            player.displayClientMessage(Component.translatable("mi.robotic_arm.status",
+                    a.filter.isEmpty() ? Component.translatable("mi.filter.any") : a.filter.getHoverName(), a.moved), true);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    public static class ArmBlockEntity extends BlockEntity implements EnergyEndpoint {
+        private final EnergyBuffer electric = new EnergyBuffer(EnergyMedium.ELECTRIC, VoltageTier.LV, 2_000, 2_000, 2_000);
+        ItemStack filter = ItemStack.EMPTY;
+        long moved;
+
+        public ArmBlockEntity(BlockPos pos, BlockState state) {
+            super(MiTransport.ARM_BLOCK_ENTITY.get(), pos, state);
+        }
+
+        public void setFilter(ItemStack s) {
+            filter = s.copyWithCount(1);
+            setChanged();
+        }
+
+        /** 累计搬运的物品数。 */
+        public long moved() {
+            return moved;
+        }
+
+        // ---- 电 ----
+        @Override public EnergyMedium medium() { return EnergyMedium.ELECTRIC; }
+        @Override public VoltageTier tier() { return VoltageTier.LV; }
+        @Override public boolean isProducer() { return false; }
+        @Override public long available() { return 0; }
+        @Override public long extract(long joules) { return 0; }
+        @Override public long demand() { return electric.capacity() - electric.stored(); }
+        @Override public long ratedPower() { return 1_000; }
+
+        @Override
+        public long accept(long joules, double rpm) {
+            electric.resetTick();
+            long n = electric.insert(joules, false);
+            if (n > 0) setChanged();
+            return n;
+        }
+
+        @Override
+        public void overvoltage() {
+            if (level instanceof ServerLevel sl) sl.destroyBlock(worldPosition, false);
+        }
+
+        void tick(ServerLevel level) {
+            if ((level.getGameTime() + worldPosition.asLong()) % PERIOD != 0) return;
+            electric.resetTick();
+            if (electric.stored() < JOULES_PER_MOVE || level.hasNeighborSignal(worldPosition)) return;
+            Direction front = getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+            BlockPos from = worldPosition.relative(front.getOpposite());
+            BlockPos to = worldPosition.relative(front);
+            Predicate<ItemStack> f = filter.isEmpty() ? s -> true : s -> ItemStack.isSameItemSameComponents(s, filter);
+            ItemStack peek = take(level, from, front, f, MAX_MOVE, true);
+            if (peek.isEmpty()) return;
+            int fits = peek.getCount() - put(level, to, front, peek, true).getCount();
+            if (fits <= 0) return;
+            ItemStack got = take(level, from, front, s -> ItemStack.isSameItemSameComponents(s, peek), fits, false);
+            ItemStack left = put(level, to, front, got, false);
+            if (!left.isEmpty()) put(level, from, front.getOpposite(), left, false); // 放不下的退回去
+            electric.extract(JOULES_PER_MOVE, false);
+            moved += got.getCount() - left.getCount();
+            setChanged();
+        }
+
+        private static ItemStack take(ServerLevel level, BlockPos pos, Direction front, Predicate<ItemStack> f, int max, boolean simulate) {
+            if (level.getBlockEntity(pos) instanceof ConveyorBlock.ConveyorBlockEntity c) {
+                return f.test(c.stack()) ? c.extract(max, simulate) : ItemStack.EMPTY;
+            }
+            Transfer t = MiPlatform.get().transfer();
+            return t.extractItem(level, pos, front, f, max, simulate);
+        }
+
+        private static ItemStack put(ServerLevel level, BlockPos pos, Direction front, ItemStack s, boolean simulate) {
+            if (level.getBlockEntity(pos) instanceof ConveyorBlock.ConveyorBlockEntity c) return c.insert(s, null, simulate);
+            return MiPlatform.get().transfer().insertItem(level, pos, front.getOpposite(), s, simulate);
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            electric.save(tag);
+            if (!filter.isEmpty()) tag.put("filter", filter.save(registries));
+            tag.putLong("moved", moved);
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            electric.load(tag);
+            filter = tag.contains("filter", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("filter")) : ItemStack.EMPTY;
+            moved = tag.getLong("moved");
+        }
+    }
+}

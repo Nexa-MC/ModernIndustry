@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "mi:block/robotic_arm_front",
+    "down": "mi:block/robotic_arm",
+    "north": "mi:block/robotic_arm",
+    "south": "mi:block/robotic_arm",
+    "east": "mi:block/robotic_arm",
+    "west": "mi:block/robotic_arm",
+    "particle": "mi:block/robotic_arm"
+  }
+}

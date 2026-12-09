@@ -293,5 +293,12 @@
   "mi.breaker.setting": "Trip setting: %s kW",
   "mi.breaker.closed": "Breaker closed",
   "mi.breaker.status": "Breaker closed, trips at %s kW",
-  "mi.reason.mi.stopped_by_plc": "Stopped by controller"
+  "mi.reason.mi.stopped_by_plc": "Stopped by controller",
+  "block.mi.conveyor": "Conveyor Belt",
+  "block.mi.sorter": "Sorter",
+  "block.mi.robotic_arm": "Robotic Arm",
+  "mi.filter.set": "Filter: %s",
+  "mi.filter.none": "No filter (right-click with an item to set, sneak to clear)",
+  "mi.filter.any": "any item",
+  "mi.robotic_arm.status": "Robotic arm: filter %s, moved %s items"
 }

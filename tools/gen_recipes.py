@@ -128,6 +128,12 @@ shaped("lv_breaker", ["CLC"], {"C": "lv_cable", "L": "minecraft:lever"})
 shaped("mv_breaker", ["CLC"], {"C": "mv_cable", "L": "minecraft:lever"})
 shaped("overvoltage_protector", ["RCR"], {"R": "minecraft:redstone", "C": "copper_coil"})
 
+
+# ---------- 物流 ----------
+shaped("conveyor", ["LLL", "IRI"], {"L": "minecraft:leather", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, count=8)
+shaped("sorter", ["C", "Q"], {"C": "conveyor", "Q": "minecraft:comparator"})
+shaped("robotic_arm", [" I ", " P ", "CMC"], {"I": "minecraft:iron_ingot", "P": "minecraft:piston", "C": "machine_casing", "M": "electric_motor"})
+
 # ---------- 手工金属板：2 锭 → 2 板 ----------
 for f in sorted(os.listdir(MAT)):
     m = json.load(open(os.path.join(MAT, f), encoding="utf-8"))

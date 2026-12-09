@@ -39,6 +39,7 @@ public final class MiCommon {
             MiPower.init();
             MiLine.init();
             MiControl.init();
+            MiTransport.init();
         }
     }
 }

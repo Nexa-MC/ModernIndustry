@@ -237,7 +237,8 @@ SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "data_cable": ((80
                  "temperature_sensor": ((220, 90, 60), "facing"), "pressure_sensor": ((90, 160, 220), "facing"),
                  "level_sensor": ((60, 200, 200), "facing"), "inventory_sensor": ((200, 160, 60), "facing"),
                  "power_sensor": ((230, 220, 70), "facing"), "lv_breaker": ((200, 110, 60), "small"),
-                 "mv_breaker": ((150, 70, 40), "small"), "overvoltage_protector": ((230, 200, 60), "cube")}
+                 "mv_breaker": ((150, 70, 40), "small"), "overvoltage_protector": ((230, 200, 60), "cube"),
+                 "conveyor": ((60, 60, 66), "belt"), "sorter": ((90, 80, 120), "hfacing"), "robotic_arm": ((220, 150, 40), "hfacing")}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50)}
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]  # 气体（蒸汽、煤气）没有方块和桶
@@ -369,6 +370,26 @@ def main():
                 f"facing={f}": dict({"model": f"mi:block/{n}"}, **r) for f, r in {
                     "up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180},
                     "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}.items()}})
+        elif kind in ("belt", "hfacing"):
+            img = controller_front(80 + i)
+            ImageDraw.Draw(img).line([(8, 3), (8, 12)], fill=(240, 240, 240, 255))
+            ImageDraw.Draw(img).line([(5, 6), (8, 3), (11, 6)], fill=(240, 240, 240, 255))
+            save(img, os.path.join(tex, f"{n}_front.png"))
+            if kind == "belt":
+                side = {"texture": "#side"}
+                model = {"parent": "minecraft:block/block", "textures": {"top": f"mi:block/{n}_front", "side": f"mi:block/{n}",
+                                                                          "particle": f"mi:block/{n}"},
+                         "elements": [{"from": [0, 0, 0], "to": [16, 4, 16], "faces": {
+                             "up": {"texture": "#top"}, "down": side, "north": side, "south": side, "east": side, "west": side}}]}
+            else:
+                model = {"parent": "minecraft:block/cube", "textures": {"up": f"mi:block/{n}_front", "down": f"mi:block/{n}",
+                         "north": f"mi:block/{n}", "south": f"mi:block/{n}", "east": f"mi:block/{n}", "west": f"mi:block/{n}",
+                         "particle": f"mi:block/{n}"}}
+            write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"), model)
+            # 贴图箭头朝上（-z 方向，即北），按朝向旋转
+            write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"), {"variants": {
+                f"facing={f}": dict({"model": f"mi:block/{n}"}, **({"y": y} if y else {}))
+                for f, y in {"north": 0, "east": 90, "south": 180, "west": 270}.items()}})
         elif kind == "small":
             faces = {f: {"texture": "#all"} for f in ("north", "south", "east", "west", "up", "down")}
             write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"), {

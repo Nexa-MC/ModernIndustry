@@ -32,6 +32,20 @@ final class NeoForgeTransfer implements Transfer {
     }
 
     @Override
+    public ItemStack extractItem(ServerLevel level, BlockPos pos, Direction side,
+                                 java.util.function.Predicate<ItemStack> filter, int max, boolean simulate) {
+        IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
+        if (h == null || max <= 0) return ItemStack.EMPTY;
+        for (int i = 0; i < h.getSlots(); i++) {
+            ItemStack in = h.getStackInSlot(i);
+            if (in.isEmpty() || !filter.test(in)) continue;
+            ItemStack got = h.extractItem(i, Math.min(max, in.getCount()), simulate);
+            if (!got.isEmpty()) return got;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    @Override
     public long insertFluid(ServerLevel level, BlockPos pos, Direction side, Fluid fluid, long amount, int temperature, boolean simulate) {
         if (amount <= 0) return 0;
         IFluidHandler h = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, side);

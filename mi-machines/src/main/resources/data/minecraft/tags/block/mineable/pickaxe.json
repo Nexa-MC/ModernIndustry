@@ -67,6 +67,9 @@
     "mi:power_sensor",
     "mi:lv_breaker",
     "mi:mv_breaker",
-    "mi:overvoltage_protector"
+    "mi:overvoltage_protector",
+    "mi:conveyor",
+    "mi:sorter",
+    "mi:robotic_arm"
   ]
 }

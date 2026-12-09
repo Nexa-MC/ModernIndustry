@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "mi:block/sorter_front",
+    "down": "mi:block/sorter",
+    "north": "mi:block/sorter",
+    "south": "mi:block/sorter",
+    "east": "mi:block/sorter",
+    "west": "mi:block/sorter",
+    "particle": "mi:block/sorter"
+  }
+}

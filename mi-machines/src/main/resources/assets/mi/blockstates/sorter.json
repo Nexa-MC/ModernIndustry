@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/sorter"
+    },
+    "facing=east": {
+      "model": "mi:block/sorter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/sorter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/sorter",
+      "y": 270
+    }
+  }
+}

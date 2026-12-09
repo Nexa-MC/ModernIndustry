@@ -33,4 +33,14 @@ public interface Transfer {
                                                                                        @org.jetbrains.annotations.Nullable Direction side) {
         return null;
     }
+
+    /**
+     * 从 pos 处方块的 side 面取出第一种符合 filter 的物品，最多 max 个。
+     *
+     * @return 取出的物品（没有则为空）
+     */
+    default ItemStack extractItem(ServerLevel level, BlockPos pos, Direction side,
+                                  java.util.function.Predicate<ItemStack> filter, int max, boolean simulate) {
+        return ItemStack.EMPTY;
+    }
 }

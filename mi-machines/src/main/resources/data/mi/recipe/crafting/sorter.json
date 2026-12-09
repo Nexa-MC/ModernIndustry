@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "Q"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:conveyor"
+    },
+    "Q": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "id": "mi:sorter",
+    "count": 1
+  }
+}

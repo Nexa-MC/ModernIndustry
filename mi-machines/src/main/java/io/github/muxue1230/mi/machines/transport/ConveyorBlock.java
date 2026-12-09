@@ -1,0 +1,249 @@
+package io.github.muxue1230.mi.machines.transport;
+
+import io.github.muxue1230.mi.machines.MiTransport;
+import io.github.muxue1230.mi.platform.MiPlatform;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/**
+ * 传送带（主规格 5.3 MVP）：每格一次载一叠（最多 16 个），8 tick 走一格（2.5 格/秒），
+ * 送进前方的传送带或容器（物品口、箱子……）；前方是空气就掉在地上。空的传送带每 10 tick 捡一次落在上面的掉落物。
+ * 分拣器（{@link #sorter}）多一格过滤：和过滤物品相同的走左手边，其余直行。
+ */
+public class ConveyorBlock extends Block implements EntityBlock {
+    public static final int TICKS_PER_BLOCK = 8;
+    public static final int MAX_STACK = 16;
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
+
+    private final boolean sorter;
+
+    public ConveyorBlock(Properties properties, boolean sorter) {
+        super(properties);
+        this.sorter = sorter;
+        registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+    }
+
+    public boolean isSorter() {
+        return sorter;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(BlockStateProperties.HORIZONTAL_FACING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, ctx.getHorizontalDirection());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return sorter ? super.getShape(state, level, pos, ctx) : SHAPE;
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new ConveyorBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide) return null;
+        return (l, pos, s, be) -> {
+            if (l instanceof ServerLevel sl && be instanceof ConveyorBlockEntity c) c.tick(sl);
+        };
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        if (!newState.is(state.getBlock()) && level.getBlockEntity(pos) instanceof ConveyorBlockEntity c && !c.stack.isEmpty()) {
+            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, c.stack);
+        }
+        super.onRemove(state, level, pos, newState, moving);
+    }
+
+    /** 分拣器：手持物品右键设过滤，潜行空手右键清除。 */
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        if (!sorter || stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ConveyorBlockEntity c) {
+            c.setFilter(stack);
+            player.displayClientMessage(Component.translatable("mi.filter.set", stack.getHoverName()), true);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!sorter) return InteractionResult.PASS;
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ConveyorBlockEntity c) {
+            if (player.isShiftKeyDown()) c.setFilter(ItemStack.EMPTY);
+            player.displayClientMessage(c.filter.isEmpty() ? Component.translatable("mi.filter.none")
+                    : Component.translatable("mi.filter.set", c.filter.getHoverName()), true);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    public static class ConveyorBlockEntity extends BlockEntity {
+        ItemStack stack = ItemStack.EMPTY;
+        int progress;
+        ItemStack filter = ItemStack.EMPTY;
+
+        public ConveyorBlockEntity(BlockPos pos, BlockState state) {
+            super(MiTransport.CONVEYOR_BLOCK_ENTITY.get(), pos, state);
+        }
+
+        public Direction facing() {
+            return getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+        }
+
+        public ItemStack stack() {
+            return stack;
+        }
+
+        public void setFilter(ItemStack s) {
+            filter = s.copyWithCount(1);
+            setChanged();
+        }
+
+        public ItemStack filter() {
+            return filter;
+        }
+
+        /**
+         * 放上传送带。不接受从正前方（出口）送来的物品。
+         * @param from 物品从哪一面进来（null = 不限）
+         * @return 没放上去的部分
+         */
+        public ItemStack insert(ItemStack in, @Nullable Direction from, boolean simulate) {
+            if (in.isEmpty() || from == facing()) return in;
+            int room;
+            if (stack.isEmpty()) room = MAX_STACK;
+            else if (ItemStack.isSameItemSameComponents(stack, in)) room = Math.min(MAX_STACK, stack.getMaxStackSize()) - stack.getCount();
+            else return in;
+            int n = Math.min(room, Math.min(in.getCount(), in.getMaxStackSize()));
+            if (n <= 0) return in;
+            if (!simulate) {
+                if (stack.isEmpty()) {
+                    stack = in.copyWithCount(n);
+                    progress = 0;
+                } else {
+                    stack.grow(n);
+                }
+                setChanged();
+            }
+            ItemStack left = in.copy();
+            left.shrink(n);
+            return left;
+        }
+
+        /** 取出（漏斗、机械臂从传送带上拿东西）。 */
+        public ItemStack extract(int max, boolean simulate) {
+            if (stack.isEmpty() || max <= 0) return ItemStack.EMPTY;
+            int n = Math.min(max, stack.getCount());
+            ItemStack out = stack.copyWithCount(n);
+            if (!simulate) {
+                stack.shrink(n);
+                if (stack.isEmpty()) stack = ItemStack.EMPTY;
+                setChanged();
+            }
+            return out;
+        }
+
+        /** 这件物品要去的方向（分拣器按过滤分流）。 */
+        Direction outlet(ItemStack s) {
+            Direction f = facing();
+            ConveyorBlock b = (ConveyorBlock) getBlockState().getBlock();
+            if (b.sorter && !filter.isEmpty() && ItemStack.isSameItemSameComponents(filter, s)) return f.getCounterClockWise();
+            return f;
+        }
+
+        void tick(ServerLevel level) {
+            if (stack.isEmpty()) {
+                if ((level.getGameTime() + worldPosition.asLong()) % 10 == 0) pickUp(level);
+                return;
+            }
+            if (progress < TICKS_PER_BLOCK) {
+                progress++;
+                return;
+            }
+            Direction out = outlet(stack);
+            BlockPos target = worldPosition.relative(out);
+            ItemStack left;
+            if (level.getBlockEntity(target) instanceof ConveyorBlockEntity next) {
+                left = next.insert(stack, out.getOpposite(), false);
+            } else if (level.getBlockState(target).isAir()) {
+                ItemEntity e = new ItemEntity(level, target.getX() + 0.5, target.getY() + 0.2, target.getZ() + 0.5, stack.copy());
+                e.setDeltaMovement(out.getStepX() * 0.1, 0, out.getStepZ() * 0.1);
+                level.addFreshEntity(e);
+                left = ItemStack.EMPTY;
+            } else {
+                left = MiPlatform.get().transfer().insertItem(level, target, out.getOpposite(), stack, false);
+            }
+            if (left.getCount() != stack.getCount()) {
+                stack = left.isEmpty() ? ItemStack.EMPTY : left;
+                if (stack.isEmpty()) progress = 0;
+                setChanged();
+            }
+        }
+
+        private void pickUp(ServerLevel level) {
+            List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class,
+                    new AABB(worldPosition).setMaxY(worldPosition.getY() + 0.75), e -> e.isAlive() && !e.hasPickUpDelay());
+            for (ItemEntity e : items) {
+                ItemStack left = insert(e.getItem(), null, false);
+                if (left.isEmpty()) e.discard();
+                else e.setItem(left);
+                if (!stack.isEmpty()) return;
+            }
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            if (!stack.isEmpty()) tag.put("stack", stack.save(registries));
+            if (!filter.isEmpty()) tag.put("filter", filter.save(registries));
+            tag.putInt("progress", progress);
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            stack = tag.contains("stack", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("stack")) : ItemStack.EMPTY;
+            filter = tag.contains("filter", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("filter")) : ItemStack.EMPTY;
+            progress = tag.getInt("progress");
+        }
+    }
+}

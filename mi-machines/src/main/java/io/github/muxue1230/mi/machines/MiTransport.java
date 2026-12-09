@@ -1,0 +1,37 @@
+package io.github.muxue1230.mi.machines;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.core.registry.MiRegistries;
+import io.github.muxue1230.mi.machines.transport.ConveyorBlock;
+import io.github.muxue1230.mi.machines.transport.RoboticArmBlock;
+import io.github.muxue1230.mi.platform.MiPlatform;
+import io.github.muxue1230.mi.platform.RegistryRef;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+/** 物流（主规格 5.3 MVP）：传送带、分拣器、机械臂。 */
+public final class MiTransport {
+    public static final RegistryRef<ConveyorBlock> CONVEYOR = MiControl.register("conveyor",
+            () -> new ConveyorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f, 3f)
+                    .sound(SoundType.METAL).noOcclusion(), false));
+    public static final RegistryRef<ConveyorBlock> SORTER = MiControl.register("sorter",
+            () -> new ConveyorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f, 3f)
+                    .sound(SoundType.METAL), true));
+    public static final RegistryRef<RoboticArmBlock> ROBOTIC_ARM = MiControl.register("robotic_arm",
+            () -> new RoboticArmBlock(MiControl.props().noOcclusion()));
+
+    public static final RegistryRef<BlockEntityType<ConveyorBlock.ConveyorBlockEntity>> CONVEYOR_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("conveyor", () -> MiPlatform.get().createBlockEntityType(
+                    ConveyorBlock.ConveyorBlockEntity::new, CONVEYOR.get(), SORTER.get()));
+    public static final RegistryRef<BlockEntityType<RoboticArmBlock.ArmBlockEntity>> ARM_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("robotic_arm", () -> MiPlatform.get().createBlockEntityType(
+                    RoboticArmBlock.ArmBlockEntity::new, ROBOTIC_ARM.get()));
+
+    private MiTransport() {}
+
+    public static void init() {
+        MiConstants.id("transport");
+    }
+}

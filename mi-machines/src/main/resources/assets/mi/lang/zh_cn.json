@@ -293,5 +293,12 @@
   "mi.breaker.setting": "整定值：%s kW",
   "mi.breaker.closed": "断路器已合闸",
   "mi.breaker.status": "断路器闭合，整定值 %s kW",
-  "mi.reason.mi.stopped_by_plc": "被控制器停机"
+  "mi.reason.mi.stopped_by_plc": "被控制器停机",
+  "block.mi.conveyor": "传送带",
+  "block.mi.sorter": "分拣器",
+  "block.mi.robotic_arm": "机械臂",
+  "mi.filter.set": "过滤：%s",
+  "mi.filter.none": "未设置过滤（潜行右键清除，手持物品右键设置）",
+  "mi.filter.any": "任意物品",
+  "mi.robotic_arm.status": "机械臂：过滤 %s，已搬运 %s 个"
 }
