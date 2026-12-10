@@ -58,7 +58,7 @@ public final class MiLogistics {
 
     private static RegistryRef<ValveBlock> valve() {
         RegistryRef<ValveBlock> block = MiRegistries.BLOCKS.register("valve", () -> new ValveBlock(BlockBehaviour.Properties.of()
-                .mapColor(MapColor.METAL).strength(3f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+                .mapColor(MapColor.METAL).strength(3f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         RegistryRef<BlockItem> item = MiRegistries.ITEMS.register("valve", () -> new BlockItem(block.get(), new Item.Properties()));
         MiRegistries.addToCreativeTab(item);
         return block;

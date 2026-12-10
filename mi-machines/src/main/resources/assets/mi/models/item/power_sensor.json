@@ -1,3 +1,3 @@
 {
-  "parent": "mi:block/power_sensor"
+  "parent": "mi:block/power_sensor_inventory"
 }

@@ -59,23 +59,23 @@ public final class MiPower {
             EnergyMedium.MECHANICAL, null, 0), Rarity.COMMON);
     /** 电动机：LV 电 → 120 rpm 轴功，额定 10 kW。 */
     public static final RegistryRef<ElectricMotorBlock> ELECTRIC_MOTOR = register("electric_motor",
-            () -> new ElectricMotorBlock(props()), Rarity.COMMON);
+            () -> new ElectricMotorBlock(props().noOcclusion()), Rarity.COMMON);
 
     /** 鼓风机：LV 8 kW → 200 mB/s 压缩空气，供转炉。 */
     public static final RegistryRef<AirBlowerBlock> AIR_BLOWER = register("air_blower",
-            () -> new AirBlowerBlock(props()), Rarity.COMMON);
+            () -> new AirBlowerBlock(props().noOcclusion()), Rarity.COMMON);
 
     /** 水泵：贴着水源，LV 4 kW → 1000 mB/s 冷水。 */
     public static final RegistryRef<WaterPumpBlock> WATER_PUMP = register("water_pump",
-            () -> new WaterPumpBlock(props()), Rarity.COMMON);
+            () -> new WaterPumpBlock(props().noOcclusion()), Rarity.COMMON);
     /** 齿轮箱：背面进、正面出，扳手切换变速比。 */
     public static final RegistryRef<GearboxBlock> GEARBOX = register("gearbox",
-            () -> new GearboxBlock(props()), Rarity.COMMON);
+            () -> new GearboxBlock(props().noOcclusion()), Rarity.COMMON);
 
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
-            () -> new CreativeSourceBlock(props(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
+            () -> new CreativeSourceBlock(props().noOcclusion(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_GENERATOR = register("creative_generator",
-            () -> new CreativeSourceBlock(props(), EnergyMedium.ELECTRIC, 0), Rarity.EPIC);
+            () -> new CreativeSourceBlock(props().noOcclusion(), EnergyMedium.ELECTRIC, 0), Rarity.EPIC);
 
     public static final RegistryRef<BlockEntityType<EnergyPortBlockEntity>> ENERGY_PORT_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("energy_port", () -> MiPlatform.get().createBlockEntityType(

@@ -1,13 +1,13 @@
 {
   "variants": {
     "grade=1": {
-      "model": "mi:block/rock_salt_ore"
+      "model": "mi:block/rock_salt_ore_1"
     },
     "grade=2": {
-      "model": "mi:block/rock_salt_ore"
+      "model": "mi:block/rock_salt_ore_2"
     },
     "grade=3": {
-      "model": "mi:block/rock_salt_ore"
+      "model": "mi:block/rock_salt_ore_3"
     }
   }
 }

@@ -1,7 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "all": "mi:block/shaft",
+    "shaft": "mi:block/shaft",
+    "end": "mi:block/pipe_flange",
     "particle": "mi:block/shaft"
   },
   "elements": [
@@ -18,22 +19,88 @@
       ],
       "faces": {
         "north": {
-          "texture": "#all"
+          "texture": "#shaft"
         },
         "south": {
-          "texture": "#all"
+          "texture": "#shaft"
         },
         "east": {
-          "texture": "#all"
+          "texture": "#shaft"
         },
         "west": {
-          "texture": "#all"
+          "texture": "#shaft"
         },
         "up": {
-          "texture": "#all"
+          "texture": "#end",
+          "cullface": "up"
         },
         "down": {
-          "texture": "#all"
+          "texture": "#end",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        5
+      ],
+      "to": [
+        11,
+        3,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#end"
+        },
+        "south": {
+          "texture": "#end"
+        },
+        "east": {
+          "texture": "#end"
+        },
+        "west": {
+          "texture": "#end"
+        },
+        "up": {
+          "texture": "#end"
+        },
+        "down": {
+          "texture": "#end"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        13,
+        5
+      ],
+      "to": [
+        11,
+        14,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#end"
+        },
+        "south": {
+          "texture": "#end"
+        },
+        "east": {
+          "texture": "#end"
+        },
+        "west": {
+          "texture": "#end"
+        },
+        "up": {
+          "texture": "#end"
+        },
+        "down": {
+          "texture": "#end"
         }
       }
     }

@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "all": "mi:block/data_cable",
-    "particle": "mi:block/data_cable"
+    "data": "mi:block/data_cable_data",
+    "particle": "mi:block/data_cable_data"
   },
   "elements": [
     {
@@ -18,22 +18,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#all"
+          "texture": "#data",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
-          "texture": "#all"
+          "texture": "#data",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "east": {
-          "texture": "#all"
+          "texture": "#data",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "west": {
-          "texture": "#all"
+          "texture": "#data",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "up": {
-          "texture": "#all"
+          "texture": "#data",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
-          "texture": "#all"
+          "texture": "#data",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     }

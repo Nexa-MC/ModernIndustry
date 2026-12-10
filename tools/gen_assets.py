@@ -515,6 +515,23 @@ def main():
                 write_json(os.path.join(ROOT, "mi-material", "src", "main", "resources", "assets", ns, "models", "item",
                                         f"{name}{FORM_SUFFIX[form]}.json"), {"parent": f"mi:item/material/{form}"})
                 count += 1
+    # 现代工业风格外观：覆盖上面的占位贴图和模型，再删掉没有模型引用的旧贴图
+    import mi_style
+    styled = mi_style.apply(ASSETS, CONTROLLERS, {n: spot for n, (spot, _) in ORES.items()})
+    used = set()
+    mdir = os.path.join(ASSETS, "models")
+    for sub in ("block", "item"):
+        for fn in os.listdir(os.path.join(mdir, sub)):
+            with open(os.path.join(mdir, sub, fn), encoding="utf-8") as f:
+                for v in json.load(f).get("textures", {}).values():
+                    if v.startswith("mi:block/"):
+                        used.add(v[len("mi:block/"):])
+    removed = 0
+    for fn in os.listdir(tex):
+        if fn.endswith(".png") and fn[:-4] not in used:
+            os.remove(os.path.join(tex, fn))
+            removed += 1
+    print(f"现代风格外观：{styled} 个方块，删除旧贴图 {removed} 张")
     print(f"已生成方块 {len(blocks) + len(CONTROLLERS) + len(PORTS)} 个、液体 {len(liquids)} 种、材料物品模型 {count} 个")
 
 

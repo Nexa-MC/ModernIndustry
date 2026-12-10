@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 /** 基础控制（主规格 5.4 MVP）：基础控制器、5 种传感器、数据线缆；保护装置：断路器、过压保护器。 */
 public final class MiControl {
     public static final RegistryRef<BasicControllerBlock> BASIC_CONTROLLER = register("basic_controller",
-            () -> new BasicControllerBlock(props()));
+            () -> new BasicControllerBlock(props().noOcclusion()));
     public static final RegistryRef<DataCableBlock> DATA_CABLE = register("data_cable",
             () -> new DataCableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.5f).noOcclusion()));
     public static final RegistryRef<SensorBlock> TEMPERATURE_SENSOR = sensor("temperature_sensor", SensorBlock.Kind.TEMPERATURE);
@@ -54,7 +54,7 @@ public final class MiControl {
     }
 
     private static RegistryRef<SensorBlock> sensor(String name, SensorBlock.Kind kind) {
-        return register(name, () -> new SensorBlock(props(), kind));
+        return register(name, () -> new SensorBlock(props().noOcclusion(), kind));
     }
 
     static <B extends Block> RegistryRef<B> register(String name, Supplier<B> factory) {

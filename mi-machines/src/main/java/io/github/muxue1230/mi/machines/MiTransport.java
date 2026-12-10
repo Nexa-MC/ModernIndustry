@@ -18,18 +18,18 @@ public final class MiTransport {
                     .sound(SoundType.METAL).noOcclusion(), false));
     public static final RegistryRef<ConveyorBlock> SORTER = MiControl.register("sorter",
             () -> new ConveyorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f, 3f)
-                    .sound(SoundType.METAL), true));
+                    .sound(SoundType.METAL).noOcclusion(), true));
     public static final RegistryRef<RoboticArmBlock> ROBOTIC_ARM = MiControl.register("robotic_arm",
             () -> new RoboticArmBlock(MiControl.props().noOcclusion()));
 
     public static final RegistryRef<io.github.muxue1230.mi.machines.transport.AssemblyBenchBlock> HAND_ASSEMBLY_BENCH = MiControl.register("hand_assembly_bench",
             () -> new io.github.muxue1230.mi.machines.transport.AssemblyBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-                    .strength(2.5f).sound(SoundType.WOOD)));
+                    .strength(2.5f).sound(SoundType.WOOD).noOcclusion()));
 
     /** 手摇破碎台（T0，不用电）。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.transport.HandCrusherBlock> HAND_CRUSHER = MiControl.register("hand_crusher",
             () -> new io.github.muxue1230.mi.machines.transport.HandCrusherBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
-                    .strength(2.5f).sound(SoundType.STONE).requiresCorrectToolForDrops()));
+                    .strength(2.5f).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()));
 
     public static final RegistryRef<BlockEntityType<ConveyorBlock.ConveyorBlockEntity>> CONVEYOR_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("conveyor", () -> MiPlatform.get().createBlockEntityType(

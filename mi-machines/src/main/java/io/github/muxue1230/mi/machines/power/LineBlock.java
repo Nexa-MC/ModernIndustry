@@ -37,7 +37,9 @@ public class LineBlock extends Block {
         this.medium = medium;
         this.tier = tier;
         this.ohmPerBlock = ohmPerBlock;
-        if (isShaft()) registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
+        BlockState s = stateDefinition.any().setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
+        for (var p : SIDES.values()) s = s.setValue(p, false);
+        registerDefaultState(s);
     }
 
     public boolean isShaft() {
@@ -70,11 +72,34 @@ public class LineBlock extends Block {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         // 构造时字段还没赋值：两种线路都带 axis 属性，电缆不使用它
         builder.add(BlockStateProperties.AXIS);
+        builder.add(SIDES.values().toArray(new net.minecraft.world.level.block.state.properties.Property<?>[0]));
+    }
+
+    /** 电缆六个方向的外观连接（纯外观：网络连通由 {@link #connects} 和 {@link #sameLine} 决定）。 */
+    public static final java.util.Map<Direction, net.minecraft.world.level.block.state.properties.BooleanProperty> SIDES =
+            net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION;
+
+    private boolean visuallyConnects(BlockState neighbor) {
+        if (neighbor.getBlock() instanceof LineBlock other) return sameLine(other);
+        return neighbor.hasBlockEntity();
+    }
+
+    private BlockState connected(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+        if (isShaft()) return state;
+        for (var e : SIDES.entrySet()) state = state.setValue(e.getValue(), visuallyConnects(level.getBlockState(pos.relative(e.getKey()))));
+        return state;
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbor,
+                                     net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return isShaft() ? state : state.setValue(SIDES.get(dir), visuallyConnects(neighbor));
     }
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(BlockStateProperties.AXIS, ctx.getClickedFace().getAxis());
+        return connected(defaultBlockState().setValue(BlockStateProperties.AXIS, ctx.getClickedFace().getAxis()),
+                ctx.getLevel(), ctx.getClickedPos());
     }
 
     @Override

@@ -33,7 +33,8 @@ public class PortBlock extends Block implements EntityBlock, io.github.muxue1230
         this.factory = factory;
         registerDefaultState(stateDefinition.any()
                 .setValue(MiBlockStateProperties.FORMED, false)
-                .setValue(MiBlockStateProperties.ACTIVE, false));
+                .setValue(MiBlockStateProperties.ACTIVE, false)
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, net.minecraft.core.Direction.NORTH));
     }
 
     public PortRole role() {
@@ -52,7 +53,27 @@ public class PortBlock extends Block implements EntityBlock, io.github.muxue1230
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(MiBlockStateProperties.FORMED, MiBlockStateProperties.ACTIVE);
+        builder.add(MiBlockStateProperties.FORMED, MiBlockStateProperties.ACTIVE,
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING);
+    }
+
+    /** 接头朝向放置者（纯外观：端口对六个面都开放）。 */
+    @Override
+    public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,
+                ctx.getNearestLookingDirection().getOpposite());
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        var f = net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+        return state.setValue(f, rotation.rotate(state.getValue(f)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        var f = net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+        return state.rotate(mirror.getRotation(state.getValue(f)));
     }
 
     @Override

@@ -1,39 +1,41 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "all": "mi:block/mv_breaker",
+    "body": "mi:block/mv_breaker",
+    "face": "mi:block/mv_breaker_face",
+    "lever": "mi:block/mv_breaker_lever",
     "particle": "mi:block/mv_breaker"
   },
   "elements": [
     {
       "from": [
-        5,
-        5,
-        5
+        3,
+        3,
+        3
       ],
       "to": [
-        11,
-        11,
-        11
+        13,
+        13,
+        13
       ],
       "faces": {
         "north": {
-          "texture": "#all"
+          "texture": "#face"
         },
         "south": {
-          "texture": "#all"
+          "texture": "#face"
         },
         "east": {
-          "texture": "#all"
+          "texture": "#body"
         },
         "west": {
-          "texture": "#all"
+          "texture": "#body"
         },
         "up": {
-          "texture": "#all"
+          "texture": "#body"
         },
         "down": {
-          "texture": "#all"
+          "texture": "#body"
         }
       }
     }

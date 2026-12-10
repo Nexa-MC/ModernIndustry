@@ -17,6 +17,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class PipeBlock extends Block {
     private static final VoxelShape SHAPE = Block.box(4, 4, 4, 12, 12, 12);
+    /** 六个方向的外观连接（纯外观：网络连通按方块类型判断，不读这些属性）。 */
+    public static final java.util.Map<net.minecraft.core.Direction, net.minecraft.world.level.block.state.properties.BooleanProperty> SIDES =
+            net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION;
 
     private final int maxTemperature;
     private final long mbPerSecond;
@@ -35,6 +38,35 @@ public class PipeBlock extends Block {
         this.maxTemperature = Temperature.ofCelsius(maxCelsius);
         this.mbPerSecond = mbPerSecond;
         this.lossPerBlock = lossPerBlock;
+        BlockState s = stateDefinition.any();
+        for (var p : SIDES.values()) s = s.setValue(p, false);
+        registerDefaultState(s);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(SIDES.values().toArray(new net.minecraft.world.level.block.state.properties.Property<?>[0]));
+    }
+
+    /** 外观上连向管道、阀门和任何带方块实体的设备（端口、泵……）。 */
+    public static boolean visuallyConnects(BlockState neighbor) {
+        return neighbor.getBlock() instanceof PipeBlock || neighbor.getBlock() instanceof ValveBlock || neighbor.hasBlockEntity();
+    }
+
+    public static BlockState connected(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+        for (var e : SIDES.entrySet()) state = state.setValue(e.getValue(), visuallyConnects(level.getBlockState(pos.relative(e.getKey()))));
+        return state;
+    }
+
+    @Override
+    public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext ctx) {
+        return connected(defaultBlockState(), ctx.getLevel(), ctx.getClickedPos());
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, net.minecraft.core.Direction dir, BlockState neighbor,
+                                     net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return state.setValue(SIDES.get(dir), visuallyConnects(neighbor));
     }
 
     public int maxTemperature() {

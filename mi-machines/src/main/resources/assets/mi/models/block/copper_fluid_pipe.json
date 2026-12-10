@@ -1,39 +1,76 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "all": "mi:block/copper_fluid_pipe",
+    "pipe": "mi:block/copper_fluid_pipe",
+    "flange": "mi:block/pipe_flange",
     "particle": "mi:block/copper_fluid_pipe"
   },
   "elements": [
     {
       "from": [
-        4,
-        4,
-        4
+        5,
+        5,
+        5
       ],
       "to": [
-        12,
-        12,
-        12
+        11,
+        11,
+        11
       ],
       "faces": {
         "north": {
-          "texture": "#all"
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
-          "texture": "#all"
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "east": {
-          "texture": "#all"
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "west": {
-          "texture": "#all"
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "up": {
-          "texture": "#all"
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
-          "texture": "#all"
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     }

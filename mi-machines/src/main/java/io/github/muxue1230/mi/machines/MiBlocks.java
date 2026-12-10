@@ -23,10 +23,14 @@ import java.util.function.Supplier;
 public final class MiBlocks {
     public static final RegistryRef<CasingBlock> MACHINE_CASING = casing("machine_casing", MapColor.METAL, SoundType.METAL, 5f);
     public static final RegistryRef<CasingBlock> REFRACTORY_BRICKS = casing("refractory_bricks", MapColor.TERRACOTTA_ORANGE, SoundType.STONE, 4f);
-    public static final RegistryRef<CasingBlock> STEEL_FRAME = casing("steel_frame", MapColor.METAL, SoundType.METAL, 5f);
+    /** 钢结构框架：空心型钢梁模型，不遮挡相邻方块的面（issue #2）。 */
+    public static final RegistryRef<CasingBlock> STEEL_FRAME = register("steel_frame",
+            () -> new CasingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5f, 6f).sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops().noOcclusion().isViewBlocking((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false)));
     public static final RegistryRef<CasingBlock> INSULATION = casing("insulation", MapColor.WOOL, SoundType.WOOL, 1.5f);
     public static final RegistryRef<CasingBlock> INDUSTRIAL_GLASS = register("industrial_glass",
-            () -> new CasingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(3f, 6f)
+            () -> new io.github.muxue1230.mi.machines.module.GlassCasingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(3f, 6f)
                     .sound(SoundType.GLASS).noOcclusion().isViewBlocking((s, l, p) -> false)
                     .isSuffocating((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false)));
 
