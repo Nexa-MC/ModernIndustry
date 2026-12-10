@@ -177,7 +177,10 @@ public class BasicControllerBlock extends Block implements EntityBlock {
                     for (DataLabeled d : devices) {
                         if (!d.label().equals(name)) continue;
                         if (d instanceof SensorBlock.SensorBlockEntity s) return s.read();
-                        if (d instanceof ControllerBlockEntity c) return c.machine().status() == MachineStatus.RUNNING ? 1 : 0;
+                        if (d instanceof ControllerBlockEntity c) {
+                            if (c.logic() instanceof ControlReadable cr && !Double.isNaN(cr.controlValue())) return cr.controlValue();
+                            return c.machine().status() == MachineStatus.RUNNING ? 1 : 0;
+                        }
                         if (d instanceof ValveBlock.ValveBlockEntity v) return v.opening();
                     }
                     return Double.NaN;

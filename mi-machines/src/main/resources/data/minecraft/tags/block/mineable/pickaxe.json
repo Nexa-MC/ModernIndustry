@@ -20,6 +20,8 @@
     "mi:catalyst_bed",
     "mi:flotation_cell",
     "mi:magnetic_separator",
+    "mi:substation_breaker",
+    "mi:energy_meter",
     "mi:prototype_controller",
     "mi:blast_furnace_controller",
     "mi:hot_stove_controller",

@@ -458,6 +458,76 @@ public final class ProcessGameTests {
         });
     }
 
+    /** 变电站，进线口 inPort 贴创造模式发电机，出线口 outPort；返回 [控制器, 出线口]。module 装在 1 号模块槽（null 不装）。 */
+    private static Object[] substation(GameTestHelper helper, net.minecraft.world.level.block.Block inPort, net.minecraft.world.level.block.Block outPort,
+                                       net.minecraft.world.level.block.Block module) {
+        BlockPos ctrl = new BlockPos(4, 1, 2);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "substation", ctrl, f, new int[0]);
+        if (module != null) put(helper, at(helper, ctrl, f, -1, 2, 0), module.defaultBlockState());
+        place(helper, at(helper, ctrl, f, -1, 0, 0), inPort, EnergyPortBlockEntity.class);
+        EnergyPortBlockEntity out = place(helper, at(helper, ctrl, f, 1, 0, 0), outPort, EnergyPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "变电站应当成型：" + be.lastErrors());
+        put(helper, at(helper, ctrl, f, -1, 0, -1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        return new Object[]{be, out};
+    }
+
+    /** 自动方向：LV 进线有电时升压送到 MV 出线。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void substationStepsUp(GameTestHelper helper) {
+        Object[] s = substation(helper, MiPower.LV_ENERGY_PORT.get(), MiPower.MV_ENERGY_OUTPUT_PORT.get(), null);
+        EnergyPortBlockEntity out = (EnergyPortBlockEntity) s[1];
+        helper.succeedWhen(() -> check(helper, out.buffer().stored() > 10_000, "MV 出线口应收到升压后的电，实际 " + out.buffer().stored()));
+    }
+
+    /** 负载需求持续超过容量 120% 10 s：装了断路器则跳闸，扳手合闸；没装则线圈烧毁，4 个铜线圈修复。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void substationOverloadTripsBreaker(GameTestHelper helper) {
+        Object[] s = substation(helper, MiPower.MV_ENERGY_PORT.get(), MiPower.LV_ENERGY_OUTPUT_PORT.get(), MiBlocks.SUBSTATION_BREAKER.get());
+        ControllerBlockEntity be = (ControllerBlockEntity) s[0];
+        EnergyPortBlockEntity out = (EnergyPortBlockEntity) s[1];
+        var logic = (io.github.muxue1230.mi.machines.logic.SubstationLogic) be.logic();
+        // LV 出线口每个只缓冲 32 kJ：接 3 条出线、每 tick 抽空，负载需求约 1 MW，超过 600 kW 的过载线
+        EnergyPortBlockEntity out2 = place(helper, at(helper, new BlockPos(4, 1, 2), Direction.NORTH, 1, 0, 1), MiPower.LV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        EnergyPortBlockEntity out3 = place(helper, at(helper, new BlockPos(4, 1, 2), Direction.NORTH, 1, 1, 0), MiPower.LV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "加出线后应重新成型：" + be.lastErrors());
+        helper.onEachTick(() -> {
+            out.draw(Long.MAX_VALUE);
+            out2.draw(Long.MAX_VALUE);
+            out3.draw(Long.MAX_VALUE);
+        }); // 出线侧有无限大的负载
+        helper.succeedWhen(() -> {
+            check(helper, logic.tripped(), "持续过载应跳闸，状态 " + be.machine().reason().id());
+            check(helper, be.machine().reason().id().getPath().equals("breaker_tripped"), "应显示断路器跳闸");
+            var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            check(helper, be.useItem(player, new ItemStack(io.github.muxue1230.mi.multiblock.MiMultiblock.WRENCH.get())), "扳手应能合闸");
+            check(helper, !logic.tripped(), "合闸后应恢复");
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void substationOverloadBurnsCoilsWithoutBreaker(GameTestHelper helper) {
+        Object[] s = substation(helper, MiPower.MV_ENERGY_PORT.get(), MiPower.LV_ENERGY_OUTPUT_PORT.get(), null);
+        ControllerBlockEntity be = (ControllerBlockEntity) s[0];
+        EnergyPortBlockEntity out = (EnergyPortBlockEntity) s[1];
+        var logic = (io.github.muxue1230.mi.machines.logic.SubstationLogic) be.logic();
+        // LV 出线口每个只缓冲 32 kJ：接 3 条出线、每 tick 抽空，负载需求约 1 MW，超过 600 kW 的过载线
+        EnergyPortBlockEntity out2 = place(helper, at(helper, new BlockPos(4, 1, 2), Direction.NORTH, 1, 0, 1), MiPower.LV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        EnergyPortBlockEntity out3 = place(helper, at(helper, new BlockPos(4, 1, 2), Direction.NORTH, 1, 1, 0), MiPower.LV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "加出线后应重新成型：" + be.lastErrors());
+        helper.onEachTick(() -> {
+            out.draw(Long.MAX_VALUE);
+            out2.draw(Long.MAX_VALUE);
+            out3.draw(Long.MAX_VALUE);
+        });
+        helper.succeedWhen(() -> {
+            check(helper, logic.burnt(), "没有断路器时持续过载应烧毁线圈，状态 " + be.machine().reason().id());
+            var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            ItemStack coils = new ItemStack(MiBlocks.COPPER_COIL.get(), 4);
+            check(helper, be.useItem(player, coils) && coils.isEmpty() && !logic.burnt(), "4 个铜线圈应修好变电站");
+        });
+    }
+
     private static Fluid molten(String material) {
         return MiMaterials.fluid(MiConstants.id(material), MiConstants.id("molten")).orElseThrow().get();
     }

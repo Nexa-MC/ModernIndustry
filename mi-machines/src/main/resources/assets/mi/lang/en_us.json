@@ -395,5 +395,14 @@
   "mi.datapoint.governor": "Governor",
   "mi.datapoint.tripped": "Tripped",
   "mi.turbine.blades_needed": "Replacing blades needs %s turbine blades",
-  "mi.datapoint.roll_life": "Roll life left"
+  "mi.datapoint.roll_life": "Roll life left",
+  "block.mi.substation_breaker": "Substation Breaker Module",
+  "block.mi.energy_meter": "Energy Meter Module",
+  "mi.reason.mi.breaker_tripped": "Breaker tripped",
+  "mi.reason.mi.coil_burnt": "Coils burnt out",
+  "mi.substation.reclosed": "Breaker reclosed",
+  "mi.substation.coils_needed": "Replacing coils needs %s copper coils",
+  "mi.datapoint.demand": "Demand W",
+  "mi.datapoint.energy_total": "Energy delivered J",
+  "mi.datapoint.overload_seconds": "Overloaded for s"
 }

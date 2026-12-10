@@ -395,5 +395,14 @@
   "mi.datapoint.governor": "调速方式",
   "mi.datapoint.tripped": "已紧急停机",
   "mi.turbine.blades_needed": "更换叶片需要 %s 片涡轮叶片",
-  "mi.datapoint.roll_life": "轧辊剩余寿命"
+  "mi.datapoint.roll_life": "轧辊剩余寿命",
+  "block.mi.substation_breaker": "变电站断路器模块",
+  "block.mi.energy_meter": "电能计量表模块",
+  "mi.reason.mi.breaker_tripped": "断路器跳闸",
+  "mi.reason.mi.coil_burnt": "线圈烧毁",
+  "mi.substation.reclosed": "断路器已合闸",
+  "mi.substation.coils_needed": "更换线圈需要 %s 个铜线圈",
+  "mi.datapoint.demand": "负载需求 W",
+  "mi.datapoint.energy_total": "累计电量 J",
+  "mi.datapoint.overload_seconds": "已过载 秒"
 }

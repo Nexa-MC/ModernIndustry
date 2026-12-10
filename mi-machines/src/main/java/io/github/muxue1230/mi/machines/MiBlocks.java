@@ -94,6 +94,11 @@ public final class MiBlocks {
             StructureCapability.register(io.github.muxue1230.mi.api.MiConstants.id("separation/magnetic"), io.github.muxue1230.mi.api.capability.MergeRule.SUM);
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> FLOTATION_CELL = module("flotation_cell", Map.of(FLOTATION, 1L));
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> MAGNETIC_SEPARATOR = module("magnetic_separator", Map.of(MAGNETIC, 1L));
+    /** 变电站模块：断路器（过载跳闸）与电能计量表（公开功率和电量）。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> SUBSTATION_BREAKER =
+            module("substation_breaker", Map.of(io.github.muxue1230.mi.machines.logic.SubstationLogic.BREAKER, 1L));
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> ENERGY_METER =
+            module("energy_meter", Map.of(io.github.muxue1230.mi.machines.logic.SubstationLogic.METER, 1L));
     /** 机加工中心的机床模块：车、铣、钻、磨，各提供一种工序能力。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> LATHE = operation("lathe", "turning");
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> MILLING_MACHINE = operation("milling_machine", "milling");

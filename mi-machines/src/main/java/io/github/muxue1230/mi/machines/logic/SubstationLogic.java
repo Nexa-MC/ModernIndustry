@@ -1,6 +1,8 @@
 package io.github.muxue1230.mi.machines.logic;
 
 import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.capability.MergeRule;
+import io.github.muxue1230.mi.api.capability.StructureCapability;
 import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.api.machine.DataPointSink;
 import io.github.muxue1230.mi.api.machine.ReasonCode;
@@ -10,23 +12,43 @@ import io.github.muxue1230.mi.api.multiblock.StructureLogic;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 变电站 {@code mi:substation}（设施规格 5.3，MVP 只做降压）：MV 输入口的电 → LV 输出口。
- * 容量 500 kW，效率 98%，有电时空载损耗 1 kW。
+ * 变电站 {@code mi:substation}（设施规格 5.3）：MV ↔ LV。
+ * <ul>
+ *   <li>方向自动：MV 进线口有电就降压送到 LV 出线口，LV 进线口有电就升压送到 MV 出线口，两个方向共用 500 kW 容量；</li>
+ *   <li>效率 98%，有电时空载损耗 1 kW；</li>
+ *   <li>2 个模块槽：断路器（过载跳闸，扳手右键控制器合闸）、电能计量表（公开功率与累计电量，基础控制器可读功率）；</li>
+ *   <li>负载需求超过容量 120% 持续 10 s：有断路器则跳闸，没有则线圈烧毁，手持 4 个铜线圈右键控制器更换。</li>
+ * </ul>
  */
-public final class SubstationLogic implements StructureLogic {
+public final class SubstationLogic implements StructureLogic, io.github.muxue1230.mi.machines.control.ControlReadable {
     public static final ResourceLocation TYPE = MiConstants.id("substation");
+    public static final StructureCapability BREAKER = StructureCapability.register(MiConstants.id("protection/breaker"), MergeRule.SUM);
+    public static final StructureCapability METER = StructureCapability.register(MiConstants.id("metering"), MergeRule.SUM);
+    public static final ReasonCode TRIPPED = ReasonCode.of("breaker_tripped");
+    public static final ReasonCode COIL_BURNT = ReasonCode.of("coil_burnt");
+    private static final int OVERLOAD_TICKS = 200;
 
     private final long capacity;
     private final double efficiency;
     private final long idleLoss;
     private final int tickInterval;
     private double power;
+    private double demand;
+    private int overloadTicks;
+    private boolean tripped;
+    private boolean burnt;
+    private boolean metered;
+    /** 计量表累计的送出电量 J。 */
+    private long energyTotal;
 
     public SubstationLogic(CompoundTag p) {
         this.capacity = p.contains("capacity") ? p.getLong("capacity") : 500_000;
@@ -40,37 +62,75 @@ public final class SubstationLogic implements StructureLogic {
         return tickInterval;
     }
 
+    public boolean tripped() {
+        return tripped;
+    }
+
+    public boolean burnt() {
+        return burnt;
+    }
+
+    public double power() {
+        return power;
+    }
+
     @Override
     public void tick(StructureContext ctx, int dt) {
-        List<EnergyPortBlockEntity> high = new ArrayList<>();
-        List<EnergyPortBlockEntity> low = new ArrayList<>();
+        metered = ctx.capabilities().getOrZero(METER) > 0;
+        if (tripped || burnt) {
+            power = 0;
+            demand = 0;
+            ctx.fault(tripped ? TRIPPED : COIL_BURNT);
+            ctx.setActive(false);
+            return;
+        }
+        List<EnergyPortBlockEntity> mvIn = new ArrayList<>(), mvOut = new ArrayList<>();
+        List<EnergyPortBlockEntity> lvIn = new ArrayList<>(), lvOut = new ArrayList<>();
         for (PortInfo p : ctx.ports()) {
-            if (ctx.level().getBlockEntity(p.pos()) instanceof EnergyPortBlockEntity ep) {
-                if (!ep.isProducer() && ep.tier() == VoltageTier.MV) high.add(ep);
-                else if (ep.isProducer() && ep.tier() == VoltageTier.LV) low.add(ep);
-            }
+            if (!(ctx.level().getBlockEntity(p.pos()) instanceof EnergyPortBlockEntity ep)) continue;
+            if (ep.tier() == VoltageTier.MV) (ep.isProducer() ? mvOut : mvIn).add(ep);
+            else if (ep.tier() == VoltageTier.LV) (ep.isProducer() ? lvOut : lvIn).add(ep);
         }
         int step = Math.min(dt, 20);
-        long stored = 0;
-        for (EnergyPortBlockEntity p : high) stored += p.buffer().stored();
-        if (stored <= 0) {
+        long budget = capacity * step / 20;
+        long down = stored(mvIn), up = stored(lvIn);
+        if (down + up <= 0) {
             power = 0;
+            demand = 0;
+            overloadTicks = 0;
             ctx.blocked(ReasonCode.NO_ENERGY);
             ctx.setActive(false);
             return;
         }
-        long idle = idleLoss * step / 20;
-        long room = 0;
-        for (EnergyPortBlockEntity p : low) room += p.buffer().capacity() - p.buffer().stored();
-        long in = Math.min(stored - Math.min(stored, idle), Math.min(capacity * step / 20, Math.round(room / efficiency)));
-        long drawn = draw(high, in + Math.min(stored, idle)) - Math.min(stored, idle);
-        long out = Math.round(Math.max(0, drawn) * efficiency);
-        long left = out;
-        for (EnergyPortBlockEntity p : low) {
-            if (left <= 0) break;
-            left -= p.produce(left, 0);
+        // 负载需求：两个方向「进线能给」与「出线能收」中的较小者，不受容量限制
+        double wantDown = Math.min(down, room(lvOut) / efficiency);
+        double wantUp = Math.min(up, room(mvOut) / efficiency);
+        demand = (wantDown + wantUp) * 20.0 / step;
+        overloadTicks = demand > capacity * 1.2 ? overloadTicks + step : 0;
+        if (overloadTicks >= OVERLOAD_TICKS) {
+            overloadTicks = 0;
+            if (ctx.capabilities().getOrZero(BREAKER) > 0) {
+                tripped = true;
+                ctx.fault(TRIPPED);
+            } else {
+                burnt = true;
+                ctx.fault(COIL_BURNT);
+                ctx.level().playSound(null, ctx.controllerPos(), net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH,
+                        net.minecraft.sounds.SoundSource.BLOCKS, 1f, 0.6f);
+            }
+            power = 0;
+            ctx.setActive(false);
+            ctx.markDirty();
+            return;
         }
-        power = (out - left) * 20.0 / step;
+        // 容量按需求比例分给两个方向；空载损耗从有电的一侧扣
+        long idle = idleLoss * step / 20;
+        double total = Math.max(1, wantDown + wantUp);
+        long outDown = transfer(mvIn, lvOut, Math.round(Math.min(wantDown, budget * wantDown / total)), down >= up ? idle : 0);
+        long outUp = transfer(lvIn, mvOut, Math.round(Math.min(wantUp, budget * wantUp / total)), down >= up ? 0 : idle);
+        long out = outDown + outUp;
+        if (metered) energyTotal += out;
+        power = out * 20.0 / step;
         if (power > 0) {
             ctx.running();
             ctx.setActive(true);
@@ -78,6 +138,33 @@ public final class SubstationLogic implements StructureLogic {
             ctx.blocked(ReasonCode.OUTPUT_FULL);
             ctx.setActive(false);
         }
+        ctx.markDirty();
+    }
+
+    /** 从 from 取 joules（另扣 idle 空载损耗），按效率送进 to；返回送出的 J。 */
+    private long transfer(List<EnergyPortBlockEntity> from, List<EnergyPortBlockEntity> to, long joules, long idle) {
+        if (joules <= 0 && idle <= 0) return 0;
+        long drawn = draw(from, joules + idle);
+        long useful = Math.max(0, drawn - idle);
+        long left = Math.round(useful * efficiency);
+        long out = left;
+        for (EnergyPortBlockEntity p : to) {
+            if (left <= 0) break;
+            left -= p.produce(left, 0);
+        }
+        return out - left;
+    }
+
+    private static long stored(List<EnergyPortBlockEntity> ports) {
+        long n = 0;
+        for (EnergyPortBlockEntity p : ports) n += p.buffer().stored();
+        return n;
+    }
+
+    private static long room(List<EnergyPortBlockEntity> ports) {
+        long n = 0;
+        for (EnergyPortBlockEntity p : ports) n += p.buffer().capacity() - p.buffer().stored();
+        return n;
     }
 
     private static long draw(List<EnergyPortBlockEntity> ports, long joules) {
@@ -89,14 +176,61 @@ public final class SubstationLogic implements StructureLogic {
         return joules - left;
     }
 
+    /** 扳手右键合闸（断路器跳闸后）；手持 4 个铜线圈右键更换烧毁的线圈。 */
     @Override
-    public void writeDataPoints(DataPointSink sink) {
-        sink.put("power", Math.round(power));
+    public boolean useItem(StructureContext ctx, ItemStack stack, Player player) {
+        if (tripped && stack.is(io.github.muxue1230.mi.multiblock.MiMultiblock.WRENCH.get())) {
+            tripped = false;
+            ctx.clearFault();
+            player.displayClientMessage(Component.translatable("mi.substation.reclosed"), true);
+            ctx.markDirty();
+            return true;
+        }
+        if (burnt && stack.is(io.github.muxue1230.mi.machines.MiBlocks.COPPER_COIL.get().asItem())) {
+            if (!player.getAbilities().instabuild) {
+                if (stack.getCount() < 4) {
+                    player.displayClientMessage(Component.translatable("mi.substation.coils_needed", 4), true);
+                    return false;
+                }
+                stack.shrink(4);
+            }
+            burnt = false;
+            ctx.clearFault();
+            ctx.markDirty();
+            return true;
+        }
+        return false;
+    }
+
+    /** 基础控制器读数：装了电能计量表时为当前功率 W，否则为运行状态。 */
+    @Override
+    public double controlValue() {
+        return metered ? power : Double.NaN;
     }
 
     @Override
-    public void save(CompoundTag tag, HolderLookup.Provider registries) {}
+    public void writeDataPoints(DataPointSink sink) {
+        sink.put("power", Math.round(power));
+        if (metered) {
+            sink.put("demand", Math.round(demand));
+            sink.put("energy_total", energyTotal);
+        }
+        if (overloadTicks > 0) sink.put("overload_seconds", overloadTicks / 20);
+    }
 
     @Override
-    public void load(CompoundTag tag, HolderLookup.Provider registries) {}
+    public void save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putBoolean("tripped", tripped);
+        tag.putBoolean("burnt", burnt);
+        tag.putInt("overload_ticks", overloadTicks);
+        tag.putLong("energy_total", energyTotal);
+    }
+
+    @Override
+    public void load(CompoundTag tag, HolderLookup.Provider registries) {
+        tripped = tag.getBoolean("tripped");
+        burnt = tag.getBoolean("burnt");
+        overloadTicks = tag.getInt("overload_ticks");
+        energyTotal = tag.getLong("energy_total");
+    }
 }
