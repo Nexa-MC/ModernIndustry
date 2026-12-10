@@ -25,7 +25,7 @@ def item(i):
 
 
 def recipe(process, name, items_in=(), fluids_in=(), items_out=(), fluids_out=(), duration=200, energy=None,
-           conditions=None, priority=0, heat=0, purity=None):
+           conditions=None, priority=0, heat=0, purity=None, extra=None):
     """items_in: (id, n)；fluids_in: (id, mB[, min°C])；items_out: (id, n[, chance[, byproduct]])；
     fluids_out: (id, mB, °C[, byproduct[, bar]])；energy: (medium, W) 或其列表。"""
     r = {"type": "mi:process", "process": f"mi:{process}"}
@@ -66,6 +66,8 @@ def recipe(process, name, items_in=(), fluids_in=(), items_out=(), fluids_out=()
         r["heat"] = heat
     if purity:
         r["output_purity"] = purity
+    if extra:
+        r.update(extra)
     write(f"recipe/{process}/{name}.json", r)
 
 
@@ -240,7 +242,7 @@ for l, props in LIQ.items():
 # ======================== 加工 ========================
 
 # 机加工中心：5×5×4，4 个工位槽放车床 / 铣床 / 钻床 / 磨床；配方需要哪些工序，结构里就要有对应机床。
-# MVP 简化：一个零件依次走完所有工序（耗时相加），能耗按工序数 × 6 kW。刀具每 500 件换一把。
+# 零件按工序顺序在机床之间流转（每台机床一个工位，同种多台并行，中转料架防卡死）；每台在加工的机床 6 kW。刀具每 500 件换一把。
 OPS = {"turning": "mi:lathe", "milling": "mi:milling_machine", "drilling": "mi:drill_press", "grinding": "mi:grinder"}
 structure("machining_center", {
     "kind": "fixed", "controller": "mi:machining_center_controller",
@@ -252,8 +254,8 @@ structure("machining_center", {
                {"rows": ["FCCCF", "C...C", "C...C", "C...C", "FCCCF"]},
                {"rows": ["CCCCC"] * 5}],
     "ports": {"item": {"min": 2, "max": 4}, "fluid": {"min": 0, "max": 1}, "energy": {"min": 1, "max": 1}},
-    "logic": "mi:process_machine",
-    "parameters": {"process": "mi:machining_center", "tick_interval": 5,
+    "logic": "mi:machining_center",
+    "parameters": {"process": "mi:machining_center", "station_power": 6000,
                    "wear": [{"part": "tool", "life": 500, "per": "batch", "replace": {"item": "mi:hss_tool", "count": 1}}]}})
 
 
@@ -262,7 +264,8 @@ def machining(name, items_in, items_out, ops, scrap="mi:steel_scrap"):
     caps = {f"mi:operation/{o}": 1 for o, _ in ops}
     out = list(items_out) + ([(scrap, 1, 0.2, True)] if scrap else [])
     recipe("machining_center", name, items_in, [], out, duration=20 * sum(t for _, t in ops),
-           energy=("electric", 6000 * len(ops)), conditions={"capabilities": caps})
+           energy=("electric", 6000), conditions={"capabilities": caps},
+           extra={"operations": [{"operation": f"mi:{o}", "duration": 20 * t} for o, t in ops]})
 
 
 machining("steel_gear", [("mi:steel_plate", 1)], [("mi:steel_gear", 2)], [("milling", 8)])

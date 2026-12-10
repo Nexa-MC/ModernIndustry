@@ -47,7 +47,19 @@ import java.util.Optional;
 public record ProcessRecipe(ResourceLocation process, List<ItemInput> itemInputs, List<FluidInput> fluidInputs,
                             List<ItemOutput> itemOutputs, List<FluidOutput> fluidOutputs,
                             Conditions conditions, int duration, List<EnergyUse> energy,
-                            Optional<PurityGrade> outputPurity, int priority, long heat) implements Recipe<ProcessInput> {
+                            Optional<PurityGrade> outputPurity, int priority, long heat,
+                            List<Operation> operations) implements Recipe<ProcessInput> {
+
+    /**
+     * 有序工序（机加工中心）：零件按顺序走过对应的机床工位，每道 duration tick。
+     * 没写工序的配方照旧按 duration 整批加工。
+     */
+    public record Operation(ResourceLocation operation, int duration) {
+        public static final Codec<Operation> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ResourceLocation.CODEC.fieldOf("operation").forGetter(Operation::operation),
+                Codec.intRange(1, 72_000).fieldOf("duration").forGetter(Operation::duration)
+        ).apply(i, Operation::new));
+    }
 
     static final Codec<Integer> CELSIUS = Codec.DOUBLE.xmap(Temperature::ofCelsius, Temperature::toCelsius);
     static final Codec<Long> BAR = Codec.DOUBLE.xmap(Units::bar, Units::toBar);
@@ -147,7 +159,8 @@ public record ProcessRecipe(ResourceLocation process, List<ItemInput> itemInputs
             ENERGY_LIST.optionalFieldOf("energy", List.of()).forGetter(ProcessRecipe::energy),
             PurityGrade.CODEC.optionalFieldOf("output_purity").forGetter(ProcessRecipe::outputPurity),
             Codec.INT.optionalFieldOf("priority", 0).forGetter(ProcessRecipe::priority),
-            Codec.LONG.optionalFieldOf("heat", 0L).forGetter(ProcessRecipe::heat)
+            Codec.LONG.optionalFieldOf("heat", 0L).forGetter(ProcessRecipe::heat),
+            Operation.CODEC.listOf().optionalFieldOf("operations", List.of()).forGetter(ProcessRecipe::operations)
     ).apply(i, ProcessRecipe::new));
 
     /** 只检查物品数量是否足够；温度、压力、能力等由 {@link ProcessEvaluator} 判断。 */

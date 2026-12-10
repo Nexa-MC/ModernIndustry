@@ -1,0 +1,238 @@
+package io.github.muxue1230.mi.machines.logic;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.capability.StructureCapability;
+import io.github.muxue1230.mi.api.energy.EnergyMedium;
+import io.github.muxue1230.mi.api.machine.DataPointSink;
+import io.github.muxue1230.mi.api.machine.ReasonCode;
+import io.github.muxue1230.mi.api.multiblock.StructureContext;
+import io.github.muxue1230.mi.api.multiblock.StructureLogic;
+import io.github.muxue1230.mi.process.MiProcess;
+import io.github.muxue1230.mi.process.ProcessRecipe;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 机加工中心 {@code mi:machining_center}（设施规格 4.2）：工位槽里的每台机床是一个工位，
+ * 零件按配方的有序工序在机床之间流转（{@link JobShop}），多台同种机床并行。
+ * 每台在加工的机床耗电 {@code station_power}（缺省 6 kW）；刀具按完成的零件数磨损。
+ */
+public final class MachiningCenterLogic implements StructureLogic, io.github.muxue1230.mi.api.machine.WearView.Provider {
+    public static final ResourceLocation TYPE = MiConstants.id("machining_center");
+    static final List<String> MACHINES = List.of("turning", "milling", "drilling", "grinding");
+
+    private final ResourceLocation process;
+    private final long stationPower;
+    private final List<WearPart> wear = new ArrayList<>();
+    private final JobShop<RecipeHolder<ProcessRecipe>> shop = new JobShop<>();
+    private final Map<ResourceLocation, List<JobShop.Op>> opsCache = new HashMap<>();
+    private @Nullable CompoundTag pending;
+
+    public MachiningCenterLogic(CompoundTag p) {
+        ResourceLocation proc = ResourceLocation.tryParse(p.getString("process"));
+        process = proc != null ? proc : MiConstants.id("machining_center");
+        stationPower = p.contains("station_power") ? p.getLong("station_power") : 6000;
+        for (net.minecraft.nbt.Tag t : p.getList("wear", net.minecraft.nbt.Tag.TAG_COMPOUND)) wear.add(WearPart.parse((CompoundTag) t));
+    }
+
+    @Override
+    public int tickInterval() {
+        return 5;
+    }
+
+    public JobShop<RecipeHolder<ProcessRecipe>> shop() {
+        return shop;
+    }
+
+    private void resize(StructureContext ctx) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (String m : MACHINES) {
+            long n = ctx.capabilities().getOrZero(StructureCapability.operation(MiConstants.id(m)));
+            if (n > 0) counts.put(m, (int) n);
+        }
+        shop.resize(counts);
+    }
+
+    private List<JobShop.Op> ops(RecipeHolder<ProcessRecipe> h) {
+        return opsCache.computeIfAbsent(h.id(), k -> {
+            List<JobShop.Op> out = new ArrayList<>();
+            for (ProcessRecipe.Operation o : h.value().operations()) out.add(new JobShop.Op(o.operation().getPath(), o.duration()));
+            return out;
+        });
+    }
+
+    private List<RecipeHolder<ProcessRecipe>> recipes(RecipeManager rm) {
+        List<RecipeHolder<ProcessRecipe>> out = new ArrayList<>();
+        for (RecipeHolder<ProcessRecipe> h : rm.getAllRecipesFor(MiProcess.TYPE.get())) {
+            if (h.value().process().equals(process) && !h.value().operations().isEmpty()) out.add(h);
+        }
+        out.sort(java.util.Comparator.comparingInt((RecipeHolder<ProcessRecipe> h) -> -h.value().priority())
+                .thenComparing(h -> h.id().toString()));
+        return out;
+    }
+
+    @Override
+    public void tick(StructureContext ctx, int dt) {
+        for (WearPart w : wear) {
+            if (w.state().isWornOut()) {
+                ctx.fault(ReasonCode.WORN_OUT);
+                ctx.setActive(false);
+                return;
+            }
+        }
+        resize(ctx);
+        RecipeManager rm = ctx.level().getRecipeManager();
+        if (pending != null) {
+            shop.load(pending, id -> {
+                ResourceLocation rl = ResourceLocation.tryParse(id);
+                if (rl == null) return null;
+                for (RecipeHolder<ProcessRecipe> h : recipes(rm)) if (h.id().equals(rl)) return h;
+                return null;
+            });
+            pending = null;
+        }
+        if (shop.stations() == 0) {
+            ctx.blocked(ReasonCode.MISSING_MODULE);
+            ctx.setActive(false);
+            return;
+        }
+        PortSet ports = PortSet.of(ctx);
+        ReasonCode[] why = {ReasonCode.MISSING_INPUT};
+        long before = shop.completed();
+        boolean changed = shop.tick(new JobShop.Env<>() {
+            @Override
+            public @Nullable RecipeHolder<ProcessRecipe> start(String firstOp) {
+                for (RecipeHolder<ProcessRecipe> h : recipes(rm)) {
+                    List<JobShop.Op> o = ops(h);
+                    if (!o.getFirst().type().equals(firstOp) || !canDo(o)) continue;
+                    boolean ok = true;
+                    for (ProcessRecipe.ItemInput in : h.value().itemInputs()) {
+                        if (ports.countItems(in.ingredient()) < in.count()) ok = false;
+                    }
+                    if (!ok) continue;
+                    for (ProcessRecipe.ItemInput in : h.value().itemInputs()) ports.extractItems(in.ingredient(), in.count());
+                    return h;
+                }
+                return null;
+            }
+
+            private boolean canDo(List<JobShop.Op> o) {
+                for (JobShop.Op op : o) {
+                    if (ctx.capabilities().getOrZero(StructureCapability.operation(MiConstants.id(op.type()))) <= 0) return false;
+                }
+                return true;
+            }
+
+            @Override
+            public List<JobShop.Op> ops(RecipeHolder<ProcessRecipe> r) {
+                return MachiningCenterLogic.this.ops(r);
+            }
+
+            @Override
+            public boolean emit(RecipeHolder<ProcessRecipe> r) {
+                List<ItemStack> main = new ArrayList<>();
+                List<ItemStack> by = new ArrayList<>();
+                for (ProcessRecipe.ItemOutput o : r.value().itemOutputs()) {
+                    if (o.chance() < 1f && ctx.level().getRandom().nextFloat() >= o.chance()) continue;
+                    (o.byproduct() ? by : main).add(o.stack().copy());
+                }
+                if (!PortSet.itemsFit(ports.itemTargets(false), main) || !PortSet.itemsFit(ports.itemTargets(true), by)) {
+                    why[0] = ReasonCode.OUTPUT_FULL;
+                    return false;
+                }
+                for (ItemStack s : main) PortSet.insertItem(ports.itemTargets(false), s);
+                for (ItemStack s : by) PortSet.insertItem(ports.itemTargets(true), s);
+                return true;
+            }
+
+            @Override
+            public boolean power(int working, int dt) {
+                long need = stationPower * working * dt / 20;
+                if (ports.storedEnergy(EnergyMedium.ELECTRIC) < need) {
+                    why[0] = ReasonCode.NO_ENERGY;
+                    return false;
+                }
+                ports.drawEnergy(EnergyMedium.ELECTRIC, need);
+                return true;
+            }
+        }, dt);
+        long made = shop.completed() - before;
+        if (made > 0) for (WearPart w : wear) if (w.perBatch()) w.state().apply(made, 1.0);
+        ports.autoPush();
+        if (changed) ctx.markDirty();
+        if (shop.working() > 0) {
+            ctx.running();
+            ctx.setActive(true);
+        } else {
+            if (shop.pieces() > 0) ctx.blocked(why[0]);
+            else ctx.idle();
+            ctx.setActive(false);
+        }
+    }
+
+    @Override
+    public boolean useItem(StructureContext ctx, ItemStack stack, Player player) {
+        for (WearPart w : wear) {
+            if (w.replaceItem() == null || !stack.is(w.replaceItem()) || w.state().damage() == 0) continue;
+            if (!player.getAbilities().instabuild) {
+                if (stack.getCount() < w.replaceCount()) {
+                    player.displayClientMessage(Component.translatable("mi.wear.need_items", w.replaceCount(), stack.getHoverName()), true);
+                    return true;
+                }
+                stack.shrink(w.replaceCount());
+            }
+            boolean was = w.state().isWornOut();
+            w.state().repair();
+            if (was) ctx.clearFault();
+            player.displayClientMessage(Component.translatable("mi.wear.replaced", Component.translatable("mi.datapoint." + w.name())), true);
+            ctx.markDirty();
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void writeDataPoints(DataPointSink sink) {
+        sink.put("stations", shop.stations());
+        sink.put("working", shop.working());
+        sink.put("pieces", shop.pieces());
+        sink.put("rack", shop.rackSize());
+        sink.put("produced", shop.completed());
+        for (WearPart w : wear) w.state().writeDataPoints(sink);
+    }
+
+    @Override
+    public void save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.put("shop", pending != null ? pending : shop.save(h -> h.id().toString()));
+        CompoundTag w = new CompoundTag();
+        for (WearPart part : wear) part.state().save(w);
+        tag.put("wear", w);
+    }
+
+    @Override
+    public void load(CompoundTag tag, HolderLookup.Provider registries) {
+        pending = tag.getCompound("shop");
+        CompoundTag w = tag.getCompound("wear");
+        for (WearPart part : wear) part.state().load(w);
+    }
+
+    @Override
+    public List<io.github.muxue1230.mi.core.machine.WearState> wearParts() {
+        List<io.github.muxue1230.mi.core.machine.WearState> out = new ArrayList<>();
+        for (WearPart w : wear) out.add(w.state());
+        return out;
+    }
+}

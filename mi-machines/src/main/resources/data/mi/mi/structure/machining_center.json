@@ -115,10 +115,10 @@
       "max": 1
     }
   },
-  "logic": "mi:process_machine",
+  "logic": "mi:machining_center",
   "parameters": {
     "process": "mi:machining_center",
-    "tick_interval": 5,
+    "station_power": 6000,
     "wear": [
       {
         "part": "tool",

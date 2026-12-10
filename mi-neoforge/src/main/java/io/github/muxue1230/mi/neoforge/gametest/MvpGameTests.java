@@ -419,6 +419,22 @@ public final class MvpGameTests {
                 "钢棒应加工成精加工轴，状态 " + reason(be)));
     }
 
+    /** 零件在车床、磨床之间流转：车第二根时磨第一根，4 根轴约 6×4+4 = 28 s（串行要 40 s）。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 640)
+    public static void machiningCenterPipelinesStations(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "machining_center", ctrl, F, new int[0]);
+        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, -1, 0, 0);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 2, 0, 0, 2, 0, -1);
+        put(h, at(h, ctrl, F, -1, 0, 1), MiBlocks.LATHE.get().defaultBlockState());
+        put(h, at(h, ctrl, F, 1, 0, 3), MiBlocks.GRINDER.get().defaultBlockState());
+        form(h, be, "机加工中心");
+        in.setItem(0, new ItemStack(part("steel", "rod"), 4));
+        h.succeedWhen(() -> check(h, out.count(s -> s.is(MiItems.MACHINED_SHAFT.get())) == 4,
+                "4 根钢棒应在流水作业下 32 s 内加工完，实际 " + out.count(s -> s.is(MiItems.MACHINED_SHAFT.get())) + "，状态 " + reason(be)));
+    }
+
     // ---------------- 装配 ----------------
 
     static void motorKit(java.util.function.BiConsumer<Integer, ItemStack> set, int n) {

@@ -27,5 +27,11 @@
   "energy": {
     "medium": "mi:electric",
     "power": 6000
-  }
+  },
+  "operations": [
+    {
+      "operation": "mi:milling",
+      "duration": 160
+    }
+  ]
 }

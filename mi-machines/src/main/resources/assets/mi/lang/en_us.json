@@ -404,5 +404,7 @@
   "mi.substation.coils_needed": "Replacing coils needs %s copper coils",
   "mi.datapoint.demand": "Demand W",
   "mi.datapoint.energy_total": "Energy delivered J",
-  "mi.datapoint.overload_seconds": "Overloaded for s"
+  "mi.datapoint.overload_seconds": "Overloaded for s",
+  "mi.datapoint.working": "Machines working",
+  "mi.datapoint.rack": "Pieces on transfer rack"
 }

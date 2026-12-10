@@ -404,5 +404,7 @@
   "mi.substation.coils_needed": "更换线圈需要 %s 个铜线圈",
   "mi.datapoint.demand": "负载需求 W",
   "mi.datapoint.energy_total": "累计电量 J",
-  "mi.datapoint.overload_seconds": "已过载 秒"
+  "mi.datapoint.overload_seconds": "已过载 秒",
+  "mi.datapoint.working": "加工中的机床",
+  "mi.datapoint.rack": "中转料架上的零件"
 }

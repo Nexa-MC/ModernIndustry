@@ -35,6 +35,16 @@
   "duration": 200,
   "energy": {
     "medium": "mi:electric",
-    "power": 12000
-  }
+    "power": 6000
+  },
+  "operations": [
+    {
+      "operation": "mi:turning",
+      "duration": 120
+    },
+    {
+      "operation": "mi:grinding",
+      "duration": 80
+    }
+  ]
 }
