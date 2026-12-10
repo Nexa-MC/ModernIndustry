@@ -386,5 +386,14 @@
   "block.mi.magnetic_separator": "Magnetic Separator Module",
   "item.mi.sulfur_concentrate": "Sulfur Concentrate",
   "item.mi.galena_concentrate": "Galena Concentrate",
-  "item.mi.gallium_slag": "Gallium Slag"
+  "item.mi.gallium_slag": "Gallium Slag",
+  "mi.reason.mi.overspeed": "Overspeed trip",
+  "mi.datapoint.blades": "Blade wear",
+  "mi.datapoint.blades.remaining": "Blade life left",
+  "mi.datapoint.blades.worn_out": "Blades worn out",
+  "mi.datapoint.valve": "Governor valve %",
+  "mi.datapoint.governor": "Governor",
+  "mi.datapoint.tripped": "Tripped",
+  "mi.turbine.blades_needed": "Replacing blades needs %s turbine blades",
+  "mi.datapoint.roll_life": "Roll life left"
 }

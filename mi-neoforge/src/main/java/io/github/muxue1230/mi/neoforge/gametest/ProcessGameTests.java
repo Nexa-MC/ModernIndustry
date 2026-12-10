@@ -326,13 +326,21 @@ public final class ProcessGameTests {
         check(helper, be.context().segmentCount() == 2, "应有 2 个叶片级");
         in.fillExternal(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 4000, Temperature.ofCelsius(400)), false);
         // 2 级：效率 28%，发电机 95%；输出口 1 MJ 存满后调速阀关小，只用掉约 1253 mB 蒸汽
+        // 2 级：效率 28%，发电机 95%；先把转子拖到 2700 rpm 以上才并网，输出口 1 MJ 存满后调速阀关小，
+        // 转子短暂冲高后回到额定转速附近，只用风阻损耗那一点蒸汽维持
+        var logic = (io.github.muxue1230.mi.machines.logic.SteamTurbineLogic) be.logic();
+        double[] peak = new double[1];
+        helper.onEachTick(() -> peak[0] = Math.max(peak[0], logic.rpm()));
         helper.succeedWhen(() -> {
             check(helper, mv.buffer().stored() >= mv.buffer().capacity() - 2_000, "MV 输出口应存满，实际 " + mv.buffer().stored()
-                    + " J，状态 " + be.machine().reason().id());
+                    + " J，转速 " + Math.round(logic.rpm()) + "，状态 " + be.machine().reason().id());
             long used = 4000 - in.tank().amount();
-            check(helper, used >= 1200 && used <= 1300, "存满后应停止进汽，实际用掉 " + used + " mB");
+            check(helper, used >= 1700 && used <= 2300, "转子动能 + 1 MJ 输出约用 1850 mB 蒸汽，实际 " + used);
+            check(helper, logic.rpm() > 2800 && logic.rpm() < 3200, "存满后转速应回到额定附近，实际 " + Math.round(logic.rpm()));
+            check(helper, peak[0] < io.github.muxue1230.mi.machines.logic.SteamTurbineLogic.TRIP_RPM, "调速阀应防止超速，峰值 " + Math.round(peak[0]));
+            check(helper, !logic.tripped(), "不应紧急停机");
             check(helper, water.tank().fluid() == Fluids.WATER && water.tank().amount() >= used * 85 / 100, "应回收约 90% 冷凝水");
-            check(helper, be.machine().reason().id().getPath().equals("output_full"), "存满后应显示出料满");
+            check(helper, be.machine().reason().id().getPath().equals("output_full"), "存满后应显示出料满，实际 " + be.machine().reason().id());
         });
     }
 
@@ -345,6 +353,60 @@ public final class ProcessGameTests {
     }
 
     /** 创造模式发电机 → LV 电缆 → 电动机 → 传动轴 → 颚式破碎机。 */
+    /** 调速阀被控制器接管、开到 100% 而负载已满：转速冲过 3300 rpm，紧急停机并关闭进汽。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1200)
+    public static void steamTurbineTripsOnOverspeed(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 1, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "steam_turbine", ctrl, f, new int[]{2});
+        FluidPortBlockEntity in = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, -1, 0, 5), MiPower.MV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 5), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "汽轮发电机组应当成型：" + be.lastErrors());
+        in.fillExternal(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 8000, Temperature.ofCelsius(400)), false);
+        var logic = (io.github.muxue1230.mi.machines.logic.SteamTurbineLogic) be.logic();
+        logic.setValveOpening(100);
+        long[] atTrip = new long[]{-1};
+        helper.onEachTick(() -> {
+            if (logic.tripped() && atTrip[0] < 0) atTrip[0] = in.tank().amount();
+        });
+        helper.succeedWhen(() -> {
+            check(helper, atTrip[0] >= 0, "调速阀全开、负载满时应超速紧急停机，转速 " + Math.round(logic.rpm()));
+            check(helper, be.machine().reason().id().getPath().equals("overspeed"), "应显示超速，实际 " + be.machine().reason().id());
+            check(helper, logic.valveOpening() == 0, "停机后应关闭进汽");
+            check(helper, in.tank().amount() == atTrip[0], "停机后不应再进汽");
+        });
+    }
+
+    /** 蒸汽带水（低压蒸汽 120 °C）叶片磨损 ×5；磨尽停机，手持涡轮叶片右键更换。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void wetSteamWearsTurbineBlades(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 1, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "steam_turbine", ctrl, f, new int[]{1});
+        FluidPortBlockEntity in = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, -1, 0, 4), MiPower.MV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 4), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "汽轮发电机组应当成型：" + be.lastErrors());
+        var logic = (io.github.muxue1230.mi.machines.logic.SteamTurbineLogic) be.logic();
+        in.fillExternal(new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), 4000, Temperature.ofCelsius(120)), false);
+        helper.runAfterDelay(100, () -> {
+            long dmg = logic.blades().damage();
+            check(helper, dmg >= 5 * 80 && dmg <= 5 * 100, "带水蒸汽 100 tick 叶片应磨损约 500，实际 " + dmg);
+            logic.blades().applyNormal(logic.blades().capacity());
+            helper.runAfterDelay(20, () -> {
+                check(helper, be.machine().reason().id().getPath().equals("worn_out"), "叶片磨尽应停机，实际 " + be.machine().reason().id());
+                var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+                ItemStack blades = new ItemStack(MiItems.TURBINE_BLADE.get(), 8);
+                check(helper, be.useItem(player, blades), "手持涡轮叶片右键应更换");
+                check(helper, blades.getCount() == 4 && logic.blades().damage() == 0, "1 级应用掉 4 片叶片并修好");
+                helper.succeed();
+            });
+        });
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 800)
     public static void cableMotorAndShaftDriveTheCrusher(GameTestHelper helper) {
         BlockPos ctrl = new BlockPos(4, 2, 2);

@@ -30,9 +30,20 @@ import java.util.List;
  *   <li>高压过热蒸汽 1 mB = 3 kJ，低压蒸汽 1 mB = 2 kJ（可用焓降）；</li>
  *   <li>输出口（MV 电或机械轴）存满时，内置调速阀自动减少进汽，不浪费蒸汽；</li>
  *   <li>冷凝水 90% 回到流体出口（满了就排掉）。</li>
+ *   <li>转子有转动惯量（每级 5 kg·m²），额定 3000 rpm；发电机在 90% 额定转速以上才并网发电。
+ *       内置调速阀按负载和转速误差调节进汽，每秒最多动 200%；负载突降时转速会先冲高再回落。</li>
+ *   <li>调速阀可被基础控制器接管（VALVE 名字 开度，AUTO 交还）；转速超过 3300 rpm 紧急停机：
+ *       关闭进汽、交还自动，转子惰转到 300 rpm 以下后自动复位。</li>
+ *   <li>叶片运行中磨损（寿命 200 小时）；进汽低于 150 °C（蒸汽带水）时磨损 ×5。
+ *       磨尽停机，手持涡轮叶片（每级 4 片）右键控制器更换。</li>
  * </ul>
  */
-public final class SteamTurbineLogic implements StructureLogic {
+public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1230.mi.machines.control.ValveControlled,
+        io.github.muxue1230.mi.api.machine.WearView.Provider {
+    public static final ReasonCode OVERSPEED = ReasonCode.of("overspeed");
+    public static final double TRIP_RPM = 3300;
+    private static final double RESET_RPM = 300;
+    private static final double WET_STEAM_C = 150;
     public static final ResourceLocation TYPE = MiConstants.id("steam_turbine");
     private static final long HP_JOULES_PER_MB = 3_000;
     private static final long LP_JOULES_PER_MB = 2_000;
@@ -46,9 +57,17 @@ public final class SteamTurbineLogic implements StructureLogic {
     private final double condensate;
     private final int tickInterval;
 
+    private final double inertiaPerStage;
+    private final double governorRate;
+    private final io.github.muxue1230.mi.core.machine.WearState blades;
+
     private double rpm;
     private double power;
     private double flow;
+    /** 调速阀开度 0..1；manual < 0 为自动调节，否则为控制器写入的开度。 */
+    private double valve;
+    private int manual = -1;
+    private boolean tripped;
     /** 不足 1 mB 的进汽留到下次。 */
     private double steamCarry;
 
@@ -61,6 +80,62 @@ public final class SteamTurbineLogic implements StructureLogic {
         this.ratedRpm = p.contains("rated_rpm") ? p.getDouble("rated_rpm") : 3000;
         this.condensate = p.contains("condensate") ? p.getDouble("condensate") : 0.9;
         this.tickInterval = p.contains("tick_interval") ? p.getInt("tick_interval") : 4;
+        this.inertiaPerStage = p.contains("inertia_per_stage") ? p.getDouble("inertia_per_stage") : 5;
+        this.governorRate = p.contains("governor_rate") ? p.getDouble("governor_rate") : 2.0;
+        double hours = p.contains("blade_life_hours") ? p.getDouble("blade_life_hours") : 200;
+        this.blades = new io.github.muxue1230.mi.core.machine.WearState("blades", Math.max(1, Math.round(hours * 3600 * 20)));
+    }
+
+    private static double omega(double rpm) {
+        return rpm * Math.PI / 30;
+    }
+
+    private static double rpmOf(double omega) {
+        return omega * 30 / Math.PI;
+    }
+
+    public double rpm() {
+        return rpm;
+    }
+
+    public boolean tripped() {
+        return tripped;
+    }
+
+    public io.github.muxue1230.mi.core.machine.WearState blades() {
+        return blades;
+    }
+
+    @Override
+    public void setValveOpening(int percent) {
+        manual = percent < 0 ? -1 : Math.min(100, percent);
+    }
+
+    @Override
+    public int valveOpening() {
+        return (int) Math.round(valve * 100);
+    }
+
+    @Override
+    public java.util.List<? extends io.github.muxue1230.mi.api.machine.WearView> wearParts() {
+        return java.util.List.of(blades);
+    }
+
+    /** 手持涡轮叶片（每级 4 片）右键控制器：更换全部叶片。 */
+    @Override
+    public boolean useItem(StructureContext ctx, net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.player.Player player) {
+        if (!stack.is(io.github.muxue1230.mi.machines.MiItems.TURBINE_BLADE.get()) || blades.damage() == 0) return false;
+        int need = 4 * Math.max(1, ctx.segmentCount());
+        if (!player.getAbilities().instabuild) {
+            if (stack.getCount() < need) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mi.turbine.blades_needed", need), true);
+                return false;
+            }
+            stack.shrink(need);
+        }
+        blades.repair();
+        ctx.markDirty();
+        return true;
     }
 
     @Override
@@ -116,25 +191,50 @@ public final class SteamTurbineLogic implements StructureLogic {
         for (EnergyPortBlockEntity p : electric) room += (p.buffer().capacity() - p.buffer().stored()) / generatorEfficiency;
         for (EnergyPortBlockEntity p : shaft) room += p.buffer().capacity() - p.buffer().stored();
 
-        double maxFlow = flowPerStage * stages * step / 20.0;
-        double want = Math.min(maxFlow, room / shaftPerMb) + steamCarry;
-        long take = steam == null ? 0 : Math.min(available, (long) Math.floor(want));
+        double seconds = step / 20.0;
+        double inertia = inertiaPerStage * stages;
+        double maxFlowRate = flowPerStage * stages;            // mB/s
+        double maxShaftPower = maxFlowRate * HP_JOULES_PER_MB * eff;
+        double kinetic = 0.5 * inertia * omega(rpm) * omega(rpm);
+        double ratedKinetic = 0.5 * inertia * omega(ratedRpm) * omega(ratedRpm);
 
         if (electric.isEmpty() && shaft.isEmpty()) {
-            stop(ctx, ReasonCode.OUTPUT_FULL);
+            coast(ctx, seconds, inertia, maxShaftPower, ReasonCode.OUTPUT_FULL);
             return;
         }
-        if (steam == null) {
-            stop(ctx, ReasonCode.MISSING_INPUT);
-            if (rpm == 0) ctx.idle();
+        if (blades.isWornOut()) {
+            coast(ctx, seconds, inertia, maxShaftPower, ReasonCode.WORN_OUT);
+            ctx.fault(ReasonCode.WORN_OUT);
             return;
         }
-        if (take <= 0 && room < shaftPerMb) {
-            stop(ctx, ReasonCode.OUTPUT_FULL);
+        // 紧急停机：关阀惰转，转速降到 300 rpm 以下后复位（调速阀交还自动）
+        if (tripped) {
+            valve = 0;
+            coast(ctx, seconds, inertia, maxShaftPower, OVERSPEED);
+            if (rpm < RESET_RPM) {
+                tripped = false;
+                manual = -1;
+            } else {
+                ctx.fault(OVERSPEED);
+            }
             return;
         }
-        steamCarry = Math.max(0, want - take);
-        if (steamCarry > 1) steamCarry = 0; // 只留小数部分，避免进汽口断供时积累
+
+        // 调速阀：自动时按「负载 + 转速误差」定目标开度，限速移动；被控制器接管时直接用写入的开度
+        double loadPower = room / seconds;
+        double target;
+        if (manual >= 0) {
+            target = manual / 100.0;
+            valve = target;
+        } else {
+            target = Math.clamp(loadPower / Math.max(1, maxShaftPower) + 5 * (ratedRpm - rpm) / ratedRpm, 0, 1);
+            double maxMove = governorRate * seconds;
+            valve += Math.clamp(target - valve, -maxMove, maxMove);
+        }
+
+        double want = maxFlowRate * valve * seconds + steamCarry;
+        long take = steam == null ? 0 : Math.min(available, (long) Math.floor(want));
+        steamCarry = steam == null ? 0 : Math.min(1, Math.max(0, want - take));
         long left = take;
         for (FluidPortBlockEntity p : in) {
             if (left <= 0) break;
@@ -142,15 +242,35 @@ public final class SteamTurbineLogic implements StructureLogic {
         }
         long used = take - left;
         double shaftJoules = used * shaftPerMb;
-        double remaining = shaftJoules;
-        for (EnergyPortBlockEntity p : electric) {
-            if (remaining <= 0) break;
-            long accepted = p.produce(Math.round(remaining * generatorEfficiency), ratedRpm);
-            remaining -= accepted / generatorEfficiency;
+        // 风阻与轴承损耗：满功率的 0.5% × (转速 / 额定)²
+        double loss = 0.005 * maxShaftPower * (rpm / ratedRpm) * (rpm / ratedRpm) * seconds;
+        kinetic = Math.max(0, kinetic + shaftJoules - loss);
+
+        // 发电机 90% 额定转速以上并网：从转子动能里取，最多到负载能收的量，转速不低于并网转速
+        double delivered = 0;
+        double gridKinetic = ratedKinetic * 0.81;
+        if (kinetic > gridKinetic) {
+            // 发电机出力上限随转速：满负荷时 P = 最大轴功 × 转速 / 额定，所以满进汽时转子稳定在额定转速
+            double remaining = Math.min(Math.min(kinetic - gridKinetic, room), maxShaftPower * seconds * rpm / ratedRpm);
+            double before = remaining;
+            for (EnergyPortBlockEntity p : electric) {
+                if (remaining <= 0) break;
+                long accepted = p.produce(Math.round(remaining * generatorEfficiency), ratedRpm);
+                remaining -= accepted / generatorEfficiency;
+            }
+            for (EnergyPortBlockEntity p : shaft) {
+                if (remaining <= 0) break;
+                remaining -= p.produce(Math.round(remaining), ratedRpm);
+            }
+            delivered = before - Math.max(0, remaining);
+            kinetic -= delivered;
         }
-        for (EnergyPortBlockEntity p : shaft) {
-            if (remaining <= 0) break;
-            remaining -= p.produce(Math.round(remaining), ratedRpm);
+        rpm = rpmOf(Math.sqrt(2 * kinetic / inertia));
+
+        if (used > 0) {
+            // 叶片磨损：运行中每 tick 1，蒸汽带水（进汽低于 150 °C）×5
+            boolean wet = steamTemperature(in, steam) < Temperature.ofCelsius(WET_STEAM_C);
+            blades.apply(step, wet ? 5.0 : 1.0);
         }
         long water = Math.round(used * condensate);
         for (FluidPortBlockEntity p : out) {
@@ -159,15 +279,44 @@ public final class SteamTurbineLogic implements StructureLogic {
         }
         for (FluidPortBlockEntity p : out) p.autoPush();
 
-        flow = used * 20.0 / step;
-        power = (shaftJoules - Math.max(0, remaining)) * 20.0 / step;
-        rpm = used > 0 ? ratedRpm : 0;
-        if (used > 0) {
+        flow = used / seconds;
+        power = delivered / seconds;
+        if (rpm > TRIP_RPM) {
+            tripped = true;
+            valve = 0;
+            ctx.fault(OVERSPEED);
+            ctx.setActive(false);
+        } else if (delivered > 0 || (used > 0 && rpm < ratedRpm * 0.9)) {
             ctx.running();
             ctx.setActive(true);
+        } else if (steam == null) {
+            ctx.blocked(ReasonCode.MISSING_INPUT);
+            ctx.setActive(rpm > RESET_RPM);
+            if (rpm < 1) ctx.idle();
         } else {
-            stop(ctx, ReasonCode.OUTPUT_FULL);
+            ctx.blocked(ReasonCode.OUTPUT_FULL);
+            ctx.setActive(rpm > RESET_RPM);
         }
+        ctx.markDirty();
+    }
+
+    private int steamTemperature(List<FluidPortBlockEntity> in, @org.jetbrains.annotations.Nullable Fluid steam) {
+        int t = Temperature.ofCelsius(1000);
+        for (FluidPortBlockEntity p : in) if (!p.tank().isEmpty() && p.tank().fluid() == steam) t = Math.min(t, p.tank().temperature());
+        return t;
+    }
+
+    /** 不进汽：转子按风阻惰转减速。 */
+    private void coast(StructureContext ctx, double seconds, double inertia, double maxShaftPower, ReasonCode reason) {
+        double kinetic = 0.5 * inertia * omega(rpm) * omega(rpm);
+        // 惰转时损耗按满功率的 2% 计（含发电机空载），几十秒内停下
+        kinetic = Math.max(0, kinetic - 0.02 * maxShaftPower * Math.max(0.2, rpm / ratedRpm) * seconds);
+        rpm = rpmOf(Math.sqrt(2 * kinetic / inertia));
+        if (rpm < 1) rpm = 0;
+        power = 0;
+        flow = 0;
+        ctx.blocked(reason);
+        ctx.setActive(rpm > RESET_RPM);
         ctx.markDirty();
     }
 
@@ -182,6 +331,10 @@ public final class SteamTurbineLogic implements StructureLogic {
     @Override
     public void writeDataPoints(DataPointSink sink) {
         sink.put("rpm", Math.round(rpm));
+        sink.put("valve", valveOpening());
+        sink.put("governor", manual < 0 ? "auto" : "manual");
+        if (tripped) sink.put("tripped", true);
+        blades.writeDataPoints(sink);
         sink.put("power", Math.round(power));
         sink.put("steam_flow", Math.round(flow));
     }
@@ -190,11 +343,21 @@ public final class SteamTurbineLogic implements StructureLogic {
     public void save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putDouble("rpm", rpm);
         tag.putDouble("steam_carry", steamCarry);
+        tag.putDouble("valve", valve);
+        tag.putInt("manual", manual);
+        tag.putBoolean("tripped", tripped);
+        CompoundTag w = new CompoundTag();
+        blades.save(w);
+        tag.put("blades", w);
     }
 
     @Override
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
         rpm = tag.getDouble("rpm");
         steamCarry = tag.getDouble("steam_carry");
+        valve = tag.getDouble("valve");
+        manual = tag.contains("manual") ? tag.getInt("manual") : -1;
+        tripped = tag.getBoolean("tripped");
+        blades.load(tag.getCompound("blades"));
     }
 }

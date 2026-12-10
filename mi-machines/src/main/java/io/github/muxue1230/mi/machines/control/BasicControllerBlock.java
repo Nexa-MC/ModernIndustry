@@ -208,7 +208,10 @@ public class BasicControllerBlock extends Block implements EntityBlock {
                             case VALVE -> {
                                 if (d instanceof ValveBlock.ValveBlockEntity v) {
                                     hit = true;
-                                    v.setOpening(a.value());
+                                    v.setOpening(Math.max(0, a.value()));
+                                } else if (d instanceof ControllerBlockEntity c && c.logic() instanceof ValveControlled vc) {
+                                    hit = true;
+                                    vc.setValveOpening(a.value());
                                 }
                             }
                             default -> {}

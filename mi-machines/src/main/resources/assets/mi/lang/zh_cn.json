@@ -386,5 +386,14 @@
   "block.mi.magnetic_separator": "磁选机模块",
   "item.mi.sulfur_concentrate": "硫精矿",
   "item.mi.galena_concentrate": "方铅精矿",
-  "item.mi.gallium_slag": "镓渣"
+  "item.mi.gallium_slag": "镓渣",
+  "mi.reason.mi.overspeed": "超速紧急停机",
+  "mi.datapoint.blades": "叶片磨损",
+  "mi.datapoint.blades.remaining": "叶片剩余寿命",
+  "mi.datapoint.blades.worn_out": "叶片磨尽",
+  "mi.datapoint.valve": "调速阀开度 %",
+  "mi.datapoint.governor": "调速方式",
+  "mi.datapoint.tripped": "已紧急停机",
+  "mi.turbine.blades_needed": "更换叶片需要 %s 片涡轮叶片",
+  "mi.datapoint.roll_life": "轧辊剩余寿命"
 }

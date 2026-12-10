@@ -13,7 +13,7 @@ import java.util.Locale;
  * 如果 温度 >= 950 则 停止 电解槽 否则 启动 电解槽
  * </pre>
  * 条件里的名字是传感器（或 redstone：控制器收到的红石信号），比较符 &gt; &lt; &gt;= &lt;= = !=，用 AND / OR 连接（从左到右，不分优先级）。
- * 动作：START 名字、STOP 名字、VALVE 名字 开度、SIGNAL 0–15（控制器自己输出红石）。多个动作用分号隔开。
+ * 动作：START 名字、STOP 名字、VALVE 名字 开度（或 AUTO 交还自动调节）、SIGNAL 0–15（控制器自己输出红石）。多个动作用分号隔开。
  * 关键字不分大小写，也可以写中文：如果 / 则 / 否则 / 并且 / 或者 / 启动 / 停止 / 阀门 / 信号。
  */
 public final class ControlProgram {
@@ -181,8 +181,10 @@ public final class ControlProgram {
             }
             case VALVE -> {
                 if (t.size() != 3) throw new IllegalArgumentException("VALVE 要写：VALVE 名字 开度");
-                int pct = (int) number(t.get(2));
-                if (pct < 0 || pct > 100) throw new IllegalArgumentException("阀门开度要在 0–100");
+                // AUTO（自动）：把开度交还设施自己调节（汽轮机调速阀）
+                String w = t.get(2);
+                int pct = w.equalsIgnoreCase("AUTO") || w.equals("自动") ? -1 : (int) number(w);
+                if (pct > 100 || pct < -1) throw new IllegalArgumentException("阀门开度要在 0–100，或写 AUTO");
                 yield new Action(v, t.get(1), pct);
             }
             case SIGNAL -> {
