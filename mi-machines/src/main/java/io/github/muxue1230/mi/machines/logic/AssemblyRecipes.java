@@ -24,7 +24,19 @@ public final class AssemblyRecipes {
 
     private AssemblyRecipes() {}
 
+    /** 手工装配台能做的配方：工序全是紧固（或没写工序）；焊接、检测只能上装配线。 */
     public static List<RecipeHolder<ProcessRecipe>> all(RecipeManager rm) {
+        List<RecipeHolder<ProcessRecipe>> out = new ArrayList<>();
+        for (RecipeHolder<ProcessRecipe> h : line(rm)) {
+            boolean manual = true;
+            for (ProcessRecipe.Operation o : h.value().operations()) if (!o.operation().getPath().equals("fastening")) manual = false;
+            if (manual) out.add(h);
+        }
+        return out;
+    }
+
+    /** 全部装配配方。 */
+    public static List<RecipeHolder<ProcessRecipe>> line(RecipeManager rm) {
         List<RecipeHolder<ProcessRecipe>> out = new ArrayList<>();
         for (RecipeHolder<ProcessRecipe> h : rm.getAllRecipesFor(MiProcess.TYPE.get())) {
             if (h.value().process().equals(PROCESS) && !h.value().itemInputs().isEmpty() && !h.value().itemOutputs().isEmpty()) out.add(h);

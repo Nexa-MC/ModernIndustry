@@ -456,19 +456,57 @@ public final class MvpGameTests {
         h.succeedWhen(() -> check(h, bench.getItem(9).is(MiItems.MOTOR_ASSEMBLY.get()), "应装出电动机组件"));
     }
 
-    /** 4 工位装配线：每道 4 s，两套零件装出 2 个电动机组件。 */
-    @GameTest(template = TEMPLATE, timeoutTicks = 800)
-    public static void assemblyLineBuildsMotors(GameTestHelper h) {
-        BlockPos ctrl = new BlockPos(4, 2, 1);
-        ControllerBlockEntity be = build(h, "assembly_line", ctrl, F, new int[]{4});
-        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
-        ItemPortBlockEntity out = itemOut(h, ctrl, 2, 0, 0);
-        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), -1, 1, 0, -1, 2, 0);
-        form(h, be, "自动装配线");
-        motorKit(in::setItem, 2);
+    /** 一个装配工位：工具模块 + 连接口（入 / 出）+ 能源；工位沿图样 X+ 排开，每个 3 格宽。 */
+    static ControllerBlockEntity station(GameTestHelper h, BlockPos ctrl, net.minecraft.world.level.block.Block tool, boolean linkIn, boolean linkOut) {
+        ControllerBlockEntity be = build(h, "assembly_station", ctrl, F, new int[0]);
+        put(h, at(h, ctrl, F, 0, 0, 1), tool.defaultBlockState());
+        if (linkIn) put(h, at(h, ctrl, F, -1, 0, 0), io.github.muxue1230.mi.machines.MiLine.LINK_INPUT_PORT.get().defaultBlockState());
+        if (linkOut) put(h, at(h, ctrl, F, 1, 0, 0), io.github.muxue1230.mi.machines.MiLine.LINK_OUTPUT_PORT.get().defaultBlockState());
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 0, 1, 0, 0, 1, -1);
+        return be;
+    }
+
+    /** 焊元件 → 焊导线 → 检测：三个工位传递工件，两块覆铜板装出两块控制板；满线时两件重叠加工。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 560)
+    public static void assemblyStationsBuildControlBoards(GameTestHelper h) {
+        BlockPos a = new BlockPos(7, 2, 1), b = new BlockPos(4, 2, 1), c = new BlockPos(1, 2, 1);
+        check(h, at(h, a, F, 3, 0, 0).equals(h.absolutePos(b)), "测试布局假设：图样 X+ 指向下一个工位");
+        ControllerBlockEntity sa = station(h, a, MiBlocks.SOLDERING_UNIT.get(), false, true);
+        ControllerBlockEntity sb = station(h, b, MiBlocks.SOLDERING_UNIT.get(), true, true);
+        ControllerBlockEntity sc = station(h, c, MiBlocks.TEST_BENCH.get(), true, false);
+        ItemPortBlockEntity inA = itemIn(h, a, 0, 0, 2);
+        ItemPortBlockEntity inB = itemIn(h, b, 0, 0, 2);
+        ItemPortBlockEntity out = itemOut(h, c, 0, 0, 2);
+        form(h, sa, "焊接工位");
+        form(h, sb, "焊导线工位");
+        form(h, sc, "检测工位");
+        inA.setItem(0, new ItemStack(MiItems.CIRCUIT_BOARD.get(), 2));
+        inA.setItem(1, new ItemStack(MiItems.ELECTRONIC_COMPONENT.get(), 8));
+        inB.setItem(0, new ItemStack(MiMaterials.item(MiConstants.id("copper"), MiConstants.id("wire")).orElseThrow(), 4));
         h.succeedWhen(() -> {
-            int n = out.count(s -> s.is(MiItems.MOTOR_ASSEMBLY.get()));
-            check(h, n == 2, "应装出 2 个电动机组件，实际 " + n + "，状态 " + reason(be));
+            int n = out.count(s -> s.is(MiItems.CONTROL_BOARD.get()));
+            check(h, n == 2, "应装出 2 块控制板，实际 " + n + "；工位 " + reason(sa) + " / " + reason(sb) + " / " + reason(sc));
+        });
+    }
+
+    /** 线上缺检测工位：工件焊完传到线尾就停住，报「装配线缺工位」，不出成品。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void assemblyLineMissingStationStops(GameTestHelper h) {
+        BlockPos a = new BlockPos(7, 2, 1), b = new BlockPos(4, 2, 1);
+        ControllerBlockEntity sa = station(h, a, MiBlocks.SOLDERING_UNIT.get(), false, true);
+        ControllerBlockEntity sb = station(h, b, MiBlocks.SOLDERING_UNIT.get(), true, false);
+        ItemPortBlockEntity inA = itemIn(h, a, 0, 0, 2);
+        ItemPortBlockEntity inB = itemIn(h, b, 0, 0, 2);
+        ItemPortBlockEntity out = itemOut(h, b, 0, 1, 2);
+        form(h, sa, "焊接工位");
+        form(h, sb, "焊导线工位");
+        inA.setItem(0, new ItemStack(MiItems.CIRCUIT_BOARD.get(), 1));
+        inA.setItem(1, new ItemStack(MiItems.ELECTRONIC_COMPONENT.get(), 4));
+        inB.setItem(0, new ItemStack(MiMaterials.item(MiConstants.id("copper"), MiConstants.id("wire")).orElseThrow(), 2));
+        h.succeedWhen(() -> {
+            check(h, sb.machine().reason().equals(io.github.muxue1230.mi.machines.logic.AssemblyStationLogic.LINE_INCOMPLETE),
+                    "线尾应报缺工位，实际 " + reason(sb));
+            check(h, out.isEmpty(), "没检测不应出成品");
         });
     }
 

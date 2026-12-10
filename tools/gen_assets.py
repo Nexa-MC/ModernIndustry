@@ -194,7 +194,7 @@ CONTROLLERS["electrolysis_plant_controller"] = (90, 220, 240)
 CONTROLLERS["alumina_refinery_controller"] = (240, 240, 240)
 CONTROLLERS["aluminum_smelter_controller"] = (200, 210, 230)
 CONTROLLERS["machining_center_controller"] = (120, 170, 220)
-CONTROLLERS["assembly_line_controller"] = (240, 200, 90)
+CONTROLLERS["assembly_station_controller"] = (240, 200, 90)
 CONTROLLERS["oil_pump_controller"] = (60, 50, 40)
 CONTROLLERS["distillation_tower_controller"] = (200, 170, 90)
 CONTROLLERS["cracking_furnace_controller"] = (230, 110, 50)
@@ -255,7 +255,8 @@ SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "data_cable": ((80
                  "conveyor": ((60, 60, 66), "belt"), "sorter": ((90, 80, 120), "hfacing"), "robotic_arm": ((220, 150, 40), "hfacing"),
                  "hand_assembly_bench": ((150, 110, 70), "cube"), "hand_crusher": ((120, 120, 120), "cube")}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60),
-                "substation_breaker": (200, 110, 60), "energy_meter": (230, 220, 70)}
+                "substation_breaker": (200, 110, 60), "energy_meter": (230, 220, 70),
+                "assembly_robot": (230, 170, 60), "soldering_unit": (230, 120, 50), "test_bench": (80, 200, 160)}
 ITEMS["hss_tool"] = ((180, 190, 200), 6, "rod")
 ITEMS["machined_shaft"] = ((170, 175, 185), 6, "rod")
 ITEMS["steel_ball"] = ((200, 205, 215), 6, "lump")
@@ -266,6 +267,9 @@ ITEMS["motor_housing"] = ((130, 135, 145), 8, "lump")
 ITEMS["pump_casing"] = ((110, 120, 140), 8, "lump")
 ITEMS["motor_assembly"] = ((200, 120, 60), 10, "lump")
 ITEMS["pump_assembly"] = ((70, 130, 200), 10, "lump")
+ITEMS["circuit_board"] = ((60, 130, 70), 8, "lump")
+ITEMS["electronic_component"] = ((60, 60, 70), 6, "lump")
+ITEMS["control_board"] = ((40, 150, 90), 10, "lump")
 ITEMS["prospector"] = ((200, 180, 60), 6, "rod")
 ITEMS["polyethylene"] = ((235, 240, 245), 6, "dust")
 ITEMS["polymerization_catalyst"] = ((160, 90, 160), 10, "dust")
@@ -276,7 +280,7 @@ LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]  # æ°”ä
 
 def main():
     blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
-              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"]
+              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["assembly_robot", "soldering_unit", "test_bench"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))

@@ -376,7 +376,27 @@ def ic_meter(img):
     plot(img, [(6, 11), (9, 11)], (240, 190, 50))
 
 
+def ic_robot(img):
+    fill(img, (5, 10, 10, 10), STEEL)
+    plot(img, [(7, 9), (7, 8), (8, 7), (9, 6), (10, 6)], STEEL_LT)
+    plot(img, [(10, 7), (11, 6)], SAFETY)
+
+
+def ic_solder(img):
+    plot(img, [(5, 6), (6, 7), (7, 8), (8, 9)], STEEL_LT)
+    plot(img, [(9, 10)], (250, 200, 80))
+    plot(img, [(10, 9), (10, 10), (9, 9)], (240, 120, 40))
+
+
+def ic_test(img):
+    fill(img, (5, 6, 10, 9), (18, 34, 30))
+    plot(img, [(5, 8), (6, 8), (7, 7), (8, 9), (9, 7), (10, 8)], (90, 230, 140))
+    plot(img, [(6, 11), (9, 11)], (80, 220, 100))
+
+
 MODULES = {
+    "assembly_robot": ((230, 170, 60), ic_robot), "soldering_unit": ((230, 120, 50), ic_solder),
+    "test_bench": ((80, 200, 160), ic_test),
     "agitator": ((90, 160, 200), ic_agitator), "heating_jacket": ((230, 100, 40), ic_heat),
     "cooling_coil": ((70, 160, 230), ic_cool), "lathe": ((120, 170, 220), ic_lathe),
     "milling_machine": ((120, 170, 220), ic_mill), "drill_press": ((120, 170, 220), ic_drill),

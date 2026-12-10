@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CKC",
+    "CBC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "K": {
+      "item": "mi:robotic_arm"
+    },
+    "B": {
+      "item": "mi:bolt"
+    }
+  },
+  "result": {
+    "id": "mi:assembly_robot",
+    "count": 1
+  }
+}

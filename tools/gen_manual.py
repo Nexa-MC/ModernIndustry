@@ -17,7 +17,7 @@ if os.path.exists(p):
 
 ORDER = ["brick_furnace", "coke_oven", "blast_furnace", "hot_stove", "converter", "electric_arc_furnace",
          "jaw_crusher", "flotation_plant", "copper_smelter", "acid_plant", "electrolysis_plant", "alumina_refinery",
-         "aluminum_smelter", "caster", "rolling_stand", "flying_shear", "coiler", "machining_center", "assembly_line",
+         "aluminum_smelter", "caster", "rolling_stand", "flying_shear", "coiler", "machining_center", "assembly_station",
          "small_boiler", "large_boiler", "steam_turbine", "substation", "fluid_tank",
          "oil_pump", "distillation_tower", "cracking_furnace", "chemical_reactor"]
 PROCESS = {}  # process id → structure
@@ -127,7 +127,7 @@ for sid in ORDER:
     for w in par.get("wear", []):
         life = f"{w['life']} 批" if "life" in w else f"运行 {w.get('life_hours')} 小时"
         out.append(f"- 耗损件：{name(w['replace']['item'])} ×{w['replace']['count']}，寿命 {life}")
-    proc = par.get("process") or {"mi:assembly_line": "mi:assembly"}.get(s.get("logic"))
+    proc = par.get("process") or {"mi:assembly_station": "mi:assembly"}.get(s.get("logic"))
     rs = recipes_by_process.get(proc, [])
     if rs:
         out += ["", "| 输入 | 产出 | 时长 | 能耗 | 条件 |", "|---|---|---|---|---|"]

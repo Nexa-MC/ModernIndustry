@@ -1,10 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "front": "mi:block/assembly_line_controller_front",
+    "front": "mi:block/assembly_station_controller_front",
     "side": "mi:block/machine_casing",
     "top": "mi:block/machine_casing",
-    "particle": "mi:block/assembly_line_controller_front"
+    "particle": "mi:block/assembly_station_controller_front"
   },
   "elements": [
     {

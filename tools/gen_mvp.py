@@ -280,27 +280,46 @@ machining("bolt", [("mi:steel_rod", 1)], [("mi:bolt", 8)], [("turning", 2), ("dr
 
 # ======================== 装配 ========================
 
-# 自动装配线：模块化，每段一个装配工位（1–8），中间是传送带主线；每道工序 4 s，每个干活的工位 4 kW。
-structure("assembly_line", {
-    "kind": "modular", "controller": "mi:assembly_line_controller",
-    "keys": {"C": "mi:machine_casing", "G": "mi:industrial_glass", "K": "mi:conveyor", "P": port(["item", "energy"])},
-    "head": [["CCCCC", "CCCCC"], ["PP@PP", "C.K.C"], ["CPCPC", "CCCCC"]],
-    "segments": [{"name": "station", "layers": [["CCCCC"], ["G.K.G"], ["CCCCC"]], "min": 1, "max": 8}],
-    "tail": [["CCCCC"], ["CPKPC"], ["CCCCC"]],
-    "ports": {"item": {"min": 2, "max": 8}, "energy": {"min": 1, "max": 2}},
-    "logic": "mi:assembly_line",
-    "parameters": {"step_ticks": 80, "power_per_station": 4000}})
+# 组合式装配线：每个工位是一座独立的 3×3×3 小结构，工具槽装一种工具模块（装配机器人 = 紧固、焊接单元 = 焊接、检测台 = 检测）。
+# 工位之间连接口面对面相邻传递工件；没有入口连接口的是线头（取基件），带物品出料口的工位出成品。
+# 每个工位每件只做一道工序（配方给时长，4 s），满线时每 4 s 出一件；在干活的工位 4 kW。
+TOOLS = {"fastening": "mi:assembly_robot", "soldering": "mi:soldering_unit", "testing": "mi:test_bench"}
+structure("assembly_station", {
+    "kind": "fixed", "controller": "mi:assembly_station_controller",
+    "keys": {"C": "mi:machine_casing", "L": {"port": "link", "else": "mi:machine_casing"},
+             "P": port(["item", "energy"]), "T": {"slot": "tool"}},
+    "slots": {"tool": {"modules": list(TOOLS.values()), "required": True}},
+    "layers": [{"rows": ["CCC", "CCC", "CCC"]},
+               {"rows": ["L@L", "CTC", "CPC"]},
+               {"rows": ["CPC", "PCP", "CPC"]}],
+    "ports": {"link": {"min": 0, "max": 2}, "item": {"min": 0, "max": 4}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:assembly_station",
+    "parameters": {"power": 4000}})
 
 
 def assembly(name, base, steps, result):
-    """装配配方：基件 + 有序工序（每道一种零件）；手工装配台每道 20 s，装配线每道 4 s。"""
-    recipe("assembly", name, [base] + steps, [], [result], duration=80, energy=("electric", 4000))
+    """装配配方：基件 + 有序工序。steps: (零件或 None, 工序)；零件缺省工序为紧固。
+    item_inputs = 基件 + 各道零件（手工装配台只做全是紧固的配方，每道 20 s）；装配线每道 4 s。"""
+    steps = [(s, "fastening") if isinstance(s[0], str) else s for s in steps]
+    parts = [p for p, _ in steps if p]
+    ops = []
+    for p, op in steps:
+        o = {"operation": f"mi:{op}", "duration": 80}
+        if p:
+            o["part"] = {"ingredient": item(p[0]), "count": p[1]}
+        ops.append(o)
+    recipe("assembly", name, [base] + parts, [], [result], duration=80, energy=("electric", 4000),
+           extra={"operations": ops})
 
 
 assembly("motor_assembly", ("mi:motor_housing", 1),
          [("mi:copper_coil", 2), ("mi:machined_shaft", 1), ("mi:bearing", 2), ("mi:bolt", 4)], ("mi:motor_assembly", 1))
 assembly("pump_assembly", ("mi:pump_casing", 1),
          [("mi:steel_gear", 1), ("mi:machined_shaft", 1), ("mi:motor_assembly", 1), ("mi:bolt", 4)], ("mi:pump_assembly", 1))
+# 控制板：覆铜板 → 焊元件 → 焊导线 → 上电检测（只能上装配线）
+assembly("control_board", ("mi:circuit_board", 1),
+         [(("mi:electronic_component", 4), "soldering"), (("mi:copper_wire", 2), "soldering"), (None, "testing")],
+         ("mi:control_board", 1))
 
 
 # ======================== 石化 ========================
@@ -395,6 +414,9 @@ recipe("chemical_reactor", "titanium_tetrachloride", [("mi:vanadium_titanium_sla
        conditions={"capabilities": {"mi:operation/heating": 1}})
 recipe("chemical_reactor", "polymerization_catalyst", [("mi:aluminum_dust", 1)], [("mi:titanium_tetrachloride", 100)],
        [("mi:polymerization_catalyst", 4)], duration=200, energy=("electric", 4000), conditions={"capabilities": STIR})
+# 覆铜板：聚乙烯基板压铜板，硫酸蚀刻出线路
+recipe("chemical_reactor", "circuit_board", [("mi:polyethylene", 2), ("mi:copper_plate", 1)], [("mi:sulfuric_acid", 50)],
+       [("mi:circuit_board", 2)], duration=200, energy=("electric", 4000), conditions={"capabilities": STIR})
 recipe("chemical_reactor", "flotation_reagent", [], [("mi:diesel", 100), ("mi:sulfuric_acid", 50)], [],
        [("mi:flotation_reagent", 200, 40)], duration=100, energy=("electric", 4000), conditions={"capabilities": STIR})
 

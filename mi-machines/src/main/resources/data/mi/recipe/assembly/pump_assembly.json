@@ -46,5 +46,47 @@
   "energy": {
     "medium": "mi:electric",
     "power": 4000
-  }
+  },
+  "operations": [
+    {
+      "operation": "mi:fastening",
+      "duration": 80,
+      "part": {
+        "ingredient": {
+          "item": "mi:steel_gear"
+        },
+        "count": 1
+      }
+    },
+    {
+      "operation": "mi:fastening",
+      "duration": 80,
+      "part": {
+        "ingredient": {
+          "item": "mi:machined_shaft"
+        },
+        "count": 1
+      }
+    },
+    {
+      "operation": "mi:fastening",
+      "duration": 80,
+      "part": {
+        "ingredient": {
+          "item": "mi:motor_assembly"
+        },
+        "count": 1
+      }
+    },
+    {
+      "operation": "mi:fastening",
+      "duration": 80,
+      "part": {
+        "ingredient": {
+          "item": "mi:bolt"
+        },
+        "count": 4
+      }
+    }
+  ]
 }

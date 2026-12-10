@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QWQ",
+    "RRR"
+  ],
+  "key": {
+    "Q": {
+      "item": "mi:quartz_sand"
+    },
+    "W": {
+      "item": "mi:copper_wire"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "mi:electronic_component",
+    "count": 8
+  }
+}

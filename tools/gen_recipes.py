@@ -146,7 +146,11 @@ shaped("grinder", ["TGT", "CMC"], {"T": "hss_tool", "G": "minecraft:grindstone",
 
 # ---------- 装配 ----------
 shaped("hand_assembly_bench", ["III", "PCP", "P P"], {"I": "minecraft:iron_ingot", "C": "minecraft:crafting_table", "P": "#minecraft:planks"})
-shaped("assembly_line_controller", ["FKF", "FRF", "FFF"], {"F": "steel_frame", "K": "robotic_arm", "R": "minecraft:redstone"})
+shaped("assembly_station_controller", ["FKF", "FRF", "FFF"], {"F": "steel_frame", "K": "robotic_arm", "R": "minecraft:redstone"})
+shaped("assembly_robot", ["CKC", "CBC", "CCC"], {"C": "machine_casing", "K": "robotic_arm", "B": "mi:bolt"})
+shaped("soldering_unit", ["CWC", "WRW", "CTC"], {"C": "machine_casing", "W": "mi:copper_wire", "R": "minecraft:redstone", "T": "minecraft:iron_ingot"})
+shaped("test_bench", ["CGC", "RQR", "CCC"], {"C": "machine_casing", "G": "minecraft:glass_pane", "R": "minecraft:redstone", "Q": "minecraft:comparator"})
+shaped("electronic_component", ["QWQ", "RRR"], {"Q": "mi:quartz_sand", "W": "mi:copper_wire", "R": "minecraft:redstone"}, count=8)
 shaped("motor_housing", ["PPP", "P P", "PPP"], {"P": "mi:steel_plate"}, count=2)
 shaped("pump_casing", ["P P", "P P", "PPP"], {"P": "mi:steel_plate"}, count=2)
 
@@ -163,7 +167,7 @@ shaped("agitator", ["CMC", " S ", " B "], {"C": "machine_casing", "M": "motor_as
 shaped("flotation_cell", ["CGC", "PMP", "CCC"], {"C": "machine_casing", "G": "industrial_glass", "P": "mi:copper_pipe", "M": "electric_motor"})
 shaped("magnetic_separator", ["CWC", "WIW", "CMC"], {"C": "machine_casing", "W": "copper_coil", "I": "minecraft:iron_block", "M": "electric_motor"})
 shaped("substation_breaker", ["CBC", "BRB", "CBC"], {"C": "machine_casing", "B": "mv_breaker", "R": "minecraft:redstone_block"})
-shaped("energy_meter", ["CGC", "WRW", "CWC"], {"C": "machine_casing", "G": "minecraft:glass_pane", "W": "mi:copper_wire", "R": "minecraft:comparator"})
+shaped("energy_meter", ["CGC", "WRW", "CWC"], {"C": "machine_casing", "G": "minecraft:glass_pane", "W": "mi:copper_wire", "R": "mi:control_board"})
 shaped("heating_jacket", ["CWC", "W W", "CWC"], {"C": "machine_casing", "W": "mi:copper_wire"})
 shaped("cooling_coil", ["CPC", "P P", "CPC"], {"C": "machine_casing", "P": "mi:copper_pipe"})
 

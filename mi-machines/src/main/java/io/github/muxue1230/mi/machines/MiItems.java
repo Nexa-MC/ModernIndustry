@@ -81,6 +81,10 @@ public final class MiItems {
 
     // ---- 装配 ----
     public static final RegistryRef<Item> MOTOR_HOUSING = simple("motor_housing");
+    /** 电子：覆铜板（化学反应釜里蚀刻）、电子元件、控制板（装配线：焊接元件 → 焊接导线 → 检测）。 */
+    public static final RegistryRef<Item> CIRCUIT_BOARD = simple("circuit_board");
+    public static final RegistryRef<Item> ELECTRONIC_COMPONENT = simple("electronic_component");
+    public static final RegistryRef<Item> CONTROL_BOARD = simple("control_board");
     public static final RegistryRef<Item> PUMP_CASING = simple("pump_casing");
     /** 电动机组件：装配线产品，用于抽油机、石化装置等后期设施。 */
     public static final RegistryRef<Item> MOTOR_ASSEMBLY = simple("motor_assembly");

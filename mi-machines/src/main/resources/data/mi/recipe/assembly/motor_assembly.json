@@ -46,5 +46,47 @@
   "energy": {
     "medium": "mi:electric",
     "power": 4000
-  }
+  },
+  "operations": [
+    {
+      "operation": "mi:fastening",
+      "duration": 80,
+      "part": {
+        "ingredient": {
+          "item": "mi:copper_coil"
+        },
+        "count": 2
+      }
+    },
+    {
+      "operation": "mi:fastening",
+      "duration": 80,
+      "part": {
+        "ingredient": {
+          "item": "mi:machined_shaft"
+        },
+        "count": 1
+      }
+    },
+    {
+      "operation": "mi:fastening",
+      "duration": 80,
+      "part": {
+        "ingredient": {
+          "item": "mi:bearing"
+        },
+        "count": 2
+      }
+    },
+    {
+      "operation": "mi:fastening",
+      "duration": 80,
+      "part": {
+        "ingredient": {
+          "item": "mi:bolt"
+        },
+        "count": 4
+      }
+    }
+  ]
 }

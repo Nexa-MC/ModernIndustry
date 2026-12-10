@@ -54,10 +54,12 @@ public record ProcessRecipe(ResourceLocation process, List<ItemInput> itemInputs
      * 有序工序（机加工中心）：零件按顺序走过对应的机床工位，每道 duration tick。
      * 没写工序的配方照旧按 duration 整批加工。
      */
-    public record Operation(ResourceLocation operation, int duration) {
+    /** @param part 这道工序装上的零件（装配线）；检测之类不装零件的工序没有 */
+    public record Operation(ResourceLocation operation, int duration, Optional<ItemInput> part) {
         public static final Codec<Operation> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ResourceLocation.CODEC.fieldOf("operation").forGetter(Operation::operation),
-                Codec.intRange(1, 72_000).fieldOf("duration").forGetter(Operation::duration)
+                Codec.intRange(1, 72_000).fieldOf("duration").forGetter(Operation::duration),
+                ItemInput.CODEC.optionalFieldOf("part").forGetter(Operation::part)
         ).apply(i, Operation::new));
     }
 

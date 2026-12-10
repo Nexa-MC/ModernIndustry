@@ -1,0 +1,72 @@
+{
+  "kind": "fixed",
+  "controller": "mi:assembly_station_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "L": {
+      "port": "link",
+      "else": "mi:machine_casing"
+    },
+    "P": {
+      "port": [
+        "item",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    },
+    "T": {
+      "slot": "tool"
+    }
+  },
+  "slots": {
+    "tool": {
+      "modules": [
+        "mi:assembly_robot",
+        "mi:soldering_unit",
+        "mi:test_bench"
+      ],
+      "required": true
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "CCC",
+        "CCC",
+        "CCC"
+      ]
+    },
+    {
+      "rows": [
+        "L@L",
+        "CTC",
+        "CPC"
+      ]
+    },
+    {
+      "rows": [
+        "CPC",
+        "PCP",
+        "CPC"
+      ]
+    }
+  ],
+  "ports": {
+    "link": {
+      "min": 0,
+      "max": 2
+    },
+    "item": {
+      "min": 0,
+      "max": 4
+    },
+    "energy": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "logic": "mi:assembly_station",
+  "parameters": {
+    "power": 4000
+  }
+}
