@@ -42,7 +42,7 @@
     "mi:flying_shear_controller",
     "mi:coiler_controller",
     "mi:fluid_tank_controller",
-    "mi:copper_smelter_controller",
+    "mi:copper_zinc_plant_controller",
     "mi:acid_plant_controller",
     "mi:electrolysis_plant_controller",
     "mi:alumina_refinery_controller",

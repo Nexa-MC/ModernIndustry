@@ -263,8 +263,6 @@
   "block.mi.molten_cryolite": "冰晶石熔体",
   "item.mi.molten_cryolite_bucket": "冰晶石熔体桶",
   "fluid_type.mi.flue_gas": "电解烟气",
-  "block.mi.copper_smelter_controller": "铜锌冶炼炉控制器",
-  "mi.structure.mi.copper_smelter": "铜锌冶炼炉",
   "block.mi.acid_plant_controller": "制酸塔控制器",
   "mi.structure.mi.acid_plant": "制酸塔",
   "block.mi.electrolysis_plant_controller": "电解车间控制器",
@@ -414,5 +412,9 @@
   "item.mi.electronic_component": "电子元件",
   "item.mi.control_board": "控制板",
   "mi.datapoint.step": "当前工序",
-  "mi.reason.mi.line_incomplete": "装配线缺工位：工件到线尾还没做完"
+  "mi.reason.mi.line_incomplete": "装配线缺工位：工件到线尾还没做完",
+  "block.mi.copper_zinc_plant_controller": "铜锌冶炼厂控制器",
+  "mi.structure.mi.copper_zinc_plant": "铜锌冶炼厂",
+  "mi.reason.mi.buffer_full": "厂内料仓或气柜已满",
+  "mi.datapoint.cells": "电解槽"
 }

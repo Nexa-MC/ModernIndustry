@@ -71,7 +71,7 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> HOT_STOVE_CONTROLLER = controller("hot_stove_controller");
     public static final RegistryRef<ControllerBlock> COKE_OVEN_CONTROLLER = controller("coke_oven_controller");
 
-    public static final RegistryRef<ControllerBlock> COPPER_SMELTER_CONTROLLER = controller("copper_smelter_controller");
+    public static final RegistryRef<ControllerBlock> COPPER_ZINC_PLANT_CONTROLLER = controller("copper_zinc_plant_controller");
     public static final RegistryRef<ControllerBlock> ACID_PLANT_CONTROLLER = controller("acid_plant_controller");
     public static final RegistryRef<ControllerBlock> ELECTROLYSIS_PLANT_CONTROLLER = controller("electrolysis_plant_controller");
     public static final RegistryRef<ControllerBlock> ALUMINA_REFINERY_CONTROLLER = controller("alumina_refinery_controller");

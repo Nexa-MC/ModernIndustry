@@ -81,19 +81,20 @@ def port(types, other="mi:machine_casing"):
 
 # ======================== 有色冶金 ========================
 
-# 铜锌冶炼炉：5×5×5 耐火砖，燃煤（每批 1 煤），熔炼铜精矿、焙烧锌精矿，烟气是二氧化硫
-structure("copper_smelter", {
-    "kind": "fixed", "controller": "mi:copper_smelter_controller",
-    "keys": {"R": "mi:refractory_bricks", "C": "mi:machine_casing",
-             "Q": port(["item", "fluid"], "mi:refractory_bricks"), "P": port(["item", "fluid"])},
-    "layers": [{"rows": ["RRRRR"] * 5},
-               {"rows": ["QQ@QQ", "R...R", "R...R", "R...R", "RRQRR"]},
-               {"rows": ["RRRRR", "R...R", "R...R", "R...R", "RRRRR"]},
-               {"rows": ["CCCCC", "C...C", "C...C", "C...C", "CCCCC"]},
-               {"rows": ["CCCCC", "CPPPC", "CP.PC", "CPPPC", "CCCCC"]}],
-    "ports": {"item": {"min": 2, "max": 4}, "fluid": {"min": 1, "max": 2}},
-    "logic": "mi:process_machine",
-    "parameters": {"process": "mi:copper_smelter", "tick_interval": 10}})
+# 铜锌冶炼厂：一座模块化设施。头部是燃煤冶炼炉（耐火砖）+ 可选的制酸塔催化床槽，每段一个电解槽（1–8）。
+# 中间品（阳极板、焙砂、二氧化硫、硫酸）在厂内流转，不进出端口；工段配方仍按 copper_smelter / acid_plant / electrolysis 写。
+structure("copper_zinc_plant", {
+    "kind": "modular", "controller": "mi:copper_zinc_plant_controller",
+    "keys": {"R": "mi:refractory_bricks", "C": "mi:machine_casing", "G": "mi:industrial_glass",
+             "Q": port(["item", "fluid"], "mi:refractory_bricks"), "P": port(["item", "fluid", "energy"]),
+             "K": {"slot": "acid_tower"}},
+    "slots": {"acid_tower": {"modules": ["mi:catalyst_bed"], "required": False}},
+    "head": [["RRRRR", "RRRRR", "RRRRR"], ["QQ@QQ", "R...R", "RRRRR"], ["RRRRR", "R...R", "RRKRR"], ["CPCPC", "CCCCC", "CCCCC"]],
+    "segments": [{"name": "cell", "layers": [["CCCCC"], ["G...G"], ["G...G"], ["CCCCC"]], "min": 1, "max": 8}],
+    "tail": [["CCCCC"], ["CPPPC"], ["CPPPC"], ["CCCCC"]],
+    "ports": {"item": {"min": 2, "max": 6}, "fluid": {"min": 1, "max": 6}, "energy": {"min": 1, "max": 2}},
+    "logic": "mi:copper_zinc_plant",
+    "parameters": {}})
 recipe("copper_smelter", "copper", [("mi:copper_concentrate", 4), ("mi:quartz_sand", 1), ("minecraft:coal", 1)], [],
        [("mi:copper_anode", 2), ("mi:slag", 1, 1, True)], [("mi:sulfur_dioxide", 500, 300, True)], duration=200)
 recipe("copper_smelter", "copper_charcoal", [("mi:copper_concentrate", 4), ("mi:quartz_sand", 1), ("minecraft:charcoal", 1)], [],

@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mi:copper_smelter_controller"
+          "name": "mi:copper_zinc_plant_controller"
         }
       ],
       "conditions": [

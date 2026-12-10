@@ -188,7 +188,7 @@ CONTROLLERS = {"prototype_controller": (90, 220, 120), "blast_furnace_controller
                "caster_controller": (255, 120, 120), "rolling_stand_controller": (200, 200, 210),
                "flying_shear_controller": (240, 240, 120), "coiler_controller": (140, 230, 160),
                "fluid_tank_controller": (80, 180, 240)}
-CONTROLLERS["copper_smelter_controller"] = (230, 140, 80)
+CONTROLLERS["copper_zinc_plant_controller"] = (230, 140, 80)
 CONTROLLERS["acid_plant_controller"] = (230, 220, 90)
 CONTROLLERS["electrolysis_plant_controller"] = (90, 220, 240)
 CONTROLLERS["alumina_refinery_controller"] = (240, 240, 240)

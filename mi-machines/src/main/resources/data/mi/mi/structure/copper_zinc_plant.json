@@ -1,0 +1,108 @@
+{
+  "kind": "modular",
+  "controller": "mi:copper_zinc_plant_controller",
+  "keys": {
+    "R": "mi:refractory_bricks",
+    "C": "mi:machine_casing",
+    "G": "mi:industrial_glass",
+    "Q": {
+      "port": [
+        "item",
+        "fluid"
+      ],
+      "else": "mi:refractory_bricks"
+    },
+    "P": {
+      "port": [
+        "item",
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    },
+    "K": {
+      "slot": "acid_tower"
+    }
+  },
+  "slots": {
+    "acid_tower": {
+      "modules": [
+        "mi:catalyst_bed"
+      ],
+      "required": false
+    }
+  },
+  "head": [
+    [
+      "RRRRR",
+      "RRRRR",
+      "RRRRR"
+    ],
+    [
+      "QQ@QQ",
+      "R...R",
+      "RRRRR"
+    ],
+    [
+      "RRRRR",
+      "R...R",
+      "RRKRR"
+    ],
+    [
+      "CPCPC",
+      "CCCCC",
+      "CCCCC"
+    ]
+  ],
+  "segments": [
+    {
+      "name": "cell",
+      "layers": [
+        [
+          "CCCCC"
+        ],
+        [
+          "G...G"
+        ],
+        [
+          "G...G"
+        ],
+        [
+          "CCCCC"
+        ]
+      ],
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "tail": [
+    [
+      "CCCCC"
+    ],
+    [
+      "CPPPC"
+    ],
+    [
+      "CPPPC"
+    ],
+    [
+      "CCCCC"
+    ]
+  ],
+  "ports": {
+    "item": {
+      "min": 2,
+      "max": 6
+    },
+    "fluid": {
+      "min": 1,
+      "max": 6
+    },
+    "energy": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  "logic": "mi:copper_zinc_plant",
+  "parameters": {}
+}

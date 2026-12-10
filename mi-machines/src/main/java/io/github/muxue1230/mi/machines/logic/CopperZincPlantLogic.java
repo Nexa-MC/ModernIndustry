@@ -1,0 +1,385 @@
+package io.github.muxue1230.mi.machines.logic;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.capability.StructureCapability;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.machine.DataPointSink;
+import io.github.muxue1230.mi.api.machine.ReasonCode;
+import io.github.muxue1230.mi.api.multiblock.StructureContext;
+import io.github.muxue1230.mi.api.multiblock.StructureLogic;
+import io.github.muxue1230.mi.process.MiProcess;
+import io.github.muxue1230.mi.process.ProcessRecipe;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.material.Fluid;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 铜锌冶炼厂 {@code mi:copper_zinc_plant}（设施规格 3.3）：冶炼炉、制酸塔、电解槽合在一座模块化设施里。
+ * <ol>
+ *   <li>冶炼炉（结构头部，燃煤）：做 {@code mi:copper_smelter} 配方，一次一批。电解要用的中间品（粗铜阳极板、锌焙砂）
+ *       留在厂内料仓，炉渣等其他产物出料；烟气二氧化硫进厂内气柜；</li>
+ *   <li>制酸塔（头部的催化床槽，可选）：气柜里的二氧化硫 + 进料口的压缩空气做 {@code mi:acid_plant} 配方，硫酸进厂内酸罐，
+ *       罐满（{@value #ACID_CAP} mB）后多出的硫酸出料。没装催化床时二氧化硫直接从流体副产口排出；</li>
+ *   <li>电解槽（每段一个，1–8）：各自独立做 {@code mi:electrolysis} 配方，原料先用料仓和酸罐里的，不够再从进料口取。</li>
+ * </ol>
+ * 中间品不进出端口，所以一座厂从精矿直接出高纯铜 / 锌；料仓或气柜满了冶炼炉就停下等。
+ */
+public final class CopperZincPlantLogic implements StructureLogic {
+    public static final ResourceLocation TYPE = MiConstants.id("copper_zinc_plant");
+    static final ResourceLocation SMELT = MiConstants.id("copper_smelter");
+    static final ResourceLocation ACID = MiConstants.id("acid_plant");
+    static final ResourceLocation CELL = MiConstants.id("electrolysis");
+    static final int ITEM_CAP = 64;
+    static final long GAS_CAP = 4000;
+    static final long ACID_CAP = 1000;
+    public static final ReasonCode BUFFER_FULL = ReasonCode.of("buffer_full");
+
+    /** 一道工段：当前配方 + 进度（tick）。 */
+    static final class Unit {
+        @Nullable ResourceLocation recipe;
+        int progress;
+        boolean done;
+
+        CompoundTag save() {
+            CompoundTag t = new CompoundTag();
+            if (recipe != null) t.putString("recipe", recipe.toString());
+            t.putInt("progress", progress);
+            t.putBoolean("done", done);
+            return t;
+        }
+
+        void load(CompoundTag t) {
+            recipe = t.contains("recipe") ? ResourceLocation.tryParse(t.getString("recipe")) : null;
+            progress = t.getInt("progress");
+            done = t.getBoolean("done");
+        }
+    }
+
+    private final Unit furnace = new Unit();
+    private final Unit tower = new Unit();
+    private final List<Unit> cells = new ArrayList<>();
+    /** 厂内料仓（中间品）与流体罐（二氧化硫、硫酸）。 */
+    private final Map<Item, Integer> bin = new LinkedHashMap<>();
+    private final Map<Fluid, Long> tanks = new LinkedHashMap<>();
+    private int working;
+
+    public CopperZincPlantLogic(CompoundTag p) {}
+
+    @Override
+    public int tickInterval() {
+        return 10;
+    }
+
+    // ---------------- 料源：厂内优先，再取进料口 ----------------
+
+    private int countItem(ProcessRecipe.ItemInput in, PortSet ports) {
+        int n = 0;
+        for (var e : bin.entrySet()) if (in.ingredient().test(new ItemStack(e.getKey()))) n += e.getValue();
+        return n + ports.countItems(in.ingredient());
+    }
+
+    private void takeItem(ProcessRecipe.ItemInput in, PortSet ports) {
+        int left = in.count();
+        for (var it = bin.entrySet().iterator(); it.hasNext() && left > 0; ) {
+            var e = it.next();
+            if (!in.ingredient().test(new ItemStack(e.getKey()))) continue;
+            int take = Math.min(left, e.getValue());
+            left -= take;
+            if (e.getValue() == take) it.remove();
+            else e.setValue(e.getValue() - take);
+        }
+        if (left > 0) ports.extractItems(in.ingredient(), left);
+    }
+
+    private long countFluid(ProcessRecipe.FluidInput in, PortSet ports) {
+        return tanks.getOrDefault(in.fluid(), 0L) + ports.countFluid(in.fluid(), in::acceptsTemperature);
+    }
+
+    private void takeFluid(ProcessRecipe.FluidInput in, PortSet ports) {
+        long have = tanks.getOrDefault(in.fluid(), 0L);
+        long take = Math.min(have, in.amount());
+        if (take > 0) {
+            if (have == take) tanks.remove(in.fluid());
+            else tanks.put(in.fluid(), have - take);
+        }
+        if (in.amount() > take) ports.extractFluid(in.fluid(), in.amount() - take, in::acceptsTemperature);
+    }
+
+    private boolean available(ProcessRecipe r, PortSet ports) {
+        for (ProcessRecipe.ItemInput in : r.itemInputs()) if (countItem(in, ports) < in.count()) return false;
+        for (ProcessRecipe.FluidInput in : r.fluidInputs()) if (countFluid(in, ports) < in.amount()) return false;
+        return true;
+    }
+
+    private void consume(ProcessRecipe r, PortSet ports) {
+        for (ProcessRecipe.ItemInput in : r.itemInputs()) takeItem(in, ports);
+        for (ProcessRecipe.FluidInput in : r.fluidInputs()) takeFluid(in, ports);
+    }
+
+    private static boolean capsOk(ProcessRecipe r, StructureContext ctx) {
+        for (var e : r.conditions().capabilities().entrySet()) {
+            if (ctx.capabilities().getOrZero(StructureCapability.byId(e.getKey())) < e.getValue()) return false;
+        }
+        return true;
+    }
+
+    private static long power(ProcessRecipe r) {
+        long w = 0;
+        for (ProcessRecipe.EnergyUse u : r.energy()) w += u.power();
+        return w;
+    }
+
+    private List<RecipeHolder<ProcessRecipe>> recipes(RecipeManager rm, ResourceLocation process) {
+        List<RecipeHolder<ProcessRecipe>> out = new ArrayList<>();
+        for (RecipeHolder<ProcessRecipe> h : rm.getAllRecipesFor(MiProcess.TYPE.get())) {
+            if (h.value().process().equals(process)) out.add(h);
+        }
+        out.sort(Comparator.comparingInt((RecipeHolder<ProcessRecipe> h) -> -h.value().priority()).thenComparing(h -> h.id().toString()));
+        return out;
+    }
+
+    private static @Nullable ProcessRecipe byId(RecipeManager rm, @Nullable ResourceLocation id) {
+        if (id == null) return null;
+        return rm.byKey(id).map(h -> h.value() instanceof ProcessRecipe pr ? pr : null).orElse(null);
+    }
+
+    /** 电解槽要用的物品（留在厂内料仓）。 */
+    private boolean cellInput(ItemStack s, List<RecipeHolder<ProcessRecipe>> cellRecipes) {
+        if (cells.isEmpty()) return false;
+        for (RecipeHolder<ProcessRecipe> h : cellRecipes) {
+            for (ProcessRecipe.ItemInput in : h.value().itemInputs()) if (in.ingredient().test(s)) return true;
+        }
+        return false;
+    }
+
+    // ---------------- 主循环 ----------------
+
+    @Override
+    public void tick(StructureContext ctx, int dt) {
+        RecipeManager rm = ctx.level().getRecipeManager();
+        PortSet ports = PortSet.of(ctx);
+        RandomSource random = ctx.level().getRandom();
+        int n = Math.max(1, ctx.segmentCount());
+        while (cells.size() < n) cells.add(new Unit());
+        while (cells.size() > n) cells.removeLast();
+        List<RecipeHolder<ProcessRecipe>> cellRecipes = recipes(rm, CELL);
+        boolean acidTower = ctx.capabilities().getOrZero(StructureCapability.catalyst(MiConstants.id("vanadium_pentoxide"))) > 0;
+        ReasonCode[] why = {null};
+        working = 0;
+        boolean active = false;
+
+        // 1. 冶炼炉
+        active |= runUnit(furnace, recipes(rm, SMELT), ctx, ports, dt, why, (r, p) -> {
+            List<ItemStack> keep = new ArrayList<>(), main = new ArrayList<>(), by = new ArrayList<>();
+            for (ProcessRecipe.ItemOutput o : r.itemOutputs()) {
+                if (o.chance() < 1f && random.nextFloat() >= o.chance()) continue;
+                ItemStack s = o.stack().copy();
+                if (cellInput(s, cellRecipes)) keep.add(s);
+                else (o.byproduct() ? by : main).add(s);
+            }
+            for (ItemStack s : keep) if (bin.getOrDefault(s.getItem(), 0) + s.getCount() > ITEM_CAP) return BUFFER_FULL;
+            List<TemperedFluid> gasOut = new ArrayList<>();
+            for (ProcessRecipe.FluidOutput o : r.fluidOutputs()) {
+                if (acidTower && tanks.getOrDefault(o.fluid(), 0L) + o.amount() <= GAS_CAP) continue;
+                gasOut.add(new TemperedFluid(o.fluid(), o.amount(), o.temperature()));
+            }
+            if (!PortSet.itemsFit(p.itemTargets(false), main) || !PortSet.itemsFit(p.itemTargets(true), by)
+                    || !PortSet.fluidsFit(p.fluidTargets(true), gasOut)) {
+                return acidTower ? BUFFER_FULL : ReasonCode.OUTPUT_FULL;
+            }
+            for (ItemStack s : keep) bin.merge(s.getItem(), s.getCount(), Integer::sum);
+            for (ItemStack s : main) PortSet.insertItem(p.itemTargets(false), s);
+            for (ItemStack s : by) PortSet.insertItem(p.itemTargets(true), s);
+            for (ProcessRecipe.FluidOutput o : r.fluidOutputs()) {
+                if (gasOut.stream().noneMatch(f -> f.fluid() == o.fluid())) tanks.merge(o.fluid(), o.amount(), Long::sum);
+            }
+            for (TemperedFluid f : gasOut) PortSet.insertFluid(p.fluidTargets(true), f);
+            return null;
+        });
+
+        // 2. 制酸塔：只吃厂内气柜里的二氧化硫（外来的二氧化硫也可以从进料口补）
+        if (acidTower) {
+            active |= runUnit(tower, recipes(rm, ACID), ctx, ports, dt, why, (r, p) -> {
+                List<TemperedFluid> out = new ArrayList<>();
+                for (ProcessRecipe.FluidOutput o : r.fluidOutputs()) {
+                    long room = Math.max(0, ACID_CAP - tanks.getOrDefault(o.fluid(), 0L));
+                    if (o.amount() > room) out.add(new TemperedFluid(o.fluid(), o.amount() - room, o.temperature()));
+                }
+                if (!PortSet.fluidsFit(p.fluidTargets(false), out)) return ReasonCode.OUTPUT_FULL;
+                for (ProcessRecipe.FluidOutput o : r.fluidOutputs()) {
+                    long room = Math.max(0, ACID_CAP - tanks.getOrDefault(o.fluid(), 0L));
+                    if (room > 0) tanks.merge(o.fluid(), Math.min(room, o.amount()), Long::sum);
+                }
+                for (TemperedFluid f : out) PortSet.insertFluid(p.fluidTargets(false), f);
+                return null;
+            });
+        }
+
+        // 3. 电解槽：各槽独立
+        for (Unit cell : cells) {
+            active |= runUnit(cell, cellRecipes, ctx, ports, dt, why, (r, p) -> {
+                List<ItemStack> main = new ArrayList<>(), by = new ArrayList<>();
+                for (ProcessRecipe.ItemOutput o : r.itemOutputs()) {
+                    if (o.chance() < 1f && random.nextFloat() >= o.chance()) continue;
+                    ItemStack s = o.stack().copy();
+                    r.outputPurity().ifPresent(g -> s.set(io.github.muxue1230.mi.core.registry.MiDataComponents.PURITY.get(), g));
+                    (o.byproduct() ? by : main).add(s);
+                }
+                List<TemperedFluid> fMain = new ArrayList<>(), fBy = new ArrayList<>();
+                for (ProcessRecipe.FluidOutput o : r.fluidOutputs()) {
+                    (o.byproduct() ? fBy : fMain).add(new TemperedFluid(o.fluid(), o.amount(), o.temperature(), o.pressure(),
+                            r.outputPurity().orElse(TemperedFluid.DEFAULT_PURITY)));
+                }
+                List<TemperedFluid> fAll = new ArrayList<>(fMain);
+                fAll.addAll(fBy);
+                boolean shared = p.fluidTargets(true) == p.fluidTargets(false);
+                if (!PortSet.itemsFit(p.itemTargets(false), main) || !PortSet.itemsFit(p.itemTargets(true), by)
+                        || (shared ? !PortSet.fluidsFit(p.fluidTargets(false), fAll)
+                        : !PortSet.fluidsFit(p.fluidTargets(false), fMain) || !PortSet.fluidsFit(p.fluidTargets(true), fBy))) {
+                    return ReasonCode.OUTPUT_FULL;
+                }
+                for (ItemStack s : main) PortSet.insertItem(p.itemTargets(false), s);
+                for (ItemStack s : by) PortSet.insertItem(p.itemTargets(true), s);
+                for (TemperedFluid f : fMain) PortSet.insertFluid(p.fluidTargets(false), f);
+                for (TemperedFluid f : fBy) PortSet.insertFluid(p.fluidTargets(true), f);
+                return null;
+            });
+        }
+
+        ports.autoPush();
+        ctx.markDirty();
+        if (active) {
+            ctx.running();
+            ctx.setActive(true);
+        } else {
+            boolean holding = furnace.recipe != null || tower.recipe != null || cells.stream().anyMatch(c -> c.recipe != null)
+                    || !bin.isEmpty();
+            if (why[0] != null && holding) ctx.blocked(why[0]);
+            else ctx.idle();
+            ctx.setActive(false);
+        }
+    }
+
+    interface Emit {
+        /** @return 放不下的原因；null 表示已出料 */
+        @Nullable ReasonCode emit(ProcessRecipe r, PortSet ports);
+    }
+
+    /** 推进一道工段：空闲就找配方开工，在做就耗能推进，做完就出料。@return 本次是否在加工 */
+    private boolean runUnit(Unit u, List<RecipeHolder<ProcessRecipe>> recipes, StructureContext ctx, PortSet ports, int dt,
+                            ReasonCode[] why, Emit emit) {
+        RecipeManager rm = ctx.level().getRecipeManager();
+        ProcessRecipe r = byId(rm, u.recipe);
+        if (u.recipe != null && r == null) {
+            u.recipe = null;
+            u.progress = 0;
+            u.done = false;
+        }
+        if (r == null) {
+            for (RecipeHolder<ProcessRecipe> h : recipes) {
+                if (!capsOk(h.value(), ctx) || !available(h.value(), ports)) continue;
+                consume(h.value(), ports);
+                u.recipe = h.id();
+                u.progress = 0;
+                u.done = false;
+                r = h.value();
+                break;
+            }
+            if (r == null) return false;
+        }
+        if (!u.done) {
+            long need = power(r) * dt / 20;
+            if (need > 0) {
+                if (ports.storedEnergy(io.github.muxue1230.mi.api.energy.EnergyMedium.ELECTRIC) < need) {
+                    if (why[0] == null) why[0] = ReasonCode.NO_ENERGY;
+                    return false;
+                }
+                ports.drawEnergy(io.github.muxue1230.mi.api.energy.EnergyMedium.ELECTRIC, need);
+            }
+            u.progress += dt;
+            working++;
+            if (u.progress >= r.duration()) u.done = true;
+            else return true;
+        }
+        ReasonCode fail = emit.emit(r, ports);
+        if (fail != null) {
+            if (why[0] == null) why[0] = fail;
+            return false;
+        }
+        u.recipe = null;
+        u.progress = 0;
+        u.done = false;
+        return true;
+    }
+
+    @Override
+    public void writeDataPoints(DataPointSink sink) {
+        sink.put("cells", cells.size());
+        sink.put("working", working);
+        for (var e : bin.entrySet()) sink.put("bin." + BuiltInRegistries.ITEM.getKey(e.getKey()).getPath(), e.getValue());
+        for (var e : tanks.entrySet()) sink.put("tank." + BuiltInRegistries.FLUID.getKey(e.getKey()).getPath(), e.getValue());
+    }
+
+    public int binCount(Item item) {
+        return bin.getOrDefault(item, 0);
+    }
+
+    public long tankAmount(Fluid fluid) {
+        return tanks.getOrDefault(fluid, 0L);
+    }
+
+    @Override
+    public void save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.put("furnace", furnace.save());
+        tag.put("tower", tower.save());
+        ListTag c = new ListTag();
+        for (Unit u : cells) c.add(u.save());
+        tag.put("cells", c);
+        CompoundTag b = new CompoundTag();
+        for (var e : bin.entrySet()) b.putInt(BuiltInRegistries.ITEM.getKey(e.getKey()).toString(), e.getValue());
+        tag.put("bin", b);
+        CompoundTag t = new CompoundTag();
+        for (var e : tanks.entrySet()) t.putLong(BuiltInRegistries.FLUID.getKey(e.getKey()).toString(), e.getValue());
+        tag.put("tanks", t);
+    }
+
+    @Override
+    public void load(CompoundTag tag, HolderLookup.Provider registries) {
+        furnace.load(tag.getCompound("furnace"));
+        tower.load(tag.getCompound("tower"));
+        cells.clear();
+        for (Tag t : tag.getList("cells", Tag.TAG_COMPOUND)) {
+            Unit u = new Unit();
+            u.load((CompoundTag) t);
+            cells.add(u);
+        }
+        bin.clear();
+        CompoundTag b = tag.getCompound("bin");
+        for (String k : b.getAllKeys()) {
+            ResourceLocation id = ResourceLocation.tryParse(k);
+            if (id != null && BuiltInRegistries.ITEM.containsKey(id)) bin.put(BuiltInRegistries.ITEM.get(id), b.getInt(k));
+        }
+        tanks.clear();
+        CompoundTag t = tag.getCompound("tanks");
+        for (String k : t.getAllKeys()) {
+            ResourceLocation id = ResourceLocation.tryParse(k);
+            if (id != null && BuiltInRegistries.FLUID.containsKey(id)) tanks.put(BuiltInRegistries.FLUID.get(id), t.getLong(k));
+        }
+    }
+}

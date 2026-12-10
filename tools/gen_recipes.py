@@ -106,7 +106,7 @@ for c, (frame, key) in CONTROLLERS.items():
 
 # ---------- 有色冶金 ----------
 CONTROLLERS2 = {
-    "copper_smelter_controller": ("refractory_bricks", "minecraft:smoker"),
+    "copper_zinc_plant_controller": ("refractory_bricks", "minecraft:smoker"),
     "acid_plant_controller": ("machine_casing", "minecraft:glass_bottle"),
     "electrolysis_plant_controller": ("machine_casing", "copper_coil"),
     "alumina_refinery_controller": ("steel_frame", "minecraft:cauldron"),

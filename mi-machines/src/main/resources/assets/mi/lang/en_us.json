@@ -263,8 +263,6 @@
   "block.mi.molten_cryolite": "Molten Cryolite",
   "item.mi.molten_cryolite_bucket": "Molten Cryolite Bucket",
   "fluid_type.mi.flue_gas": "Electrolysis Flue Gas",
-  "block.mi.copper_smelter_controller": "Copper-Zinc Smelter Controller",
-  "mi.structure.mi.copper_smelter": "Copper-Zinc Smelter",
   "block.mi.acid_plant_controller": "Sulfuric Acid Plant Controller",
   "mi.structure.mi.acid_plant": "Sulfuric Acid Plant",
   "block.mi.electrolysis_plant_controller": "Electrolysis Plant Controller",
@@ -414,5 +412,9 @@
   "item.mi.electronic_component": "Electronic Component",
   "item.mi.control_board": "Control Board",
   "mi.datapoint.step": "Current step",
-  "mi.reason.mi.line_incomplete": "Line incomplete: workpiece reached the end unfinished"
+  "mi.reason.mi.line_incomplete": "Line incomplete: workpiece reached the end unfinished",
+  "block.mi.copper_zinc_plant_controller": "Copper-Zinc Plant Controller",
+  "mi.structure.mi.copper_zinc_plant": "Copper-Zinc Plant",
+  "mi.reason.mi.buffer_full": "Internal bin or gas holder full",
+  "mi.datapoint.cells": "Electrolytic cells"
 }

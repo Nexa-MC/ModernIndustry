@@ -16,7 +16,7 @@ if os.path.exists(p):
     MAT_LANG = json.load(open(p, encoding="utf-8"))
 
 ORDER = ["brick_furnace", "coke_oven", "blast_furnace", "hot_stove", "converter", "electric_arc_furnace",
-         "jaw_crusher", "flotation_plant", "copper_smelter", "acid_plant", "electrolysis_plant", "alumina_refinery",
+         "jaw_crusher", "flotation_plant", "copper_zinc_plant", "acid_plant", "electrolysis_plant", "alumina_refinery",
          "aluminum_smelter", "caster", "rolling_stand", "flying_shear", "coiler", "machining_center", "assembly_station",
          "small_boiler", "large_boiler", "steam_turbine", "substation", "fluid_tank",
          "oil_pump", "distillation_tower", "cracking_furnace", "chemical_reactor"]

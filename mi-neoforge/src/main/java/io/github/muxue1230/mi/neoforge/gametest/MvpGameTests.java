@@ -80,20 +80,50 @@ public final class MvpGameTests {
 
     // ---------------- 有色冶金 ----------------
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 400)
-    public static void copperSmelterMakesAnodesAndSulfurDioxide(GameTestHelper h) {
+    /** 铜锌冶炼厂（2 个电解槽 + 制酸塔）：精矿直接出高纯铜；阳极板、二氧化硫、硫酸都在厂内流转。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1400)
+    public static void copperZincPlantRefinesConcentrateInOnePlant(GameTestHelper h) {
         BlockPos ctrl = new BlockPos(4, 2, 1);
-        ControllerBlockEntity be = build(h, "copper_smelter", ctrl, F, new int[0]);
+        ControllerBlockEntity be = build(h, "copper_zinc_plant", ctrl, F, new int[]{2});
         ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
-        ItemPortBlockEntity out = itemOut(h, ctrl, -1, 0, 0);
-        FluidPortBlockEntity gas = fluidOut(h, ctrl, 1, 0, 0);
-        form(h, be, "铜锌冶炼炉");
+        FluidPortBlockEntity air = fluidIn(h, ctrl, -1, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, 0, 0, 5);
+        FluidPortBlockEntity fluidOut = fluidOut(h, ctrl, 1, 0, 5);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), -1, 2, 0, -1, 3, 0);
+        put(h, at(h, ctrl, F, 0, 1, 2), MiBlocks.CATALYST_BED.get().defaultBlockState());
+        form(h, be, "铜锌冶炼厂");
         in.setItem(0, new ItemStack(MiItems.COPPER_CONCENTRATE.get(), 4));
         in.setItem(1, new ItemStack(MiItems.QUARTZ_SAND.get(), 1));
         in.setItem(2, new ItemStack(Items.COAL, 1));
+        air.tank().fill(new TemperedFluid(MiFluids.COMPRESSED_AIR.get(), 250, Temperature.ofCelsius(25)), false);
+        var logic = (io.github.muxue1230.mi.machines.logic.CopperZincPlantLogic) be.logic();
         h.succeedWhen(() -> {
-            check(h, out.count(s -> s.is(MiItems.COPPER_ANODE.get())) == 2, "4 铜精矿应炼出 2 粗铜阳极板，状态 " + reason(be));
-            check(h, gas.tank().fluid() == MiFluids.SULFUR_DIOXIDE.get() && gas.tank().amount() == 500, "应产 500 mB 二氧化硫");
+            int n = out.count(s -> s.is(Items.COPPER_INGOT) && s.get(MiDataComponents.PURITY.get()) == PurityGrade.HIGH);
+            check(h, n == 2, "应得 2 个高纯铜锭，实际 " + n + "，状态 " + reason(be));
+            check(h, out.count(s -> s.is(MiItems.COPPER_ANODE.get())) == 0, "阳极板应留在厂内，不出料");
+            check(h, fluidOut.tank().isEmpty(), "二氧化硫应在厂内制成硫酸，不外排");
+            check(h, logic.tankAmount(MiFluids.SULFURIC_ACID.get()) == 240, "250 mB 硫酸电解用掉 10 mB，实际 "
+                    + logic.tankAmount(MiFluids.SULFURIC_ACID.get()));
+        });
+    }
+
+    /** 不装催化床：二氧化硫从流体出料口排出；锌焙砂留在厂内，用外购硫酸电积成锌锭。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1000)
+    public static void copperZincPlantWithoutAcidTowerVentsSulfurDioxide(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "copper_zinc_plant", ctrl, F, new int[]{1});
+        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
+        FluidPortBlockEntity acid = fluidIn(h, ctrl, -1, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, 0, 0, 4);
+        FluidPortBlockEntity gas = fluidOut(h, ctrl, 1, 0, 4);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), -1, 2, 0, -1, 3, 0);
+        form(h, be, "铜锌冶炼厂");
+        in.setItem(0, new ItemStack(MiItems.ZINC_CONCENTRATE.get(), 2));
+        in.setItem(1, new ItemStack(Items.COAL, 1));
+        acid.tank().fill(new TemperedFluid(MiFluids.SULFURIC_ACID.get(), 100, Temperature.ofCelsius(25)), false);
+        h.succeedWhen(() -> {
+            check(h, out.count(s -> s.is(part("zinc", "ingot"))) == 1, "应电积出 1 个锌锭，状态 " + reason(be));
+            check(h, gas.tank().fluid() == MiFluids.SULFUR_DIOXIDE.get() && gas.tank().amount() == 500, "应排出 500 mB 二氧化硫");
         });
     }
 
