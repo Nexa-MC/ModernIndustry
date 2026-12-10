@@ -104,7 +104,20 @@ def load_model(ref):
         return json.load(f)
 
 
+VANILLA = os.path.join(ROOT, "mi-neoforge", "build", "moddev", "artifacts",
+                       "neoforge-21.1.268-client-extra-aka-minecraft-resources.jar")
+
+
 def texture(ref, cache={}):
+    if ref not in cache and ref.startswith("minecraft:"):
+        import io
+        import zipfile
+        try:
+            with zipfile.ZipFile(VANILLA) as z:
+                data = z.read("assets/minecraft/textures/" + ref.split(":")[1] + ".png")
+            cache[ref] = Image.open(io.BytesIO(data)).convert("RGBA")
+        except (OSError, KeyError):
+            cache[ref] = Image.new("RGBA", (16, 16), (125, 125, 125, 255))  # 没有原版资源时用灰色代替
     if ref not in cache:
         path = ref.split(":")[1]
         p = os.path.join(ASSETS, "textures", path + ".png")

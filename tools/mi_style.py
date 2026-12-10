@@ -174,18 +174,34 @@ def stone(seed, base=(122, 122, 124), var=10):
     return img
 
 
-def ore(seed, spot, grade):
-    img = stone(seed)
+ORE_BLOBS = [
+    [(1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (3, 1), (1, 2), (2, 2)],
+    [(0, 0), (1, 0), (0, 1), (1, 1), (2, 1), (1, 2)],
+    [(1, 0), (0, 1), (1, 1), (2, 1), (2, 2), (3, 2)],
+    [(0, 0), (1, 0), (2, 0), (1, 1), (2, 1)],
+]
+# 矿簇位置固定：富矿包含中品位的全部矿簇，中品位包含贫矿的
+ORE_SPOTS = [(2, 2), (9, 1), (5, 7), (11, 8), (1, 11), (8, 12), (12, 4), (4, 4)]
+
+
+def ore_overlay(seed, spot, grade):
+    """类原版矿石：透明底的矿簇层，叠在原版石头贴图上（模型里两层）。
+    每个矿簇：左上亮、中间本色、右下暗，和原版铁矿、铜矿一样的画法。"""
+    img = new()
     px = img.load()
-    rnd = random.Random(seed * 7 + grade)
-    for _ in range({1: 3, 2: 5, 3: 8}[grade]):
-        x, y = rnd.randint(1, 13), rnd.randint(1, 13)
-        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
-            if rnd.random() < 0.9:
-                px[x + dx, y + dy] = c4(tint(spot, 30 if (dx, dy) == (0, 0) else -18 if (dx, dy) == (1, 1) else 0))
-    if grade == 3:
-        for _ in range(4):  # 富矿：闪光点
-            px[rnd.randint(1, 14), rnd.randint(1, 14)] = c4(tint(spot, 70))
+    rnd = random.Random(seed)
+    order = ORE_SPOTS[:]
+    rnd.shuffle(order)
+    for k, (ox, oy) in enumerate(order[:{1: 3, 2: 5, 3: 8}[grade]]):
+        blob = set(ORE_BLOBS[(k + seed) % len(ORE_BLOBS)])
+        for bx, by in blob:
+            x, y = ox + bx, oy + by
+            if not (0 <= x < 16 and 0 <= y < 16):
+                continue
+            lit = (bx, by - 1) not in blob or (bx - 1, by) not in blob
+            shadow = (bx, by + 1) not in blob or (bx + 1, by) not in blob
+            d = 34 if lit and not shadow else -40 if shadow and not lit else 0
+            px[x, y] = c4(tint(spot, d + rnd.randint(-6, 6)))
     return img
 
 
@@ -1049,9 +1065,16 @@ def apply(assets, controllers, ores):
     w.block("data_cable", {"data": t_data()}, data_cable())
     w.block("overvoltage_protector", {"base": base, "porcelain": t_porcelain(), "cap": t_plain(MV_C)}, arrester())
 
+    # 矿石：原版石头 + 矿簇覆盖层（同原版草方块侧面的两层画法），资源包换石头贴图时矿石跟着变
+    ore_colors = {"sphalerite_ore": (176, 128, 56), "bauxite_ore": (184, 96, 58), "fluorite_ore": (150, 96, 206),
+                  "rock_salt_ore": (236, 222, 222)}
     for i, (name, spot) in enumerate(ores.items()):
+        color = ore_colors.get(name, spot)
         for g in (1, 2, 3):
-            w.part(f"{name}_{g}", {"all": w.tex(f"{name}_{g}" if g != 2 else name, ore(500 + i, spot, g))}, cube(all=1))
+            tm = {"particle": "minecraft:block/stone", "stone": "minecraft:block/stone",
+                  "ore": w.tex(f"{name}_{g}" if g != 2 else name, ore_overlay(500 + i, color, g))}
+            w.part(f"{name}_{g}", tm, [el((0, 0, 0), (16, 16, 16), "stone"), el((0, 0, 0), (16, 16, 16), "ore")],
+                   render_type="minecraft:cutout")
         w.json(f"blockstates/{name}.json", {"variants": {f"grade={g}": {"model": f"mi:block/{name}_{g}"} for g in (1, 2, 3)}})
         w.json(f"models/item/{name}.json", {"parent": f"mi:block/{name}_2"})
     return w.count
