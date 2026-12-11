@@ -1,3 +1,5 @@
+![Modern Industry](https://raw.githubusercontent.com/Nexa-MC/ModernIndustry/main/publish/modrinth/banner.png)
+
 # 现代工业
 
 **现代工业**是一个以多方块设施、真实工艺和需要规划的生产链为核心的基础工业模组。矿石要先破碎浮选才能进高炉；蒸汽压力、温度和纯度都会影响结果；电网有电压等级、线损、交流和直流，发电机并网前还要先同期。

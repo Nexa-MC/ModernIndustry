@@ -1,3 +1,5 @@
+![Modern Industry](https://raw.githubusercontent.com/Nexa-MC/ModernIndustry/main/publish/modrinth/banner.png)
+
 # Modern Industry
 
 **Modern Industry** is a foundation industry mod built around multiblock plants, real processes and production chains that have to be planned. Ores need to be crushed and floated before they go into a blast furnace; steam pressure, temperature and purity matter; power grids have voltage tiers, line losses, AC and DC, and generators that must be synchronized before you close the breaker.

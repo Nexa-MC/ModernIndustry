@@ -3,6 +3,7 @@
 | 文件 | 用途 |
 |---|---|
 | `icon.png` | 项目图标（512×512） |
+| `banner.png` | 横幅（2048×512）：正文开头已引用；也可以设成画廊的 Featured 图 |
 | `summary.txt` | 简介（Summary，Modrinth 限 256 字符；英文版和中文版各一行，填一个） |
 | `description.en.md` | 正文（Description），英文；建议用这个 |
 | `description.zh.md` | 正文中文版；想中英双语就把它接在英文版后面 |
