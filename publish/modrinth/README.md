@@ -16,7 +16,8 @@
 - **名称**：Modern Industry（现代工业）
 - **URL slug**：`modern-industry`（被占用时用 `modernindustry`）
 - **项目类型**：Mod
-- **分类（Categories）**：Technology、Utility；附加：Storage、Transportation
+- **分类（Categories）**：Technology、Transportation、Storage、Management、World Generation（不勾 Library、Utility）
+- **Featured tags**：Technology、World Generation、Management
 - **环境**：Client 必需、Server 必需
 - **许可证**：All Rights Reserved（和 `gradle.properties` 的 `mod_license` 一致；想开源要先改那里）
 - **链接**：Source `https://github.com/Nexa-MC/ModernIndustry`，Issues `https://github.com/Nexa-MC/ModernIndustry/issues`
