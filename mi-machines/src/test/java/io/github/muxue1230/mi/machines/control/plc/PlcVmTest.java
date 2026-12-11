@@ -187,4 +187,16 @@ class PlcVmTest {
         assertFalse(p.networks().isEmpty());
         assertTrue(PlcProgram.parse("STEP a : x := 1").errors().stream().anyMatch(e -> e.message().contains("INITIAL")));
     }
+
+    @Test
+    void parsesCallBoxesAndDataCommands() {
+        PlcProgram p = PlcProgram.parse("""
+                SCAN 4
+                单 := CALL("mi:order_read", INDEX := 0)
+                配 := CALL("mi:recipe_query", ITEM := 单.ITEM, RECIPE := 0)
+                库 := CALL("mi:inventory_count", DEVICE := "原料仓", ITEM := "minecraft:raw_iron")
+                [P 开工] [库.AVAILABLE >= 8] -> {CALL 派单 CMD := "mi:dispatch" DEVICE := "破碎机" RECIPE := 0 QTY := 4}
+                """);
+        assertTrue(p.errors().isEmpty(), () -> "README 示例应能解析：" + p.errors());
+    }
 }

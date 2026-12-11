@@ -99,6 +99,7 @@ public class FunnelBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
+        if (io.github.muxue1230.mi.machines.control.DataLabels.nameTag(stack, level, pos, player)) return ItemInteractionResult.sidedSuccess(level.isClientSide);
         if (stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof FunnelBlockEntity f) {
             f.setFilter(stack);
@@ -118,7 +119,50 @@ public class FunnelBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    public static class FunnelBlockEntity extends BlockEntity implements io.github.muxue1230.mi.core.gui.GuiDevice {
+    public static class FunnelBlockEntity extends BlockEntity implements io.github.muxue1230.mi.core.gui.GuiDevice,
+            io.github.muxue1230.mi.api.control.ControlPoint {
+        /** 信息网络：标签与启停（PLC 写 .run）。 */
+        String label = "";
+        boolean enabled = true;
+
+        @Override
+        public String label() {
+            return label;
+        }
+
+        @Override
+        public void setLabel(String l) {
+            label = l == null ? "" : l.trim();
+            setChanged();
+            io.github.muxue1230.mi.machines.control.DataNetwork.changed();
+        }
+
+        @Override
+        public double readControl(String field) {
+            return switch (field) {
+                case "", "RUN", "ON" -> enabled ? 1 : 0;
+                case "COUNT" -> moved;
+                default -> Double.NaN;
+            };
+        }
+
+        @Override
+        public boolean writeControl(String field, double value) {
+            if (!io.github.muxue1230.mi.machines.control.DataLabels.isRun(field)) return false;
+            if ((value != 0) != enabled) {
+                enabled = value != 0;
+                setChanged();
+            }
+            return true;
+        }
+
+        @Override
+        public boolean guiText(net.minecraft.server.level.ServerPlayer player, int id, String text) {
+            if (id != 1) return false;
+            setLabel(text);
+            return true;
+        }
+
         ItemStack filter = ItemStack.EMPTY;
         long moved;
 
@@ -131,6 +175,7 @@ public class FunnelBlock extends Block implements EntityBlock {
             out.value(Component.translatable("mi.gui.filter"), filter.isEmpty() ? Component.translatable("mi.filter.any") : filter.getHoverName());
             out.value(Component.translatable("mi.gui.moved"), Long.toString(moved));
             out.button(0, Component.translatable("mi.gui.filter_from_cursor"));
+            out.editor(1, label, false, Component.translatable("mi.gui.label_hint"));
         }
 
         @Override
@@ -163,7 +208,7 @@ public class FunnelBlock extends Block implements EntityBlock {
          * @return 放不下的剩余部分
          */
         public ItemStack accept(ServerLevel level, ItemStack stack, boolean simulate) {
-            if (stack.isEmpty() || !accepts().test(stack)) return stack;
+            if (stack.isEmpty() || !enabled || !accepts().test(stack)) return stack;
             Direction f = facing();
             ItemStack left = MiPlatform.get().transfer().insertItem(level, worldPosition.relative(f), f.getOpposite(), stack, simulate);
             if (!simulate && left.getCount() != stack.getCount()) {
@@ -176,6 +221,7 @@ public class FunnelBlock extends Block implements EntityBlock {
         void tick(ServerLevel level) {
             if ((level.getGameTime() + worldPosition.asLong()) % PERIOD != 0) return;
             if (level.hasNeighborSignal(worldPosition)) return;
+            if (!enabled) return;
             Direction f = facing();
             Direction out = f.getOpposite();
             BlockPos back = worldPosition.relative(f);
@@ -223,6 +269,8 @@ public class FunnelBlock extends Block implements EntityBlock {
             super.saveAdditional(tag, registries);
             if (!filter.isEmpty()) tag.put("filter", filter.save(registries));
             tag.putLong("moved", moved);
+            if (!label.isEmpty()) tag.putString("label", label);
+            if (!enabled) tag.putBoolean("disabled", true);
         }
 
         @Override
@@ -230,6 +278,8 @@ public class FunnelBlock extends Block implements EntityBlock {
             super.loadAdditional(tag, registries);
             filter = tag.contains("filter", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("filter")) : ItemStack.EMPTY;
             moved = tag.getLong("moved");
+            label = tag.getString("label");
+            enabled = !tag.getBoolean("disabled");
         }
     }
 }

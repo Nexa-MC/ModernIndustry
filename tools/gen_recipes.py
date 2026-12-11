@@ -122,10 +122,16 @@ shapeless("brine_bucket", ["minecraft:water_bucket", "rock_salt", "rock_salt", "
 
 # ---------- 基础控制与保护 ----------
 shaped("programmable_controller", ["CIC", "BQB", "CRC"], {"C": "machine_casing", "I": "mi:integrated_circuit", "B": "mi:control_board", "Q": "basic_controller", "R": "minecraft:redstone"})
+shaped("factory_controller", ["IPI", "PSP", "IDI"], {"I": "mi:integrated_circuit", "P": "programmable_controller",
+                                                    "S": "mi:superconducting_wire", "D": "data_cable"})
+shaped("telemetry_board", ["GGG", "IRI", " D "], {"G": "minecraft:glass_pane", "I": "mi:integrated_circuit",
+                                                  "R": "minecraft:redstone", "D": "data_cable"})
 shaped("basic_controller", ["CRC", "RQR", "CRC"], {"C": "machine_casing", "R": "minecraft:redstone", "Q": "minecraft:comparator"})
 shaped("data_cable", ["WRW"], {"W": "mi:copper_wire", "R": "minecraft:redstone"}, count=8)
 for n, k in [("temperature_sensor", "minecraft:copper_ingot"), ("pressure_sensor", "minecraft:piston"),
-             ("level_sensor", "minecraft:bucket"), ("inventory_sensor", "minecraft:hopper"), ("power_sensor", "copper_coil")]:
+             ("level_sensor", "minecraft:bucket"), ("inventory_sensor", "minecraft:hopper"), ("power_sensor", "copper_coil"),
+             ("flow_sensor", "minecraft:water_bucket"), ("rpm_sensor", "minecraft:clock"),
+             ("counter_sensor", "minecraft:comparator"), ("structure_sensor", "machine_casing")]:
     shaped(n, [" K ", "CQC"], {"K": k, "C": "machine_casing", "Q": "minecraft:comparator"})
 shaped("lv_breaker", ["CLC"], {"C": "lv_cable", "L": "minecraft:lever"})
 shaped("mv_breaker", ["CLC"], {"C": "mv_cable", "L": "minecraft:lever"})

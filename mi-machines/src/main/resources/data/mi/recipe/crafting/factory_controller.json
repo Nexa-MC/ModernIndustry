@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "PSP",
+    "IDI"
+  ],
+  "key": {
+    "I": {
+      "item": "mi:integrated_circuit"
+    },
+    "P": {
+      "item": "mi:programmable_controller"
+    },
+    "S": {
+      "item": "mi:superconducting_wire"
+    },
+    "D": {
+      "item": "mi:data_cable"
+    }
+  },
+  "result": {
+    "id": "mi:factory_controller",
+    "count": 1
+  }
+}

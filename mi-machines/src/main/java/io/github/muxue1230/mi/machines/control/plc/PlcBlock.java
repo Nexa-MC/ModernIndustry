@@ -56,8 +56,20 @@ import java.util.Map;
  * 界面里直接写程序（也可以用书与笔右键写入）；运行 / 停止、清变量用界面按钮。变量随方块存盘。
  */
 public class PlcBlock extends Block implements EntityBlock {
+    /** 工厂中控（T6）：指令上限 1024、调用预算 4 倍，带订单簿。 */
+    private final boolean central;
+
     public PlcBlock(Properties properties) {
+        this(properties, false);
+    }
+
+    public PlcBlock(Properties properties, boolean central) {
         super(properties);
+        this.central = central;
+    }
+
+    public boolean central() {
+        return central;
     }
 
     @Override
@@ -126,6 +138,21 @@ public class PlcBlock extends Block implements EntityBlock {
         private List<DataLabeled> devices = List.of();
         private List<String> missing = List.of();
         private long scans;
+        private final OrderBook orders = new OrderBook();
+        private String orderError = "";
+
+        /** 工厂中控才有订单簿。 */
+        public @Nullable OrderBook orders() {
+            return central() ? orders : null;
+        }
+
+        public boolean central() {
+            return getBlockState().getBlock() instanceof PlcBlock b && b.central;
+        }
+
+        public int instructionLimit() {
+            return central() ? PlcProgram.MAX_INSTRUCTIONS_CENTRAL : PlcProgram.MAX_INSTRUCTIONS;
+        }
 
         public PlcBlockEntity(BlockPos pos, BlockState state) {
             super(MiControl.PLC_BLOCK_ENTITY.get(), pos, state);
@@ -162,7 +189,7 @@ public class PlcBlock extends Block implements EntityBlock {
         /** 不能运行的原因（语言键）；能运行返回 null。 */
         public @Nullable String fault() {
             if (!program.errors().isEmpty()) return "mi.plc.fault.errors";
-            if (program.cost() > PlcProgram.MAX_INSTRUCTIONS) return "mi.plc.fault.budget";
+            if (program.cost() > instructionLimit()) return "mi.plc.fault.budget";
             return null;
         }
 
@@ -203,7 +230,7 @@ public class PlcBlock extends Block implements EntityBlock {
         }
 
         /** 设施的数据点（按名字，不分大小写）；没有返回 NaN。 */
-        static double dataPoint(ControllerBlockEntity c, String field) {
+        public static double dataPoint(ControllerBlockEntity c, String field) {
             double[] found = {Double.NaN};
             DataPointSink sink = new DataPointSink() {
                 @Override public void put(String name, long value) { if (name.equalsIgnoreCase(field)) found[0] = value; }
@@ -216,10 +243,39 @@ public class PlcBlock extends Block implements EntityBlock {
             return found[0];
         }
 
+        /** 读信息网络上一台设备的字段（PLC 与遥测看板共用）；field 为 null 读主读数。读不到返回 NaN。 */
+        public static double readDevice(DataLabeled d, @Nullable String field) {
+            String f = field == null ? "" : field.toUpperCase(Locale.ROOT);
+            if (d instanceof SensorBlock.SensorBlockEntity s) return s.read();
+            if (d instanceof io.github.muxue1230.mi.api.control.ControlPoint cp) return cp.readControl(f);
+            if (d instanceof ValveBlock.ValveBlockEntity v) return v.opening();
+            if (d instanceof PlcBlockEntity other) {
+                if (f.isEmpty()) return other.signal;
+                for (Map.Entry<String, Double> e : other.vm.memory().entrySet()) {
+                    if (e.getKey().equalsIgnoreCase(field)) return e.getValue();
+                }
+                return Double.NaN;
+            }
+            if (d instanceof ControllerBlockEntity c) {
+                boolean on = c.machine().status() == MachineStatus.RUNNING;
+                return switch (f) {
+                    case "" -> c.logic() instanceof ControlReadable cr && !Double.isNaN(cr.controlValue()) ? cr.controlValue() : on ? 1 : 0;
+                    case "RUNNING", "RUN" -> on ? 1 : 0;
+                    case "ON" -> c.machine().status() != MachineStatus.OFF ? 1 : 0;
+                    case "FORMED" -> c.state() == io.github.muxue1230.mi.api.multiblock.StructureState.FORMED ? 1 : 0;
+                    case "RECIPE" -> c.logic() instanceof RecipeSelectable rs ? rs.selectedRecipe() : 0;
+                    case "QUOTA" -> c.logic() instanceof RecipeSelectable rs ? rs.quota() : Double.NaN;
+                    case "BATCHES" -> c.logic() instanceof RecipeSelectable rs ? rs.batchesDone() : Double.NaN;
+                    default -> dataPoint(c, field);
+                };
+            }
+            return Double.NaN;
+        }
+
         private final class WorldIo implements PlcVm.Io {
             final ServerLevel level;
             final long now;
-            int budget = MiServerConfig.plcBudgetPerScan;
+            int budget = MiServerConfig.plcBudgetPerScan * (central() ? 4 : 1);
 
             WorldIo(ServerLevel level, long now) {
                 this.level = level;
@@ -230,29 +286,7 @@ public class PlcBlock extends Block implements EntityBlock {
             public double read(String device, @Nullable String field) {
                 if (device.equalsIgnoreCase("redstone") && field == null) return level.getBestNeighborSignal(worldPosition);
                 DataLabeled d = find(device);
-                if (d == null) return Double.NaN;
-                String f = field == null ? "" : field.toUpperCase(Locale.ROOT);
-                if (d instanceof SensorBlock.SensorBlockEntity s) return s.read();
-                if (d instanceof ValveBlock.ValveBlockEntity v) return v.opening();
-                if (d instanceof PlcBlockEntity other) {
-                    if (f.isEmpty()) return other.signal;
-                    for (Map.Entry<String, Double> e : other.vm.memory().entrySet()) {
-                        if (e.getKey().equalsIgnoreCase(field)) return e.getValue();
-                    }
-                    return Double.NaN;
-                }
-                if (d instanceof ControllerBlockEntity c) {
-                    boolean on = c.machine().status() == MachineStatus.RUNNING;
-                    return switch (f) {
-                        case "" -> c.logic() instanceof ControlReadable cr && !Double.isNaN(cr.controlValue()) ? cr.controlValue() : on ? 1 : 0;
-                        case "RUNNING", "RUN" -> on ? 1 : 0;
-                        case "ON" -> c.machine().status() != MachineStatus.OFF ? 1 : 0;
-                        case "FORMED" -> c.state() == io.github.muxue1230.mi.api.multiblock.StructureState.FORMED ? 1 : 0;
-                        case "RECIPE" -> c.logic() instanceof RecipeSelectable rs ? rs.selectedRecipe() : 0;
-                        default -> dataPoint(c, field);
-                    };
-                }
-                return Double.NaN;
+                return d == null ? Double.NaN : readDevice(d, field);
             }
 
             @Override
@@ -263,6 +297,7 @@ public class PlcBlock extends Block implements EntityBlock {
                 }
                 DataLabeled d = find(device);
                 if (d == null) return false;
+                if (d instanceof io.github.muxue1230.mi.api.control.ControlPoint cp) return cp.writeControl(field.toUpperCase(Locale.ROOT), value);
                 switch (field.toUpperCase(Locale.ROOT)) {
                     case "RUN" -> {
                         if (!(d instanceof ControllerBlockEntity c)) return false;
@@ -287,6 +322,14 @@ public class PlcBlock extends Block implements EntityBlock {
                         int n = (int) Math.max(0, Math.round(value));
                         if (rs.selectedRecipe() != n) {
                             rs.selectRecipe(n);
+                            c.setChanged();
+                        }
+                    }
+                    case "QUOTA" -> {
+                        if (!(d instanceof ControllerBlockEntity c) || !(c.logic() instanceof RecipeSelectable rs)) return false;
+                        int n = (int) Math.max(-1, Math.round(value));
+                        if (rs.quota() != n) {
+                            rs.setQuota(n);
                             c.setChanged();
                         }
                     }
@@ -353,7 +396,7 @@ public class PlcBlock extends Block implements EntityBlock {
                     : running ? Component.translatable("mi.plc.state.run").withStyle(ChatFormatting.DARK_GREEN)
                     : Component.translatable("mi.plc.state.stop").withStyle(ChatFormatting.GOLD);
             out.value(Component.translatable("mi.gui.state"), state);
-            out.value(Component.translatable("mi.gui.cost"), program.cost() + " / " + PlcProgram.MAX_INSTRUCTIONS);
+            out.value(Component.translatable("mi.gui.cost"), program.cost() + " / " + instructionLimit());
             out.value(Component.translatable("mi.plc.scan"), program.scanTicks() + " tick");
             out.value(Component.translatable("mi.gui.signal"), Integer.toString(signal));
             out.button(1, Component.translatable(running ? "mi.plc.stop" : "mi.plc.run"));
@@ -366,21 +409,70 @@ public class PlcBlock extends Block implements EntityBlock {
             }
             if (!missing.isEmpty()) out.line(Component.translatable("mi.basic_controller.missing", String.join(", ", missing)).withStyle(ChatFormatting.GOLD));
             int shown = 0;
+            int maxShown = central() ? 4 : 8;
             for (Map.Entry<String, Double> e : vm.memory().entrySet()) {
-                if (e.getKey().contains("$") || shown >= 8) continue;
+                if (e.getKey().contains("$") || shown >= maxShown || isCallFlag(e.getKey())) continue;
                 shown++;
                 double v = e.getValue();
                 out.value(Component.literal(e.getKey()), v == Math.rint(v) && Math.abs(v) < 1e12 ? Long.toString((long) v)
                         : String.format(Locale.ROOT, "%.2f", v));
             }
+            if (central()) writeOrders(out);
             out.diagram(PlcDiagram.build(program, vm.memory()));
+        }
+
+        /** CALL 的 BUSY / OK / DONE / ERR 记账位不进界面变量表。 */
+        private static boolean isCallFlag(String key) {
+            int dot = key.lastIndexOf('.');
+            if (dot < 0) return false;
+            String f = key.substring(dot + 1);
+            return f.equals("BUSY") || f.equals("OK") || f.equals("ERR") || f.equals("DONE") || f.equals("Q");
+        }
+
+        private void writeOrders(GuiWriter out) {
+            List<OrderBook.Order> open = orders.open();
+            out.value(Component.translatable("mi.factory.orders"), Integer.toString(open.size()));
+            long now = level == null ? 0 : level.getGameTime();
+            int n = 0;
+            for (OrderBook.Order o : open) {
+                if (n++ >= 6) break;
+                String due = o.deadline == 0 ? "" : " · " + Math.max(0, (o.deadline - now) / 1200) + " min";
+                out.line(Component.literal("#" + o.id + " ").append(OrderBook.item(o).getDescription())
+                        .append(" " + o.delivered + "/" + o.quantity + " P" + o.priority + due));
+            }
+            if (!orderError.isEmpty()) out.line(Component.literal(orderError).withStyle(ChatFormatting.RED));
+            out.editor(3, "", false, Component.translatable("mi.factory.order_hint"));
+            out.button(4, Component.translatable("mi.factory.purge"));
         }
 
         @Override
         public boolean guiText(ServerPlayer player, int id, String text) {
+            if (id == 3 && central()) {
+                addOrder(text);
+                return true;
+            }
             if (id != 0) return false;
             setProgram(text);
             return true;
+        }
+
+        /** 订单栏输入：「物品 数量 [优先级] [期限分钟]」录入，「-编号」删除。 */
+        public void addOrder(String text) {
+            String t = text.trim();
+            if (t.isEmpty()) return;
+            orderError = "";
+            try {
+                if (t.startsWith("-")) {
+                    if (!orders.remove(Integer.parseInt(t.substring(1).trim()))) orderError = "没有这张订单";
+                } else {
+                    orders.add(t, level == null ? 0 : level.getGameTime());
+                }
+            } catch (NumberFormatException e) {
+                orderError = "删除订单写「-编号」";
+            } catch (IllegalArgumentException e) {
+                orderError = e.getMessage();
+            }
+            setChanged();
         }
 
         @Override
@@ -388,6 +480,11 @@ public class PlcBlock extends Block implements EntityBlock {
             switch (id) {
                 case 1 -> setRunning(!running);
                 case 2 -> vm.reset();
+                case 4 -> {
+                    if (!central()) return false;
+                    orders.purgeDone();
+                    setChanged();
+                }
                 default -> {
                     return false;
                 }
@@ -407,6 +504,7 @@ public class PlcBlock extends Block implements EntityBlock {
             CompoundTag mem = new CompoundTag();
             vm.memory().forEach(mem::putDouble);
             tag.put("memory", mem);
+            if (!orders.all().isEmpty()) tag.put("orders", orders.save());
         }
 
         @Override
@@ -423,6 +521,7 @@ public class PlcBlock extends Block implements EntityBlock {
             }
             program = PlcProgram.parse(source);
             vm.load(program);
+            orders.load(tag.getCompound("orders"));
         }
     }
 }

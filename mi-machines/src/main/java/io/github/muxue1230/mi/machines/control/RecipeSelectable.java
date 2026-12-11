@@ -6,4 +6,17 @@ public interface RecipeSelectable {
     int selectedRecipe();
 
     void selectRecipe(int index);
+
+    /** 剩余要做的批数；-1 = 不限。 */
+    default int quota() {
+        return -1;
+    }
+
+    /** 下发数量：再做 batches 批就停（-1 取消限制）。 */
+    default void setQuota(int batches) {}
+
+    /** 已完成的批数（累计）。 */
+    default long batchesDone() {
+        return 0;
+    }
 }

@@ -30,6 +30,10 @@ public final class MiControl {
     public static final RegistryRef<SensorBlock> LEVEL_SENSOR = sensor("level_sensor", SensorBlock.Kind.LEVEL);
     public static final RegistryRef<SensorBlock> INVENTORY_SENSOR = sensor("inventory_sensor", SensorBlock.Kind.INVENTORY);
     public static final RegistryRef<SensorBlock> POWER_SENSOR = sensor("power_sensor", SensorBlock.Kind.POWER);
+    public static final RegistryRef<SensorBlock> FLOW_SENSOR = sensor("flow_sensor", SensorBlock.Kind.FLOW);
+    public static final RegistryRef<SensorBlock> RPM_SENSOR = sensor("rpm_sensor", SensorBlock.Kind.RPM);
+    public static final RegistryRef<SensorBlock> COUNTER_SENSOR = sensor("counter_sensor", SensorBlock.Kind.COUNTER);
+    public static final RegistryRef<SensorBlock> STRUCTURE_SENSOR = sensor("structure_sensor", SensorBlock.Kind.STRUCTURE);
     public static final RegistryRef<BreakerBlock> LV_BREAKER = register("lv_breaker",
             () -> new BreakerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1f, 3f)
                     .sound(SoundType.METAL).noOcclusion(), VoltageTier.LV));
@@ -48,9 +52,17 @@ public final class MiControl {
     /** 可编程控制器（梯形图 / 功能块图 / 顺序功能图）。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.control.plc.PlcBlock> PLC = register("programmable_controller",
             () -> new io.github.muxue1230.mi.machines.control.plc.PlcBlock(props().noOcclusion()));
+    /** 工厂中控（T6）：大号 PLC，带订单簿。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.control.plc.PlcBlock> FACTORY_CONTROLLER = register("factory_controller",
+            () -> new io.github.muxue1230.mi.machines.control.plc.PlcBlock(props().noOcclusion(), true));
+    public static final RegistryRef<io.github.muxue1230.mi.machines.control.TelemetryBoardBlock> TELEMETRY_BOARD = register("telemetry_board",
+            () -> new io.github.muxue1230.mi.machines.control.TelemetryBoardBlock(props().noOcclusion()));
+    public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.control.TelemetryBoardBlock.BoardBlockEntity>> TELEMETRY_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("telemetry_board", () -> MiPlatform.get().createBlockEntityType(
+                    io.github.muxue1230.mi.machines.control.TelemetryBoardBlock.BoardBlockEntity::new, TELEMETRY_BOARD.get()));
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity>> PLC_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("programmable_controller", () -> MiPlatform.get().createBlockEntityType(
-                    io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity::new, PLC.get()));
+                    io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity::new, PLC.get(), FACTORY_CONTROLLER.get()));
 
     public static final RegistryRef<BlockEntityType<BasicControllerBlock.ControllerBE>> BASIC_CONTROLLER_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("basic_controller", () -> MiPlatform.get().createBlockEntityType(
@@ -58,7 +70,8 @@ public final class MiControl {
     public static final RegistryRef<BlockEntityType<SensorBlock.SensorBlockEntity>> SENSOR_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("sensor", () -> MiPlatform.get().createBlockEntityType(
                     SensorBlock.SensorBlockEntity::new, TEMPERATURE_SENSOR.get(), PRESSURE_SENSOR.get(), LEVEL_SENSOR.get(),
-                    INVENTORY_SENSOR.get(), POWER_SENSOR.get()));
+                    INVENTORY_SENSOR.get(), POWER_SENSOR.get(),
+                    FLOW_SENSOR.get(), RPM_SENSOR.get(), COUNTER_SENSOR.get(), STRUCTURE_SENSOR.get()));
 
     private MiControl() {}
 

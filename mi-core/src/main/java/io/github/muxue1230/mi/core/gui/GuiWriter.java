@@ -96,6 +96,22 @@ public final class GuiWriter {
         return this;
     }
 
+    /**
+     * 趋势曲线（遥测看板）：名字、历史值（从旧到新，NaN 为断点）、当前值、是否报警、报警上下限（无穷表示没有）。
+     */
+    public GuiWriter trend(Component name, double[] history, double current, boolean alarm, double high, double low) {
+        CompoundTag t = add("trend");
+        t.putString("name", json(name));
+        long[] bits = new long[history.length];
+        for (int i = 0; i < history.length; i++) bits[i] = Double.doubleToLongBits(history[i]);
+        t.putLongArray("h", bits);
+        t.putDouble("cur", current);
+        t.putBoolean("alarm", alarm);
+        if (!Double.isInfinite(high)) t.putDouble("hi", high);
+        if (!Double.isInfinite(low)) t.putDouble("lo", low);
+        return this;
+    }
+
     /** 主面板上的进度箭头（0–1；负数不画）。 */
     public GuiWriter progress(double p) {
         progress = p;

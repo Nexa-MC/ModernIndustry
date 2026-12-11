@@ -460,7 +460,7 @@
   "mi.gui.output_rpm": "Output rpm",
   "mi.gui.next_ratio": "Next ratio",
   "mi.gui.filter": "Filter",
-  "mi.gui.moved": "Moved",
+  "mi.gui.moved": "Passed",
   "mi.gui.filter_from_cursor": "Set filter to held item (empty clears)",
   "mi.gui.carrying": "Carrying",
   "mi.gui.opening": "Opening",
@@ -676,5 +676,16 @@
   "mi.plc.diagram": "Program diagram (scroll)",
   "mi.plc.diagram_empty": "No program yet",
   "mi.gui.state": "State",
-  "mi.plc.diagram_button": "Diagram"
+  "mi.plc.diagram_button": "Diagram",
+  "block.mi.flow_sensor": "Flow Sensor",
+  "block.mi.rpm_sensor": "Speed Sensor",
+  "block.mi.counter_sensor": "Item Counter",
+  "block.mi.structure_sensor": "Structure State Sensor",
+  "block.mi.factory_controller": "Factory Control Center",
+  "block.mi.telemetry_board": "Telemetry Board",
+  "mi.factory.orders": "Open orders",
+  "mi.factory.order_hint": "item qty [prio] [min]; -id",
+  "mi.factory.purge": "Clear finished orders",
+  "mi.telemetry.hint": "One signal per line: device.field [> high] [< low]; SAMPLE 1s",
+  "mi.telemetry.sample": "Sample interval"
 }

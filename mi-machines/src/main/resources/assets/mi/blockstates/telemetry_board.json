@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/telemetry_board"
+    },
+    "facing=east": {
+      "model": "mi:block/telemetry_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/telemetry_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/telemetry_board",
+      "y": 270
+    }
+  }
+}

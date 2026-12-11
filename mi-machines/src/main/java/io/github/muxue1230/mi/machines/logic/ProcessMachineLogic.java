@@ -188,7 +188,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         int startBatches = 0;
         ReasonCode blockReason = null;
         boolean wantHeat = current != null;
-        if (current == null) {
+        if (current == null && quota != 0) {
             for (RecipeHolder<ProcessRecipe> h : recipes(rm)) {
                 ProcessRecipe r = h.value();
                 int n = availableBatches(r, ports, maxBatches(ctx, r, k));
@@ -210,6 +210,8 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             batchPressure = ports.inputPressure(); // 投料后进料口可能空了：本批的工艺压力按投料时算
             consumeInputs(startable, ports, startBatches);
             batches = startBatches;
+            if (quota > 0) quota--;
+            started++;
             finished = false;
             current = startable;
             ctx.markDirty();
@@ -354,6 +356,24 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
 
     /** 控制器指定的配方序号（0 = 自动）。 */
     private int pinnedRecipe;
+    /** 控制器下发的剩余批数（-1 不限）与累计开批数。 */
+    private int quota = -1;
+    private long started;
+
+    @Override
+    public int quota() {
+        return quota;
+    }
+
+    @Override
+    public void setQuota(int batches) {
+        quota = Math.max(-1, batches);
+    }
+
+    @Override
+    public long batchesDone() {
+        return started;
+    }
 
     @Override
     public int selectedRecipe() {
@@ -553,6 +573,8 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         sink.put("recipe", progress.recipeId() == null ? "" : progress.recipeId().toString());
         sink.put("batches", batches);
         sink.put("recipe_select", pinnedRecipe);
+        sink.put("quota", quota);
+        sink.put("batches_done", started);
         if (thermal != null) sink.put("temperature", Temperature.toCelsius(temperature()));
         if (lastRpm > 0) sink.put("rpm", Math.round(lastRpm));
         if (reliefPressure > 0) sink.put("vented", vented);
@@ -574,6 +596,8 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         tag.putDouble("heat_buffer", heatBuffer);
         tag.putLong("batch_pressure", batchPressure);
         if (pinnedRecipe > 0) tag.putInt("pinned_recipe", pinnedRecipe);
+        if (quota >= 0) tag.putInt("quota", quota);
+        tag.putLong("started", started);
         CompoundTag w = new CompoundTag();
         for (WearPart part : wear) part.state().save(w);
         tag.put("wear", w);
@@ -588,6 +612,8 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         heatBuffer = tag.getDouble("heat_buffer");
         batchPressure = tag.getLong("batch_pressure");
         pinnedRecipe = tag.getInt("pinned_recipe");
+        quota = tag.contains("quota") ? tag.getInt("quota") : -1;
+        started = tag.getLong("started");
         CompoundTag w = tag.contains("wear") ? tag.getCompound("wear") : tag.getCompound("lining");
         for (WearPart part : wear) part.state().load(w);
     }

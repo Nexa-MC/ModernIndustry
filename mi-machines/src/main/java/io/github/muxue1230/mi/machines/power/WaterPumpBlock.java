@@ -60,13 +60,72 @@ public class WaterPumpBlock extends Block implements EntityBlock {
         };
     }
 
-    public static class PumpBlockEntity extends BlockEntity implements EnergyEndpoint, FluidEndpoint, io.github.muxue1230.mi.core.gui.GuiDevice {
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                                                  net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand,
+                                                                  net.minecraft.world.phys.BlockHitResult hit) {
+        if (io.github.muxue1230.mi.machines.control.DataLabels.nameTag(stack, level, pos, player)) {
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    public static class PumpBlockEntity extends BlockEntity implements EnergyEndpoint, FluidEndpoint, io.github.muxue1230.mi.core.gui.GuiDevice,
+            io.github.muxue1230.mi.api.control.ControlPoint {
+        /** 信息网络：标签、启停、泵速（0–100 %）。 */
+        private String label = "";
+        private boolean enabled = true;
+        private int speed = 100;
+
+        @Override
+        public String label() {
+            return label;
+        }
+
+        @Override
+        public void setLabel(String l) {
+            label = l == null ? "" : l.trim();
+            setChanged();
+            io.github.muxue1230.mi.machines.control.DataNetwork.changed();
+        }
+
+        @Override
+        public double readControl(String field) {
+            return switch (field) {
+                case "", "RUN", "ON" -> enabled ? 1 : 0;
+                case "SPEED" -> speed;
+                case "WATER" -> water;
+                default -> Double.NaN;
+            };
+        }
+
+        @Override
+        public boolean writeControl(String field, double value) {
+            switch (field) {
+                case "RUN", "ON" -> enabled = value != 0;
+                case "SPEED" -> speed = (int) Math.max(0, Math.min(100, Math.round(value)));
+                default -> {
+                    return false;
+                }
+            }
+            setChanged();
+            return true;
+        }
+
+        @Override
+        public boolean guiText(net.minecraft.server.level.ServerPlayer player, int id, String text) {
+            if (id != 1) return false;
+            setLabel(text);
+            return true;
+        }
+
         @Override
         public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
             out.fluid(net.minecraft.network.chat.Component.translatable("mi.gui.buffer"), net.minecraft.world.level.material.Fluids.WATER, water, BUFFER,
                     io.github.muxue1230.mi.api.unit.Temperature.AMBIENT, 0);
             out.bar(net.minecraft.network.chat.Component.translatable("mi.gui.electric"), (double) electric.stored() / electric.capacity(), 0xFFE8C43A,
                     net.minecraft.network.chat.Component.literal(electric.stored() + " / " + electric.capacity() + " J"));
+            out.editor(1, label, false, net.minecraft.network.chat.Component.translatable("mi.gui.label_hint"));
         }
 
         private final EnergyBuffer electric = new EnergyBuffer(EnergyMedium.ELECTRIC, VoltageTier.LV, RATED_POWER, RATED_POWER, RATED_POWER);
@@ -136,8 +195,8 @@ public class WaterPumpBlock extends Block implements EntityBlock {
 
         void tick(ServerLevel level) {
             electric.resetTick();
-            if (water < BUFFER && nextToWater(level)) {
-                long mb = Math.min(Math.min(MB_PER_TICK, BUFFER - water), electric.stored() / JOULES_PER_MB);
+            if (enabled && water < BUFFER && nextToWater(level)) {
+                long mb = Math.min(Math.min(MB_PER_TICK * speed / 100, BUFFER - water), electric.stored() / JOULES_PER_MB);
                 if (mb > 0) {
                     electric.extract(mb * JOULES_PER_MB, false);
                     water += mb;
@@ -162,6 +221,9 @@ public class WaterPumpBlock extends Block implements EntityBlock {
             super.saveAdditional(tag, registries);
             electric.save(tag);
             tag.putLong("water", water);
+            if (!label.isEmpty()) tag.putString("label", label);
+            if (!enabled) tag.putBoolean("disabled", true);
+            tag.putInt("speed", speed);
         }
 
         @Override
@@ -169,6 +231,9 @@ public class WaterPumpBlock extends Block implements EntityBlock {
             super.loadAdditional(tag, registries);
             electric.load(tag);
             water = tag.getLong("water");
+            label = tag.getString("label");
+            enabled = !tag.getBoolean("disabled");
+            speed = tag.contains("speed") ? tag.getInt("speed") : 100;
         }
     }
 }

@@ -40,7 +40,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 传感器（主规格 5.4 MVP 的 5 种）：贴在设施控制器、端口、储罐、容器、电缆上，读正对着的那一格。
+ * 传感器（主规格 5.4：MVP 的 5 种 + 流量、转速、物品计数、结构状态）：贴在设施控制器、端口、储罐、容器、电缆上，读正对着的那一格。
  * 读数是一个数字，供基础控制器的规则表使用；右键查看当前读数。
  */
 public class SensorBlock extends Block implements EntityBlock {
@@ -54,7 +54,15 @@ public class SensorBlock extends Block implements EntityBlock {
         /** 库存：容器（箱子、物品口……）里的物品总数。 */
         INVENTORY("inventory"),
         /** 功率 W：电缆 / 传动轴网络的实际传输功率，或能源口的缓冲能量（J）。 */
-        POWER("power");
+        POWER("power"),
+        /** 流量 mB/s：管道网络上次求解的流量。 */
+        FLOW("flow"),
+        /** 转速 rpm：传动轴网络的转速。 */
+        RPM("rpm"),
+        /** 物品计数：传送带、机械臂、漏斗累计送出的件数（读数一直累加，PLC 自己做差）。 */
+        COUNTER("counter"),
+        /** 结构状态：0 未成型，1 停机，2 空闲，3 运行，4 阻塞，5 故障。 */
+        STRUCTURE("structure");
 
         public final String id;
 
@@ -190,6 +198,29 @@ public class SensorBlock extends Block implements EntityBlock {
                     }
                     if (be instanceof EnergyPortBlockEntity ep) yield ep.buffer().stored();
                     yield dp.getOrDefault("power", Double.NaN);
+                }
+                case FLOW -> {
+                    var net = io.github.muxue1230.mi.logistics.pipe.FluidNetworks.get(sl).netAt(target);
+                    yield net != null ? net.lastFlow() : dp.getOrDefault("flow", Double.NaN);
+                }
+                case RPM -> {
+                    if (sl.getBlockState(target).getBlock() instanceof LineBlock) {
+                        var net = LineNetworks.get(sl).netAt(target);
+                        yield net == null ? 0 : net.lastRpm();
+                    }
+                    yield dp.getOrDefault("rpm", Double.NaN);
+                }
+                case COUNTER -> be instanceof io.github.muxue1230.mi.api.control.ControlPoint cp ? cp.readControl("COUNT") : Double.NaN;
+                case STRUCTURE -> {
+                    if (!(be instanceof ControllerBlockEntity c)) yield Double.NaN;
+                    if (c.state() != io.github.muxue1230.mi.api.multiblock.StructureState.FORMED) yield 0;
+                    yield switch (c.machine().status()) {
+                        case OFF -> 1;
+                        case IDLE -> 2;
+                        case RUNNING -> 3;
+                        case BLOCKED -> 4;
+                        case FAULT -> 5;
+                    };
                 }
             };
         }

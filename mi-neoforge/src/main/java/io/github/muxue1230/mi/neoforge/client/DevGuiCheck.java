@@ -84,6 +84,10 @@ public final class DevGuiCheck {
             plcScene(mc);
             return;
         }
+        if ("factory".equals(System.getenv("MI_GUICHECK_SCENE"))) {
+            factoryScene(mc);
+            return;
+        }
         if ("ponder".equals(System.getenv("MI_GUICHECK_SCENE"))) {
             ponderScene(mc);
             return;
@@ -238,6 +242,51 @@ public final class DevGuiCheck {
             case 140 -> server((level, sp) -> sp.teleportTo(level, base.getX() + 0.5, base.getY() + 1.2, base.getZ() + 2.8, 180f, 25f));
             case 170 -> shot("plc_world");
             case 180 -> mc.stop();
+            default -> {}
+        }
+    }
+
+    /** 工厂中控与遥测看板（环境变量 MI_GUICHECK_SCENE=factory）。 */
+    private static void factoryScene(Minecraft mc) {
+        switch (tick) {
+            case 40 -> server((level, sp) -> {
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                base = sp.blockPosition().offset(0, 0, -4);
+                level.setBlock(base, MiControl.FACTORY_CONTROLLER.get().defaultBlockState(), 3);
+                level.setBlock(base.east(), MiControl.DATA_CABLE.get().defaultBlockState(), 3);
+                level.setBlock(base.east().east(), MiControl.TELEMETRY_BOARD.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.SOUTH), 3);
+                level.setBlock(base.east().above(), MiControl.FLOW_SENSOR.get().defaultBlockState(), 3);
+                level.setBlock(base.east().below(), io.github.muxue1230.mi.machines.MiTransport.CONVEYOR.get().defaultBlockState(), 3);
+                if (level.getBlockEntity(base.east().below()) instanceof io.github.muxue1230.mi.machines.transport.ConveyorBlock.ConveyorBlockEntity c) c.setLabel("带1");
+                if (level.getBlockEntity(base) instanceof io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity p) {
+                    p.setLabel("中控");
+                    p.addOrder("minecraft:iron_ingot 64 5 30");
+                    p.addOrder("mi:crushed_iron_ore 128 2");
+                    p.addOrder("minecraft:gold_ingot 16");
+                    p.setProgram("""
+                            SCAN 4
+                            单数 := CALL("mi:order_count")
+                            首单 := CALL("mi:order_read", INDEX := 0)
+                            节拍 := TON(IN := NOT 节拍.Q, PT := 3s)
+                            计数 := CTU(CU := 节拍.Q, PV := 1000)
+                            负荷 := 50 + 40 * SEL(计数.CV MOD 2, 0, 1)
+                            [节拍.Q] -> (带1.run := 1)
+                            """);
+                }
+                if (level.getBlockEntity(base.east().east()) instanceof io.github.muxue1230.mi.machines.control.TelemetryBoardBlock.BoardBlockEntity b) {
+                    b.setConfig("SAMPLE 5t\n中控.负荷 > 80\n中控.计数.CV\n带1.run < 1");
+                }
+                GuiDevices.open(sp, level.getBlockEntity(base));
+            });
+            case 100 -> { shot("factory"); mc.player.closeContainer(); }
+            case 105 -> server((level, sp) -> GuiDevices.open(sp, level.getBlockEntity(base.east().east())));
+            case 330 -> { shot("telemetry"); mc.player.closeContainer(); }
+            case 340 -> server((level, sp) -> sp.teleportTo(level, base.getX() + 1.5, base.getY() + 0.8, base.getZ() + 3.2, 180f, 10f));
+            case 370 -> shot("factory_world");
+            case 380 -> mc.stop();
             default -> {}
         }
     }

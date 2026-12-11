@@ -102,6 +102,7 @@ public class ConveyorBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
+        if (io.github.muxue1230.mi.machines.control.DataLabels.nameTag(stack, level, pos, player)) return ItemInteractionResult.sidedSuccess(level.isClientSide);
         if (!sorter || stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ConveyorBlockEntity c) {
             c.setFilter(stack);
@@ -122,12 +123,15 @@ public class ConveyorBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    public static class ConveyorBlockEntity extends BlockEntity implements io.github.muxue1230.mi.core.gui.GuiDevice {
+    public static class ConveyorBlockEntity extends BlockEntity implements io.github.muxue1230.mi.core.gui.GuiDevice,
+            io.github.muxue1230.mi.api.control.ControlPoint {
         @Override
         public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
             out.value(Component.translatable("mi.gui.filter"), filter.isEmpty() ? Component.translatable("mi.filter.none") : filter.getHoverName());
             out.value(Component.translatable("mi.gui.carrying"), stack.isEmpty() ? Component.translatable("mi.gui.empty") : stack.getHoverName());
+            out.value(Component.translatable("mi.gui.moved"), Long.toString(passed));
             out.button(0, Component.translatable("mi.gui.filter_from_cursor"));
+            out.editor(1, label, false, Component.translatable("mi.gui.label_hint"));
         }
 
         @Override
@@ -137,9 +141,68 @@ public class ConveyorBlock extends Block implements EntityBlock {
             return true;
         }
 
+        @Override
+        public boolean guiText(net.minecraft.server.level.ServerPlayer player, int id, String text) {
+            if (id != 1) return false;
+            setLabel(text);
+            return true;
+        }
+
         ItemStack stack = ItemStack.EMPTY;
         int progress;
         ItemStack filter = ItemStack.EMPTY;
+        /** 信息网络：标签、启停、分拣规则（0 按过滤 / 1 全部直行 / 2 全部分到左边）、累计送出件数。 */
+        String label = "";
+        boolean enabled = true;
+        int divert;
+        long passed;
+
+        @Override
+        public String label() {
+            return label;
+        }
+
+        @Override
+        public void setLabel(String l) {
+            label = l == null ? "" : l.trim();
+            setChanged();
+            io.github.muxue1230.mi.machines.control.DataNetwork.changed();
+        }
+
+        @Override
+        public double readControl(String field) {
+            return switch (field) {
+                case "", "RUN", "ON" -> enabled ? 1 : 0;
+                case "COUNT" -> passed;
+                case "ITEMS" -> stack.getCount();
+                case "DIVERT" -> divert;
+                default -> Double.NaN;
+            };
+        }
+
+        @Override
+        public boolean writeControl(String field, double value) {
+            switch (field) {
+                case "RUN", "ON" -> {
+                    boolean on = value != 0;
+                    if (on != enabled) {
+                        enabled = on;
+                        setChanged();
+                    }
+                }
+                case "DIVERT" -> {
+                    int d = (int) Math.max(0, Math.min(2, Math.round(value)));
+                    if (d != divert) {
+                        divert = d;
+                        setChanged();
+                    }
+                }
+                default -> {
+                    return false;
+                }
+            }
+            return true;
+        }
 
         public ConveyorBlockEntity(BlockPos pos, BlockState state) {
             super(MiTransport.CONVEYOR_BLOCK_ENTITY.get(), pos, state);
@@ -232,11 +295,13 @@ public class ConveyorBlock extends Block implements EntityBlock {
         Direction outlet(ItemStack s) {
             Direction f = facing();
             ConveyorBlock b = (ConveyorBlock) getBlockState().getBlock();
-            if (b.sorter && !filter.isEmpty() && ItemStack.isSameItemSameComponents(filter, s)) return f.getCounterClockWise();
+            if (b.sorter && divert == 2) return f.getCounterClockWise();
+            if (b.sorter && divert == 0 && !filter.isEmpty() && ItemStack.isSameItemSameComponents(filter, s)) return f.getCounterClockWise();
             return f;
         }
 
         void tick(ServerLevel level) {
+            if (!enabled) return;
             if (stack.isEmpty()) {
                 if ((level.getGameTime() + worldPosition.asLong()) % 10 == 0) pickUp(level);
                 return;
@@ -265,6 +330,7 @@ public class ConveyorBlock extends Block implements EntityBlock {
                 left = stack;
             }
             if (left.getCount() != stack.getCount()) {
+                passed += stack.getCount() - left.getCount();
                 stack = left.isEmpty() ? ItemStack.EMPTY : left;
                 if (stack.isEmpty()) progress = 0;
                 sync();
@@ -288,6 +354,10 @@ public class ConveyorBlock extends Block implements EntityBlock {
             if (!stack.isEmpty()) tag.put("stack", stack.save(registries));
             if (!filter.isEmpty()) tag.put("filter", filter.save(registries));
             tag.putInt("progress", progress);
+            if (!label.isEmpty()) tag.putString("label", label);
+            if (!enabled) tag.putBoolean("disabled", true);
+            if (divert != 0) tag.putInt("divert", divert);
+            tag.putLong("passed", passed);
         }
 
         @Override
@@ -296,6 +366,10 @@ public class ConveyorBlock extends Block implements EntityBlock {
             stack = tag.contains("stack", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("stack")) : ItemStack.EMPTY;
             filter = tag.contains("filter", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("filter")) : ItemStack.EMPTY;
             progress = tag.getInt("progress");
+            label = tag.getString("label");
+            enabled = !tag.getBoolean("disabled");
+            divert = tag.getInt("divert");
+            passed = tag.getLong("passed");
         }
     }
 }

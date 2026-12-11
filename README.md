@@ -208,6 +208,28 @@ TRANS 加热 -> 进料 : 加热.T >= 30s
 
 ![PLC 程序图](docs/img/plc_diagram.png)
 
+## 信息网络与工厂管理（阶段 4e，T6）
+
+数据线缆连起来的设备组成一个数据域，所有变量按「标签.字段」寻址（命名牌右键或界面里起名）。Core 只给数据和指令，拆单、排序、分配设备都写在玩家自己的 PLC 程序里，不内置排产。
+
+| 内容 | 说明 |
+|---|---|
+| 传感器 | 原有温度、压力、液位、库存、功率，新增**流量**（管道网络 mB/s）、**转速**（传动轴 rpm）、**物品计数**（传送带 / 机械臂 / 漏斗累计件数）、**结构状态**（0 未成型、1 停机、2 空闲、3 运行、4 阻塞、5 故障） |
+| 执行器 | 传送带、分拣器、机械臂、物流漏斗、水泵挂上数据线缆就能被 PLC 控制：`.run` 启停，分拣器 `.divert`（0 按过滤、1 全部直行、2 全部分出），水泵 `.speed`（0–100 %），`.count` 读累计件数；设施新增 `.quota`（再做几批就停，-1 不限）与 `.batches`。第三方设备实现 `ControlPoint` 接口即可接入 |
+| 工厂中控 | 大号 PLC（指令上限 1024、调用预算 4 倍），自带**订单簿**：在界面录入「物品 数量 [优先级] [期限分钟]」，`-编号` 删单 |
+| 数据接口指令 | 用 `结果 := CALL("mi:…", 参数 := 值)` 调用：`order_count` / `order_read`（按优先级、期限排好）/ `order_deliver`，`recipe_query` / `recipe_input`（逐层展开就是配方树），`inventory_count` / `inventory_reserve` / `inventory_commit` / `inventory_release`（库存与预留，经库存传感器或漏斗定位），`device_status`，`dispatch`（向设施下发配方与批数），`energy_status`（储能余量），`item_id`；查询按扫描的槽位计入指令预算 |
+| 遥测看板 | 贴墙屏幕，每行一个信号 `设备.字段 [> 上限] [< 下限]`，`SAMPLE 1s` 设采样间隔；显示历史曲线，越限标红并输出 15 级红石；只展示数据，不给建议 |
+
+```
+SCAN 4
+单 := CALL("mi:order_read", INDEX := 0)               # 最急的一张单
+配 := CALL("mi:recipe_query", ITEM := 单.ITEM, RECIPE := 0)
+库 := CALL("mi:inventory_count", DEVICE := "原料仓", ITEM := "minecraft:raw_iron")
+[P 开工] [库.AVAILABLE >= 8] -> {CALL 派单 CMD := "mi:dispatch" DEVICE := "破碎机" RECIPE := 0 QTY := 4}
+```
+
+![遥测看板](docs/img/telemetry.png)
+
 ## MVP 之后的细化
 
 - **燃料**：热模型认液体 / 气体燃料（燃料油、炼厂气、燃料气、焦炉煤气、高炉煤气），锅炉可烧燃料油和燃料气。

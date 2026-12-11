@@ -161,10 +161,16 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
             return;
         }
         StringBuilder key = new StringBuilder();
+        int index = 0;
         for (Tag t : widgets()) {
             CompoundTag w = (CompoundTag) t;
-            if (w.getString("w").equals("button")) key.append(w.getInt("id")).append(':').append(w.getString("label")).append(';');
-            if (w.getString("w").equals("editor") && !editors.containsKey(w.getInt("id"))) key.append("e").append(w.getInt("id"));
+            index++;
+            // 带上位置序号：前面的行数变了（如变量表变长）也要重排按钮和输入框
+            if (w.getString("w").equals("button")) key.append(index).append('@').append(w.getInt("id")).append(':').append(w.getString("label")).append(';');
+            if (w.getString("w").equals("editor")) {
+                if (!editors.containsKey(w.getInt("id"))) key.append("new");
+                if (!w.getBoolean("multi")) key.append(index).append("@e").append(w.getInt("id")).append(';');
+            }
         }
         if (key.toString().equals(buttonKey)) return;
         buttonKey = key.toString();
@@ -189,6 +195,7 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
                     if (!w.getBoolean("multi")) cy += 18;
                 }
                 case "bar" -> cy += 18;
+                case "trend" -> cy += 36;
                 case "button" -> {
                     if (build) {
                         int id = w.getInt("id");
@@ -284,6 +291,10 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
                     hovers.add(new FacilityScreen.Hover(x + 8, cy, aw2 - 16, 16, List.of(parse(w.getString("tip")))));
                     cy += 18;
                 }
+                case "trend" -> {
+                    renderTrend(g, w, x + 8, cy, aw2 - 16);
+                    cy += 36;
+                }
                 case "button" -> cy += 18;
                 case "editor" -> {
                     if (!w.getBoolean("multi")) cy += 18;
@@ -291,6 +302,61 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
                 default -> {}
             }
         }
+    }
+
+    /** 遥测曲线：名字与当前值一行，下面 24 px 的曲线框；报警时名字和曲线变红，上下限画虚线。 */
+    private void renderTrend(GuiGraphics g, CompoundTag w, int x, int y, int width) {
+        boolean alarm = w.getBoolean("alarm");
+        double cur = w.getDouble("cur");
+        String v = Double.isNaN(cur) ? "—" : Math.abs(cur) >= 1e5 || cur == Math.rint(cur) ? String.format(Locale.ROOT, "%.0f", cur)
+                : String.format(Locale.ROOT, "%.2f", cur);
+        int vw = font.width(v);
+        g.drawString(font, font.plainSubstrByWidth(parse(w.getString("name")).getString(), width - vw - 6), x, y,
+                alarm ? 0xFFC03030 : 0xFF5A5A5A, false);
+        g.drawString(font, v, x + width - vw, y, alarm ? 0xFFC03030 : GuiDraw.TEXT, false);
+        int top = y + 10, h = 22;
+        g.fill(x, top, x + width, top + h, 0xFF1E2A2A);
+        long[] bits = w.getLongArray("h");
+        double min = Double.POSITIVE_INFINITY, max = Double.NEGATIVE_INFINITY;
+        for (long b : bits) {
+            double d = Double.longBitsToDouble(b);
+            if (Double.isNaN(d)) continue;
+            min = Math.min(min, d);
+            max = Math.max(max, d);
+        }
+        if (w.contains("hi")) { min = Math.min(min, w.getDouble("hi")); max = Math.max(max, w.getDouble("hi")); }
+        if (w.contains("lo")) { min = Math.min(min, w.getDouble("lo")); max = Math.max(max, w.getDouble("lo")); }
+        if (min > max) return;
+        if (max - min < 1e-9) { max += 1; min -= 1; }
+        final double lo = min, span = max - min;
+        java.util.function.DoubleUnaryOperator py = d -> top + h - 2 - (d - lo) / span * (h - 4);
+        for (String k : new String[]{"hi", "lo"}) {
+            if (!w.contains(k)) continue;
+            int ly = (int) Math.round(py.applyAsDouble(w.getDouble(k)));
+            for (int i = x + 1; i < x + width - 1; i += 4) g.fill(i, ly, i + 2, ly + 1, 0xFFB04040);
+        }
+        int n = bits.length;
+        int color = alarm ? 0xFFFF5050 : 0xFF60E070;
+        int prevX = -1, prevY = 0;
+        for (int i = 0; i < n; i++) {
+            double d = Double.longBitsToDouble(bits[i]);
+            if (Double.isNaN(d)) {
+                prevX = -1;
+                continue;
+            }
+            int px = x + 1 + (int) Math.round((double) i / Math.max(1, io.github.muxue1230.mi.machines.control.TelemetryBoardBlock.HISTORY - 1) * (width - 3));
+            int pyy = (int) Math.round(py.applyAsDouble(d));
+            if (prevX >= 0) {
+                int y0 = Math.min(prevY, pyy), y1 = Math.max(prevY, pyy);
+                g.fill(prevX, y0, px + 1, y1 + 1, color);
+            } else {
+                g.fill(px, pyy, px + 1, pyy + 1, color);
+            }
+            prevX = px;
+            prevY = pyy;
+        }
+        hovers.add(new FacilityScreen.Hover(x, top, width, h, List.of(Component.literal(
+                String.format(Locale.ROOT, "%.2f … %.2f", lo, lo + span)))));
     }
 
     @Override

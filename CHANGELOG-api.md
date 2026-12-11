@@ -3,6 +3,11 @@
 版本按 semver，以 `MiConstants.API_VERSION` 为准，独立于模组版本。1.0 之前次版本号可以有破坏性变更，在这里单列。
 新接口统一标 `@ApiStatus.Experimental`，评审冻结后去掉；准备移除的标 `@Deprecated(forRemoval = true)` 并至少保留一个次版本。实现包（`mi-core`、`mi-logistics` 等）不承诺兼容。
 
+## 未发布
+
+**新增**
+- `control.ControlPoint`：信息网络上可读写的设备（`标签.字段`），PLC 通过它控制传送带、机械臂、漏斗、水泵等执行器；第三方设备实现后即可被 PLC 读写。
+
 ## 0.3.0（2026-12-11）
 
 首个正式发布的版本：`io.github.muxue1230.mi:mi-api:0.3.0`，maven 仓库 `https://raw.githubusercontent.com/Nexa-MC/ModernIndustry/maven`。从 0.2.0（抽自 Core jar）升级时注意下面的破坏性变更。

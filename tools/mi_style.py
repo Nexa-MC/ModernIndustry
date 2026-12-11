@@ -646,6 +646,19 @@ def t_sensor_face(color, kind):
             fill(img, (x, 5, x + 1, 8), (220, 160, 60))
     elif kind == "power":
         plot(img, [(8, 4), (7, 5), (7, 6), (8, 6), (8, 7), (7, 8)], (240, 210, 60))
+    elif kind == "flow":
+        plot(img, [(4, 6), (5, 5), (6, 6), (7, 7), (8, 6), (9, 5), (10, 6)], (80, 170, 240))
+        plot(img, [(9, 7), (10, 7), (11, 6)], (200, 220, 240))
+    elif kind == "rpm":
+        circle(img, 7.5, 6, 0, 2.6, (210, 210, 220))
+        plot(img, [(7, 6), (8, 6)], (240, 150, 50))
+    elif kind == "counter":
+        for x, h in ((4, 2), (6, 3), (8, 4), (10, 5)):
+            fill(img, (x, 8 - h, x, 8), (120, 220, 130))
+    elif kind == "structure":
+        for y in (4, 6, 8):
+            fill(img, (5, y, 10, y), (180, 190, 200))
+        plot(img, [(5, 5), (10, 5), (5, 7), (10, 7)], (180, 190, 200))
     fill(img, (3, 11, 12, 12), tint(color, -10))
     return img
 
@@ -676,6 +689,37 @@ def t_plc_rack():
     plot(img, [(4, 4)], (90, 230, 140))
     plot(img, [(4, 6)], (240, 190, 50))
     return img
+
+
+def t_factory_console():
+    """工厂中控：上半屏幕（订单条），下半一排模块与指示灯。"""
+    img = panel((40, 56, 90), GRAPHITE, 41)
+    fill(img, (2, 2, 13, 8), (14, 26, 30))
+    for i, (w_, col) in enumerate([(8, (90, 230, 140)), (5, (240, 190, 50)), (10, (90, 170, 240))]):
+        fill(img, (3, 3 + i * 2, 3 + w_, 3 + i * 2), col)
+    for i in range(6):
+        x = 2 + i * 2
+        fill(img, (x, 10, x, 13), (90, 96, 104) if i else (200, 200, 205))
+        plot(img, [(x, 11)], (90, 230, 140) if i % 2 else (240, 190, 50))
+    return img
+
+
+def t_telemetry_screen():
+    """遥测看板：深色屏幕上两条曲线、一盏报警灯。"""
+    img = panel((70, 76, 86), GRAPHITE, 42)
+    fill(img, (1, 2, 14, 13), (14, 24, 28))
+    plot(img, [(2, 9), (3, 8), (4, 8), (5, 7), (6, 8), (7, 6), (8, 5), (9, 6), (10, 4), (11, 5), (12, 4), (13, 3)], (90, 230, 140))
+    plot(img, [(2, 11), (4, 11), (5, 10), (7, 11), (8, 10), (10, 10), (11, 9), (13, 10)], (90, 170, 240))
+    for x in range(2, 14, 2):
+        plot(img, [(x, 7)], (60, 80, 80))
+    plot(img, [(13, 12)], (230, 60, 50))
+    return img
+
+
+def telemetry_board():
+    """贴墙的屏幕：屏幕朝北（正面），背后贴墙的薄机箱。"""
+    return [el((1, 1, 11), (15, 15, 14), "body", over={"north": "screen"}),
+            el((3, 3, 14), (13, 13, 16), "body")]
 
 
 def t_plc():
@@ -1168,7 +1212,8 @@ def apply(assets, controllers, ores):
         w.json(f"models/item/{name}.json", {"parent": f"mi:block/{name}"})
 
     sensor_colors = {"temperature": (220, 90, 60), "pressure": (90, 160, 220), "level": (60, 200, 200),
-                     "inventory": (200, 160, 60), "power": (230, 220, 70)}
+                     "inventory": (200, 160, 60), "power": (230, 220, 70), "flow": (80, 170, 240),
+                     "rpm": (240, 150, 50), "counter": (120, 220, 130), "structure": (170, 180, 200)}
     for kind, color in sensor_colors.items():
         name = kind + "_sensor"
         tm = w.block(name, {"base": base, "body": t_plain((92, 98, 106)), "face": t_sensor_face(color, kind)}, sensor(),
@@ -1200,6 +1245,9 @@ def apply(assets, controllers, ores):
                              "crank": t_valve_wheel()}, hand_crusher())
     w.block("basic_controller", {"panel": t_plc(), "top": plain_steel(GRAPHITE, 38)}, plc())
     w.block("programmable_controller", {"panel": t_plc_rack(), "top": plain_steel(GRAPHITE, 39)}, plc())
+    w.block("factory_controller", {"panel": t_factory_console(), "top": plain_steel(GRAPHITE, 43)}, plc())
+    w.block("telemetry_board", {"screen": t_telemetry_screen(), "body": t_plain(GRAPHITE)}, telemetry_board(),
+            states={"variants": rot4("mi:block/telemetry_board")})
     w.block("data_cable", {"data": t_data()}, data_cable())
     w.block("overvoltage_protector", {"base": base, "porcelain": t_porcelain(), "cap": t_plain(MV_C)}, arrester())
 

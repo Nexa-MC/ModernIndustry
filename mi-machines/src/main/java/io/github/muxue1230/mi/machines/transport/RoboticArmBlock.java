@@ -80,6 +80,7 @@ public class RoboticArmBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
+        if (io.github.muxue1230.mi.machines.control.DataLabels.nameTag(stack, level, pos, player)) return ItemInteractionResult.sidedSuccess(level.isClientSide);
         if (stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ArmBlockEntity a) {
             a.setFilter(stack);
@@ -99,7 +100,50 @@ public class RoboticArmBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    public static class ArmBlockEntity extends BlockEntity implements EnergyEndpoint, io.github.muxue1230.mi.core.gui.GuiDevice {
+    public static class ArmBlockEntity extends BlockEntity implements EnergyEndpoint, io.github.muxue1230.mi.core.gui.GuiDevice,
+            io.github.muxue1230.mi.api.control.ControlPoint {
+        /** 信息网络：标签与启停（PLC 写 .run）。 */
+        String label = "";
+        boolean enabled = true;
+
+        @Override
+        public String label() {
+            return label;
+        }
+
+        @Override
+        public void setLabel(String l) {
+            label = l == null ? "" : l.trim();
+            setChanged();
+            io.github.muxue1230.mi.machines.control.DataNetwork.changed();
+        }
+
+        @Override
+        public double readControl(String field) {
+            return switch (field) {
+                case "", "RUN", "ON" -> enabled ? 1 : 0;
+                case "COUNT" -> moved;
+                default -> Double.NaN;
+            };
+        }
+
+        @Override
+        public boolean writeControl(String field, double value) {
+            if (!io.github.muxue1230.mi.machines.control.DataLabels.isRun(field)) return false;
+            if ((value != 0) != enabled) {
+                enabled = value != 0;
+                setChanged();
+            }
+            return true;
+        }
+
+        @Override
+        public boolean guiText(net.minecraft.server.level.ServerPlayer player, int id, String text) {
+            if (id != 1) return false;
+            setLabel(text);
+            return true;
+        }
+
         @Override
         public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
             out.value(Component.translatable("mi.gui.filter"), filter.isEmpty() ? Component.translatable("mi.filter.any") : filter.getHoverName());
@@ -107,6 +151,7 @@ public class RoboticArmBlock extends Block implements EntityBlock {
             out.bar(Component.translatable("mi.gui.electric"), (double) electric.stored() / electric.capacity(), 0xFFE8C43A,
                     Component.literal(electric.stored() + " / " + electric.capacity() + " J"));
             out.button(0, Component.translatable("mi.gui.filter_from_cursor"));
+            out.editor(1, label, false, Component.translatable("mi.gui.label_hint"));
         }
 
         @Override
@@ -173,6 +218,7 @@ public class RoboticArmBlock extends Block implements EntityBlock {
             if ((level.getGameTime() + worldPosition.asLong()) % PERIOD != 0) return;
             electric.resetTick();
             if (electric.stored() < JOULES_PER_MOVE || level.hasNeighborSignal(worldPosition)) return;
+            if (!enabled) return;
             Direction front = getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
             BlockPos from = worldPosition.relative(front.getOpposite());
             BlockPos to = worldPosition.relative(front);
@@ -256,6 +302,8 @@ public class RoboticArmBlock extends Block implements EntityBlock {
             electric.save(tag);
             if (!filter.isEmpty()) tag.put("filter", filter.save(registries));
             tag.putLong("moved", moved);
+            if (!label.isEmpty()) tag.putString("label", label);
+            if (!enabled) tag.putBoolean("disabled", true);
         }
 
         @Override
@@ -263,6 +311,8 @@ public class RoboticArmBlock extends Block implements EntityBlock {
             super.loadAdditional(tag, registries);
             electric.load(tag);
             filter = tag.contains("filter", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("filter")) : ItemStack.EMPTY;
+            label = tag.getString("label");
+            enabled = !tag.getBoolean("disabled");
             moved = tag.getLong("moved");
             if (tag.contains("swing")) {
                 // 只在发给客户端的更新包里

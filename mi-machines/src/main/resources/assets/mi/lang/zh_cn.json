@@ -460,7 +460,7 @@
   "mi.gui.output_rpm": "输出转速",
   "mi.gui.next_ratio": "切换传动比",
   "mi.gui.filter": "过滤",
-  "mi.gui.moved": "已搬运",
+  "mi.gui.moved": "已送出",
   "mi.gui.filter_from_cursor": "用手上物品设过滤（空手清除）",
   "mi.gui.carrying": "带上物品",
   "mi.gui.opening": "开度",
@@ -676,5 +676,16 @@
   "mi.plc.diagram": "程序图（滚轮翻看）",
   "mi.plc.diagram_empty": "还没有程序",
   "mi.gui.state": "状态",
-  "mi.plc.diagram_button": "程序图"
+  "mi.plc.diagram_button": "程序图",
+  "block.mi.flow_sensor": "流量传感器",
+  "block.mi.rpm_sensor": "转速传感器",
+  "block.mi.counter_sensor": "物品计数传感器",
+  "block.mi.structure_sensor": "结构状态传感器",
+  "block.mi.factory_controller": "工厂中控",
+  "block.mi.telemetry_board": "遥测看板",
+  "mi.factory.orders": "未完成订单",
+  "mi.factory.order_hint": "物品 数量 [优先级] [分钟]；-编号删",
+  "mi.factory.purge": "清除已完成订单",
+  "mi.telemetry.hint": "每行一个信号：设备.字段 [> 上限] [< 下限]；SAMPLE 1s 设采样间隔",
+  "mi.telemetry.sample": "采样间隔"
 }

@@ -38,6 +38,8 @@ import java.util.Set;
  */
 public final class PlcProgram {
     public static final int MAX_INSTRUCTIONS = 256;
+    /** 工厂中控（T6）的指令上限。 */
+    public static final int MAX_INSTRUCTIONS_CENTRAL = 1024;
     public static final int DEFAULT_SCAN = 4;
 
     // ---------------- 表达式 ----------------
