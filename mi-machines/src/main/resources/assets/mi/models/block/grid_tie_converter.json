@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "mi:block/grid_tie_converter"
+    "side": "mi:block/grid_tie_converter",
+    "top": "mi:block/grid_tie_converter_top",
+    "bottom": "mi:block/grid_tie_converter_bottom"
   }
 }

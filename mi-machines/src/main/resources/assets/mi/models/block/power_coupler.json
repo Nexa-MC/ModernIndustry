@@ -1,7 +1,12 @@
 {
-  "parent": "minecraft:block/orientable_vertical",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "front": "mi:block/power_coupler_front",
-    "side": "mi:block/power_coupler"
+    "up": "mi:block/power_coupler_front",
+    "down": "mi:block/power_coupler_back",
+    "north": "mi:block/power_coupler",
+    "south": "mi:block/power_coupler",
+    "east": "mi:block/power_coupler",
+    "west": "mi:block/power_coupler",
+    "particle": "mi:block/power_coupler"
   }
 }

@@ -392,6 +392,13 @@ public final class DevGuiCheck {
             }
             case 400 -> server((level, sp) -> GuiDevices.open(sp, level.getBlockEntity(converterPos)));
             case 425 -> shot("mekanism_converter");
+            case 430 -> {
+                mc.setScreen(null);
+                mc.options.hideGui = true;
+                server((level, sp) -> sp.teleportTo(level, converterPos.getX() - 1.0, converterPos.getY() + 1.2, converterPos.getZ() - 2.6, 0f, 28f));
+            }
+            case 460 -> shot("compat_blocks");
+            case 465 -> mc.options.hideGui = false;
             case 530 -> mc.stop();
             default -> {}
         }
@@ -439,6 +446,13 @@ public final class DevGuiCheck {
         for (int i = 1; i <= 6; i++) {
             level.setBlock(converterPos.east(i), net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
                     net.minecraft.resources.ResourceLocation.parse("mekanism:ultimate_universal_cable")).defaultBlockState(), 3);
+        }
+        // 美术核对：变流器旁边摆两个动力耦合器（一个正面朝相机、一个背面朝相机）
+        if (io.github.muxue1230.mi.neoforge.compat.MiCompat.active("create")) {
+            var coupler = io.github.muxue1230.mi.neoforge.compat.create.CreateCompat.POWER_COUPLER.get().defaultBlockState();
+            var facing = net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+            level.setBlock(base.west(2), coupler.setValue(facing, net.minecraft.core.Direction.NORTH), 3);
+            level.setBlock(base.west(3), coupler.setValue(facing, net.minecraft.core.Direction.SOUTH), 3);
         }
         sp.teleportTo(level, base.getX() + 1.5, base.getY() + 1.6, base.getZ() - 3.5, 0f, 20f);
     }

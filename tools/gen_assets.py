@@ -562,8 +562,10 @@ def main():
                                         f"{name}{FORM_SUFFIX[form]}.json"), {"parent": f"mi:item/material/{form}"})
                 count += 1
     # 现代工业风格外观：覆盖上面的占位贴图和模型，再删掉没有模型引用的旧贴图
+    import art_compat  # noqa: E402
     import mi_style
     styled = mi_style.apply(ASSETS, CONTROLLERS, {n: spot for n, (spot, _) in ORES.items()})
+    art_compat.paint(tex, ASSETS, write_json)  # 兼容方块的手绘贴图
     used = set()
     mdir = os.path.join(ASSETS, "models")
     for sub in ("block", "item"):
