@@ -36,7 +36,8 @@ import java.util.Map;
  *   <li>透平叶片要用高温合金（寿命 400 小时），磨尽停机，手持高温合金叶片（每级 4 片）右键控制器更换。</li>
  * </ul>
  */
-public final class GasTurbineLogic implements StructureLogic, io.github.muxue1230.mi.api.machine.WearView.Provider {
+public final class GasTurbineLogic implements StructureLogic, io.github.muxue1230.mi.api.machine.WearView.Provider,
+        io.github.muxue1230.mi.machines.power.PhaseSource, io.github.muxue1230.mi.machines.control.ControlWritable {
     public static final ResourceLocation TYPE = MiConstants.id("gas_turbine");
     /** 燃料每 mB 的热值 J。 */
     public static final Map<ResourceLocation, Long> FUELS = new LinkedHashMap<>();
@@ -60,6 +61,10 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
     private double exhaustCarry;
     private double power;
     private double heatRate;
+    /** 同期并网（主规格 4.6）：燃气轮机没有转子模型，运行时转速 = 转速设定。 */
+    private final GeneratorSync sync = new GeneratorSync(3000);
+    private long ratedPowerW = 1;
+    private boolean running;
 
     public GasTurbineLogic(CompoundTag p) {
         heatPerSegment = p.contains("heat_per_segment") ? p.getLong("heat_per_segment") : 800_000;
@@ -69,6 +74,26 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
         tickInterval = p.contains("tick_interval") ? p.getInt("tick_interval") : 4;
         double hours = p.contains("blade_life_hours") ? p.getDouble("blade_life_hours") : 400;
         blades = new WearState("blades", Math.max(1, Math.round(hours * 3600 * 20)));
+    }
+
+    public GeneratorSync sync() {
+        return sync;
+    }
+
+    @Override public double frequency(long now) { return sync.frequency(); }
+    @Override public double phase(long now) { return sync.phase(now); }
+    @Override public double voltage(long now) { return sync.voltage(); }
+    @Override public long ratedPower() { return ratedPowerW; }
+    @Override public void lockTo(io.github.muxue1230.mi.machines.power.PhaseSource ref, long now) { sync.lockTo(ref, now); }
+
+    @Override
+    public void unsynchronizedClose(net.minecraft.server.level.ServerLevel level, double phaseDiff) {
+        sync.unsynchronizedClose(phaseDiff, () -> running = false, blades);
+    }
+
+    @Override
+    public boolean writeControl(String field, double value) {
+        return sync.write(field, value);
     }
 
     @Override
@@ -86,7 +111,7 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
 
     @Override
     public List<? extends io.github.muxue1230.mi.api.machine.WearView> wearParts() {
-        return List.of(blades);
+        return List.of(blades, sync.generator());
     }
 
     private static long heatValue(Fluid f) {
@@ -111,6 +136,14 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
         double seconds = step / 20.0;
         power = 0;
         heatRate = 0;
+        ratedPowerW = Math.max(1, Math.round(heatPerSegment * Math.max(1, ctx.segmentCount()) * efficiency));
+        sync.tick(ctx.level(), electric, running ? sync.setpointRpm() : 0, step);
+        running = false;
+        if (!sync.canGenerate()) {
+            ctx.fault(SteamTurbineLogic.GENERATOR_FAULT);
+            ctx.setActive(false);
+            return;
+        }
         if (blades.isWornOut()) {
             ctx.fault(ReasonCode.WORN_OUT);
             ctx.setActive(false);
@@ -172,6 +205,7 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
         blades.apply(step, 1.0);
         power = sent / seconds;
         heatRate = heat / seconds;
+        running = true;
         ctx.running();
         ctx.setActive(true);
         ctx.markDirty();
@@ -180,6 +214,11 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
     /** 手持高温合金透平叶片（每级 4 片）右键控制器：更换全部叶片。 */
     @Override
     public boolean useItem(StructureContext ctx, ItemStack stack, Player player) {
+        if (sync.repair(stack, player)) {
+            ctx.clearFault();
+            ctx.markDirty();
+            return true;
+        }
         if (!stack.is(MiItems.SUPERALLOY_TURBINE_BLADE.get()) || blades.damage() == 0) return false;
         int need = 4 * Math.max(1, ctx.segmentCount());
         if (!player.getAbilities().instabuild) {
@@ -199,10 +238,13 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
         sink.put("power", Math.round(power));
         sink.put("heat_input", Math.round(heatRate));
         blades.writeDataPoints(sink);
+        sync.writeDataPoints(sink);
     }
 
     @Override
     public void save(CompoundTag tag, HolderLookup.Provider registries) {
+        sync.save(tag);
+        tag.putBoolean("running", running);
         tag.putDouble("fuel_carry", fuelCarry);
         tag.putDouble("exhaust_carry", exhaustCarry);
         CompoundTag w = new CompoundTag();
@@ -212,6 +254,8 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
 
     @Override
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
+        sync.load(tag);
+        running = tag.getBoolean("running");
         fuelCarry = tag.getDouble("fuel_carry");
         exhaustCarry = tag.getDouble("exhaust_carry");
         blades.load(tag.getCompound("blades"));

@@ -150,9 +150,23 @@ public final class LineNetworks {
         double lastRpm;
         /** 电网上次求解时的电流类型（主规格 4.6）；null = 未定（没有带电的电源）。 */
         io.github.muxue1230.mi.api.energy.@Nullable CurrentType currentType;
+        /** 交流电网的相位参考（构网电源里额定功率最大的那个）；其余构网电源锁到它上面。 */
+        @Nullable PhaseSource reference;
 
         public io.github.muxue1230.mi.api.energy.@Nullable CurrentType currentType() {
             return currentType;
+        }
+
+        public @Nullable PhaseSource reference() {
+            return reference;
+        }
+
+        /** 遍历边界上的设备端（已加载的）。 */
+        public void forEachEndpoint(java.util.function.Consumer<EnergyEndpoint> action) {
+            for (long p : boundary) {
+                BlockPos pos = BlockPos.of(p);
+                if (level.isLoaded(pos)) endpointsAt(pos).forEach(action);
+            }
         }
 
         /** 现查所接电源（不管带不带电）定出的类型；有交流电源算交流。except 不计入。 */
@@ -211,6 +225,7 @@ public final class LineNetworks {
         }
 
         private void solve(long periodTicks) {
+            reference = null;
             List<EnergyEndpoint> producers = new ArrayList<>();
             List<EnergyEndpoint> consumers = new ArrayList<>();
             java.util.IdentityHashMap<EnergyEndpoint, BlockPos> where = new java.util.IdentityHashMap<>();
@@ -330,6 +345,25 @@ public final class LineNetworks {
             currentType = !acLive.isEmpty() ? AC : !dcLive.isEmpty() ? DC : sourceType(null);
             boolean live = !acLive.isEmpty() || !dcLive.isEmpty();
             if (currentType == AC && !forming) producers.removeIf(e -> e.currentType() == AC && !e.gridForming());
+            // 同期：额定功率最大的构网电源作参考，其余锁到它的频率和相位上
+            if (currentType == AC && forming) {
+                List<PhaseSource> sources = new ArrayList<>();
+                for (EnergyEndpoint e : producers) {
+                    PhaseSource ps = e.available() > 0 && e.currentType() == AC && e.gridForming() ? e.phaseSource() : null;
+                    if (ps != null && !sources.contains(ps)) sources.add(ps);
+                }
+                for (PhaseSource ps : sources) {
+                    if (reference == null) {
+                        reference = ps;
+                        continue;
+                    }
+                    boolean genuine = ps.root() == ps, refGenuine = reference.root() == reference;
+                    if ((genuine && !refGenuine) || (genuine == refGenuine && ps.ratedPower() > reference.ratedPower())) reference = ps;
+                }
+                long now = level.getGameTime();
+                PhaseSource root = reference == null ? null : reference.root();
+                if (root != null) for (PhaseSource ps : sources) if (ps.root() != root) ps.lockTo(root, now);
+            }
             // 跟网电源按可发功率注入（恒功率），构网电源承担余下的负荷：跟网的排在前面先取
             if (currentType == AC && forming) producers.sort(java.util.Comparator.comparingInt(e -> e.currentType() == AC && !e.gridForming() ? 0 : 1));
             for (var it = consumers.iterator(); it.hasNext(); ) {

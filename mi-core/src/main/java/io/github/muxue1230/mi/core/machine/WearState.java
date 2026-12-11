@@ -43,6 +43,12 @@ public final class WearState implements io.github.muxue1230.mi.api.machine.WearV
         return isWornOut();
     }
 
+    /** 一次性损坏容量的 fraction（非同期合闸等冲击，不受磨损倍率配置影响）。 */
+    public void damageFraction(double fraction) {
+        if (fraction <= 0) return;
+        damage = Math.min(capacity, damage + capacity * fraction);
+    }
+
     /** 超限倍数：未越界返回 1，越界一倍返回 2，以此类推（不封顶，由 {@link #apply} 封顶）。 */
     public static double acceleration(long value, long limit) {
         if (limit <= 0 || value <= limit) return 1.0;

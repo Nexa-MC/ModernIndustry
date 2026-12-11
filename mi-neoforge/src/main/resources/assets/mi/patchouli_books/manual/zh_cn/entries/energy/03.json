@@ -1,0 +1,12 @@
+{
+  "name": "流体",
+  "icon": "mi:lv_cable",
+  "category": "mi:energy",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "管道有耐温和耐压上限（铜 16 bar、钢 64 bar、耐火内衬 6 bar），超了就烧穿或爆管。高压蒸汽（40 bar）要走钢管。阀门隔开两段管网，扳手切换开度，红石关断，基础控制器可以写任意开度。储罐每段 16 m³、耐压 16 bar。蒸汽在长管道里会冷凝损失。"
+    }
+  ]
+}

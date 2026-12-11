@@ -69,6 +69,35 @@ public class BreakerBlock extends LineBlock {
     }
 
     /** 跳闸：断开并让网络重建。 */
+    /**
+     * 合闸（主规格 4.6 同期）：两侧是两个带电的交流系统时先比相角、频率、电压。
+     * 旁边有同期继电器且条件不满足：拒绝合闸；没有继电器：照样合上，并入一方按相角差受损。
+     * @return 是否合上
+     */
+    public static boolean tryClose(ServerLevel level, BlockPos pos, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.player.Player player) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof BreakerBlock) || !state.getValue(OPEN)) return false;
+        GridSync.Check c = GridSync.across(level, pos);
+        if (c != null && !c.ok() && GridSync.hasSyncRelay(level, pos)) {
+            if (player != null) player.displayClientMessage(Component.translatable("mi.sync.refused",
+                    String.format(java.util.Locale.ROOT, "%.1f", c.phase()), String.format(java.util.Locale.ROOT, "%.2f", c.frequency()),
+                    String.format(java.util.Locale.ROOT, "%.1f", c.voltage() * 100)), true);
+            level.playSound(null, pos, SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 1f, 1f);
+            return false;
+        }
+        if (c != null && !c.ok()) {
+            GridSync.close(level, pos);
+            level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.8f, 0.7f);
+            if (player != null) player.displayClientMessage(Component.translatable("mi.sync.unsynchronized",
+                    String.format(java.util.Locale.ROOT, "%.0f", Math.abs(c.phase()))), true);
+        } else if (player != null) {
+            player.displayClientMessage(Component.translatable("mi.breaker.closed"), true);
+        }
+        level.setBlock(pos, state.setValue(OPEN, false), 3);
+        LineNetworks.get(level).invalidate(pos);
+        return true;
+    }
+
     public void trip(ServerLevel level, BlockPos pos) {
         BlockState s = level.getBlockState(pos);
         if (!(s.getBlock() instanceof BreakerBlock) || s.getValue(OPEN)) return;
@@ -93,9 +122,7 @@ public class BreakerBlock extends LineBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel sl) {
             if (state.getValue(OPEN)) {
-                sl.setBlock(pos, state.setValue(OPEN, false), 3);
-                LineNetworks.get(sl).invalidate(pos);
-                player.displayClientMessage(Component.translatable("mi.breaker.closed"), true);
+                tryClose(sl, pos, player);
             } else {
                 player.displayClientMessage(Component.translatable("mi.breaker.status", tripPower(state) / 1000), true);
             }

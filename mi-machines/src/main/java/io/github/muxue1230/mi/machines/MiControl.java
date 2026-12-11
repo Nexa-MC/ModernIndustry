@@ -57,6 +57,11 @@ public final class MiControl {
                 .sound(SoundType.METAL).noOcclusion(), tier, true));
     }
 
+    /** 同期继电器（T2，主规格 4.6）：贴在断路器旁，同期条件不满足时拒绝合闸。 */
+    public static final RegistryRef<Block> SYNC_CHECK_RELAY = register("sync_check_relay", () -> new Block(props()));
+    /** 发电机保护（T2）：贴在发电机的电能出线口旁，非同期合闸时跳闸停机代替损坏。 */
+    public static final RegistryRef<Block> GENERATOR_PROTECTION = register("generator_protection", () -> new Block(props()));
+
     /** 过压保护器：贴在能源口旁，接错电压等级时端口拒收而不是损毁。 */
     public static final RegistryRef<Block> OVERVOLTAGE_PROTECTOR = register("overvoltage_protector", () -> new Block(props()));
 

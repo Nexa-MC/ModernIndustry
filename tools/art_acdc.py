@@ -89,6 +89,39 @@ def valve():
     return img
 
 
+def scope(lit):
+    """同步表：圆表盘、指针（顶部 = 同相），下方绿灯（满足合闸条件时亮）。"""
+    img = panel(seed=81)
+    circle(img, 7.5, 6.5, 0, 4.6, (236, 232, 218))
+    circle(img, 7.5, 6.5, 4.0, 4.6, GRAPHITE)
+    plot(img, [(7, 2), (8, 2)], (220, 60, 50))
+    plot(img, [(7, 3), (8, 4), (8, 5), (7, 6)] if not lit else [(7, 3), (7, 4), (7, 5), (7, 6)], GRAPHITE_DK)
+    fill(img, (6, 12, 9, 13), (70, 230, 110) if lit else (40, 70, 50))
+    return img
+
+
+def relay():
+    """同期继电器：黑色继电器罩，两个指示灯和「≈」比较符号。"""
+    img = panel(seed=82)
+    fill(img, (4, 4, 11, 11), GRAPHITE)
+    groove(img, (4, 4, 11, 11), depth=-20)
+    plot(img, [(5, 6), (6, 5), (7, 6), (8, 7), (9, 6), (10, 5)], WAVE)
+    plot(img, [(5, 9), (6, 8), (7, 9), (8, 10), (9, 9), (10, 8)], WAVE)
+    plot(img, [(5, 13)], (70, 230, 110))
+    plot(img, [(10, 13)], SAFETY)
+    return img
+
+
+def protection():
+    """发电机保护：红色上沿，面板上一个圆形「G」发电机符号和复位按钮。"""
+    img = panel(seed=83)
+    fill(img, (3, 3, 12, 3), (200, 60, 50))
+    circle(img, 7.5, 8, 2.6, 3.6, COPPER)
+    plot(img, [(7, 7), (8, 7), (7, 8), (7, 9), (8, 9), (8, 8)], COPPER)
+    fill(img, (11, 12, 12, 13), (200, 60, 50))
+    return img
+
+
 def paint(tex, assets, write_json):
     def save(img, name):
         img.save(os.path.join(tex, name + ".png"))
@@ -104,3 +137,13 @@ def paint(tex, assets, write_json):
             "textures": {"north": s + "_front", "south": s + "_back", "east": s, "west": s, "up": s, "down": s,
                          "particle": s}})
     save(valve(), "power_valve")
+
+    save(scope(False), "synchroscope")
+    save(scope(True), "synchroscope_on")
+    for name in ("synchroscope", "synchroscope_on"):
+        write_json(os.path.join(assets, "models", "block", name + ".json"),
+                   {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{name}"}})
+    write_json(os.path.join(assets, "blockstates", "synchroscope.json"), {"variants": {
+        "lit=false": {"model": "mi:block/synchroscope"}, "lit=true": {"model": "mi:block/synchroscope_on"}}})
+    save(relay(), "sync_check_relay")
+    save(protection(), "generator_protection")

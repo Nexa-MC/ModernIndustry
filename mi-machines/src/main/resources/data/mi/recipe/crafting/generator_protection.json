@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IRI",
+    "BKB",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "B": {
+      "item": "mi:lv_breaker"
+    },
+    "K": {
+      "item": "mi:control_board"
+    }
+  },
+  "result": {
+    "id": "mi:generator_protection",
+    "count": 1
+  }
+}

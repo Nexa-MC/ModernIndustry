@@ -39,7 +39,9 @@ import java.util.List;
  * </ul>
  */
 public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1230.mi.machines.control.ValveControlled,
-        io.github.muxue1230.mi.api.machine.WearView.Provider {
+        io.github.muxue1230.mi.api.machine.WearView.Provider, io.github.muxue1230.mi.machines.power.PhaseSource,
+        io.github.muxue1230.mi.machines.control.ControlWritable {
+    public static final ReasonCode GENERATOR_FAULT = ReasonCode.of("generator_fault");
     public static final ReasonCode OVERSPEED = ReasonCode.of("overspeed");
     public static final double TRIP_RPM = 3300;
     private static final double RESET_RPM = 300;
@@ -68,6 +70,9 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
     private double valve;
     private int manual = -1;
     private boolean tripped;
+    /** 同期并网（主规格 4.6）：频率相位、发电机绕组、保护闭锁。 */
+    private final GeneratorSync sync;
+    private long ratedPowerW = 1;
     /** 不足 1 mB 的进汽留到下次。 */
     private double steamCarry;
 
@@ -84,6 +89,30 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         this.governorRate = p.contains("governor_rate") ? p.getDouble("governor_rate") : 2.0;
         double hours = p.contains("blade_life_hours") ? p.getDouble("blade_life_hours") : 200;
         this.blades = new io.github.muxue1230.mi.core.machine.WearState("blades", Math.max(1, Math.round(hours * 3600 * 20)));
+        this.sync = new GeneratorSync(ratedRpm);
+    }
+
+    public GeneratorSync sync() {
+        return sync;
+    }
+
+    @Override public double frequency(long now) { return sync.frequency(); }
+    @Override public double phase(long now) { return sync.phase(now); }
+    @Override public double voltage(long now) { return sync.voltage(); }
+    @Override public long ratedPower() { return ratedPowerW; }
+    @Override public void lockTo(io.github.muxue1230.mi.machines.power.PhaseSource ref, long now) { sync.lockTo(ref, now); }
+
+    @Override
+    public void unsynchronizedClose(ServerLevel level, double phaseDiff) {
+        sync.unsynchronizedClose(phaseDiff, () -> {
+            tripped = true;
+            valve = 0;
+        }, blades);
+    }
+
+    @Override
+    public boolean writeControl(String field, double value) {
+        return sync.write(field, value);
     }
 
     private static double omega(double rpm) {
@@ -118,12 +147,17 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
 
     @Override
     public java.util.List<? extends io.github.muxue1230.mi.api.machine.WearView> wearParts() {
-        return java.util.List.of(blades);
+        return java.util.List.of(blades, sync.generator());
     }
 
     /** 手持涡轮叶片（每级 4 片）右键控制器：更换全部叶片。 */
     @Override
     public boolean useItem(StructureContext ctx, net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.player.Player player) {
+        if (sync.repair(stack, player)) {
+            ctx.clearFault();
+            ctx.markDirty();
+            return true;
+        }
         if (!stack.is(io.github.muxue1230.mi.machines.MiItems.TURBINE_BLADE.get()) || blades.damage() == 0) return false;
         int need = 4 * Math.max(1, ctx.segmentCount());
         if (!player.getAbilities().instabuild) {
@@ -198,8 +232,13 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         double kinetic = 0.5 * inertia * omega(rpm) * omega(rpm);
         double ratedKinetic = 0.5 * inertia * omega(ratedRpm) * omega(ratedRpm);
 
+        ratedPowerW = Math.max(1, Math.round(maxShaftPower * generatorEfficiency));
+        sync.tick(level, electric, rpm, step);
+        boolean generatorBlocked = !sync.canGenerate() && !electric.isEmpty();
+        if (!sync.canGenerate()) electric.clear();
         if (electric.isEmpty() && shaft.isEmpty()) {
-            coast(ctx, seconds, inertia, maxShaftPower, ReasonCode.OUTPUT_FULL);
+            coast(ctx, seconds, inertia, maxShaftPower, generatorBlocked ? GENERATOR_FAULT : ReasonCode.OUTPUT_FULL);
+            if (generatorBlocked) ctx.fault(GENERATOR_FAULT);
             return;
         }
         if (blades.isWornOut()) {
@@ -227,7 +266,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
             target = manual / 100.0;
             valve = target;
         } else {
-            target = Math.clamp(loadPower / Math.max(1, maxShaftPower) + 5 * (ratedRpm - rpm) / ratedRpm, 0, 1);
+            target = Math.clamp(loadPower / Math.max(1, maxShaftPower) + 5 * (sync.setpointRpm() - rpm) / ratedRpm, 0, 1);
             double maxMove = governorRate * seconds;
             valve += Math.clamp(target - valve, -maxMove, maxMove);
         }
@@ -337,10 +376,12 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         blades.writeDataPoints(sink);
         sink.put("power", Math.round(power));
         sink.put("steam_flow", Math.round(flow));
+        sync.writeDataPoints(sink);
     }
 
     @Override
     public void save(CompoundTag tag, HolderLookup.Provider registries) {
+        sync.save(tag);
         tag.putDouble("rpm", rpm);
         tag.putDouble("steam_carry", steamCarry);
         tag.putDouble("valve", valve);
@@ -353,6 +394,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
 
     @Override
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
+        sync.load(tag);
         rpm = tag.getDouble("rpm");
         steamCarry = tag.getDouble("steam_carry");
         valve = tag.getDouble("valve");

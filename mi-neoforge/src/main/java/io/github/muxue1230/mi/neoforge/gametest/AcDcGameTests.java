@@ -211,4 +211,129 @@ public final class AcDcGameTests {
         check(h, logic.currentIn() == CurrentType.DC && logic.currentOut() == CurrentType.AC, "逆变时对调");
         h.succeed();
     }
+
+    // ---------------- 第 3 批：同期并网 ----------------
+
+    private static CreativeSourceBlock.CreativeSourceBlockEntity src(GameTestHelper h, int x) {
+        return (CreativeSourceBlock.CreativeSourceBlockEntity) h.getLevel().getBlockEntity(p(h, x));
+    }
+
+    /** 两个交流电源，中间一个断开的断路器：A x1 — x2 — [x3] — x4 — B x5。 */
+    private static void twoSystems(GameTestHelper h, boolean relay) {
+        source(h, 1, CurrentType.AC);
+        cable(h, 2);
+        put(h, p(h, 3), MiControl.LV_BREAKER.get().defaultBlockState().setValue(BreakerBlock.SETTING, 3).setValue(BreakerBlock.OPEN, true));
+        cable(h, 4);
+        source(h, 5, CurrentType.AC);
+        if (relay) put(h, p(h, 3).above(), MiControl.SYNC_CHECK_RELAY.get().defaultBlockState());
+    }
+
+    private static boolean open(GameTestHelper h) {
+        return h.getLevel().getBlockState(p(h, 3)).getValue(BreakerBlock.OPEN);
+    }
+
+    /** 相角差 90°、有同期继电器：拒绝合闸。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void syncRelayRefusesClose(GameTestHelper h) {
+        twoSystems(h, true);
+        h.runAfterDelay(25, () -> {
+            src(h, 5).shiftPhase(90);
+            boolean closed = BreakerBlock.tryClose(h.getLevel(), p(h, 3), null);
+            check(h, !closed && open(h), "相角差 90° 时同期继电器应拒绝合闸");
+            check(h, src(h, 1).lastUnsynchronized() < 0 && src(h, 5).lastUnsynchronized() < 0, "拒绝合闸不应造成损坏");
+            h.succeed();
+        });
+    }
+
+    /** 同相、同频：合闸成功，不算非同期。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void inPhaseCloses(GameTestHelper h) {
+        twoSystems(h, true);
+        h.runAfterDelay(25, () -> {
+            var c = io.github.muxue1230.mi.machines.power.GridSync.across(h.getLevel(), p(h, 3));
+            check(h, c != null && c.ok(), "同相应满足合闸条件，实际 " + c);
+            check(h, BreakerBlock.tryClose(h.getLevel(), p(h, 3), null) && !open(h), "应合上");
+            check(h, src(h, 1).lastUnsynchronized() < 0 && src(h, 5).lastUnsynchronized() < 0, "同期合闸不应损坏");
+            h.succeed();
+        });
+    }
+
+    /** 没有同期继电器、相角差 45°：照样合上，并入的一方记下 45°。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void unsynchronizedCloseDamages(GameTestHelper h) {
+        twoSystems(h, false);
+        h.runAfterDelay(25, () -> {
+            src(h, 5).shiftPhase(45);
+            check(h, BreakerBlock.tryClose(h.getLevel(), p(h, 3), null) && !open(h), "没有继电器时应合上");
+            double d = Math.max(src(h, 1).lastUnsynchronized(), src(h, 5).lastUnsynchronized());
+            check(h, Math.abs(d - 45) < 2, "并入一方应经历约 45° 的非同期合闸，实际 " + d);
+            h.succeed();
+        });
+    }
+
+    /** 同步表：读出相角差、频率差，不满足时不亮、不出红石。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void synchroscopeReads(GameTestHelper h) {
+        twoSystems(h, false);
+        BlockPos scopePos = p(h, 3).north();
+        put(h, scopePos, MiPower.SYNCHROSCOPE.get().defaultBlockState());
+        var scope = (io.github.muxue1230.mi.machines.power.SynchroscopeBlock.ScopeBlockEntity) h.getLevel().getBlockEntity(scopePos);
+        h.runAfterDelay(20, () -> {
+            src(h, 5).shiftPhase(-60);
+            src(h, 5).setFrequencyOffset(0.5);
+        });
+        h.succeedWhen(() -> {
+            check(h, h.getTick() > 30, "等测量");
+            check(h, Math.abs(scope.readControl("DF") - 0.5) < 0.01 || Math.abs(scope.readControl("DF") + 0.5) < 0.01,
+                    "频率差应约 0.5 Hz，实际 " + scope.readControl("DF"));
+            check(h, scope.readControl("ALLOW") == 0, "不满足条件时不应允许合闸");
+            check(h, h.getLevel().getSignal(scopePos.north(), Direction.NORTH) == 0, "不满足条件时不出红石");
+        });
+    }
+
+    /** 同一张网里的两个构网电源互相锁定：频率、相位一致。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void sourcesLockInOneGrid(GameTestHelper h) {
+        source(h, 1, CurrentType.AC);
+        cable(h, 2);
+        cable(h, 3);
+        source(h, 4, CurrentType.AC);
+        h.runAfterDelay(5, () -> src(h, 4).shiftPhase(120));
+        h.succeedWhen(() -> {
+            check(h, h.getTick() > 30, "等锁定");
+            long now = h.getLevel().getGameTime();
+            double d = Math.abs(src(h, 1).phaseState().phase(now) - src(h, 4).phaseState().phase(now));
+            d = Math.min(d, 360 - d);
+            check(h, d < 1, "同一电网里的构网电源应同相，差 " + d);
+        });
+    }
+
+    /** 发电机：无保护时 45° 非同期合闸，发电机损毁、原动机 −50%；有保护时只 −5% 并闭锁。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 20)
+    public static void generatorDamageTable(GameTestHelper h) {
+        var g = new io.github.muxue1230.mi.machines.logic.GeneratorSync(3000);
+        var blades = new io.github.muxue1230.mi.core.machine.WearState("blades", 1000);
+        g.unsynchronizedClose(45, () -> {}, blades);
+        check(h, g.generator().isWornOut(), "45° 应烧毁发电机");
+        check(h, Math.abs(blades.remaining() - 0.5) < 0.01, "原动机应 −50%，剩 " + blades.remaining());
+        var g2 = new io.github.muxue1230.mi.machines.logic.GeneratorSync(3000);
+        var b2 = new io.github.muxue1230.mi.core.machine.WearState("blades", 1000);
+        g2.unsynchronizedClose(20, () -> {}, b2);
+        check(h, Math.abs(g2.generator().remaining() - 0.8) < 0.01 && Math.abs(b2.remaining() - 0.9) < 0.01, "20°：发电机 −20%、原动机 −10%");
+        h.succeed();
+    }
+
+    /** 游戏规则 miGridFrequency = 60：交流电源按 60 Hz 走。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void ruleSetsSixtyHertz(GameTestHelper h) {
+        var rule = h.getLevel().getGameRules().getRule(java.util.Objects.requireNonNull(io.github.muxue1230.mi.machines.power.GridSync.FREQUENCY_RULE));
+        rule.set(60, h.getLevel().getServer());
+        source(h, 1, CurrentType.AC);
+        h.runAfterDelay(10, () -> {
+            double f = src(h, 1).phaseState().frequency(h.getLevel().getGameTime());
+            rule.set(50, h.getLevel().getServer());
+            check(h, Math.abs(f - 60) < 1e-6, "应为 60 Hz，实际 " + f);
+            h.succeed();
+        });
+    }
 }

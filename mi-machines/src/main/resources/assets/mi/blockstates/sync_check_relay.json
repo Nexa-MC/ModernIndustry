@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mi:block/sync_check_relay"
+    }
+  }
+}

@@ -280,7 +280,9 @@ SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "programmable_cont
                  "lv_dc_breaker": ((60, 110, 200), "small"), "mv_dc_breaker": ((60, 110, 200), "small"),
                  "hv_dc_breaker": ((60, 110, 200), "small"), "ehv_dc_breaker": ((60, 110, 200), "small"),
                  "rectifier_cabinet": ((220, 150, 50), "hfacing"), "inverter_cabinet": ((70, 170, 120), "hfacing"),
-                 "dc_generator": ((210, 120, 60), "hfacing"), "power_valve": ((150, 150, 160), "cube")}
+                 "dc_generator": ((210, 120, 60), "hfacing"), "power_valve": ((150, 150, 160), "cube"),
+                 "synchroscope": ((230, 230, 220), "cube"), "sync_check_relay": ((60, 200, 120), "cube"),
+                 "generator_protection": ((200, 60, 50), "cube")}
 # 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
 COMPAT_BLOCKS = {"power_coupler": "create"}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60),

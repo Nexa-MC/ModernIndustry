@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "mi:block/synchroscope"
+    },
+    "lit=true": {
+      "model": "mi:block/synchroscope_on"
+    }
+  }
+}

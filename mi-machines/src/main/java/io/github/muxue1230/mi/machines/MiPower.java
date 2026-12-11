@@ -111,6 +111,10 @@ public final class MiPower {
     public static final RegistryRef<ConversionCabinetBlock> DC_GENERATOR = register("dc_generator",
             () -> new ConversionCabinetBlock(props().noOcclusion(), ConversionCabinetBlock.Kind.DC_GENERATOR), Rarity.COMMON);
 
+    /** 同步表（主规格 4.6）：贴在断路器旁。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.power.SynchroscopeBlock> SYNCHROSCOPE = register("synchroscope",
+            () -> new io.github.muxue1230.mi.machines.power.SynchroscopeBlock(props().noOcclusion()), Rarity.COMMON);
+
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
             () -> new CreativeSourceBlock(props().noOcclusion(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_GENERATOR = register("creative_generator",
@@ -143,6 +147,10 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<ConversionCabinetBlock.CabinetBlockEntity>> CONVERSION_CABINET_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("conversion_cabinet", () -> MiPlatform.get().createBlockEntityType(
                     ConversionCabinetBlock.CabinetBlockEntity::new, RECTIFIER_CABINET.get(), INVERTER_CABINET.get(), DC_GENERATOR.get()));
+
+    public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.SynchroscopeBlock.ScopeBlockEntity>> SYNCHROSCOPE_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("synchroscope", () -> MiPlatform.get().createBlockEntityType(
+                    io.github.muxue1230.mi.machines.power.SynchroscopeBlock.ScopeBlockEntity::new, SYNCHROSCOPE.get()));
 
     public static final RegistryRef<BlockEntityType<HeatTracedPipeBlock.HeaterBlockEntity>> HEAT_TRACED_PIPE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("heat_traced_fluid_pipe", () -> MiPlatform.get().createBlockEntityType(

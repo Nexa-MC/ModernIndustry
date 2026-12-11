@@ -152,6 +152,20 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
         return new net.minecraft.nbt.CompoundTag();
     }
 
+    /** 所属设施的逻辑（未成型时 null）。 */
+    public io.github.muxue1230.mi.api.multiblock.@org.jetbrains.annotations.Nullable StructureLogic structureLogic() {
+        if (level instanceof ServerLevel sl) {
+            var inst = structure(sl);
+            if (inst != null) return inst.controller().logic();
+        }
+        return null;
+    }
+
+    @Override
+    public @org.jetbrains.annotations.Nullable PhaseSource phaseSource() {
+        return isProducer() && medium().equals(EnergyMedium.ELECTRIC) && structureLogic() instanceof PhaseSource ps ? ps : null;
+    }
+
     private @org.jetbrains.annotations.Nullable CurrentTyped typedLogic() {
         if (level instanceof ServerLevel sl) {
             var inst = structure(sl);

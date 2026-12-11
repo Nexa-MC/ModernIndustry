@@ -1,16 +1,32 @@
 {
-  "name": "Fluids",
+  "name": "Synchronization",
   "icon": "mi:lv_cable",
   "category": "mi:energy",
   "sortnum": 2,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Pipes have temperature and pressure limits (copper 16 bar, steel 64 bar, fire-brick lined 6 bar); going over burns through or bursts the pipe. High-pressure steam (40 bar) needs steel pipe. Valves separate two pipe networks: the wrench changes the opening, redstone shuts them, "
+      "text": "Generators on an AC grid must share frequency and phase. AC grids joined by substations and closed breakers form one synchronous system with a common frequency and phase; a DC link separates them.$(li)$(l)Rated frequency$(): set the $(2)miGridFrequency$() game rule when creating the world, 50 (default) or 60 Hz."
     },
     {
       "type": "patchouli:text",
-      "text": "and a basic controller can set any opening. A fluid tank holds 16 m³ per section and withstands 16 bar. Steam condenses and is lost along long pipes."
+      "text": "$(li)$(l)Generator frequency$(): rated frequency × speed / rated speed. Grid-forming sources on one grid lock to the one with the largest rated power.$(li)$(l)Closing conditions$(): phase within ±10°, frequency within ±0.2 Hz, voltage within ±5%%. They apply whenever two live AC systems are joined, whether by closing a breaker or by placing a cable.$(li)$(l)Synchroscope$(): placed next to a breaker. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It shows both frequencies, the frequency, voltage and phase differences (as a needle bar), and lights green with a redstone signal when closing is safe.$(li)$(l)Sync-check relay$() (T2): placed next to a breaker; refuses to close when the conditions are not met.$(li)$(l)Generator protection$() (T2): placed next to the generator's energy output port. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "On an unsynchronized closure the generator trips and stops for 30 seconds with −5%% winding wear instead of the damage below.$(li)$(l)Unsynchronized closure$() (no protection): the incoming side (smaller rated power) is damaged.$(li)$(l)within 10° (only frequency or voltage out)$(): −5%%; none; none$(li)$(l)10–30°$(): −20%%; −10%%; none$(li)$(l)30–90°$(): destroyed; −50%%; none"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)90–180°$(): destroyed; destroyed; coils burnt$(li)$(l)Repair$(): a destroyed generator winding produces nothing; right-click the controller with 8 copper coils to rewind it.$(li)$(l)Manual synchronizing$(): a PLC can write $(2)SETPOINT_RPM$() (rated ±5%%) and $(2)EXCITATION$() (90–110%%) on steam and gas turbines, and $(2)FREQUENCY$() (rated ±1 Hz) and $(2)PHASE_OFFSET$() (degrees) on a grid-forming inverter. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A synchroscope on the data network reads $(2)FREQ_A$(), $(2)FREQ_B$(), $(2)DF$(), $(2)DV$(), $(2)PHASE$() (0.1°, −1800 to 1800), $(2)ALLOW$() and $(2)BREAKER$(), and takes $(2)CLOSE$() and $(2)OPEN$() writes. There is no built-in auto-synchronizer; write one in the PLC."
     }
   ]
 }

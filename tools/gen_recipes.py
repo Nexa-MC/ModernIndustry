@@ -231,6 +231,10 @@ shaped("inverter_station_controller", ["FVF", "FRF", "FFF"], {"F": "machine_casi
 shaped("grid_forming_inverter_controller", ["FVF", "FRF", "FFF"], {"F": "machine_casing", "V": "inverter_station_controller", "R": "mi:advanced_control_board"})
 shaped("dcdc_converter_controller", ["FVF", "FRF", "FVF"], {"F": "machine_casing", "V": "power_valve", "R": "mi:advanced_control_board"})
 shaped("hvdc_converter_station_controller", ["FVF", "FRF", "FVF"], {"F": "steel_frame", "V": "rectifier_station_controller", "R": "mi:advanced_control_board"})
+# 同期并网（主规格 4.6）：同步表、同期继电器、发电机保护
+shaped("synchroscope", ["IGI", "WCW", "IRI"], {"I": "minecraft:iron_ingot", "G": "minecraft:glass_pane", "W": "mi:copper_wire", "C": "minecraft:clock", "R": "minecraft:redstone"})
+shaped("sync_check_relay", ["IRI", "WCW", "IRI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "W": "mi:copper_wire", "C": "minecraft:comparator"})
+shaped("generator_protection", ["IRI", "BKB", "IRI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "B": "lv_breaker", "K": "mi:control_board"})
 # 直流断路器（主规格 4.6）：同等级交流断路器 + 4 铜板（灭弧室），造价更高
 for _t in ("lv", "mv", "hv", "ehv"):
     shaped(f"{_t}_dc_breaker", [" P ", "PBP", " P "], {"P": "mi:copper_plate", "B": f"{_t}_breaker"})

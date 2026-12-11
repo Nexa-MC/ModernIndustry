@@ -29,7 +29,8 @@ import java.util.List;
  *   <li>负载需求超过容量 120% 持续 10 s：有断路器则跳闸，没有则线圈烧毁，手持 4 个铜线圈右键控制器更换。</li>
  * </ul>
  */
-public final class SubstationLogic implements StructureLogic, io.github.muxue1230.mi.machines.control.ControlReadable {
+public final class SubstationLogic implements StructureLogic, io.github.muxue1230.mi.machines.control.ControlReadable,
+        io.github.muxue1230.mi.machines.power.PhaseSource, io.github.muxue1230.mi.machines.power.GridSync.TransformerDamageable {
     public static final ResourceLocation TYPE = MiConstants.id("substation");
     public static final StructureCapability BREAKER = StructureCapability.register(MiConstants.id("protection/breaker"), MergeRule.SUM);
     public static final StructureCapability METER = StructureCapability.register(MiConstants.id("metering"), MergeRule.SUM);
@@ -50,6 +51,10 @@ public final class SubstationLogic implements StructureLogic, io.github.muxue123
     private boolean tripped;
     private boolean burnt;
     private boolean metered;
+    /** 进线口位置（相位从进线一侧的电网转过来）。 */
+    private final List<net.minecraft.core.BlockPos> feeders = new ArrayList<>();
+    private net.minecraft.server.level.@org.jetbrains.annotations.Nullable ServerLevel level;
+    private static final ThreadLocal<Integer> DEPTH = ThreadLocal.withInitial(() -> 0);
     /** 计量表累计的送出电量 J。 */
     private long energyTotal;
 
@@ -66,6 +71,60 @@ public final class SubstationLogic implements StructureLogic, io.github.muxue123
         if (!p.contains(key)) return fallback;
         for (VoltageTier t : VoltageTier.values()) if (t.getSerializedName().equals(p.getString(key))) return t;
         return fallback;
+    }
+
+    // ---- 同期：变压器把进线侧的频率、相位原样转到出线侧 ----
+
+    @Override
+    public io.github.muxue1230.mi.machines.power.@org.jetbrains.annotations.Nullable PhaseSource root() {
+        if (level == null || DEPTH.get() > 8) return null;
+        DEPTH.set(DEPTH.get() + 1);
+        try {
+            var nets = io.github.muxue1230.mi.machines.power.LineNetworks.get(level);
+            for (var pos : feeders) {
+                for (var d : net.minecraft.core.Direction.values()) {
+                    var net = nets.netAt(pos.relative(d));
+                    if (net == null || net.reference() == null || net.reference() == this) continue;
+                    var r = net.reference().root();
+                    if (r != null) return r;
+                }
+            }
+            return null;
+        } finally {
+            DEPTH.set(DEPTH.get() - 1);
+        }
+    }
+
+    @Override
+    public double frequency(long now) {
+        var r = root();
+        return r == null ? 0 : r.frequency(now);
+    }
+
+    @Override
+    public double phase(long now) {
+        var r = root();
+        return r == null ? 0 : r.phase(now);
+    }
+
+    @Override
+    public double voltage(long now) {
+        var r = root();
+        return r == null ? 0 : r.voltage(now);
+    }
+
+    @Override
+    public long ratedPower() {
+        return capacity;
+    }
+
+    @Override
+    public void lockTo(io.github.muxue1230.mi.machines.power.PhaseSource reference, long now) {}
+
+    /** 非同期合闸 90–180°：线圈烧毁。 */
+    @Override
+    public void burnCoils(net.minecraft.server.level.ServerLevel level) {
+        burnt = true;
     }
 
     public VoltageTier highTier() {
@@ -105,8 +164,11 @@ public final class SubstationLogic implements StructureLogic, io.github.muxue123
         }
         List<EnergyPortBlockEntity> mvIn = new ArrayList<>(), mvOut = new ArrayList<>();
         List<EnergyPortBlockEntity> lvIn = new ArrayList<>(), lvOut = new ArrayList<>();
+        level = ctx.level();
+        feeders.clear();
         for (PortInfo p : ctx.ports()) {
             if (!(ctx.level().getBlockEntity(p.pos()) instanceof EnergyPortBlockEntity ep)) continue;
+            if (!ep.isProducer()) feeders.add(p.pos());
             if (ep.tier() == high) (ep.isProducer() ? mvOut : mvIn).add(ep);
             else if (ep.tier() == low) (ep.isProducer() ? lvOut : lvIn).add(ep);
         }

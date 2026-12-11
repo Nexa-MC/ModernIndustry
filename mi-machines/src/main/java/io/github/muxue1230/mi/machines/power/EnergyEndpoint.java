@@ -69,6 +69,11 @@ public interface EnergyEndpoint {
         overvoltage();
     }
 
+    /** 交流构网产出端的相位（同步发电机、构网型逆变器、变电站出线）；其余 null。 */
+    default @org.jetbrains.annotations.Nullable PhaseSource phaseSource() {
+        return null;
+    }
+
     /** 电网每次求解告诉取用端它是否接错了电流类型（GUI / Jade 显示用）。 */
     default void setCurrentMismatch(boolean mismatch) {}
 

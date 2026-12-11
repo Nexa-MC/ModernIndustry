@@ -36,6 +36,7 @@ public class CreativeSourceBlock extends Block implements EntityBlock {
         if (level.isClientSide) return null;
         return (l, pos, s, be) -> {
             if (!(l instanceof net.minecraft.server.level.ServerLevel sl) || !(be instanceof CreativeSourceBlockEntity src)) return;
+            src.updatePhase(sl);
             EnergyEndpoints.feedAdjacent(sl, pos, src);
             LineNetworks.get(sl).pump(pos, medium);
         };
@@ -75,6 +76,51 @@ public class CreativeSourceBlock extends Block implements EntityBlock {
         @Override public long accept(long joules, double rpm) { return 0; }
 
         private io.github.muxue1230.mi.api.energy.CurrentType current = io.github.muxue1230.mi.api.energy.CurrentType.ANY;
+        /** 交流时是构网电源：额定频率、相位从 0 起；测试可以移相、改频率，非同期合闸只记下相角差。 */
+        private final PhaseSource.State phase = new PhaseSource.State(50);
+        private double lastUnsynchronized = -1;
+        private long lockedAt = Long.MIN_VALUE / 2;
+        private double frequencyOffset;
+        private final PhaseSource phaseSource = new PhaseSource() {
+            @Override public double frequency(long now) { return phase.frequency(); }
+            @Override public double phase(long now) { return phase.phase(now); }
+            @Override public double voltage(long now) { return 1; }
+            @Override public long ratedPower() { return 1_000_000; }
+            @Override public void lockTo(PhaseSource ref, long now) {
+                phase.set(ref.phase(now), ref.frequency(now), now);
+                lockedAt = now;
+            }
+            @Override public void unsynchronizedClose(net.minecraft.server.level.ServerLevel level, double phaseDiff) {
+                lastUnsynchronized = phaseDiff;
+            }
+        };
+
+        public PhaseSource phaseState() {
+            return phaseSource;
+        }
+
+        public void shiftPhase(double degrees) {
+            if (level != null) phase.shift(degrees, level.getGameTime());
+        }
+
+        public void setFrequencyOffset(double hz) {
+            frequencyOffset = hz;
+        }
+
+        /** 最近一次作为并入一方经历的非同期合闸相角差；没有为 −1。 */
+        public double lastUnsynchronized() {
+            return lastUnsynchronized;
+        }
+
+        @Override
+        public @Nullable PhaseSource phaseSource() {
+            return current == io.github.muxue1230.mi.api.energy.CurrentType.AC ? phaseSource : null;
+        }
+
+        void updatePhase(net.minecraft.server.level.ServerLevel level) {
+            long now = level.getGameTime();
+            if (now - lockedAt > 20) phase.setFrequency(GridSync.ratedFrequency(level) + frequencyOffset, now);
+        }
 
         public void setCurrent(io.github.muxue1230.mi.api.energy.CurrentType current) {
             this.current = current;

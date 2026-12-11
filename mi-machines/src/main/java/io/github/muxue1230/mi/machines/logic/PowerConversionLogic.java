@@ -29,7 +29,8 @@ import java.util.List;
  *   <li>reversible（直流换流站）：扳手右键在整流（交流进、直流出）和逆变（直流进、交流出）之间切换。</li>
  * </ul>
  */
-public final class PowerConversionLogic implements StructureLogic, CurrentTyped {
+public final class PowerConversionLogic implements StructureLogic, CurrentTyped, io.github.muxue1230.mi.machines.power.PhaseSource,
+        io.github.muxue1230.mi.machines.control.ControlWritable {
     public static final ResourceLocation TYPE = MiConstants.id("power_conversion");
     public static final ReasonCode TIER_MISMATCH = ReasonCode.of("conversion_tier_mismatch");
 
@@ -44,6 +45,10 @@ public final class PowerConversionLogic implements StructureLogic, CurrentTyped 
     /** 直流换流站当前在逆变（交换进出两侧的类型）。 */
     private boolean inverting;
     private double power;
+    /** 构网型逆变站（主规格 4.6）：频率偏移（Hz，±1）与相位，PLC 写 FREQUENCY（Hz）、PHASE_OFFSET（度，相对移相）。 */
+    private final io.github.muxue1230.mi.machines.power.PhaseSource.State phase = new io.github.muxue1230.mi.machines.power.PhaseSource.State(50);
+    private double frequencyOffset;
+    private long lockedAt = Long.MIN_VALUE / 2;
 
     public PowerConversionLogic(CompoundTag p) {
         capacity = p.contains("capacity") ? p.getLong("capacity") : 1_000_000;
@@ -61,6 +66,32 @@ public final class PowerConversionLogic implements StructureLogic, CurrentTyped 
     @Override public boolean outputFormsGrid() { return !following; }
     /** 整流时交流侧接到直流上二极管直通，照常工作。 */
     @Override public boolean inputTolerant() { return currentIn() == CurrentType.AC && currentOut() == CurrentType.DC; }
+
+    @Override public double frequency(long now) { return phase.frequency(); }
+    @Override public double phase(long now) { return phase.phase(now); }
+    @Override public double voltage(long now) { return power > 0 || !following ? 1 : 0; }
+    @Override public long ratedPower() { return capacity; }
+
+    @Override
+    public void lockTo(io.github.muxue1230.mi.machines.power.PhaseSource ref, long now) {
+        phase.set(ref.phase(now), ref.frequency(now), now);
+        lockedAt = now;
+    }
+
+    @Override
+    public boolean writeControl(String field, double value) {
+        if (following || currentOut() != CurrentType.AC) return false;
+        switch (field) {
+            case "FREQUENCY" -> frequencyOffset = value <= 0 ? 0 : Math.clamp(value - Math.round(phase.frequency() - frequencyOffset), -1, 1);
+            case "PHASE_OFFSET" -> phase.shift(value, lastNow);
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private long lastNow;
 
     public double power() {
         return power;
@@ -83,6 +114,10 @@ public final class PowerConversionLogic implements StructureLogic, CurrentTyped 
                     && ep.medium().equals(io.github.muxue1230.mi.api.energy.EnergyMedium.ELECTRIC)) {
                 (ep.isProducer() ? outs : ins).add(ep);
             }
+        }
+        lastNow = ctx.level().getGameTime();
+        if (lastNow - lockedAt > 20) {
+            phase.setFrequency(io.github.muxue1230.mi.machines.power.GridSync.ratedFrequency(ctx.level()) + frequencyOffset, lastNow);
         }
         int step = Math.min(dt, 20);
         long budget = FixedMath.mulDiv(capacity, step, 20);
@@ -135,16 +170,21 @@ public final class PowerConversionLogic implements StructureLogic, CurrentTyped 
     public void writeDataPoints(DataPointSink sink) {
         sink.put("power", Math.round(power));
         if (reversible) sink.put("inverting", inverting ? 1 : 0);
+        if (!following && currentOut() == CurrentType.AC) sink.put("frequency", Math.round(phase.frequency() * 100) / 100.0);
     }
 
     @Override
     public void save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean("inverting", inverting);
+        tag.putDouble("frequency_offset", frequencyOffset);
+        phase.save(tag);
     }
 
     @Override
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
         inverting = tag.getBoolean("inverting");
+        frequencyOffset = tag.getDouble("frequency_offset");
+        phase.load(tag);
     }
 
 }

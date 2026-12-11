@@ -472,7 +472,38 @@ public final class DevGuiCheck {
             case 190 -> shot("acdc_converter_dc");
             case 195 -> server((level, sp) -> GuiDevices.open(sp, level.getBlockEntity(acdcBase.offset(2, 0, 7))));
             case 230 -> shot("acdc_mismatch");
-            case 240 -> mc.stop();
+            // 同期：两个交流电源隔着断开的断路器，旁边同步表；另一侧移相 40°、频率高 0.3 Hz
+            case 235 -> server((level, sp) -> {
+                mc.execute(() -> mc.setScreen(null));
+                BlockPos s = acdcBase.offset(8, 0, 4);
+                var hf2 = net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN;
+                level.setBlock(s, MiPower.CREATIVE_GENERATOR.get().defaultBlockState(), 3);
+                level.setBlock(s.east(1), MiPower.LV_CABLE.get().defaultBlockState(), 3);
+                level.setBlock(s.east(2), io.github.muxue1230.mi.machines.MiControl.LV_BREAKER.get().defaultBlockState()
+                        .setValue(io.github.muxue1230.mi.machines.power.BreakerBlock.OPEN, true), 3);
+                level.setBlock(s.east(3), MiPower.LV_CABLE.get().defaultBlockState(), 3);
+                level.setBlock(s.east(4), MiPower.CREATIVE_GENERATOR.get().defaultBlockState(), 3);
+                level.setBlock(s.east(2).north(), MiPower.SYNCHROSCOPE.get().defaultBlockState(), 3);
+                level.setBlock(s.east(2).above(), io.github.muxue1230.mi.machines.MiControl.SYNC_CHECK_RELAY.get().defaultBlockState(), 3);
+                level.setBlock(s.above(), io.github.muxue1230.mi.machines.MiControl.GENERATOR_PROTECTION.get().defaultBlockState(), 3);
+                for (BlockPos g : new BlockPos[]{s, s.east(4)}) {
+                    if (level.getBlockEntity(g) instanceof io.github.muxue1230.mi.machines.power.CreativeSourceBlock.CreativeSourceBlockEntity c)
+                        c.setCurrent(io.github.muxue1230.mi.api.energy.CurrentType.AC);
+                }
+                if (level.getBlockEntity(s.east(4)) instanceof io.github.muxue1230.mi.machines.power.CreativeSourceBlock.CreativeSourceBlockEntity c) {
+                    c.shiftPhase(40);
+                    c.setFrequencyOffset(0.3);
+                }
+                sp.teleportTo(level, s.getX() + 2.5, s.getY() + 1.6, s.getZ() - 3.2, 0f, 22f);
+            });
+            case 270 -> mc.options.hideGui = true;
+            case 290 -> shot("acdc_sync_blocks");
+            case 295 -> {
+                mc.options.hideGui = false;
+                server((level, sp) -> GuiDevices.open(sp, level.getBlockEntity(acdcBase.offset(10, 0, 3))));
+            }
+            case 330 -> shot("acdc_synchroscope");
+            case 340 -> mc.stop();
             default -> {}
         }
     }

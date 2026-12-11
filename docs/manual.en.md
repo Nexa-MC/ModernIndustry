@@ -163,6 +163,32 @@ Each grid (a stretch of cable separated by transformers, converters and open bre
 
 ![Current type mismatch](img/acdc_mismatch.png)
 
+### Synchronization
+
+Generators on an AC grid must share frequency and phase. AC grids joined by substations and closed breakers form one synchronous system with a common frequency and phase; a DC link separates them.
+
+![Synchroscope, sync-check relay, generator protection](img/acdc_sync.png)
+
+- **Rated frequency**: set the `miGridFrequency` game rule when creating the world, 50 (default) or 60 Hz.
+- **Generator frequency**: rated frequency × speed / rated speed. Grid-forming sources on one grid lock to the one with the largest rated power.
+- **Closing conditions**: phase within ±10°, frequency within ±0.2 Hz, voltage within ±5%. They apply whenever two live AC systems are joined, whether by closing a breaker or by placing a cable.
+- **Synchroscope**: placed next to a breaker. It shows both frequencies, the frequency, voltage and phase differences (as a needle bar), and lights green with a redstone signal when closing is safe.
+- **Sync-check relay** (T2): placed next to a breaker; refuses to close when the conditions are not met.
+- **Generator protection** (T2): placed next to the generator's energy output port. On an unsynchronized closure the generator trips and stops for 30 seconds with −5% winding wear instead of the damage below.
+- **Unsynchronized closure** (no protection): the incoming side (smaller rated power) is damaged.
+
+| Phase difference | Generator | Prime mover (blades) | Substation |
+|---|---|---|---|
+| within 10° (only frequency or voltage out) | −5% | none | none |
+| 10–30° | −20% | −10% | none |
+| 30–90° | destroyed | −50% | none |
+| 90–180° | destroyed | destroyed | coils burnt |
+
+- **Repair**: a destroyed generator winding produces nothing; right-click the controller with 8 copper coils to rewind it.
+- **Manual synchronizing**: a PLC can write `SETPOINT_RPM` (rated ±5%) and `EXCITATION` (90–110%) on steam and gas turbines, and `FREQUENCY` (rated ±1 Hz) and `PHASE_OFFSET` (degrees) on a grid-forming inverter. A synchroscope on the data network reads `FREQ_A`, `FREQ_B`, `DF`, `DV`, `PHASE` (0.1°, −1800 to 1800), `ALLOW` and `BREAKER`, and takes `CLOSE` and `OPEN` writes. There is no built-in auto-synchronizer; write one in the PLC.
+
+![Synchroscope screen](img/acdc_synchroscope.png)
+
 ## 5 Fluids
 
 Pipes have temperature and pressure limits (copper 16 bar, steel 64 bar, fire-brick lined 6 bar); going over burns through or bursts the pipe. High-pressure steam (40 bar) needs steel pipe. Valves separate two pipe networks: the wrench changes the opening, redstone shuts them, and a basic controller can set any opening. A fluid tank holds 16 m³ per section and withstands 16 bar. Steam condenses and is lost along long pipes.
