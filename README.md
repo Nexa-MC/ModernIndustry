@@ -13,9 +13,10 @@ Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · Mojmap + Parchment 2024.11.1
 ```powershell
 $env:JAVA_HOME = "D:\Program Files\Java\jdk-21.0.10"
 .\gradlew :mi-neoforge:build                 # 编译打包，产物在 mi-neoforge/build/libs
-.	ools	est-modules.ps1                      # 逐个模块跑单元测试（见下方说明）
+.\tools\test-modules.ps1                      # 逐个模块跑单元测试（见下方说明）
 .\gradlew :mi-neoforge:runClient             # 开发客户端
 .\gradlew :mi-neoforge:runGameTestServer     # 跑全部 GameTest 后退出
+.\gradlew :mi-neoforge:runGuiCheck           # 进 run/saves/mi_guicheck（先放一个存档），自动打开各界面截图到 run/screenshots 后退出
 ```
 
 IntelliJ IDEA：直接打开根目录，Gradle JVM 选 JDK 21。
@@ -136,7 +137,7 @@ Windows 控制台需要先设 `PYTHONIOENCODING=utf-8`。改数值时改脚本�
 | T0 | 手摇破碎台、砖砌熔炉 |
 | 世界生成 | 闪锌矿、铝土矿、萤石、岩盐（干旱群系）、石灰岩矿床（NeoForge 群系修改器） |
 
-验收：GameTest 72 个、单元测试全过；性能验收测试让 1000 座砖砌熔炉同时运行，服务器每 tick 只多 0.22 ms（规格上限 5 ms）。
+验收：GameTest 75 个、单元测试全过；性能验收测试让 1000 座砖砌熔炉同时运行，服务器每 tick 只多 0.22 ms（规格上限 5 ms）。
 
 ## MVP 之后的细化
 
@@ -147,6 +148,9 @@ Windows 控制台需要先设 `PYTHONIOENCODING=utf-8`。改数值时改脚本�
 - **变电站**自动升降压，断路器模块过载跳闸、电能计量模块公开功率；没装断路器过载会烧线圈。
 - **故障锁存**：关机再开机仍回到故障，必须维修。
 - **机加工中心**零件在机床之间流转；**装配线**改成组合式工位，新增控制板；**铜锌冶炼厂**、**基础石化装置**各合为一座模块化设施；反应釜安全阀；裂解收率随炉温变化。
+- **界面**（原版增强风格）：右键设施控制器打开设施界面，进料口 / 出料口 3×3 槽直接对应端口库存（多个端口可切换），中间进度与开停机，侧栏是流体液位、能源口储能与转速、数据点；没成型时列出错误。端口、电动机、齿轮箱、阀门、装配台、机械臂、分拣器、传感器、基础控制器（直接在界面里写程序）、鼓风机、水泵也有界面。潜行右键保留原来的聊天栏信息。
+- **Jade**：准星对着设施显示状态、原因、进度、流体和关键数据；对着设备显示和界面同一份信息。
+- **JEI**：21 种工艺各一个配方分类（催化剂是能做它的设施），写明时长、能耗、温度压力、所需模块、概率产物；「多方块结构」分类逐层显示搭建布局并列出材料数量。JEI 和 Jade 都是可选依赖。截图：[设施界面](docs/img/gui-facility.png)、[Jade](docs/img/jade.png)、[JEI 结构页](docs/img/jei-structure.png)。
 - **外观**：全部方块重绘为现代工业风格，控制器、端口、管道、电缆等有独立模型；矿石用原版石头 + 矿簇覆盖层，按品位显示 3 / 5 / 8 簇。总览见 [docs/img/blocks.png](docs/img/blocks.png)。
 
 ## 给衍生模组的接口（S0）
@@ -155,7 +159,7 @@ Windows 控制台需要先设 `PYTHONIOENCODING=utf-8`。改数值时改脚本�
 
 ## 本次没有做的（后续里程碑）
 
-- GUI 与设施渲染（传送带上的物品、机械臂动作）；目前状态都靠右键聊天信息和数据点
+- 设施渲染（传送带上的物品、机械臂动作）
 - 储罐的多流体分层、保温层与加热模块；管网内按压差算流量（现在压力只用于耐压判定）；腐蚀性流体损耗管道；保温管与电伴热
 - 切削液；海水泵；天然气
 - 反应釜并入基础石化装置（现在单独建，因为它还做其他化工）

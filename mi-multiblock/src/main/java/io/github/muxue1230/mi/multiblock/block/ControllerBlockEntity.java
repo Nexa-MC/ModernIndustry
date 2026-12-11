@@ -110,6 +110,11 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
     }
 
     /** 数据网络里的名字：命名牌改过就用它，否则用结构名（例如 small_boiler）。 */
+    /** 玩家用命名牌等起过名字。 */
+    public boolean hasCustomLabel() {
+        return !label.isEmpty();
+    }
+
     @Override
     public String label() {
         if (!label.isEmpty()) return label;

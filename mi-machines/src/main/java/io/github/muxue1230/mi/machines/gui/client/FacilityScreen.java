@@ -31,6 +31,13 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
 
     record Hover(int x, int y, int w, int h, List<Component> lines) {}
 
+    /** 侧栏占的区域（JEI 等据此避让）。 */
+    private net.minecraft.client.renderer.Rect2i side = new net.minecraft.client.renderer.Rect2i(0, 0, 0, 0);
+
+    public List<net.minecraft.client.renderer.Rect2i> extraAreas() {
+        return side.getWidth() > 0 ? List.of(side) : List.of();
+    }
+
     public FacilityScreen(FacilityMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         imageWidth = 176;
@@ -165,7 +172,11 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
         if (!fluids.isEmpty()) h += 12 + fluidRows * 46;
         if (!energy.isEmpty()) h += 12 + energy.size() * 10;
         if (!dp.isEmpty()) h += 12 + Math.min(dp.size(), 14) * 10;
-        if (h <= 8) return;
+        if (h <= 8) {
+            side = new net.minecraft.client.renderer.Rect2i(0, 0, 0, 0);
+            return;
+        }
+        side = new net.minecraft.client.renderer.Rect2i(x, y, SIDE_W, Math.max(h + 2, 40));
         GuiDraw.panel(g, x, y, SIDE_W, Math.max(h + 2, 40));
         int cy = y + 6;
         if (!fluids.isEmpty()) {
@@ -215,7 +226,7 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
             for (int i = 0; i < Math.min(dp.size(), 14); i++) {
                 CompoundTag t = dp.getCompound(i);
                 Component name = Component.translatableWithFallback("mi.datapoint." + t.getString("k"), t.getString("k"));
-                String value = t.getString("v");
+                String value = font.plainSubstrByWidth(t.getString("v"), SIDE_W / 2);
                 int vw = font.width(value);
                 String n = font.plainSubstrByWidth(name.getString(), SIDE_W - 20 - vw);
                 g.drawString(font, n, x + 8, cy, 0xFF5A5A5A, false);

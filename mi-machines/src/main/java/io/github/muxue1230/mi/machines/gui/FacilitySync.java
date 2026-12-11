@@ -20,6 +20,17 @@ import java.util.Locale;
 public final class FacilitySync {
     private FacilitySync() {}
 
+    /** 数据点里的配方 id 换成产物名（界面宽度有限，玩家也看不懂 id）。 */
+    static String readable(ControllerBlockEntity be, String value) {
+        net.minecraft.resources.ResourceLocation id = value.indexOf(':') > 0 ? net.minecraft.resources.ResourceLocation.tryParse(value) : null;
+        if (id == null || be.getLevel() == null) return value;
+        var holder = be.getLevel().getRecipeManager().byKey(id);
+        if (holder.isEmpty() || !(holder.get().value() instanceof io.github.muxue1230.mi.process.ProcessRecipe r)) return value;
+        if (!r.itemOutputs().isEmpty()) return r.itemOutputs().getFirst().stack().getHoverName().getString();
+        if (!r.fluidOutputs().isEmpty()) return io.github.muxue1230.mi.platform.MiPlatform.get().fluidName(r.fluidOutputs().getFirst().fluid()).getString();
+        return value;
+    }
+
     public static CompoundTag build(ControllerBlockEntity be) {
         CompoundTag tag = new CompoundTag();
         tag.putString("state", be.state().getSerializedName());
@@ -50,7 +61,7 @@ public final class FacilitySync {
                 @Override public void put(String name, long value) { add(name, Long.toString(value), value); }
                 @Override public void put(String name, double value) { add(name, String.format(Locale.ROOT, "%.2f", value), value); }
                 @Override public void put(String name, boolean value) { add(name, value ? "✔" : "✘", value ? 1 : 0); }
-                @Override public void put(String name, String value) { if (!value.isEmpty()) add(name, value, Double.NaN); }
+                @Override public void put(String name, String value) { if (!value.isEmpty()) add(name, readable(be, value), Double.NaN); }
             });
             if (be.logic() instanceof GuiProgress gp) tag.putDouble("progress", gp.guiProgress());
         }

@@ -26,6 +26,11 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
     private final List<Button> buttons = new ArrayList<>();
     private String buttonKey = "";
     private final List<FacilityScreen.Hover> hovers = new ArrayList<>();
+    private net.minecraft.client.renderer.Rect2i side = new net.minecraft.client.renderer.Rect2i(0, 0, 0, 0);
+
+    public List<net.minecraft.client.renderer.Rect2i> extraAreas() {
+        return side.getWidth() > 0 ? List.of(side) : List.of();
+    }
     /** 文本框按 id 保留：重建按钮时不丢玩家正在输入的内容。 */
     private final java.util.Map<Integer, net.minecraft.client.gui.components.AbstractWidget> editors = new java.util.HashMap<>();
 
@@ -60,12 +65,12 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
         }
         Component hint = parse(w.getString("hint"));
         if (multi) {
-            var box = new net.minecraft.client.gui.components.MultiLineEditBox(font, leftPos + 7, topPos + 17, 162, 62, hint, hint);
+            var box = new net.minecraft.client.gui.components.MultiLineEditBox(font, leftPos + 7, topPos + 17, 162, 56, hint, hint);
             box.setCharacterLimit(io.github.muxue1230.mi.machines.gui.DeviceTextPayload.MAX);
             box.setValue(w.getString("text"));
             editors.put(id, addRenderableWidget(box));
             addRenderableWidget(Button.builder(Component.translatable("mi.gui.save"), b -> sendText(id, box.getValue()))
-                    .bounds(leftPos + 7, topPos + 81, 162, 12).build());
+                    .bounds(leftPos + 7, topPos + 77, 80, 14).build());
         } else {
             var box = new net.minecraft.client.gui.components.EditBox(font, sideX + 7, cy, SIDE_W - 14, 14, hint) {
                 @Override
@@ -174,6 +179,7 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
         hovers.clear();
         ListTag ws = widgets();
         if (ws.isEmpty()) return;
+        side = new net.minecraft.client.renderer.Rect2i(x, y, SIDE_W, Math.max(layout(false), 30));
         GuiDraw.panel(g, x, y, SIDE_W, Math.max(layout(false), 30));
         int cy = y + 7;
         int gi = 0;
@@ -203,7 +209,7 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
             CompoundTag w = (CompoundTag) t;
             switch (w.getString("w")) {
                 case "value" -> {
-                    String v = parse(w.getString("value")).getString();
+                    String v = font.plainSubstrByWidth(parse(w.getString("value")).getString(), SIDE_W / 2);
                     int vw = font.width(v);
                     String n = font.plainSubstrByWidth(parse(w.getString("name")).getString(), SIDE_W - 20 - vw);
                     g.drawString(font, n, x + 8, cy, 0xFF5A5A5A, false);

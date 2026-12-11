@@ -36,6 +36,7 @@ public final class MiNeoForgeClient {
     @SubscribeEvent
     public static void clientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
         io.github.muxue1230.mi.machines.gui.client.MiClientGui.init();
+        DevGuiCheck.init();
     }
 
     @SubscribeEvent

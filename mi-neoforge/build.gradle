@@ -25,6 +25,12 @@ neoForge {
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
+        // 界面截图检查：进 run/saves/mi_guicheck，自动打开各界面截图到 run/screenshots 后退出
+        guiCheck {
+            client()
+            systemProperty 'mi.guiCheck', 'true'
+            programArguments.addAll '--quickPlaySingleplayer', 'mi_guicheck'
+        }
         gameTestServer {
             type = 'gameTestServer'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
@@ -44,8 +50,28 @@ neoForge {
     }
 }
 
+repositories {
+    // JEI
+    maven {
+        url = 'https://maven.blamejared.com'
+        content {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
+        }
+    }
+    // Jade（Modrinth 的 maven 只放它）
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
 dependencies {
     commonProjects.each { p -> implementation project(p) }
+    // 可选兼容：编译时用 API，开发环境运行时带上完整模组；发布的 jar 不打包它们
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    implementation "maven.modrinth:jade:${jade_version}"
 }
 
 // 把通用模块的类与资源合并进同一个模组 jar（单一发布 jar，见主规格第七章）

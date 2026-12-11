@@ -89,7 +89,17 @@ public class HandCrusherBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    public static class CrusherBlockEntity extends BlockEntity {
+    /** 摇柄就是它的操作方式，不开界面；实现 GuiDevice 只为让 Jade 显示进度。 */
+    public static class CrusherBlockEntity extends BlockEntity implements io.github.muxue1230.mi.core.gui.GuiDevice {
+        @Override
+        public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+            RecipeHolder<ProcessRecipe> h = level == null ? null : recipeFor(level, input);
+            if (h != null) {
+                out.value(Component.translatable("mi.gui.cranks"), Component.literal(cranks + " / " + h.value().duration()));
+                out.progress((double) cranks / Math.max(1, h.value().duration()));
+            }
+        }
+
         ItemStack input = ItemStack.EMPTY;
         int cranks;
 

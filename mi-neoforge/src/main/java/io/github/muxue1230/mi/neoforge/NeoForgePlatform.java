@@ -161,7 +161,7 @@ public final class NeoForgePlatform implements MiPlatform {
     @Override
     public void sendToPlayer(net.minecraft.server.level.ServerPlayer player, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
         // 没装本模组的客户端（或测试用的假玩家）没有这个频道：不发
-        if (!player.connection.hasChannel(payload)) return;
+        if (player instanceof net.neoforged.neoforge.common.util.FakePlayer || !player.connection.hasChannel(payload)) return;
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, payload);
     }
 

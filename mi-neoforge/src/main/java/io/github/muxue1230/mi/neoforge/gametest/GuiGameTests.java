@@ -53,7 +53,7 @@ public final class GuiGameTests {
         // 停机，免得测试期间开工把阳极板吃掉
         be.machine().turnOff(io.github.muxue1230.mi.api.machine.ReasonCode.STOPPED_BY_USER, h.getLevel().getGameTime());
 
-        var player = h.makeMockServerPlayerInLevel();
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
         FacilityMenu menu = new FacilityMenu(1, player.getInventory(), be.getBlockPos(), be);
         player.getInventory().setItem(0, new ItemStack(MiItems.COPPER_ANODE.get(), 5));
         int hotbar0 = menu.slots.size() - 9;
@@ -87,7 +87,7 @@ public final class GuiGameTests {
         CompoundTag sync = FacilitySync.build(be);
         check(h, !sync.getString("state").equals("formed") && !sync.getList("errors", Tag.TAG_STRING).isEmpty(),
                 "未成型时应同步错误列表：" + sync);
-        var player = h.makeMockServerPlayerInLevel();
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
         FacilityMenu menu = new FacilityMenu(1, player.getInventory(), be.getBlockPos(), be);
         check(h, !menu.getSlot(FacilityMenu.IN).isActive(), "未成型时没有端口槽");
         h.succeed();
@@ -99,7 +99,7 @@ public final class GuiGameTests {
         h.setBlock(pos, io.github.muxue1230.mi.logistics.MiLogistics.ITEM_INPUT_PORT.get());
         ItemPortBlockEntity port = (ItemPortBlockEntity) h.getBlockEntity(pos);
         port.setItem(4, new ItemStack(Items.IRON_INGOT, 7));
-        var player = h.makeMockServerPlayerInLevel();
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(h.getLevel());
         DeviceMenu menu = new DeviceMenu(1, player.getInventory(), port.getBlockPos(), port, port.guiSlots());
         check(h, menu.deviceSlots() == 9 && menu.getSlot(4).getItem().getCount() == 7, "端口界面应有 9 格并对应库存");
 

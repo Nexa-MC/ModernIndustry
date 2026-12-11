@@ -37,7 +37,7 @@ public final class MiMenus {
     }
 
     static Component title(ControllerBlockEntity be) {
-        if (!be.label().isEmpty()) return Component.literal(be.label());
+        if (be.hasCustomLabel()) return Component.literal(be.label());
         if (be.definitionId() != null) return Component.translatable(ControllerBlockEntity.structureNameKey(be.definitionId()));
         return be.getBlockState().getBlock().getName();
     }
