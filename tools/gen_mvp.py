@@ -324,7 +324,7 @@ assembly("control_board", ("mi:circuit_board", 1),
 
 
 # ======================== 石化 ========================
-# 基础石化装置拆成三座联动的多方块：常压蒸馏塔（模块化塔段）、裂解炉、反应釜（2 个模块槽），外加抽油机。
+# 基础石化装置：常压蒸馏塔 + 裂解炉合为一座模块化设施（中间油品、燃料气厂内流转）；反应釜（2 个模块槽，带安全阀）另建；外加抽油机。
 COAL_FUELS = {"minecraft:coal": 4000000, "minecraft:charcoal": 4000000, "mi:coke": 5000000}
 # 液体 / 气体燃料每 mB 的热值 J（设施规格：1000 mB 燃料油 = 40 MJ、焦炉煤气 = 2 MJ、高炉煤气 = 1 MJ；
 # 炼厂气和裂解燃料气规格未给，取 4 MJ）。热模型会先从进料口取，再烧本设施自产还没送走的副产。
@@ -351,19 +351,23 @@ structure("oil_pump", {
     "logic": "mi:oil_pump",
     "parameters": {"rate": 50, "power": 8000}})
 
-# 常压蒸馏塔：模块化，每段一层塔板（可开 1 个侧线出口），烧煤加热到 350 °C；5 层以上才能完全分馏
-structure("distillation_tower", {
-    "kind": "modular", "controller": "mi:distillation_tower_controller",
-    "keys": {"S": "mi:steel_frame", "C": "mi:machine_casing", "I": "mi:insulation",
-             "P": port(["item", "fluid"]), "Q": port(["fluid"], "mi:steel_frame")},
-    "head": [["CCC", "CCC"], ["P@P", "C.C"], ["CPC", "CCC"]],
+# 基础石化装置：头部是常压炉 + 裂解炉（耐火砖），每段一层塔板（可开 1 个侧线出口）；5 层以上才能完全分馏。
+# 常压炉恒温 380 °C；裂解炉自动 865 °C，燃料阀可由控制器接管调炉温，收率随炉温变（CrackingYield）。
+structure("petrochemical_plant", {
+    "kind": "modular", "controller": "mi:petrochemical_plant_controller",
+    "keys": {"S": "mi:steel_frame", "R": "mi:refractory_bricks", "I": "mi:insulation",
+             "P": port(["item", "fluid"], "mi:refractory_bricks"), "Q": port(["fluid"], "mi:steel_frame")},
+    "head": [["RRR", "RRR", "RRR"], ["P@P", "R.R", "RPR"], ["RPR", "R.R", "RRR"]],
     "segments": [{"name": "tray", "layers": [["SSS"], ["I.Q"], ["SSS"]], "min": 1, "max": 16}],
     "tail": [["SSS"], ["SSS"], ["SSS"]],
-    "ports": {"item": {"min": 1, "max": 3}, "fluid": {"min": 2, "max": 19}},
-    "logic": "mi:process_machine",
-    "parameters": {"process": "mi:distillation", "tick_interval": 10,
-                   "thermal": {"heat_capacity": 30000, "loss": 60, "target": 380, "max_heating": 250000, "fuels": COAL_FUELS,
-                               "fluid_fuels": FLUID_FUELS}}})
+    "ports": {"item": {"min": 0, "max": 4}, "fluid": {"min": 2, "max": 20}},
+    "logic": "mi:petrochemical_plant",
+    "parameters": {
+        "tower_heater": {"heat_capacity": 30000, "loss": 60, "target": 380, "max_heating": 250000, "fuels": COAL_FUELS,
+                         "fluid_fuels": FLUID_FUELS},
+        "coil_heater": {"heat_capacity": 40000, "loss": 80, "target": 865, "max_heating": 400000, "fuels": COAL_FUELS,
+                        "fluid_fuels": FLUID_FUELS},
+        "internal_fuels": ["mi:refinery_gas", "mi:fuel_gas"]}})
 recipe("distillation", "crude_oil", [], [("mi:crude_oil", 1000)], [],
        [("mi:naphtha", 300, 60), ("mi:diesel", 250, 60), ("mi:fuel_oil", 200, 60), ("mi:heavy_oil", 150, 80),
         ("mi:refinery_gas", 100, 60, True)],
@@ -371,25 +375,13 @@ recipe("distillation", "crude_oil", [], [("mi:crude_oil", 1000)], [],
 recipe("distillation", "crude_oil_short", [], [("mi:crude_oil", 1000)], [],
        [("mi:light_oil_mix", 750, 60), ("mi:heavy_oil", 250, 80)], duration=200, conditions={"min_temperature": 350})
 
-# 裂解炉：3×5×4 耐火砖，烧煤到 850 °C；石脑油 + 蒸汽 → 乙烯（压缩到 12 bar）+ 丙烯 + 燃料气
-structure("cracking_furnace", {
-    "kind": "fixed", "controller": "mi:cracking_furnace_controller",
-    "keys": {"R": "mi:refractory_bricks", "C": "mi:machine_casing", "P": port(["item", "fluid"], "mi:refractory_bricks")},
-    "layers": [{"rows": ["RRR"] * 5},
-               {"rows": ["P@P", "R.R", "R.R", "R.R", "RPR"]},
-               {"rows": ["RRR", "P.P", "R.R", "P.P", "RRR"]},
-               {"rows": ["CCC"] * 5}],
-    "ports": {"item": {"min": 1, "max": 2}, "fluid": {"min": 4, "max": 6}},
-    "logic": "mi:process_machine",
-    "parameters": {"process": "mi:cracking", "tick_interval": 10,
-                   "thermal": {"heat_capacity": 40000, "loss": 80, "target": 880, "max_heating": 400000, "fuels": COAL_FUELS,
-                               "fluid_fuels": FLUID_FUELS}}})
+# 裂解配方写的是 850 °C 时的收率；实际按本批平均炉温换算（780 °C 以下不裂解）
 recipe("cracking", "naphtha", [], [("mi:naphtha", 1000), ("mi:low_pressure_steam", 500)], [],
        [("mi:ethylene", 500, 40, False, 12), ("mi:propylene", 200, 40, False, 12), ("mi:fuel_gas", 300, 60, True)],
-       duration=400, conditions={"min_temperature": 850})
+       duration=400, conditions={"min_temperature": 780})
 recipe("cracking", "light_oil_mix", [], [("mi:light_oil_mix", 1000), ("mi:low_pressure_steam", 500)], [],
        [("mi:ethylene", 300, 40, False, 12), ("mi:propylene", 150, 40, False, 12), ("mi:fuel_gas", 550, 60, True)],
-       duration=400, conditions={"min_temperature": 850}, priority=-1)
+       duration=400, conditions={"min_temperature": 780}, priority=-1)
 
 # 反应釜：3×3×4，2 个模块槽（搅拌器 / 加热套 / 冷却盘管 / 催化床），装什么模块决定能做什么反应
 REACTOR_MODULES = ["mi:agitator", "mi:heating_jacket", "mi:cooling_coil", "mi:catalyst_bed"]
@@ -405,7 +397,7 @@ structure("chemical_reactor", {
                {"rows": ["CPC", "PCP", "CPC"]}],
     "ports": {"item": {"min": 1, "max": 4}, "fluid": {"min": 1, "max": 6}, "energy": {"min": 1, "max": 1}},
     "logic": "mi:process_machine",
-    "parameters": {"process": "mi:chemical_reactor", "tick_interval": 10}})
+    "parameters": {"process": "mi:chemical_reactor", "tick_interval": 10, "relief_pressure_bar": 20}})
 STIR = {"mi:stirring": 1}
 recipe("chemical_reactor", "polyethylene", [("mi:polymerization_catalyst", 1)], [("mi:ethylene", 1000)],
        [("mi:polyethylene", 8), ("mi:polymerization_catalyst", 1, 0.9, True)], duration=400, energy=("electric", 16000),

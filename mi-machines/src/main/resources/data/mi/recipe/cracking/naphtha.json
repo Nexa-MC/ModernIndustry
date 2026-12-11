@@ -34,7 +34,7 @@
     }
   ],
   "conditions": {
-    "min_temperature": 850
+    "min_temperature": 780
   },
   "duration": 400
 }

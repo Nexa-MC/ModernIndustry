@@ -349,10 +349,6 @@
   "fluid_type.mi.fuel_gas": "燃料气",
   "block.mi.oil_pump_controller": "抽油机控制器",
   "mi.structure.mi.oil_pump": "抽油机",
-  "block.mi.distillation_tower_controller": "常压蒸馏塔控制器",
-  "mi.structure.mi.distillation_tower": "常压蒸馏塔",
-  "block.mi.cracking_furnace_controller": "裂解炉控制器",
-  "mi.structure.mi.cracking_furnace": "裂解炉",
   "block.mi.chemical_reactor_controller": "反应釜控制器",
   "mi.structure.mi.chemical_reactor": "反应釜",
   "item.mi.prospector": "勘探仪",
@@ -387,7 +383,7 @@
   "mi.datapoint.blades": "叶片磨损",
   "mi.datapoint.blades.remaining": "叶片剩余寿命",
   "mi.datapoint.blades.worn_out": "叶片磨尽",
-  "mi.datapoint.valve": "调速阀开度 %",
+  "mi.datapoint.valve": "燃料阀开度 %",
   "mi.datapoint.governor": "调速方式",
   "mi.datapoint.tripped": "已紧急停机",
   "mi.turbine.blades_needed": "更换叶片需要 %s 片涡轮叶片",
@@ -416,5 +412,12 @@
   "block.mi.copper_zinc_plant_controller": "铜锌冶炼厂控制器",
   "mi.structure.mi.copper_zinc_plant": "铜锌冶炼厂",
   "mi.reason.mi.buffer_full": "厂内料仓或气柜已满",
-  "mi.datapoint.cells": "电解槽"
+  "mi.datapoint.cells": "电解槽",
+  "block.mi.petrochemical_plant_controller": "基础石化装置控制器",
+  "mi.structure.mi.petrochemical_plant": "基础石化装置",
+  "mi.reason.mi.pressure_relief": "进料超压，安全阀泄放中",
+  "mi.datapoint.vented": "安全阀泄放量 mB",
+  "mi.datapoint.tower_temperature": "常压炉温度 °C",
+  "mi.datapoint.coil_temperature": "裂解炉管温度 °C",
+  "mi.datapoint.ethylene_yield": "乙烯收率（相对 850 °C）%"
 }

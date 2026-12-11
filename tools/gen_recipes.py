@@ -158,8 +158,7 @@ shaped("pump_casing", ["P P", "P P", "PPP"], {"P": "mi:steel_plate"}, count=2)
 # ---------- 石化 ----------
 shaped("prospector", [" G ", "ICI", " R "], {"G": "minecraft:glass_pane", "I": "minecraft:iron_ingot", "C": "minecraft:compass", "R": "minecraft:redstone"})
 CONTROLLERS3 = {"oil_pump_controller": ("steel_frame", "pump_assembly"),
-                "distillation_tower_controller": ("steel_frame", "mi:steel_pipe"),
-                "cracking_furnace_controller": ("refractory_bricks", "pump_assembly"),
+                "petrochemical_plant_controller": ("refractory_bricks", "pump_assembly"),
                 "chemical_reactor_controller": ("machine_casing", "motor_assembly")}
 for c, (frame, key) in CONTROLLERS3.items():
     shaped(c, ["FKF", "FRF", "FFF"], {"F": frame, "K": key, "R": "minecraft:redstone"})

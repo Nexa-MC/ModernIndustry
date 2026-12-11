@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mi:cracking_furnace_controller"
+          "name": "mi:petrochemical_plant_controller"
         }
       ],
       "conditions": [

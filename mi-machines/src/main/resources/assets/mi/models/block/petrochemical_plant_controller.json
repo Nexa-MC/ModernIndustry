@@ -1,10 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "front": "mi:block/distillation_tower_controller_front",
+    "front": "mi:block/petrochemical_plant_controller_front",
     "side": "mi:block/machine_casing",
     "top": "mi:block/machine_casing",
-    "particle": "mi:block/distillation_tower_controller_front"
+    "particle": "mi:block/petrochemical_plant_controller_front"
   },
   "elements": [
     {

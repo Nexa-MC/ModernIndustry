@@ -65,6 +65,10 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
                     io.github.muxue1230.mi.api.capability.MergeRule.MAX);
     public static final ResourceLocation TYPE = MiConstants.id("process_machine");
     public static final ReasonCode PREHEATING = ReasonCode.of("preheating");
+    /** 进料压力超过安全阀整定值：安全阀起跳，超压的流体被泄放掉，设施不投料。 */
+    public static final ReasonCode PRESSURE_RELIEF = ReasonCode.of("pressure_relief");
+    /** 安全阀泄放速率 mB/s。 */
+    static final long RELIEF_RATE = 200;
     private static final long AMBIENT_PRESSURE = Units.bar(1.01325);
 
     private final ResourceLocation process;
@@ -87,6 +91,9 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     private double lastRpm;
     /** 当前超温倍数（1 = 未超温），用于超限加速磨损。 */
     private double overheat = 1.0;
+    /** 安全阀整定压力 Pa；0 = 没有安全阀（不限压）。 */
+    private final long reliefPressure;
+    private long vented;
 
     public ProcessMachineLogic(CompoundTag p) {
         ResourceLocation proc = ResourceLocation.tryParse(p.getString("process"));
@@ -98,6 +105,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             if (id != null) batchCapabilities.add(id);
         }
         this.tickInterval = p.contains("tick_interval") ? p.getInt("tick_interval") : 4;
+        this.reliefPressure = p.contains("relief_pressure_bar") ? Units.bar(p.getDouble("relief_pressure_bar")) : 0;
         this.thermal = p.contains("thermal") ? ThermalModel.parse(p.getCompound("thermal")) : null;
         this.ratedRpm = p.contains("rated_rpm") ? p.getDouble("rated_rpm") : 60;
         this.maxRpm = p.contains("max_rpm") ? p.getDouble("max_rpm") : 240;
@@ -148,6 +156,13 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         }
         PortSet ports = PortSet.of(ctx);
         lastRpm = ports.rpm();
+        if (reliefPressure > 0 && relieve(ports, dt)) {
+            ctx.blocked(PRESSURE_RELIEF);
+            ctx.setActive(false);
+            ctx.markDirty();
+            ports.autoPush();
+            return;
+        }
         RecipeManager rm = ctx.level().getRecipeManager();
         int k = maxBatches(ctx);
         double seconds = dt / 20.0;
@@ -245,6 +260,23 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         }
         ctx.markDirty();
         ports.autoPush();
+    }
+
+    /** 安全阀：进料口里压力超过整定值的流体按 {@value #RELIEF_RATE} mB/s 泄放。@return 是否在泄放 */
+    private boolean relieve(PortSet ports, int dt) {
+        boolean any = false;
+        for (io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity fp : ports.fluidIn) {
+            if (fp.tank().isEmpty() || fp.tank().content().pressure() <= reliefPressure) continue;
+            long n = Math.min(fp.tank().amount(), Math.max(1, RELIEF_RATE * dt / 20));
+            fp.tank().drain(fp.tank().fluid(), n, false);
+            vented += n;
+            any = true;
+        }
+        return any;
+    }
+
+    public long vented() {
+        return vented;
     }
 
     private @Nullable WearPart wornOut() {
@@ -468,6 +500,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         sink.put("batches", batches);
         if (thermal != null) sink.put("temperature", Temperature.toCelsius(temperature()));
         if (lastRpm > 0) sink.put("rpm", Math.round(lastRpm));
+        if (reliefPressure > 0) sink.put("vented", vented);
         for (WearPart w : wear) w.state().writeDataPoints(sink);
     }
 

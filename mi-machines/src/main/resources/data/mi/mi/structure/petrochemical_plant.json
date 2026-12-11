@@ -1,16 +1,16 @@
 {
   "kind": "modular",
-  "controller": "mi:distillation_tower_controller",
+  "controller": "mi:petrochemical_plant_controller",
   "keys": {
     "S": "mi:steel_frame",
-    "C": "mi:machine_casing",
+    "R": "mi:refractory_bricks",
     "I": "mi:insulation",
     "P": {
       "port": [
         "item",
         "fluid"
       ],
-      "else": "mi:machine_casing"
+      "else": "mi:refractory_bricks"
     },
     "Q": {
       "port": [
@@ -21,16 +21,19 @@
   },
   "head": [
     [
-      "CCC",
-      "CCC"
+      "RRR",
+      "RRR",
+      "RRR"
     ],
     [
       "P@P",
-      "C.C"
+      "R.R",
+      "RPR"
     ],
     [
-      "CPC",
-      "CCC"
+      "RPR",
+      "R.R",
+      "RRR"
     ]
   ],
   "segments": [
@@ -64,19 +67,17 @@
   ],
   "ports": {
     "item": {
-      "min": 1,
-      "max": 3
+      "min": 0,
+      "max": 4
     },
     "fluid": {
       "min": 2,
-      "max": 19
+      "max": 20
     }
   },
-  "logic": "mi:process_machine",
+  "logic": "mi:petrochemical_plant",
   "parameters": {
-    "process": "mi:distillation",
-    "tick_interval": 10,
-    "thermal": {
+    "tower_heater": {
       "heat_capacity": 30000,
       "loss": 60,
       "target": 380,
@@ -93,6 +94,28 @@
         "mi:coke_oven_gas": 2000,
         "mi:blast_furnace_gas": 1000
       }
-    }
+    },
+    "coil_heater": {
+      "heat_capacity": 40000,
+      "loss": 80,
+      "target": 865,
+      "max_heating": 400000,
+      "fuels": {
+        "minecraft:coal": 4000000,
+        "minecraft:charcoal": 4000000,
+        "mi:coke": 5000000
+      },
+      "fluid_fuels": {
+        "mi:fuel_oil": 40000,
+        "mi:refinery_gas": 4000,
+        "mi:fuel_gas": 4000,
+        "mi:coke_oven_gas": 2000,
+        "mi:blast_furnace_gas": 1000
+      }
+    },
+    "internal_fuels": [
+      "mi:refinery_gas",
+      "mi:fuel_gas"
+    ]
   }
 }

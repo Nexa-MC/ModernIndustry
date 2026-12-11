@@ -82,8 +82,7 @@ public final class MiBlocks {
     /** 砖砌熔炉（T0 小型多方块）：烧煤，把破碎矿石炼成锭。 */
     public static final RegistryRef<ControllerBlock> BRICK_FURNACE_CONTROLLER = controller("brick_furnace_controller");
     public static final RegistryRef<ControllerBlock> OIL_PUMP_CONTROLLER = controller("oil_pump_controller");
-    public static final RegistryRef<ControllerBlock> DISTILLATION_TOWER_CONTROLLER = controller("distillation_tower_controller");
-    public static final RegistryRef<ControllerBlock> CRACKING_FURNACE_CONTROLLER = controller("cracking_furnace_controller");
+    public static final RegistryRef<ControllerBlock> PETROCHEMICAL_PLANT_CONTROLLER = controller("petrochemical_plant_controller");
     public static final RegistryRef<ControllerBlock> CHEMICAL_REACTOR_CONTROLLER = controller("chemical_reactor_controller");
     /** 反应釜模块：搅拌器、加热套、冷却盘管。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> AGITATOR =

@@ -592,79 +592,98 @@ public final class MvpGameTests {
         });
     }
 
-    static ControllerBlockEntity tower(GameTestHelper h, BlockPos ctrl, int trays, List<FluidPortBlockEntity> outs) {
-        ControllerBlockEntity be = build(h, "distillation_tower", ctrl, F, new int[]{trays});
-        ItemPortBlockEntity coal = itemIn(h, ctrl, -1, 0, 0);
-        coal.setItem(0, new ItemStack(Items.COAL, 16));
-        fluidIn(h, ctrl, 1, 0, 0).tank().fill(new TemperedFluid(MiFluids.CRUDE_OIL.get(), 1000, Temperature.ofCelsius(25)), false);
+    /** 基础石化装置：常压炉进煤 (-1,0,0)、原油 (1,0,0)、蒸汽 (0,0,2)；出料口在顶上 (0,1,0) 和每层塔板的侧线。 */
+    static ControllerBlockEntity petro(GameTestHelper h, BlockPos ctrl, int trays, long crude, long steam, List<FluidPortBlockEntity> outs) {
+        ControllerBlockEntity be = build(h, "petrochemical_plant", ctrl, F, new int[]{trays});
+        itemIn(h, ctrl, -1, 0, 0).setItem(0, new ItemStack(Items.COAL, 32));
+        FluidPortBlockEntity oil = fluidIn(h, ctrl, 1, 0, 0);
+        if (crude > 0) oil.tank().fill(new TemperedFluid(MiFluids.CRUDE_OIL.get(), crude, Temperature.ofCelsius(25)), false);
+        FluidPortBlockEntity st = fluidIn(h, ctrl, 0, 0, 2);
+        if (steam > 0) st.tank().fill(new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), steam, Temperature.ofCelsius(180)), false);
         outs.add(fluidOut(h, ctrl, 0, 1, 0));
-        for (int i = 0; i < trays; i++) outs.add(fluidOut(h, ctrl, 1, 0, 2 + i));
-        form(h, be, "蒸馏塔");
-        ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(370));
+        for (int i = 0; i < trays; i++) outs.add(fluidOut(h, ctrl, 1, 0, 3 + i));
+        form(h, be, "基础石化装置");
         return be;
     }
 
-    /** 5 层塔板：原油完全分馏成石脑油、柴油、燃料油、重油和炼厂气。 */
-    @GameTest(template = TEMPLATE, timeoutTicks = 400)
-    public static void distillationTowerFractionatesCrude(GameTestHelper h) {
-        List<FluidPortBlockEntity> outs = new java.util.ArrayList<>();
-        ControllerBlockEntity be = tower(h, new BlockPos(4, 2, 0), 5, outs);
-        h.succeedWhen(() -> {
-            check(h, hasFluid(outs, MiFluids.NAPHTHA.get(), 300) && hasFluid(outs, MiFluids.DIESEL.get(), 250)
-                    && hasFluid(outs, MiFluids.FUEL_OIL.get(), 200) && hasFluid(outs, MiFluids.HEAVY_OIL.get(), 150)
-                    && hasFluid(outs, MiFluids.REFINERY_GAS.get(), 100), "应分出五种馏分，状态 " + reason(be));
-        });
+    static io.github.muxue1230.mi.machines.logic.PetrochemicalPlantLogic petroLogic(ControllerBlockEntity be) {
+        return (io.github.muxue1230.mi.machines.logic.PetrochemicalPlantLogic) be.logic();
     }
 
-    /** 3 层塔板：只能分出轻质混合油和重油。 */
-    @GameTest(template = TEMPLATE, timeoutTicks = 400)
-    public static void shortTowerMakesLightMix(GameTestHelper h) {
-        List<FluidPortBlockEntity> outs = new java.util.ArrayList<>();
-        ControllerBlockEntity be = tower(h, new BlockPos(4, 2, 0), 3, outs);
-        h.succeedWhen(() -> {
-            check(h, hasFluid(outs, MiFluids.LIGHT_OIL_MIX.get(), 750) && hasFluid(outs, MiFluids.HEAVY_OIL.get(), 250),
-                    "应分出轻质混合油与重油，状态 " + reason(be));
-            check(h, !hasFluid(outs, MiFluids.NAPHTHA.get(), 1), "不足 5 层不应出石脑油");
-        });
+    static long fluidAmount(List<FluidPortBlockEntity> ports, Fluid f) {
+        long n = 0;
+        for (FluidPortBlockEntity p : ports) if (!p.tank().isEmpty() && p.tank().fluid() == f) n += p.tank().amount();
+        return n;
     }
 
-    /** 裂解炉 850 °C 以上：石脑油 + 蒸汽 → 12 bar 乙烯、丙烯、燃料气。 */
-    @GameTest(template = TEMPLATE, timeoutTicks = 600)
-    public static void crackingFurnaceMakesEthylene(GameTestHelper h) {
-        BlockPos ctrl = new BlockPos(4, 2, 1);
-        ControllerBlockEntity be = build(h, "cracking_furnace", ctrl, F, new int[0]);
-        itemIn(h, ctrl, -1, 0, 0).setItem(0, new ItemStack(Items.COAL, 16));
-        fluidIn(h, ctrl, 1, 0, 0).tank().fill(new TemperedFluid(MiFluids.NAPHTHA.get(), 1000, Temperature.ofCelsius(25)), false);
-        fluidIn(h, ctrl, -1, 1, 1).tank().fill(new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), 500, Temperature.ofCelsius(180)), false);
-        List<FluidPortBlockEntity> outs = List.of(fluidOut(h, ctrl, 1, 1, 1), fluidOut(h, ctrl, -1, 1, 3), fluidOut(h, ctrl, 1, 1, 3));
-        form(h, be, "裂解炉");
-        ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(880));
+    /** 5 层塔板 + 裂解炉：4000 mB 原油分馏，石脑油留在厂内攒够一批裂解；柴油、燃料油、重油、12 bar 乙烯和丙烯出料。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 2000)
+    public static void petrochemicalPlantDistillsAndCracks(GameTestHelper h) {
+        List<FluidPortBlockEntity> outs = new java.util.ArrayList<>();
+        ControllerBlockEntity be = petro(h, new BlockPos(4, 2, 0), 5, 4000, 500, outs);
+        petroLogic(be).setTemperatures(370, 865);
         h.succeedWhen(() -> {
-            check(h, hasFluid(outs, MiFluids.ETHYLENE.get(), 500) && hasFluid(outs, MiFluids.PROPYLENE.get(), 200),
-                    "应得 500 乙烯和 200 丙烯，状态 " + reason(be));
+            check(h, fluidAmount(outs, MiFluids.DIESEL.get()) == 1000 && fluidAmount(outs, MiFluids.FUEL_OIL.get()) == 800
+                    && fluidAmount(outs, MiFluids.HEAVY_OIL.get()) == 600, "应分出柴油、燃料油、重油，状态 " + reason(be));
+            check(h, fluidAmount(outs, MiFluids.NAPHTHA.get()) == 0, "石脑油应留在厂内做裂解原料");
+            long eth = fluidAmount(outs, MiFluids.ETHYLENE.get());
+            check(h, eth >= 480 && eth <= 540, "865 °C 应裂解出约 518 mB 乙烯，实际 " + eth + "，炉温 " + Math.round(petroLogic(be).coilCelsius()));
+            check(h, fluidAmount(outs, MiFluids.PROPYLENE.get()) > 150, "应有丙烯");
             for (FluidPortBlockEntity p : outs) {
                 if (!p.tank().isEmpty() && p.tank().fluid() == MiFluids.ETHYLENE.get()) {
                     check(h, p.tank().content().pressure() >= Units.bar(12), "乙烯应为 12 bar");
                 }
             }
+            check(h, fluidAmount(outs, MiFluids.REFINERY_GAS.get()) == 0 && fluidAmount(outs, MiFluids.FUEL_GAS.get()) == 0,
+                    "炼厂气、燃料气应留在厂内当燃料");
         });
     }
 
-    /** 液体燃料：裂解炉不放煤，只给燃料油，从 700 °C 烧到 850 °C 以上并开始裂解。 */
+    /** 3 层塔板：只能分出轻质混合油（留作裂解原料）和重油，没有石脑油。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void shortTowerMakesLightMix(GameTestHelper h) {
+        List<FluidPortBlockEntity> outs = new java.util.ArrayList<>();
+        ControllerBlockEntity be = petro(h, new BlockPos(4, 2, 0), 3, 1000, 0, outs);
+        petroLogic(be).setTemperatures(370, 20);
+        h.succeedWhen(() -> {
+            check(h, petroLogic(be).tank(MiFluids.LIGHT_OIL_MIX.get()) == 750 && fluidAmount(outs, MiFluids.HEAVY_OIL.get()) == 250,
+                    "应分出 750 轻质混合油（厂内）与 250 重油，状态 " + reason(be));
+            check(h, fluidAmount(outs, MiFluids.NAPHTHA.get()) == 0 && petroLogic(be).tank(MiFluids.NAPHTHA.get()) == 0, "不足 5 层不应出石脑油");
+        });
+    }
+
+    /** 燃料阀被接管、开度 16%：炉管稳在约 820 °C，浅度裂解乙烯少、丙烯多。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1000)
+    public static void crackingYieldFollowsCoilTemperature(GameTestHelper h) {
+        List<FluidPortBlockEntity> outs = new java.util.ArrayList<>();
+        ControllerBlockEntity be = petro(h, new BlockPos(4, 2, 1), 1, 0, 500, outs);
+        ((FluidPortBlockEntity) h.getLevel().getBlockEntity(at(h, new BlockPos(4, 2, 1), F, 1, 0, 0))).tank()
+                .fill(new TemperedFluid(MiFluids.NAPHTHA.get(), 1000, Temperature.ofCelsius(25)), false);
+        petroLogic(be).setTemperatures(20, 820);
+        petroLogic(be).setValveOpening(16);
+        h.succeedWhen(() -> {
+            long eth = fluidAmount(outs, MiFluids.ETHYLENE.get());
+            long pro = fluidAmount(outs, MiFluids.PROPYLENE.get());
+            check(h, eth > 0, "应开始裂解，状态 " + reason(be) + "，炉温 " + Math.round(petroLogic(be).coilCelsius()));
+            check(h, eth >= 330 && eth <= 450, "约 820 °C 乙烯应约 390 mB（低于 850 °C 的 500），实际 " + eth);
+            check(h, pro >= 215, "浅度裂解丙烯应多于 200，实际 " + pro);
+        });
+    }
+
+    /** 液体燃料：不放煤只给燃料油，裂解炉从 700 °C 自动升到 780 °C 以上开始裂解。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 2400)
     public static void crackingFurnaceBurnsFuelOil(GameTestHelper h) {
         BlockPos ctrl = new BlockPos(4, 2, 1);
-        ControllerBlockEntity be = build(h, "cracking_furnace", ctrl, F, new int[0]);
-        itemIn(h, ctrl, -1, 0, 0);
-        fluidIn(h, ctrl, 1, 0, 0).tank().fill(new TemperedFluid(MiFluids.NAPHTHA.get(), 1000, Temperature.ofCelsius(25)), false);
-        fluidIn(h, ctrl, -1, 1, 1).tank().fill(new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), 500, Temperature.ofCelsius(180)), false);
-        FluidPortBlockEntity oil = fluidIn(h, ctrl, 0, 0, 4);
+        ControllerBlockEntity be = build(h, "petrochemical_plant", ctrl, F, new int[]{1});
+        fluidIn(h, ctrl, -1, 0, 0).tank().fill(new TemperedFluid(MiFluids.NAPHTHA.get(), 1000, Temperature.ofCelsius(25)), false);
+        fluidIn(h, ctrl, 0, 0, 2).tank().fill(new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), 500, Temperature.ofCelsius(180)), false);
+        FluidPortBlockEntity oil = fluidIn(h, ctrl, 1, 0, 0);
         oil.tank().fill(new TemperedFluid(MiFluids.FUEL_OIL.get(), 1000, Temperature.ofCelsius(25)), false);
-        List<FluidPortBlockEntity> outs = List.of(fluidOut(h, ctrl, 1, 1, 1), fluidOut(h, ctrl, -1, 1, 3), fluidOut(h, ctrl, 1, 1, 3));
-        form(h, be, "裂解炉");
-        ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(700));
+        List<FluidPortBlockEntity> outs = List.of(fluidOut(h, ctrl, 0, 1, 0), fluidOut(h, ctrl, 1, 0, 3));
+        form(h, be, "基础石化装置");
+        petroLogic(be).setTemperatures(20, 700);
         h.succeedWhen(() -> {
-            check(h, hasFluid(outs, MiFluids.ETHYLENE.get(), 500), "烧燃料油升温后应裂解出乙烯，状态 " + reason(be));
+            check(h, fluidAmount(outs, MiFluids.ETHYLENE.get()) > 400, "烧燃料油升温后应裂解出乙烯，状态 " + reason(be));
             check(h, oil.tank().amount() < 1000, "应消耗燃料油");
         });
     }
@@ -686,6 +705,29 @@ public final class MvpGameTests {
                 TemperedFluid.DEFAULT_PURITY), false);
         h.succeedWhen(() -> check(h, out.count(s -> s.is(MiItems.POLYETHYLENE.get())) == 8,
                 "应得 8 聚乙烯粒，状态 " + reason(be)));
+    }
+
+    /** 30 bar 乙烯超过反应釜安全阀 20 bar 的整定值：安全阀泄放，不投料。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void reactorReliefValveVentsOverpressure(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "chemical_reactor", ctrl, F, new int[0]);
+        ItemPortBlockEntity cat = itemIn(h, ctrl, -1, 0, 0);
+        FluidPortBlockEntity eth = fluidIn(h, ctrl, 1, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, -1, 1, 1);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 0, 0, 2, 0, 0, 3);
+        put(h, at(h, ctrl, F, 0, 0, 1), MiBlocks.AGITATOR.get().defaultBlockState());
+        put(h, at(h, ctrl, F, 0, 1, 1), MiBlocks.COOLING_COIL.get().defaultBlockState());
+        form(h, be, "反应釜");
+        cat.setItem(0, new ItemStack(MiItems.POLYMERIZATION_CATALYST.get(), 1));
+        eth.tank().fill(new TemperedFluid(MiFluids.ETHYLENE.get(), 1000, Temperature.ofCelsius(40), Units.bar(30),
+                TemperedFluid.DEFAULT_PURITY), false);
+        h.runAfterDelay(100, () -> {
+            check(h, be.machine().reason().equals(ProcessMachineLogic.PRESSURE_RELIEF), "应报安全阀泄放，实际 " + reason(be));
+            check(h, eth.tank().amount() < 1000, "超压乙烯应被泄放");
+            check(h, out.isEmpty() && cat.count(s -> s.is(MiItems.POLYMERIZATION_CATALYST.get())) == 1, "超压时不应投料");
+            h.succeed();
+        });
     }
 
     // ---------------- T0 ----------------

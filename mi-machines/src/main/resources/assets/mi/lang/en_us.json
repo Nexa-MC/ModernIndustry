@@ -349,10 +349,6 @@
   "fluid_type.mi.fuel_gas": "Fuel Gas",
   "block.mi.oil_pump_controller": "Oil Pump Controller",
   "mi.structure.mi.oil_pump": "Oil Pump",
-  "block.mi.distillation_tower_controller": "Distillation Tower Controller",
-  "mi.structure.mi.distillation_tower": "Distillation Tower",
-  "block.mi.cracking_furnace_controller": "Cracking Furnace Controller",
-  "mi.structure.mi.cracking_furnace": "Cracking Furnace",
   "block.mi.chemical_reactor_controller": "Chemical Reactor Controller",
   "mi.structure.mi.chemical_reactor": "Chemical Reactor",
   "item.mi.prospector": "Prospector",
@@ -387,7 +383,7 @@
   "mi.datapoint.blades": "Blade wear",
   "mi.datapoint.blades.remaining": "Blade life left",
   "mi.datapoint.blades.worn_out": "Blades worn out",
-  "mi.datapoint.valve": "Governor valve %",
+  "mi.datapoint.valve": "Fuel valve %",
   "mi.datapoint.governor": "Governor",
   "mi.datapoint.tripped": "Tripped",
   "mi.turbine.blades_needed": "Replacing blades needs %s turbine blades",
@@ -416,5 +412,12 @@
   "block.mi.copper_zinc_plant_controller": "Copper-Zinc Plant Controller",
   "mi.structure.mi.copper_zinc_plant": "Copper-Zinc Plant",
   "mi.reason.mi.buffer_full": "Internal bin or gas holder full",
-  "mi.datapoint.cells": "Electrolytic cells"
+  "mi.datapoint.cells": "Electrolytic cells",
+  "block.mi.petrochemical_plant_controller": "Petrochemical Plant Controller",
+  "mi.structure.mi.petrochemical_plant": "Basic Petrochemical Plant",
+  "mi.reason.mi.pressure_relief": "Feed overpressure, relief valve venting",
+  "mi.datapoint.vented": "Relief vented mB",
+  "mi.datapoint.tower_temperature": "Crude heater °C",
+  "mi.datapoint.coil_temperature": "Cracking coil °C",
+  "mi.datapoint.ethylene_yield": "Ethylene yield (vs 850 °C) %"
 }

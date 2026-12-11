@@ -85,6 +85,7 @@
   "logic": "mi:process_machine",
   "parameters": {
     "process": "mi:chemical_reactor",
-    "tick_interval": 10
+    "tick_interval": 10,
+    "relief_pressure_bar": 20
   }
 }
