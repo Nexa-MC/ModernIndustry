@@ -1,0 +1,37 @@
+{
+  "type": "mi:process",
+  "process": "mi:electrolysis",
+  "priority": -5,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:sulfuric_acid",
+      "amount": 10
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "minecraft:copper_ingot",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_input_purity": "high"
+  },
+  "duration": 600,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 16000
+  },
+  "output_purity": "electronic"
+}

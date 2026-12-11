@@ -1,0 +1,30 @@
+{
+  "type": "mi:process",
+  "process": "mi:crystal_growth",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:polysilicon"
+      },
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:silicon_boule",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_input_purity": "electronic"
+  },
+  "duration": 1200,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 30000
+  },
+  "output_purity": "electronic"
+}

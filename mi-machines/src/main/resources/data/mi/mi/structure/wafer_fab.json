@@ -1,0 +1,90 @@
+{
+  "kind": "modular",
+  "controller": "mi:wafer_fab_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "G": "mi:industrial_glass",
+    "P": {
+      "port": [
+        "item",
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    },
+    "H": {
+      "slot": "filter"
+    }
+  },
+  "slots": {
+    "filter": {
+      "modules": [
+        "mi:hepa_filter"
+      ],
+      "required": false
+    }
+  },
+  "head": [
+    [
+      "CCCCC",
+      "CCCCC"
+    ],
+    [
+      "PP@PP",
+      "CCCCC"
+    ],
+    [
+      "CPCPC",
+      "CCCCC"
+    ]
+  ],
+  "segments": [
+    {
+      "name": "bay",
+      "layers": [
+        [
+          "CCCCC"
+        ],
+        [
+          "G...G"
+        ],
+        [
+          "CCHCC"
+        ]
+      ],
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "tail": [
+    [
+      "CCCCC"
+    ],
+    [
+      "CPPPC"
+    ],
+    [
+      "CCCCC"
+    ]
+  ],
+  "ports": {
+    "item": {
+      "min": 2,
+      "max": 4
+    },
+    "fluid": {
+      "min": 0,
+      "max": 3
+    },
+    "energy": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:wafer_fab",
+    "parallel_per_segment": true,
+    "tick_interval": 10
+  }
+}

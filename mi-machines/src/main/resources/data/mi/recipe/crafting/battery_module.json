@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NSN",
+    "SCS",
+    "NSN"
+  ],
+  "key": {
+    "N": {
+      "item": "mi:nickel_plate"
+    },
+    "S": {
+      "item": "mi:steel_plate"
+    },
+    "C": {
+      "item": "mi:control_board"
+    }
+  },
+  "result": {
+    "id": "mi:battery_module",
+    "count": 2
+  }
+}

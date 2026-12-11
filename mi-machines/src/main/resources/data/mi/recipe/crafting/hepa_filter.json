@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "PMP",
+    "CPC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "P": {
+      "item": "mi:polyethylene"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    }
+  },
+  "result": {
+    "id": "mi:hepa_filter",
+    "count": 1
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "modular",
+  "controller": "mi:battery_bank_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "B": "mi:battery_module",
+    "P": {
+      "port": "energy",
+      "else": "mi:machine_casing"
+    }
+  },
+  "head": [
+    [
+      "CCCCC",
+      "CCCCC"
+    ],
+    [
+      "PP@PP",
+      "CCCCC"
+    ],
+    [
+      "CCCCC",
+      "CCCCC"
+    ]
+  ],
+  "segments": [
+    {
+      "name": "rack",
+      "layers": [
+        [
+          "BBBBB"
+        ],
+        [
+          "BBBBB"
+        ],
+        [
+          "BBBBB"
+        ]
+      ],
+      "min": 1,
+      "max": 16
+    }
+  ],
+  "tail": [
+    [
+      "CCCCC"
+    ],
+    [
+      "CPPPC"
+    ],
+    [
+      "CCCCC"
+    ]
+  ],
+  "ports": {
+    "energy": {
+      "min": 2,
+      "max": 7
+    }
+  },
+  "logic": "mi:battery_bank",
+  "parameters": {
+    "capacity_per_segment": 100000000,
+    "rate_per_segment": 250000
+  }
+}

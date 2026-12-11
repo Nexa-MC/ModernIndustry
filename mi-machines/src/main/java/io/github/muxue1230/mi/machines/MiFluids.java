@@ -88,6 +88,11 @@ public final class MiFluids {
     public static final FluidHandle BUTADIENE = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
             FluidSpec.gas("butadiene", 0xE8E0C0, Temperature.ofCelsius(40)));
 
+    /** 三氯氢硅：工业硅氯化得到，西门子法原料。 */
+    public static final FluidHandle TRICHLOROSILANE = liquid("trichlorosilane", 0xD8E0D0, 25, 1340, 400);
+    /** 光刻胶：晶圆线做集成电路用。 */
+    public static final FluidHandle PHOTORESIST = liquid("photoresist", 0xC87830, 25, 1050, 1500);
+
     private MiFluids() {}
 
     public static void init() {

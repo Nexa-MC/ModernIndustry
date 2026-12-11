@@ -201,6 +201,9 @@ CONTROLLERS["chemical_reactor_controller"] = (130, 200, 130)
 CONTROLLERS["brick_furnace_controller"] = (180, 90, 60)
 CONTROLLERS["direct_reduction_furnace_controller"] = (200, 110, 90)
 CONTROLLERS["hv_substation_controller"] = (90, 140, 240)
+CONTROLLERS["crystal_puller_controller"] = (180, 190, 230)
+CONTROLLERS["wafer_fab_controller"] = (120, 220, 230)
+CONTROLLERS["battery_bank_controller"] = (110, 210, 110)
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
          "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
@@ -285,14 +288,21 @@ ITEMS["pentlandite"] = ((180, 160, 90), 20, "lump")
 ITEMS["crushed_nickel_ore"] = ((170, 160, 110), 18, "lump")
 ITEMS["nickel_concentrate"] = ((190, 180, 130), 14, "dust")
 ITEMS["sponge_iron"] = ((110, 100, 96), 20, "lump")
+ITEMS["metallurgical_silicon"] = ((120, 124, 132), 14, "lump")
+ITEMS["polysilicon"] = ((150, 156, 170), 10, "lump")
+ITEMS["silicon_boule"] = ((90, 96, 110), 8, "rod")
+ITEMS["silicon_wafer"] = ((110, 120, 150), 6, "lump")
+ITEMS["integrated_circuit"] = ((40, 42, 46), 6, "lump")
+ITEMS["advanced_control_board"] = ((30, 110, 140), 10, "lump")
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["crude_oil", "naphtha", "diesel", "fuel_oil", "heavy_oil", "light_oil_mix", "titanium_tetrachloride"]
-LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]  # 气体（蒸汽、煤气）没有方块和桶
+LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]
+LIQUIDS += ["trichlorosilane", "photoresist"]  # 气体（蒸汽、煤气）没有方块和桶
 
 
 def main():
     blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
-              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["assembly_robot", "soldering_unit", "test_bench"]
+              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))

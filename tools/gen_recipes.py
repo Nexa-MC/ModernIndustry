@@ -186,6 +186,13 @@ shaped("direct_reduction_furnace_controller", ["FKF", "FRF", "FFF"], {"F": "refr
 shaped("stainless_steel_fluid_pipe", ["PPP"], {"P": "mi:stainless_steel_plate"}, count=4)
 shapeless("stainless_steel_fluid_pipe_from_pipe", ["mi:stainless_steel_pipe"], result="stainless_steel_fluid_pipe", count=2)
 
+# ---------- T4：电子与储能 ----------
+shaped("crystal_puller_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing", "K": "industrial_glass", "R": "mi:control_board"})
+shaped("wafer_fab_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing", "K": "robotic_arm", "R": "mi:control_board"})
+shaped("battery_bank_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing", "K": "battery_module", "R": "mi:control_board"})
+shaped("hepa_filter", ["CPC", "PMP", "CPC"], {"C": "machine_casing", "P": "mi:polyethylene", "M": "electric_motor"})
+shaped("battery_module", ["NSN", "SCS", "NSN"], {"N": "mi:nickel_plate", "S": "mi:steel_plate", "C": "mi:control_board"}, count=2)
+
 # ---------- 手工金属板：2 锭 → 2 板 ----------
 for f in sorted(os.listdir(MAT)):
     m = json.load(open(os.path.join(MAT, f), encoding="utf-8"))

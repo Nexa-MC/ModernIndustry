@@ -110,6 +110,18 @@ public final class MiItems {
     /** 海绵铁（直接还原铁）：直接还原竖炉用天然气还原铁精矿，送电弧炉炼钢。 */
     public static final RegistryRef<Item> SPONGE_IRON = simple("sponge_iron");
 
+    // ---- T4 电子：硅 → 单晶 → 晶圆 → 集成电路 ----
+    /** 工业硅：电弧炉里石英砂 + 焦炭还原。 */
+    public static final RegistryRef<Item> METALLURGICAL_SILICON = simple("metallurgical_silicon");
+    /** 多晶硅（电子级）：三氯氢硅在反应釜里氢还原（西门子法）。 */
+    public static final RegistryRef<Item> POLYSILICON = simple("polysilicon");
+    /** 单晶硅棒：单晶炉直拉。 */
+    public static final RegistryRef<Item> SILICON_BOULE = simple("silicon_boule");
+    public static final RegistryRef<Item> SILICON_WAFER = simple("silicon_wafer");
+    public static final RegistryRef<Item> INTEGRATED_CIRCUIT = simple("integrated_circuit");
+    /** 高级控制板：集成电路 + 元件，PLC、工厂中控用。 */
+    public static final RegistryRef<Item> ADVANCED_CONTROL_BOARD = simple("advanced_control_board");
+
     private MiItems() {}
 
     private static RegistryRef<Item> register(String name, java.util.function.Supplier<Item> factory) {

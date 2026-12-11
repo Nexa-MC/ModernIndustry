@@ -9,6 +9,7 @@ import io.github.muxue1230.mi.api.multiblock.StructureContext;
 import io.github.muxue1230.mi.api.multiblock.StructureLogic;
 import io.github.muxue1230.mi.api.multiblock.SuspendReason;
 import io.github.muxue1230.mi.api.process.ProcessEnvironment;
+import io.github.muxue1230.mi.api.material.PurityGrade;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.api.unit.Units;
 import io.github.muxue1230.mi.core.machine.WearState;
@@ -63,6 +64,10 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     public static final io.github.muxue1230.mi.api.capability.StructureCapability SEGMENTS =
             io.github.muxue1230.mi.api.capability.StructureCapability.register(MiConstants.id("segments"),
                     io.github.muxue1230.mi.api.capability.MergeRule.MAX);
+    /** 洁净度：洁净过滤单元每台 +1（求和，配方 conditions.cleanliness 要求的等级，上限 10）。 */
+    public static final io.github.muxue1230.mi.api.capability.StructureCapability CLEANLINESS =
+            io.github.muxue1230.mi.api.capability.StructureCapability.register(MiConstants.id("cleanliness"),
+                    io.github.muxue1230.mi.api.capability.MergeRule.SUM);
     public static final ResourceLocation TYPE = MiConstants.id("process_machine");
     public static final ReasonCode PREHEATING = ReasonCode.of("preheating");
     /** 进料压力超过安全阀整定值：安全阀起跳，超压的流体被泄放掉，设施不投料。 */
@@ -479,12 +484,38 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         }
         // 段数作为一项能力（mi:segments），配方可以要求「至少 N 段」（例如蒸馏塔 5 层以上才能完全分馏）
         CapabilitySet caps = ctx.capabilities().merge(CapabilitySet.builder().add(SEGMENTS, ctx.segmentCount()).build());
+        int clean = (int) Math.min(10, caps.getOrZero(CLEANLINESS));
+        PurityGrade purity = r.conditions().minInputPurity().isPresent() ? inputPurity(r, ports) : PurityGrade.CRUDE;
         return new Env(thermal != null ? temperature() : Temperature.AMBIENT, caps, power,
-                Math.max(ports.inputPressure(), batches > 0 && progress.recipeId() != null ? batchPressure : 0));
+                Math.max(ports.inputPressure(), batches > 0 && progress.recipeId() != null ? batchPressure : 0), clean, purity);
     }
 
-    /** @param pressure 工艺压力：进料流体（例如蒸汽）的最高压力，至少一个大气压 */
-    private record Env(int temperature, CapabilitySet capabilities, Map<EnergyMedium, Long> power, long pressure) implements ProcessEnvironment {
+    /** 进料口里配方原料的最低纯度：没带纯度组件的物品按粗制算。 */
+    private static PurityGrade inputPurity(ProcessRecipe r, PortSet ports) {
+        PurityGrade min = PurityGrade.ELECTRONIC;
+        for (var in : r.itemInputs()) {
+            for (PurityGrade g : PurityGrade.values()) {
+                if (g.ordinal() >= min.ordinal()) break;
+                if (ports.countItems(st -> in.ingredient().test(st) && purityOf(st) == g) > 0) {
+                    min = g;
+                    break;
+                }
+            }
+        }
+        return min;
+    }
+
+    private static PurityGrade purityOf(net.minecraft.world.item.ItemStack st) {
+        PurityGrade g = st.get(io.github.muxue1230.mi.core.registry.MiDataComponents.PURITY.get());
+        return g == null ? PurityGrade.CRUDE : g;
+    }
+
+    /**
+     * @param pressure    工艺压力：进料流体（例如蒸汽）的最高压力，至少一个大气压
+     * @param cleanliness 洁净度：结构里过滤单元提供的 mi:cleanliness 能力之和，上限 10
+     */
+    private record Env(int temperature, CapabilitySet capabilities, Map<EnergyMedium, Long> power, long pressure,
+                       int cleanliness, PurityGrade inputPurity) implements ProcessEnvironment {
         @Override public long availablePower() { return 0; }
         @Override public long availablePower(EnergyMedium medium) { return power.getOrDefault(medium, 0L); }
     }

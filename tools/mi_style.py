@@ -425,7 +425,21 @@ def ic_test(img):
     plot(img, [(6, 11), (9, 11)], (80, 220, 100))
 
 
+def ic_filter(img):
+    for y in range(5, 12):
+        plot(img, [(x, y) for x in range(4, 12) if (x + y) % 2 == 0], (220, 226, 232))
+        plot(img, [(x, y) for x in range(4, 12) if (x + y) % 2 == 1], (150, 170, 190))
+
+
+def ic_battery(img):
+    fill(img, (4, 6, 11, 11), (40, 60, 44))
+    fill(img, (6, 5, 9, 5), STEEL_LT)
+    for x in (5, 7, 9):
+        fill(img, (x, 8, x + 1, 10), (90, 220, 110))
+
+
 MODULES = {
+    "hepa_filter": ((200, 214, 230), ic_filter), "battery_module": ((90, 200, 100), ic_battery),
     "assembly_robot": ((230, 170, 60), ic_robot), "soldering_unit": ((230, 120, 50), ic_solder),
     "test_bench": ((80, 200, 160), ic_test),
     "agitator": ((90, 160, 200), ic_agitator), "heating_jacket": ((230, 100, 40), ic_heat),

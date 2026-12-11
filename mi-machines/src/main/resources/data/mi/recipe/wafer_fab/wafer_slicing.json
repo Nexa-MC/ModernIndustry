@@ -1,0 +1,31 @@
+{
+  "type": "mi:process",
+  "process": "mi:wafer_fab",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:silicon_boule"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:silicon_wafer",
+        "count": 8
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "cleanliness": 2,
+    "min_input_purity": "electronic"
+  },
+  "duration": 400,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 8000
+  },
+  "output_purity": "electronic"
+}

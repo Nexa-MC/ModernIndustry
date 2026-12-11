@@ -551,5 +551,75 @@ for g in ("natural_gas", "butadiene"):
 deposit("chromite")
 deposit("pentlandite")
 
+
+# ======================== T4 电子与储能（阶段 4b） ========================
+# 硅：石英砂 + 焦炭 → 工业硅（电弧炉）→ 三氯氢硅（反应釜，氯 + 氢）→ 电子级多晶硅（反应釜，西门子法，氯气回收）
+recipe("electric_arc_furnace", "metallurgical_silicon", [("mi:quartz_sand", 4), ("mi:coke", 2)], [],
+       [("mi:metallurgical_silicon", 2)], [], duration=600, energy=("electric", 500000))
+recipe("chemical_reactor", "trichlorosilane", [("mi:metallurgical_silicon", 1)], [("mi:chlorine", 250), ("mi:hydrogen", 250)], [],
+       [("mi:trichlorosilane", 500, 60)], duration=200, energy=("electric", 8000),
+       conditions={"capabilities": {"mi:operation/heating": 1}})
+recipe("chemical_reactor", "polysilicon", [], [("mi:trichlorosilane", 1000), ("mi:hydrogen", 500)],
+       [("mi:polysilicon", 2)], [("mi:chlorine", 250, 60, True)], duration=600, energy=("electric", 30000),
+       conditions={"capabilities": {"mi:operation/heating": 1}}, purity="electronic")
+recipe("chemical_reactor", "photoresist", [], [("mi:naphtha", 500), ("mi:sulfuric_acid", 50)], [],
+       [("mi:photoresist", 250, 25)], duration=200, energy=("electric", 6000), conditions={"capabilities": {"mi:stirring": 1}})
+# 电子级铜：高纯铜锭再电解一次
+recipe("electrolysis", "electronic_copper", [("minecraft:copper_ingot", 1)], [("mi:sulfuric_acid", 10)],
+       [("minecraft:copper_ingot", 1)], [], duration=600, energy=("electric", 16000), purity="electronic",
+       conditions={"min_input_purity": "high"}, priority=-5)
+
+# 单晶炉：3×3×4，玻璃观察窗；电子级多晶硅直拉成单晶硅棒
+structure("crystal_puller", {
+    "kind": "fixed", "controller": "mi:crystal_puller_controller",
+    "keys": {"C": "mi:machine_casing", "G": "mi:industrial_glass", "I": "mi:insulation", "P": port(["item", "energy"])},
+    "layers": [{"rows": ["CCC", "CCC", "CCC"]},
+               {"rows": ["P@P", "I.I", "CPC"]},
+               {"rows": ["GGG", "G.G", "GGG"]},
+               {"rows": ["CCC", "CCC", "CCC"]}],
+    "ports": {"item": {"min": 2, "max": 2}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:crystal_growth", "tick_interval": 10}})
+recipe("crystal_growth", "silicon_boule", [("mi:polysilicon", 4)], [], [("mi:silicon_boule", 1)], duration=1200,
+       energy=("electric", 30000), purity="electronic", conditions={"min_input_purity": "electronic"})
+
+# 晶圆线：模块化洁净厂房，每段一个洁净过滤单元槽（可空），洁净度 = 过滤单元台数；每段并行一批
+structure("wafer_fab", {
+    "kind": "modular", "controller": "mi:wafer_fab_controller",
+    "keys": {"C": "mi:machine_casing", "G": "mi:industrial_glass", "P": port(["item", "fluid", "energy"]),
+             "H": {"slot": "filter"}},
+    "slots": {"filter": {"modules": ["mi:hepa_filter"], "required": False}},
+    "head": [["CCCCC", "CCCCC"], ["PP@PP", "CCCCC"], ["CPCPC", "CCCCC"]],
+    "segments": [{"name": "bay", "layers": [["CCCCC"], ["G...G"], ["CCHCC"]], "min": 1, "max": 8}],
+    "tail": [["CCCCC"], ["CPPPC"], ["CCCCC"]],
+    "ports": {"item": {"min": 2, "max": 4}, "fluid": {"min": 0, "max": 3}, "energy": {"min": 1, "max": 2}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:wafer_fab", "parallel_per_segment": True, "tick_interval": 10}})
+recipe("wafer_fab", "wafer_slicing", [("mi:silicon_boule", 1)], [], [("mi:silicon_wafer", 8)], duration=400,
+       energy=("electric", 8000), purity="electronic", conditions={"cleanliness": 2, "min_input_purity": "electronic"})
+recipe("wafer_fab", "integrated_circuit", [("mi:silicon_wafer", 1), ("minecraft:copper_ingot", 1)],
+       [("mi:photoresist", 50), ("mi:sulfuric_acid", 50)], [("mi:integrated_circuit", 4)], duration=600,
+       energy=("electric", 20000), conditions={"cleanliness": 4, "min_input_purity": "electronic"})
+# 高级控制板：在控制板上补焊集成电路（基件不同于控制板，装配线按基件认配方）
+assembly("advanced_control_board", ("mi:control_board", 1),
+         [(("mi:integrated_circuit", 2), "soldering"), (None, "testing")],
+         ("mi:advanced_control_board", 1))
+
+# 储能站：模块化，每段一层电池模块（100 MJ、250 kW），1–16 段；MV 电能口进出
+structure("battery_bank", {
+    "kind": "modular", "controller": "mi:battery_bank_controller",
+    "keys": {"C": "mi:machine_casing", "B": "mi:battery_module", "P": {"port": "energy", "else": "mi:machine_casing"}},
+    "head": [["CCCCC", "CCCCC"], ["PP@PP", "CCCCC"], ["CCCCC", "CCCCC"]],
+    "segments": [{"name": "rack", "layers": [["BBBBB"], ["BBBBB"], ["BBBBB"]], "min": 1, "max": 16}],
+    "tail": [["CCCCC"], ["CPPPC"], ["CCCCC"]],
+    "ports": {"energy": {"min": 2, "max": 7}},
+    "logic": "mi:battery_bank",
+    "parameters": {"capacity_per_segment": 100000000, "rate_per_segment": 250000}})
+
+LIQ4 = {"trichlorosilane": {"density": 1340, "specific_heat": 960, "hazardous": True, "corrosive": True},
+        "photoresist": {"density": 1050, "specific_heat": 2000, "hazardous": True}}
+for l, props in LIQ4.items():
+    write(f"mi/fluid/{l}.json", props)
+
 if __name__ == "__main__":
     print(f"wrote {len(written)} files")

@@ -1,0 +1,46 @@
+{
+  "type": "mi:process",
+  "process": "mi:wafer_fab",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:silicon_wafer"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:photoresist",
+      "amount": 50
+    },
+    {
+      "fluid": "mi:sulfuric_acid",
+      "amount": 50
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:integrated_circuit",
+        "count": 4
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "cleanliness": 4,
+    "min_input_purity": "electronic"
+  },
+  "duration": 600,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 20000
+  }
+}

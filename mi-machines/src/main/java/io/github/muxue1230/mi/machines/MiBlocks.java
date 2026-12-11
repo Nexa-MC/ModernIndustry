@@ -89,6 +89,15 @@ public final class MiBlocks {
     /** T3：直接还原竖炉、高压变电站。 */
     public static final RegistryRef<ControllerBlock> DIRECT_REDUCTION_FURNACE_CONTROLLER = controller("direct_reduction_furnace_controller");
     public static final RegistryRef<ControllerBlock> HV_SUBSTATION_CONTROLLER = controller("hv_substation_controller");
+    /** T4：单晶炉、晶圆线、储能站。 */
+    public static final RegistryRef<ControllerBlock> CRYSTAL_PULLER_CONTROLLER = controller("crystal_puller_controller");
+    public static final RegistryRef<ControllerBlock> WAFER_FAB_CONTROLLER = controller("wafer_fab_controller");
+    public static final RegistryRef<ControllerBlock> BATTERY_BANK_CONTROLLER = controller("battery_bank_controller");
+    /** 洁净过滤单元（高效空气过滤器）：每台给结构 +1 洁净度。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> HEPA_FILTER =
+            module("hepa_filter", Map.of(io.github.muxue1230.mi.machines.logic.ProcessMachineLogic.CLEANLINESS, 1L));
+    /** 电池模块：储能站每段的结构方块。 */
+    public static final RegistryRef<CasingBlock> BATTERY_MODULE = casing("battery_module", MapColor.COLOR_GREEN, SoundType.METAL, 4f);
     /** 反应釜模块：搅拌器、加热套、冷却盘管。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> AGITATOR =
             module("agitator", Map.of(StructureCapability.STIRRING, 4000L));

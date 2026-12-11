@@ -1,0 +1,42 @@
+{
+  "type": "mi:process",
+  "process": "mi:chemical_reactor",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:trichlorosilane",
+      "amount": 1000
+    },
+    {
+      "fluid": "mi:hydrogen",
+      "amount": 500
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:polysilicon",
+        "count": 2
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:chlorine",
+      "amount": 250,
+      "temperature": 60,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:operation/heating": 1
+    }
+  },
+  "duration": 600,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 30000
+  },
+  "output_purity": "electronic"
+}

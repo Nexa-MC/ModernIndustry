@@ -19,7 +19,8 @@ ORDER = ["brick_furnace", "coke_oven", "blast_furnace", "hot_stove", "converter"
          "jaw_crusher", "flotation_plant", "copper_zinc_plant", "acid_plant", "electrolysis_plant", "alumina_refinery",
          "aluminum_smelter", "caster", "rolling_stand", "flying_shear", "coiler", "machining_center", "assembly_station",
          "small_boiler", "large_boiler", "steam_turbine", "substation", "fluid_tank",
-         "oil_pump", "petrochemical_plant", "chemical_reactor", "direct_reduction_furnace", "hv_substation"]
+         "oil_pump", "petrochemical_plant", "chemical_reactor", "direct_reduction_furnace", "hv_substation",
+         "crystal_puller", "wafer_fab", "battery_bank"]
 PROCESS = {}  # process id → structure
 PORT_ZH = {"item": "物品", "fluid": "流体", "energy": "能源", "shaft": "机械轴", "link": "产线连接", "data": "数据"}
 
