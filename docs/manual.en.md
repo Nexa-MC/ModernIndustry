@@ -256,6 +256,13 @@ Materials are shared: Modern Industry's ingots, plates, dusts, granules, rods, w
 - **Excavator**: IE mineral veins already deplete by default (server config excavator_yield), matching Modern Industry's finite deposits, so nothing is changed.
 - **MI Balanced**: crusher and arc furnace ore processing gives 1.5 per ore (1 + 50%), raw ore 1:1 and raw blocks 1:9; unrelated byproducts (such as nickel dust from iron ore) stay.
 
+### Applied Energistics 2
+
+Read-only, with no balance tiers:
+
+- **Reading the ME network**: an inventory sensor or logistics funnel placed against any block on an ME network (cable, drive, energy cell and so on) sees the whole network's items. So does the PLC's `inventory_count`, which charges the instruction budget by the number of item types. An unpowered network reads as nothing. Modern Industry never takes items out of the ME network.
+- **Materials**: the jaw crusher turns certus quartz crystals or certus quartz dust into quartz sand (1:1); Modern Industry's metallurgical silicon and polysilicon stand in for AE2 silicon when inscribing silicon circuits.
+
 ## 8 World Generation
 
 - **Ore deposits**: sphalerite, bauxite (shallow), fluorite (deep, rare), rock salt (dry biomes only), limestone, chromite (deep) and pentlandite (mid-deep). Deposits gather into large bodies in rare chunks, suited to a concentrator mining at scale rather than scattered hand mining. Vanilla iron and copper ore remain as low-grade early sources.

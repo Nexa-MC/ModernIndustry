@@ -263,7 +263,7 @@ repositories {
     maven { url = 'https://raw.githubusercontent.com/Nexa-MC/ModernIndustry/maven' }
 }
 dependencies {
-    compileOnly 'io.github.muxue1230.mi:mi-api:0.3.0'
+    compileOnly 'io.github.muxue1230.mi:mi-api:0.4.0'
 }
 ```
 
@@ -292,6 +292,7 @@ S0 提供端口契约与限速、带压力和纯度的流体状态、统一库�
 
   ![并网变流器送 FE 给 Mekanism 线缆](docs/img/grid_tie.png)
 - **沉浸工程**：纯数据互通（`tools/gen_compat.py`）：破碎机、金属压模机、电弧炉处理现代工业材料；柴油发电机烧现代工业柴油 / 燃料油，现代工业锅炉和燃气轮机烧生物柴油；煤焦油进 `c:creosote`。MI 平衡包把矿处理压到每块矿 1.5。
+- **应用能源 2**（C1，只读）：`compat/ae2/Ae2Compat` 经 `InventoryApi.registerProvider` 注册整网库存视图，库存传感器与 PLC 能读 ME 网络；赛特斯石英 → 石英砂，现代工业的硅进 `c:silicon`。
 - **开发**：`-Pwith_create`、`-Pwith_mekanism`、`-Pwith_ie`、`-Pwith_ae2`，或 `-Pwith_compat` 一次装上四个；`MI_GUICHECK_SCENE=compat` 截兼容界面。
 
 ![兼容平衡方式](docs/img/compat_balance.png)

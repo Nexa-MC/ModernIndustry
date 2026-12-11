@@ -264,7 +264,22 @@ def immersiveengineering():
     out.report()
 
 
+# ============================== 应用能源 2（C1：只有材料互通，没有平衡包） ==============================
+def ae2():
+    out = Out("ae2")
+    # 赛特斯石英就是石英：颚式破碎机把赛特斯石英水晶 / 粉碎成现代工业的石英砂（1:1，同石英砂在浮选里的折算）。
+    # 现代工业的工业硅、多晶硅进 c:silicon（mi-neoforge/data/c/tags/item/silicon.json），可以压 AE2 的硅电路板。
+    base = mi_recipe("jaw_crusher/sphalerite")
+    for form, tag in (("gem", "c:gems/certus_quartz"), ("dust", "c:dusts/certus_quartz")):
+        r = json.loads(json.dumps(base))
+        r["item_inputs"] = [{"ingredient": {"tag": tag}, "count": 1}]
+        r["item_outputs"] = [{"result": {"id": "mi:quartz_sand", "count": 1}, "byproduct": False}]
+        out.recipe(f"jaw_crusher/certus_quartz_{form}", r)
+    out.report()
+
+
 if __name__ == "__main__":
     create()
     mekanism()
     immersiveengineering()
+    ae2()
