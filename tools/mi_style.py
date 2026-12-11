@@ -586,14 +586,22 @@ def t_pipe(base, band):
     return img
 
 
+BELT_FRAMES = 4
+
+
 def t_belt():
-    img = new()
-    brushed(img, (0, 0, 15, 15), (44, 46, 50), 24, var=1)
-    px = img.load()
-    for y in range(16):
-        for x in range(16):
-            if (y - abs(x - 7.5) // 1) % 6 == 0:
-                px[x, y] = c4((84, 88, 94))  # 人字纹，尖朝北 = 运动方向
+    """动画贴图：4 帧竖排，每帧人字纹往北（运动方向）移 2 像素，每 tick 一帧 = 每 8 tick 走一格，和传送带速度一致。"""
+    base = new()
+    brushed(base, (0, 0, 15, 15), (44, 46, 50), 24, var=1)
+    img = Image.new("RGBA", (16, 16 * BELT_FRAMES))
+    for f in range(BELT_FRAMES):
+        frame = base.copy()
+        px = frame.load()
+        for y in range(16):
+            for x in range(16):
+                if (y + 2 * f - abs(x - 7.5) // 1) % 8 == 0:
+                    px[x, y] = c4((84, 88, 94))  # 人字纹，尖朝北 = 运动方向
+        img.paste(frame, (0, 16 * f))
     return img
 
 
@@ -1117,10 +1125,16 @@ def apply(assets, controllers, ores):
                       "wheel": t_valve_wheel()}, valve(), states={"variants": rot6("mi:block/valve")})
     belt, rail = t_belt(), t_rail()
     w.block("conveyor", {"belt": belt, "rail": rail}, conveyor(), states={"variants": rot4("mi:block/conveyor")})
+    for n in ("conveyor_belt", "sorter_belt"):
+        w.json(f"textures/block/{n}.png.mcmeta", {"animation": {"frametime": 1}})
     gate_face = panel((80, 90, 120), GRAPHITE, 36)
     w.block("sorter", {"belt": belt, "rail": rail, "gate": t_plain((80, 90, 120)), "gate_face": gate_face}, sorter(),
             states={"variants": rot4("mi:block/sorter")})
-    w.block("robotic_arm", {"base": base, "arm": t_robot()}, robotic_arm(), states={"variants": rot4("mi:block/robotic_arm")})
+    # 机械臂：方块模型只有底座，转台以上（立柱、横臂、夹爪）由方块实体渲染器转动；物品栏图标用完整模型
+    arm_tm = w.block("robotic_arm", {"base": base, "arm": t_robot()}, robotic_arm()[:2],
+                     states={"variants": rot4("mi:block/robotic_arm")}, item="mi:block/robotic_arm_full")
+    w.part("robotic_arm_head", arm_tm, robotic_arm()[2:])
+    w.part("robotic_arm_full", arm_tm, robotic_arm())
     w.block("hand_assembly_bench", {"top": t_wood_top(), "side": t_plain((150, 110, 70), var=4), "leg": t_plain(STEEL_DK)},
             bench())
     w.block("hand_crusher", {"side": panel((130, 130, 126), STEEL_DK, 37), "top": t_hopper(), "hopper": t_hopper(),

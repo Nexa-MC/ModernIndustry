@@ -50,6 +50,17 @@ public final class MiNeoForgeClient {
         });
     }
 
+    @SubscribeEvent
+    public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(io.github.muxue1230.mi.machines.MiTransport.CONVEYOR_BLOCK_ENTITY.get(), ctx -> new TransportRenderers.Conveyor());
+        event.registerBlockEntityRenderer(io.github.muxue1230.mi.machines.MiTransport.ARM_BLOCK_ENTITY.get(), ctx -> new TransportRenderers.Arm());
+    }
+
+    @SubscribeEvent
+    public static void extraModels(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
+        event.register(TransportRenderers.ARM_HEAD);
+    }
+
     /** 成型外壳换成连接纹理模型。 */
     @SubscribeEvent
     public static void connectedCasings(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) {

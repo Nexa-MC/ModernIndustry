@@ -114,6 +114,9 @@ public class RoboticArmBlock extends Block implements EntityBlock {
         private final EnergyBuffer electric = new EnergyBuffer(EnergyMedium.ELECTRIC, VoltageTier.LV, 2_000, 2_000, 2_000);
         ItemStack filter = ItemStack.EMPTY;
         long moved;
+        /** 最近一次搬运的物品与开始时刻（只同步给客户端画挥臂动画）。 */
+        ItemStack held = ItemStack.EMPTY;
+        long swingAt = Long.MIN_VALUE / 2;
 
         public ArmBlockEntity(BlockPos pos, BlockState state) {
             super(MiTransport.ARM_BLOCK_ENTITY.get(), pos, state);
@@ -168,7 +171,10 @@ public class RoboticArmBlock extends Block implements EntityBlock {
             if (!left.isEmpty()) put(level, from, front.getOpposite(), left, false); // 放不下的退回去
             electric.extract(JOULES_PER_MOVE, false);
             moved += got.getCount() - left.getCount();
+            held = got.copyWithCount(1);
+            swingAt = level.getGameTime();
             setChanged();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
 
         private static ItemStack take(ServerLevel level, BlockPos pos, Direction front, Predicate<ItemStack> f, int max, boolean simulate) {
@@ -182,6 +188,29 @@ public class RoboticArmBlock extends Block implements EntityBlock {
         private static ItemStack put(ServerLevel level, BlockPos pos, Direction front, ItemStack s, boolean simulate) {
             if (level.getBlockEntity(pos) instanceof ConveyorBlock.ConveyorBlockEntity c) return c.insert(s, null, simulate);
             return MiPlatform.get().transfer().insertItem(level, pos, front.getOpposite(), s, simulate);
+        }
+
+        /** 客户端渲染用：最近搬运的物品。 */
+        public ItemStack held() {
+            return held;
+        }
+
+        /** 客户端渲染用：挥臂开始的游戏刻。 */
+        public long swingAt() {
+            return swingAt;
+        }
+
+        @Override
+        public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+            CompoundTag tag = new CompoundTag();
+            tag.putLong("swing", swingAt);
+            if (!held.isEmpty()) tag.put("held", held.save(registries));
+            return tag;
+        }
+
+        @Override
+        public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+            return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
         }
 
         @Override
@@ -198,6 +227,11 @@ public class RoboticArmBlock extends Block implements EntityBlock {
             electric.load(tag);
             filter = tag.contains("filter", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("filter")) : ItemStack.EMPTY;
             moved = tag.getLong("moved");
+            if (tag.contains("swing")) {
+                // 只在发给客户端的更新包里
+                swingAt = tag.getLong("swing");
+                held = tag.contains("held", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("held")) : ItemStack.EMPTY;
+            }
         }
     }
 }

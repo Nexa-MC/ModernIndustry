@@ -76,6 +76,10 @@ public final class DevGuiCheck {
         if (mc.player == null || mc.level == null) return;
         tick++;
         mc.options.pauseOnLostFocus = false;
+        if ("transport".equals(System.getenv("MI_GUICHECK_SCENE"))) {
+            transportScene(mc);
+            return;
+        }
         switch (tick) {
             case 40 -> server((level, sp) -> {
                 sp.setGameMode(GameType.CREATIVE);
@@ -149,6 +153,39 @@ public final class DevGuiCheck {
             case 640 -> shot("jei_structure");
             case 700 -> shot("jei_structure2");
             case 720 -> mc.stop();
+            default -> {}
+        }
+    }
+
+    /** 只截传送带与机械臂动画（环境变量 MI_GUICHECK_SCENE=transport）。 */
+    private static void transportScene(Minecraft mc) {
+        switch (tick) {
+            case 40 -> server((level, sp) -> {
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                base = sp.blockPosition().offset(0, 0, -5);
+                var conveyor = io.github.muxue1230.mi.machines.MiTransport.CONVEYOR.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST);
+                // 一条朝东的传送带，西端箱子由机械臂往带上放物品
+                for (int i = 0; i < 6; i++) level.setBlock(base.offset(i, 0, 0), conveyor, 3);
+                BlockPos arm = base.offset(-1, 0, 0);
+                level.setBlock(arm, io.github.muxue1230.mi.machines.MiTransport.ROBOTIC_ARM.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 3);
+                level.setBlock(base.offset(-2, 0, 0), Blocks.CHEST.defaultBlockState(), 3);
+                if (level.getBlockEntity(base.offset(-2, 0, 0)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+                    for (int i = 0; i < 27; i++) chest.setItem(i, new ItemStack(i % 2 == 0 ? net.minecraft.world.item.Items.IRON_INGOT : net.minecraft.world.item.Items.COPPER_INGOT, 1));
+                }
+                level.setBlock(arm.below(), MiPower.LV_CABLE.get().defaultBlockState(), 3);
+                level.setBlock(arm.below(2), MiPower.CREATIVE_GENERATOR.get().defaultBlockState(), 3);
+                level.setBlock(base.offset(6, 0, 0), Blocks.CHEST.defaultBlockState(), 3);
+                sp.teleportTo(level, base.getX() + 2.5, base.getY() + 2.2, base.getZ() + 4.5, 180f, 35f);
+            });
+            case 120 -> shot("transport_1");
+            case 124 -> shot("transport_2");
+            case 128 -> shot("transport_3");
+            case 131 -> shot("transport_4");
+            case 160 -> mc.stop();
             default -> {}
         }
     }

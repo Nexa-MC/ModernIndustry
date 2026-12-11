@@ -79,7 +79,12 @@ public class ConveyorBlock extends Block implements EntityBlock {
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide) return null;
+        if (level.isClientSide) {
+            // 客户端只推进进度，用来画物品在带上移动（物品和进度的起点由服务端同步）
+            return (l, pos, s, be) -> {
+                if (be instanceof ConveyorBlockEntity c && !c.stack.isEmpty() && c.progress < TICKS_PER_BLOCK) c.progress++;
+            };
+        }
         return (l, pos, s, be) -> {
             if (l instanceof ServerLevel sl && be instanceof ConveyorBlockEntity c) c.tick(sl);
         };
@@ -150,7 +155,33 @@ public class ConveyorBlock extends Block implements EntityBlock {
 
         public void setFilter(ItemStack s) {
             filter = s.copyWithCount(1);
+            sync();
+        }
+
+        /** 带上的物品变了：存盘并同步给客户端画出来。 */
+        private void sync() {
             setChanged();
+            if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+
+        /** 客户端渲染用：本格的进度 0–{@link #TICKS_PER_BLOCK}。 */
+        public int progress() {
+            return progress;
+        }
+
+        /** 客户端渲染用：这件物品要去的方向。 */
+        public Direction outletFor(ItemStack s) {
+            return outlet(s);
+        }
+
+        @Override
+        public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+            return saveCustomOnly(registries);
+        }
+
+        @Override
+        public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+            return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
         }
 
         public ItemStack filter() {
@@ -177,7 +208,7 @@ public class ConveyorBlock extends Block implements EntityBlock {
                 } else {
                     stack.grow(n);
                 }
-                setChanged();
+                sync();
             }
             ItemStack left = in.copy();
             left.shrink(n);
@@ -192,7 +223,7 @@ public class ConveyorBlock extends Block implements EntityBlock {
             if (!simulate) {
                 stack.shrink(n);
                 if (stack.isEmpty()) stack = ItemStack.EMPTY;
-                setChanged();
+                sync();
             }
             return out;
         }
@@ -230,7 +261,7 @@ public class ConveyorBlock extends Block implements EntityBlock {
             if (left.getCount() != stack.getCount()) {
                 stack = left.isEmpty() ? ItemStack.EMPTY : left;
                 if (stack.isEmpty()) progress = 0;
-                setChanged();
+                sync();
             }
         }
 
