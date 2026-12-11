@@ -30,8 +30,16 @@ public class BreakerBlock extends LineBlock {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     public static final IntegerProperty SETTING = IntegerProperty.create("setting", 0, 3);
 
+    /** 直流断路器（主规格 4.6）：普通交流断路器装在直流电网里不算保护装置（直流没有过零点，难以开断）。 */
+    private final boolean dc;
+
     public BreakerBlock(Properties properties, VoltageTier tier) {
+        this(properties, tier, false);
+    }
+
+    public BreakerBlock(Properties properties, VoltageTier tier, boolean dc) {
         super(properties, EnergyMedium.ELECTRIC, tier, 0.0001);
+        this.dc = dc;
         registerDefaultState(defaultBlockState().setValue(OPEN, false).setValue(SETTING, 3));
     }
 
@@ -44,6 +52,15 @@ public class BreakerBlock extends LineBlock {
     @Override
     public boolean connects(BlockState state, Direction side) {
         return !state.getValue(OPEN);
+    }
+
+    public boolean dc() {
+        return dc;
+    }
+
+    /** 对这种电网是否有保护作用：直流断路器交直流都能开断，交流断路器只能开断交流（电网未定时也算）。 */
+    public boolean protects(io.github.muxue1230.mi.api.energy.@org.jetbrains.annotations.Nullable CurrentType grid) {
+        return dc || grid != io.github.muxue1230.mi.api.energy.CurrentType.DC;
     }
 
     /** 整定值 W。 */

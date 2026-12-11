@@ -45,6 +45,11 @@ public final class EnergyEndpoints {
             EnergyEndpoint e = find(level, pos.relative(d), source.medium(), d.getOpposite());
             if (e == null || e.isProducer() || e == source) continue;
             if (source.tier() != null && e.tier() != null && source.tier() != e.tier()) continue;
+            // 直接贴着的设备之间也要电流类型对得上（主规格 4.6）；对不上就不送，只提示
+            if (!e.currentType().compatibleWith(source.currentType()) && e.wrongCurrent() != EnergyEndpoint.WrongCurrent.NONE) {
+                e.setCurrentMismatch(true);
+                continue;
+            }
             long n = e.accept(Math.min(have, e.demand()), source.rpm());
             if (n > 0) sent += source.extract(n);
         }

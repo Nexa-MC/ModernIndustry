@@ -271,7 +271,9 @@ SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "programmable_cont
                  "item_funnel": ((190, 150, 70), "facing"), "factory_controller": ((40, 56, 90), "cube"),
                  "telemetry_board": ((70, 76, 86), "hfacing"),
                  "hand_assembly_bench": ((150, 110, 70), "cube"), "hand_crusher": ((120, 120, 120), "cube"),
-                 "grid_tie_converter": ((60, 150, 120), "cube"), "power_coupler": ((200, 150, 60), "facing")}
+                 "grid_tie_converter": ((60, 150, 120), "cube"), "power_coupler": ((200, 150, 60), "facing"),
+                 "lv_dc_breaker": ((60, 110, 200), "small"), "mv_dc_breaker": ((60, 110, 200), "small"),
+                 "hv_dc_breaker": ((60, 110, 200), "small"), "ehv_dc_breaker": ((60, 110, 200), "small")}
 # 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
 COMPAT_BLOCKS = {"power_coupler": "create"}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60),

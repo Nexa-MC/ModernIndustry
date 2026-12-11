@@ -74,6 +74,8 @@
   "parameters": {
     "process": "mi:electrolysis",
     "parallel_per_segment": true,
-    "tick_interval": 10
+    "tick_interval": 10,
+    "current_in": "dc",
+    "electrochemical": true
   }
 }

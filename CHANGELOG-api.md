@@ -5,7 +5,8 @@
 
 ## 未发布
 
-（暂无）
+**新增**
+- `energy.CurrentType`（AC / DC / ANY）与 `EnergyPort.currentType()`（默认 ANY）：交直流电网（主规格 4.6）。
 
 ## 0.4.0（2026-12-11）
 

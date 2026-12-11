@@ -83,6 +83,8 @@
       "electric": true,
       "overheat": 1050,
       "scale_with_segments": true
-    }
+    },
+    "current_in": "dc",
+    "electrochemical": true
   }
 }

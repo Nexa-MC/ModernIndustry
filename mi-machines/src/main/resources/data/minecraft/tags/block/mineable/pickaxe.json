@@ -130,6 +130,10 @@
       "id": "mi:power_coupler",
       "required": false
     },
+    "mi:lv_dc_breaker",
+    "mi:mv_dc_breaker",
+    "mi:hv_dc_breaker",
+    "mi:ehv_dc_breaker",
     "mi:sphalerite_ore",
     "mi:bauxite_ore",
     "mi:fluorite_ore",

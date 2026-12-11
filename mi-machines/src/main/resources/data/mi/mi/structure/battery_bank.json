@@ -61,6 +61,8 @@
   "logic": "mi:battery_bank",
   "parameters": {
     "capacity_per_segment": 100000000,
-    "rate_per_segment": 250000
+    "rate_per_segment": 250000,
+    "current_in": "dc",
+    "current_out": "dc"
   }
 }

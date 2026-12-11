@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "PBP",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "tag": "c:plates/copper"
+    },
+    "B": {
+      "item": "mi:ehv_breaker"
+    }
+  },
+  "result": {
+    "id": "mi:ehv_dc_breaker",
+    "count": 1
+  }
+}

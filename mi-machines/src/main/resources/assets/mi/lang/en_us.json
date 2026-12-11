@@ -992,5 +992,18 @@
   "mi.coupler.power": "Power",
   "mi.coupler.overstressed": "Create network overstressed: nothing transferred",
   "mi.coupler.to_import": "Switch to Create → MI",
-  "mi.coupler.to_export": "Switch to MI → Create"
+  "mi.coupler.to_export": "Switch to MI → Create",
+  "mi.gui.current_type": "Current",
+  "mi.current.ac": "AC",
+  "mi.current.dc": "DC",
+  "mi.current.any": "AC / DC",
+  "mi.current.mismatch": "Current type mismatch",
+  "mi.grid_tie.current": "Modern Industry side",
+  "mi.grid_tie.to_ac": "Switch to AC (grid-following)",
+  "mi.grid_tie.to_dc": "Switch to DC",
+  "mi.creative_generator.mode": "Creative generator: %s",
+  "block.mi.lv_dc_breaker": "LV DC Circuit Breaker",
+  "block.mi.mv_dc_breaker": "MV DC Circuit Breaker",
+  "block.mi.hv_dc_breaker": "HV DC Circuit Breaker",
+  "block.mi.ehv_dc_breaker": "EHV DC Circuit Breaker"
 }

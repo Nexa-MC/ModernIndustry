@@ -30,6 +30,8 @@ import java.util.WeakHashMap;
  */
 public final class LineNetworks {
     public static final int SOLVE_INTERVAL = 10;
+    /** 交流线路长度系数的基准长度 L₀（格），主规格 4.6 建议 1000。 */
+    public static final int AC_LENGTH_SCALE = 1000;
     private static final int MAX_LINE_BLOCKS = 65_536;
     private static final Map<ServerLevel, LineNetworks> BY_LEVEL = new WeakHashMap<>();
 
@@ -69,6 +71,23 @@ public final class LineNetworks {
             if (net == null || net.dead) net = build(p, line);
             if (net != null) net.maybeSolve();
         }
+    }
+
+    /**
+     * 设备 pos 贴着的电网的电流类型（主规格 4.6：由所接电源决定；没有电源为 null）。self 不算在内，
+     * 这样产出端自己不会把自己所在的电网定成自己的类型。GUI / Jade 用来提示「电流类型不匹配」。
+     */
+    public io.github.muxue1230.mi.api.energy.@Nullable CurrentType adjacentType(BlockPos pos, @Nullable EnergyEndpoint self) {
+        for (Direction d : Direction.values()) {
+            BlockPos p = pos.relative(d);
+            BlockState s = level.getBlockState(p);
+            if (!(s.getBlock() instanceof LineBlock line) || line.tier() == null || !line.connects(s, d.getOpposite())) continue;
+            Net net = netAt(p);
+            if (net == null) continue;
+            var t = net.sourceType(self);
+            if (t != null) return t;
+        }
+        return null;
     }
 
     /** 测试与调试：pos 处线路所在的网络（必要时重建）。 */
@@ -129,6 +148,28 @@ public final class LineNetworks {
         final it.unimi.dsi.fastutil.longs.LongArrayList breakers = new it.unimi.dsi.fastutil.longs.LongArrayList();
         /** 机械网络上次求解的实际转速。 */
         double lastRpm;
+        /** 电网上次求解时的电流类型（主规格 4.6）；null = 未定（没有带电的电源）。 */
+        io.github.muxue1230.mi.api.energy.@Nullable CurrentType currentType;
+
+        public io.github.muxue1230.mi.api.energy.@Nullable CurrentType currentType() {
+            return currentType;
+        }
+
+        /** 现查所接电源（不管带不带电）定出的类型；有交流电源算交流。except 不计入。 */
+        io.github.muxue1230.mi.api.energy.@Nullable CurrentType sourceType(@Nullable EnergyEndpoint except) {
+            io.github.muxue1230.mi.api.energy.CurrentType found = null;
+            for (long p : boundary) {
+                BlockPos pos = BlockPos.of(p);
+                if (!level.isLoaded(pos)) continue;
+                for (EnergyEndpoint e : endpointsAt(pos)) {
+                    if (e == except || !e.isProducer()) continue;
+                    var t = e.currentType();
+                    if (t == io.github.muxue1230.mi.api.energy.CurrentType.AC) return t;
+                    if (t == io.github.muxue1230.mi.api.energy.CurrentType.DC) found = t;
+                }
+            }
+            return found;
+        }
 
         public double lastRpm() {
             return lastRpm;
@@ -172,6 +213,7 @@ public final class LineNetworks {
         private void solve(long periodTicks) {
             List<EnergyEndpoint> producers = new ArrayList<>();
             List<EnergyEndpoint> consumers = new ArrayList<>();
+            java.util.IdentityHashMap<EnergyEndpoint, BlockPos> where = new java.util.IdentityHashMap<>();
             VoltageTier tier = type.tier();
             for (long p : boundary) {
                 BlockPos pos = BlockPos.of(p);
@@ -183,7 +225,12 @@ public final class LineNetworks {
                         continue;
                     }
                     (e.isProducer() ? producers : consumers).add(e);
+                    where.put(e, pos);
                 }
+            }
+            if (tier != null && !producers.isEmpty() && !applyCurrentTypes(producers, consumers, where)) {
+                lastPower = 0;
+                return;
             }
             if (producers.isEmpty() || consumers.isEmpty()) {
                 lastPower = 0;
@@ -218,6 +265,8 @@ public final class LineNetworks {
             if (tier != null && supply > 0) {
                 long watts = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(supply, 20, periodTicks);
                 loss = ElectricGridSolver.lineLoss(watts, tier.ratedVoltage(), lines.size() * type.ohmPerBlock());
+                // 交流线路另乘长度系数 k = 1 + L / L₀（电抗与充电电流，主规格 4.6 直流输电）；直流 k = 1
+                if (currentType == io.github.muxue1230.mi.api.energy.CurrentType.AC) loss = Math.round(loss * (1 + lines.size() / (double) AC_LENGTH_SCALE));
                 loss = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(loss, periodTicks, 20);
                 loss = Math.min(loss, supply);
             }
@@ -242,11 +291,152 @@ public final class LineNetworks {
             for (int i = 0; i < breakers.size(); i++) {
                 BlockPos bp = BlockPos.of(breakers.getLong(i));
                 BlockState bs = level.getBlockState(bp);
-                if (bs.getBlock() instanceof BreakerBlock b && !bs.getValue(BreakerBlock.OPEN) && avgPower > b.tripPower(bs)) {
+                if (bs.getBlock() instanceof BreakerBlock b && !bs.getValue(BreakerBlock.OPEN) && avgPower > b.tripPower(bs)
+                        && b.protects(currentType)) {
                     b.trip(level, bp);
                     return;
                 }
             }
+        }
+
+        /**
+         * 交直流规则（主规格 4.6）。返回 false 表示本周期不再送电（短路、跳闸、烧毁）。
+         * <ul>
+         *   <li>带电的交流电源和直流电源接在同一张电网上：短路，最近的直流断路器跳闸，没有就把两边交汇处那一格线路烧掉；</li>
+         *   <li>交流电网里没有构网电源（同步发电机、构网型逆变器、变压器出线）时，跟网电源不输出；</li>
+         *   <li>接错类型的取用端：过流的有保护跳闸、无保护烧毁；电化学设备不供电（只发热）；整流器交流侧照常。</li>
+         * </ul>
+         */
+        private boolean applyCurrentTypes(List<EnergyEndpoint> producers, List<EnergyEndpoint> consumers,
+                                          java.util.Map<EnergyEndpoint, BlockPos> where) {
+            var AC = io.github.muxue1230.mi.api.energy.CurrentType.AC;
+            var DC = io.github.muxue1230.mi.api.energy.CurrentType.DC;
+            List<BlockPos> acLive = new ArrayList<>(), dcLive = new ArrayList<>();
+            boolean forming = false;
+            for (EnergyEndpoint e : producers) {
+                if (e.available() <= 0) continue;
+                if (e.currentType() == AC) {
+                    acLive.add(where.get(e));
+                    if (e.gridForming()) forming = true;
+                } else if (e.currentType() == DC) {
+                    dcLive.add(where.get(e));
+                }
+            }
+            if (!acLive.isEmpty() && !dcLive.isEmpty()) {
+                currentType = null;
+                shortCircuit(acLive, dcLive);
+                return false;
+            }
+            currentType = !acLive.isEmpty() ? AC : !dcLive.isEmpty() ? DC : sourceType(null);
+            boolean live = !acLive.isEmpty() || !dcLive.isEmpty();
+            if (currentType == AC && !forming) producers.removeIf(e -> e.currentType() == AC && !e.gridForming());
+            for (var it = consumers.iterator(); it.hasNext(); ) {
+                EnergyEndpoint c = it.next();
+                if (c.currentType().compatibleWith(currentType)) continue;
+                c.setCurrentMismatch(true);
+                switch (c.wrongCurrent()) {
+                    case NONE -> {}
+                    case NO_OUTPUT -> it.remove();
+                    case OVERCURRENT -> {
+                        it.remove();
+                        if (!live) continue;
+                        BlockPos at = where.get(c);
+                        BlockPos breaker = nearestBreaker(at, currentType);
+                        if (breaker != null) {
+                            ((BreakerBlock) level.getBlockState(breaker).getBlock()).trip(level, breaker);
+                        } else {
+                            c.burnOut();
+                            invalidateAround(at);
+                        }
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        private void invalidateAround(BlockPos pos) {
+            LineNetworks.this.invalidate(pos);
+        }
+
+        /** 从设备 pos 沿本网络线路找最近的、对这种电流有效的闭合断路器。 */
+        private @Nullable BlockPos nearestBreaker(BlockPos device, io.github.muxue1230.mi.api.energy.@Nullable CurrentType grid) {
+            LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
+            LongOpenHashSet seen = new LongOpenHashSet();
+            for (Direction d : Direction.values()) {
+                long n = device.relative(d).asLong();
+                if (lines.contains(n) && seen.add(n)) queue.enqueue(n);
+            }
+            while (!queue.isEmpty()) {
+                long at = queue.dequeueLong();
+                BlockPos p = BlockPos.of(at);
+                BlockState bs = level.getBlockState(p);
+                if (bs.getBlock() instanceof BreakerBlock b && !bs.getValue(BreakerBlock.OPEN) && b.protects(grid)) return p;
+                for (Direction d : Direction.values()) {
+                    long n = p.relative(d).asLong();
+                    if (lines.contains(n) && seen.add(n)) queue.enqueue(n);
+                }
+            }
+            return null;
+        }
+
+        /** 交流、直流两边同时从各自的电源出发沿线路扩散，在交汇处跳直流断路器或烧掉那一格线路。 */
+        private void shortCircuit(List<BlockPos> acSources, List<BlockPos> dcSources) {
+            it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap side = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+            LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
+            int label = 1;
+            for (List<BlockPos> group : List.of(acSources, dcSources)) {
+                for (BlockPos src : group) {
+                    for (Direction d : Direction.values()) {
+                        long n = src.relative(d).asLong();
+                        if (!lines.contains(n)) continue;
+                        int old = side.getOrDefault(n, 0);
+                        if (old != 0 && old != label) {
+                            burnOrTrip(BlockPos.of(n));
+                            return;
+                        }
+                        if (old == 0) {
+                            side.put(n, label);
+                            queue.enqueue(n);
+                        }
+                    }
+                }
+                label++;
+            }
+            while (!queue.isEmpty()) {
+                long at = queue.dequeueLong();
+                int mine = side.get(at);
+                BlockPos p = BlockPos.of(at);
+                for (Direction d : Direction.values()) {
+                    long n = p.relative(d).asLong();
+                    if (!lines.contains(n)) continue;
+                    int other = side.getOrDefault(n, 0);
+                    if (other == 0) {
+                        side.put(n, mine);
+                        queue.enqueue(n);
+                    } else if (other != mine) {
+                        burnOrTrip(BlockPos.of(n));
+                        return;
+                    }
+                }
+            }
+        }
+
+        private void burnOrTrip(BlockPos meet) {
+            BlockPos breaker = nearestBreaker(meet, io.github.muxue1230.mi.api.energy.CurrentType.DC);
+            if (breaker == null) {
+                BlockState bs = level.getBlockState(meet);
+                if (bs.getBlock() instanceof BreakerBlock b && b.protects(io.github.muxue1230.mi.api.energy.CurrentType.DC)) breaker = meet;
+            }
+            if (breaker != null) {
+                ((BreakerBlock) level.getBlockState(breaker).getBlock()).trip(level, breaker);
+                return;
+            }
+            level.destroyBlock(meet, false);
+            net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.parse("mi:copper_scrap"))
+                    .ifPresent(item -> net.minecraft.world.level.block.Block.popResource(level, meet, new net.minecraft.world.item.ItemStack(item)));
+            level.playSound(null, meet, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(), net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 1.6f);
+            LineNetworks.this.invalidate(meet);
         }
     }
 

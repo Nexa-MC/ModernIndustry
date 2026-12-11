@@ -80,7 +80,18 @@ def recipe(process, name, items_in=(), fluids_in=(), items_out=(), fluids_out=()
 ITEM_ROLES = {"alumina_refinery", "brick_furnace", "machining_center", "direct_reduction_furnace"}
 
 
+# 交直流（主规格 4.6）：设施能源口的电流类型，合并进 parameters。没写的取用口是交流、产出口是交流构网电源。
+# current_in / current_out：ac / dc / any；electrochemical：取用口接交流时只发热不产出；grid：forming / following / passive
+DC_ELECTROCHEM = {"current_in": "dc", "electrochemical": True}
+CURRENT = {"electrolysis_plant": DC_ELECTROCHEM, "aluminum_smelter": DC_ELECTROCHEM, "copper_zinc_plant": DC_ELECTROCHEM,
+           "battery_bank": {"current_in": "dc", "current_out": "dc"}, "flow_battery": {"current_in": "dc", "current_out": "dc"},
+           "hv_substation": {"grid": "passive"}, "ehv_substation": {"grid": "passive"}}
+HAND_WRITTEN_CURRENT = {"substation": {"grid": "passive"}}
+
+
 def structure(name, data):
+    if name in CURRENT:
+        data.setdefault("parameters", {}).update(CURRENT[name])
     if name in ITEM_ROLES and "item" in data.get("ports", {}):
         data["ports"]["item"]["min_roles"] = {"input": 1, "output": 1}
     write(f"mi/structure/{name}.json", data)
@@ -718,6 +729,16 @@ structure("ehv_substation", {
 for g, props in {"hot_exhaust": {"specific_heat": 1100, "density": 5, "gaseous": True, "hazardous": True}}.items():
     write(f"mi/fluid/{g}.json", props)
 write("mi/fluid/vanadium_electrolyte.json", {"density": 1350, "specific_heat": 3000, "corrosive": True})
+
+# 手写的结构定义（MVP 早期）：只补交直流参数
+for _name, _extra in HAND_WRITTEN_CURRENT.items():
+    _path = os.path.join(DATA, "mi", "structure", f"{_name}.json")
+    with open(_path, encoding="utf-8") as _f:
+        _d = json.load(_f)
+    _d.setdefault("parameters", {}).update(_extra)
+    with open(_path, "w", encoding="utf-8", newline="\n") as _f:
+        json.dump(_d, _f, ensure_ascii=False, indent=2)
+        _f.write("\n")
 
 if __name__ == "__main__":
     print(f"wrote {len(written)} files")

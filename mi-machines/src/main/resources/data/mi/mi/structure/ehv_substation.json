@@ -82,6 +82,7 @@
     "efficiency": 0.99,
     "idle_loss": 100000,
     "high_tier": "ehv",
-    "low_tier": "hv"
+    "low_tier": "hv",
+    "grid": "passive"
   }
 }

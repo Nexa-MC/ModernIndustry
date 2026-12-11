@@ -37,6 +37,41 @@ public interface EnergyEndpoint {
     /** 接入了电压更高的网络（没有保护装置）：设备损毁。 */
     default void overvoltage() {}
 
+    // ---- 交直流（主规格 4.6）----
+
+    /** 接错电流类型时设备的反应。 */
+    enum WrongCurrent {
+        /** 含线圈、变压器、电力电子器件或蓄电池：近似短路过流，有保护跳闸，无保护损毁。 */
+        OVERCURRENT,
+        /** 电化学设备接交流：不产出，电能变成热（设施逻辑自己处理磨损）。 */
+        NO_OUTPUT,
+        /** 照常工作（整流器交流侧接直流：二极管直通）。 */
+        NONE
+    }
+
+    /** 取用端要的电 / 产出端送的电；电网据此定类型。机械能不看。 */
+    default io.github.muxue1230.mi.api.energy.CurrentType currentType() {
+        return io.github.muxue1230.mi.api.energy.CurrentType.ANY;
+    }
+
+    /** 交流产出端：能否单独建网（同步发电机、构网型逆变器、变压器出线）。跟网电源（跟网逆变器、变流器交流侧）为 false。 */
+    default boolean gridForming() {
+        return true;
+    }
+
+    /** 取用端接错电流类型时的反应；默认交直流通用的不受影响，其余按过流处理。 */
+    default WrongCurrent wrongCurrent() {
+        return currentType() == io.github.muxue1230.mi.api.energy.CurrentType.ANY ? WrongCurrent.NONE : WrongCurrent.OVERCURRENT;
+    }
+
+    /** 过流且没有保护：设备烧毁（默认同过压损毁）。 */
+    default void burnOut() {
+        overvoltage();
+    }
+
+    /** 电网每次求解告诉取用端它是否接错了电流类型（GUI / Jade 显示用）。 */
+    default void setCurrentMismatch(boolean mismatch) {}
+
     // ---- 机械网络的扭矩（主规格 4.3：过载时转速下降，扭矩不足则停转）----
 
     /** 产出端：额定功率 W（电动机 10 kW）；不限为 Long.MAX_VALUE。 */

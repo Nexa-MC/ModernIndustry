@@ -41,6 +41,20 @@ public class CreativeSourceBlock extends Block implements EntityBlock {
         };
     }
 
+    /** 创造模式发电机：空手右键在通用 → 交流（构网）→ 直流之间切换（主规格 4.6，调试与测试用）。通用不给电网定类型。 */
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                                                  net.minecraft.world.entity.player.Player player,
+                                                                  net.minecraft.world.phys.BlockHitResult hit) {
+        if (!medium.equals(EnergyMedium.ELECTRIC)) return net.minecraft.world.InteractionResult.PASS;
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof CreativeSourceBlockEntity src) {
+            src.cycleCurrent();
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mi.creative_generator.mode",
+                    net.minecraft.network.chat.Component.translatable("mi.current." + src.currentType().getSerializedName())), true);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
     /** 无限能源：每个求解周期最多送出 1 MJ（电）或 100 kJ（机械）。 */
     public static class CreativeSourceBlockEntity extends BlockEntity implements EnergyEndpoint {
         public CreativeSourceBlockEntity(BlockPos pos, BlockState state) {
@@ -59,5 +73,36 @@ public class CreativeSourceBlock extends Block implements EntityBlock {
         @Override public double rpm() { return block().rpm; }
         @Override public long demand() { return 0; }
         @Override public long accept(long joules, double rpm) { return 0; }
+
+        private io.github.muxue1230.mi.api.energy.CurrentType current = io.github.muxue1230.mi.api.energy.CurrentType.ANY;
+
+        public void setCurrent(io.github.muxue1230.mi.api.energy.CurrentType current) {
+            this.current = current;
+            setChanged();
+            if (level instanceof net.minecraft.server.level.ServerLevel sl) LineNetworks.get(sl).invalidate(worldPosition);
+        }
+
+        public void cycleCurrent() {
+            var all = io.github.muxue1230.mi.api.energy.CurrentType.values();
+            setCurrent(all[(current.ordinal() + 1) % all.length]);
+        }
+
+        @Override
+        public io.github.muxue1230.mi.api.energy.CurrentType currentType() {
+            if (!medium().equals(EnergyMedium.ELECTRIC)) return io.github.muxue1230.mi.api.energy.CurrentType.ANY;
+            return current;
+        }
+
+        @Override
+        protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            tag.putString("current", current.getSerializedName());
+        }
+
+        @Override
+        protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            current = io.github.muxue1230.mi.api.energy.CurrentType.byName(tag.getString("current"), io.github.muxue1230.mi.api.energy.CurrentType.ANY);
+        }
     }
 }

@@ -104,5 +104,8 @@
     }
   },
   "logic": "mi:copper_zinc_plant",
-  "parameters": {}
+  "parameters": {
+    "current_in": "dc",
+    "electrochemical": true
+  }
 }

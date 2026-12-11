@@ -138,6 +138,7 @@ public class WaterPumpBlock extends Block implements EntityBlock {
         // ---- 电 ----
         @Override public EnergyMedium medium() { return EnergyMedium.ELECTRIC; }
         @Override public VoltageTier tier() { return VoltageTier.LV; }
+        @Override public io.github.muxue1230.mi.api.energy.CurrentType currentType() { return io.github.muxue1230.mi.api.energy.CurrentType.AC; }
         @Override public boolean isProducer() { return false; }
         @Override public long available() { return 0; }
         @Override public long extract(long joules) { return 0; }

@@ -73,6 +73,8 @@
     "joules_per_mb": 50000,
     "tank_per_segment": 16000,
     "charge_efficiency": 0.9,
-    "discharge_efficiency": 0.9
+    "discharge_efficiency": 0.9,
+    "current_in": "dc",
+    "current_out": "dc"
   }
 }

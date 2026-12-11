@@ -56,7 +56,8 @@
   "parameters": {
     "capacity": 500000,
     "efficiency": 0.98,
-    "idle_loss": 1000
+    "idle_loss": 1000,
+    "grid": "passive"
   },
   "slots": {
     "module_1": {

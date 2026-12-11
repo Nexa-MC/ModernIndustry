@@ -221,6 +221,9 @@ shapeless("ceramic_shell", ["mi:quartz_sand", "mi:quartz_sand", "minecraft:clay_
 shaped("ehv_cable", ["RRR", "AAA", "RRR"], {"R": "synthetic_rubber", "A": "mi:aluminum_wire"}, count=8)
 shaped("superconducting_cable", ["NNN", "WWW", "NNN"], {"N": "insulation", "W": "superconducting_wire"}, count=4)
 shaped("ehv_breaker", ["CLC"], {"C": "ehv_cable", "L": "minecraft:lever"})
+# 直流断路器（主规格 4.6）：同等级交流断路器 + 4 铜板（灭弧室），造价更高
+for _t in ("lv", "mv", "hv", "ehv"):
+    shaped(f"{_t}_dc_breaker", [" P ", "PBP", " P "], {"P": "mi:copper_plate", "B": f"{_t}_breaker"})
 
 # ---------- 手工金属板：2 锭 → 2 板 ----------
 for f in sorted(os.listdir(MAT)):

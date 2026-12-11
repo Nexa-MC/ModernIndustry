@@ -1193,14 +1193,20 @@ def apply(assets, controllers, ores):
     w.json("models/item/shaft.json", {"parent": "mi:block/shaft"})
 
     # 断路器：外壳 + 手柄（合闸朝上、跳闸朝下）+ 电缆接线
-    for name, tier in {"lv_breaker": "lv_cable", "mv_breaker": "mv_cable", "hv_breaker": "hv_cable", "ehv_breaker": "ehv_cable"}.items():
+    # 直流断路器（主规格 4.6）：蓝灰外壳、蓝色手柄，面板下方一条白色「直流」符号（实线 + 虚线）
+    breakers = {f"{t}_breaker": (f"{t}_cable", False) for t in ("lv", "mv", "hv", "ehv")}
+    breakers.update({f"{t}_dc_breaker": (f"{t}_cable", True) for t in ("lv", "mv", "hv", "ehv")})
+    for name, (tier, dc) in breakers.items():
         color = {"lv_cable": LV_C, "mv_cable": MV_C, "hv_cable": HV_C, "ehv_cable": EHV_C}[tier]
         face = new()
-        brushed(face, (0, 0, 15, 15), (70, 76, 84), 35)
+        brushed(face, (0, 0, 15, 15), (58, 70, 96) if dc else (70, 76, 84), 35)
         bevel(face, (0, 0, 15, 15))
         fill(face, (2, 2, 13, 3), color)
-        tm = {"body": w.tex(name, t_plain((110, 116, 124))), "face": w.tex(name + "_face", face),
-              "lever": w.tex(name + "_lever", t_plain((210, 60, 50)))}
+        if dc:
+            plot(face, [(x, 12) for x in range(4, 12)], WHITE)
+            plot(face, [(x, 13) for x in range(4, 12, 2)], WHITE)
+        tm = {"body": w.tex(name, t_plain((96, 110, 140) if dc else (110, 116, 124))), "face": w.tex(name + "_face", face),
+              "lever": w.tex(name + "_lever", t_plain((60, 120, 220) if dc else (210, 60, 50)))}
         w.part(name, tm, breaker_body())
         w.part(name + "_on", tm, breaker_lever(True))
         w.part(name + "_off", tm, breaker_lever(False))

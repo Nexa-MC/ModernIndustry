@@ -138,6 +138,64 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
         }
     }
 
+    // ---------------- 交直流（主规格 4.6）----------------
+    // 设施在结构定义的 parameters 里声明：current_in / current_out（ac / dc / any，默认 ac），
+    // electrochemical（取用口接交流时只发热不产出），grid（产出口：forming 构网 / following 跟网 / passive 变压器出线，默认 forming）
+
+    private long mismatchAt = Long.MIN_VALUE / 2;
+
+    private net.minecraft.nbt.CompoundTag params() {
+        if (level instanceof ServerLevel sl) {
+            var inst = structure(sl);
+            if (inst != null) return inst.definition().parameters();
+        }
+        return new net.minecraft.nbt.CompoundTag();
+    }
+
+    @Override
+    public io.github.muxue1230.mi.api.energy.CurrentType currentType() {
+        if (!medium().equals(EnergyMedium.ELECTRIC)) return io.github.muxue1230.mi.api.energy.CurrentType.ANY;
+        var p = params();
+        String key = isProducer() ? "current_out" : "current_in";
+        return io.github.muxue1230.mi.api.energy.CurrentType.byName(p.getString(key), io.github.muxue1230.mi.api.energy.CurrentType.AC);
+    }
+
+    @Override
+    public boolean gridForming() {
+        return !"following".equals(params().getString("grid"));
+    }
+
+    @Override
+    public WrongCurrent wrongCurrent() {
+        if (currentType() == io.github.muxue1230.mi.api.energy.CurrentType.ANY) return WrongCurrent.NONE;
+        var p = params();
+        if (!isProducer() && p.getBoolean("electrochemical")) return WrongCurrent.NO_OUTPUT;
+        if (!isProducer() && p.getBoolean("rectifier_input")) return WrongCurrent.NONE;
+        return WrongCurrent.OVERCURRENT;
+    }
+
+    @Override
+    public void burnOut() {
+        if (!(level instanceof ServerLevel sl)) return;
+        sl.destroyBlock(worldPosition, false);
+        if (io.github.muxue1230.mi.core.config.MiServerConfig.overvoltageExplosion) {
+            sl.explode(null, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
+                    io.github.muxue1230.mi.core.config.MiServerConfig.overvoltageExplosionPower, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+        }
+    }
+
+    @Override
+    public void setCurrentMismatch(boolean mismatch) {
+        if (level != null && mismatch) mismatchAt = level.getGameTime();
+    }
+
+    /** 电流类型不匹配（最近 2 秒内电网报告过，或现查相邻电网的类型对不上）。 */
+    public boolean currentMismatch() {
+        if (level == null || !medium().equals(EnergyMedium.ELECTRIC)) return false;
+        if (level.getGameTime() - mismatchAt < 40) return true;
+        return level instanceof ServerLevel sl && !currentType().compatibleWith(LineNetworks.get(sl).adjacentType(worldPosition, this));
+    }
+
     /** 设施取用能量，或电网从产出口取走能量。@return 实际取出的 J */
     public long draw(long joules) {
         resetIfNewTick();
@@ -160,7 +218,11 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
         out.bar(Component.translatable("mi.gui.buffer"), buffer.capacity() > 0 ? (double) buffer.stored() / buffer.capacity() : 0,
                 shaft ? 0xFFB0703A : 0xFFE8C43A, Component.literal(String.format(Locale.ROOT, "%,d / %,d J", buffer.stored(), buffer.capacity())));
         if (shaft) out.value(Component.translatable("mi.gui.rpm"), String.format(Locale.ROOT, "%.0f", rpm()));
-        else if (tier() != null) out.value(Component.translatable("mi.gui.voltage"), tier().getSerializedName().toUpperCase(Locale.ROOT) + " " + tier().ratedVoltage() + " V");
+        else if (tier() != null) {
+            out.value(Component.translatable("mi.gui.voltage"), tier().getSerializedName().toUpperCase(Locale.ROOT) + " " + tier().ratedVoltage() + " V");
+            out.value(Component.translatable("mi.gui.current_type"), Component.translatable("mi.current." + currentType().getSerializedName()));
+            if (currentMismatch()) out.line(Component.translatable("mi.current.mismatch").withStyle(net.minecraft.ChatFormatting.RED));
+        }
     }
 
     @Override

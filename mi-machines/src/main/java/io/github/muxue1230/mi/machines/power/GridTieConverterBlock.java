@@ -68,6 +68,8 @@ public class GridTieConverterBlock extends Block implements EntityBlock {
         private VoltageTier tier = VoltageTier.LV;
         /** true = 送出（MI → 外部）；false = 并入（外部 → MI）。 */
         private boolean export;
+        /** MI 侧接直流（true）还是交流（false，跟网：所接系统里没有构网电源时不输出）。主规格 4.6。 */
+        private boolean dc;
         private long stored;
         private long movedLastSecond, movedAcc;
         private int clock;
@@ -189,6 +191,32 @@ public class GridTieConverterBlock extends Block implements EntityBlock {
 
         @Override public long demand() { return export ? capacity() - stored : 0; }
 
+        public boolean dc() {
+            return dc;
+        }
+
+        @Override
+        public io.github.muxue1230.mi.api.energy.CurrentType currentType() {
+            return dc ? io.github.muxue1230.mi.api.energy.CurrentType.DC : io.github.muxue1230.mi.api.energy.CurrentType.AC;
+        }
+
+        /** 交流侧只能跟网。 */
+        @Override
+        public boolean gridForming() {
+            return false;
+        }
+
+        /** 送出时：直流侧接到交流上，电力电子器件承受反向电压 → 过流；交流侧接到直流上，整流桥直通 → 照常。 */
+        @Override
+        public WrongCurrent wrongCurrent() {
+            return dc ? WrongCurrent.OVERCURRENT : WrongCurrent.NONE;
+        }
+
+        @Override
+        public void burnOut() {
+            if (level instanceof ServerLevel sl) sl.destroyBlock(worldPosition, false);
+        }
+
         @Override
         public long accept(long joules, double rpm) {
             long n = Math.max(0, Math.min(joules, demand()));
@@ -205,12 +233,17 @@ public class GridTieConverterBlock extends Block implements EntityBlock {
         public void writeGui(GuiWriter out) {
             out.value(Component.translatable("mi.grid_tie.tier"), tier.name());
             out.value(Component.translatable("mi.grid_tie.mode"), Component.translatable(export ? "mi.grid_tie.export" : "mi.grid_tie.import"));
+            out.value(Component.translatable("mi.grid_tie.current"), Component.translatable("mi.current." + currentType().getSerializedName()));
+            if (level instanceof ServerLevel sl && !currentType().compatibleWith(LineNetworks.get(sl).adjacentType(worldPosition, this))) {
+                out.line(Component.translatable("mi.current.mismatch").withStyle(net.minecraft.ChatFormatting.RED));
+            }
             out.bar(Component.translatable("mi.gui.electric"), capacity() == 0 ? 0 : (double) stored / capacity(), 0xFFE8C43A,
                     Component.literal(stored + " / " + capacity() + " J"));
             out.value(Component.translatable("mi.grid_tie.rate"), String.format("%.1f kW", movedLastSecond / 1000.0));
             out.value(Component.translatable("mi.grid_tie.ratio"), String.format("1 FE = %.2f J, %d%%", joulesPerUnit, Math.round(loss * 100)));
             out.button(1, Component.translatable("mi.grid_tie.cycle_tier"));
             out.button(2, Component.translatable(export ? "mi.grid_tie.to_import" : "mi.grid_tie.to_export"));
+            out.button(3, Component.translatable(dc ? "mi.grid_tie.to_ac" : "mi.grid_tie.to_dc"));
         }
 
         @Override
@@ -222,6 +255,8 @@ public class GridTieConverterBlock extends Block implements EntityBlock {
                 stored = Math.min(stored, capacity());
             } else if (id == 2) {
                 export = !export;
+            } else if (id == 3) {
+                dc = !dc;
             } else {
                 return false;
             }
@@ -235,6 +270,7 @@ public class GridTieConverterBlock extends Block implements EntityBlock {
             super.saveAdditional(tag, registries);
             tag.putString("tier", tier.name());
             tag.putBoolean("export", export);
+            tag.putBoolean("dc", dc);
             tag.putLong("stored", stored);
         }
 
@@ -247,6 +283,7 @@ public class GridTieConverterBlock extends Block implements EntityBlock {
                 tier = VoltageTier.LV;
             }
             export = tag.getBoolean("export");
+            dc = tag.getBoolean("dc");
             stored = tag.getLong("stored");
         }
     }

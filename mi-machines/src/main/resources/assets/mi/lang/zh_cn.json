@@ -992,5 +992,18 @@
   "mi.coupler.power": "功率",
   "mi.coupler.overstressed": "Create 网络过载，没有传动力",
   "mi.coupler.to_import": "改为 Create → 现代工业",
-  "mi.coupler.to_export": "改为现代工业 → Create"
+  "mi.coupler.to_export": "改为现代工业 → Create",
+  "mi.gui.current_type": "电流类型",
+  "mi.current.ac": "交流",
+  "mi.current.dc": "直流",
+  "mi.current.any": "交直流通用",
+  "mi.current.mismatch": "电流类型不匹配",
+  "mi.grid_tie.current": "现代工业侧",
+  "mi.grid_tie.to_ac": "改接交流（跟网）",
+  "mi.grid_tie.to_dc": "改接直流",
+  "mi.creative_generator.mode": "创造模式发电机：%s",
+  "block.mi.lv_dc_breaker": "LV 直流断路器",
+  "block.mi.mv_dc_breaker": "MV 直流断路器",
+  "block.mi.hv_dc_breaker": "HV 直流断路器",
+  "block.mi.ehv_dc_breaker": "EHV 直流断路器"
 }

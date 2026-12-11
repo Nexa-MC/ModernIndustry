@@ -24,4 +24,10 @@ public interface EnergyPort {
 
     /** @return 实际取出的 J */
     long extract(long joules, boolean simulate);
+
+    /** 电流类型（主规格 4.6）；默认交直流通用。0.5 新增。 */
+    @org.jetbrains.annotations.ApiStatus.Experimental
+    default CurrentType currentType() {
+        return CurrentType.ANY;
+    }
 }
