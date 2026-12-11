@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
-/** 物流（主规格 5.3 MVP）：传送带、分拣器、机械臂。 */
+/** 物流（主规格 5.3 MVP）：传送带、分拣器、机械臂、物流漏斗。 */
 public final class MiTransport {
     public static final RegistryRef<ConveyorBlock> CONVEYOR = MiControl.register("conveyor",
             () -> new ConveyorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f, 3f)
@@ -21,6 +21,10 @@ public final class MiTransport {
                     .sound(SoundType.METAL).noOcclusion(), true));
     public static final RegistryRef<RoboticArmBlock> ROBOTIC_ARM = MiControl.register("robotic_arm",
             () -> new RoboticArmBlock(MiControl.props().noOcclusion()));
+
+    /** 物流漏斗：容器与传送带之间的出入口。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.transport.FunnelBlock> FUNNEL = MiControl.register("item_funnel",
+            () -> new io.github.muxue1230.mi.machines.transport.FunnelBlock(MiControl.props().noOcclusion()));
 
     public static final RegistryRef<io.github.muxue1230.mi.machines.transport.AssemblyBenchBlock> HAND_ASSEMBLY_BENCH = MiControl.register("hand_assembly_bench",
             () -> new io.github.muxue1230.mi.machines.transport.AssemblyBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
@@ -45,6 +49,10 @@ public final class MiTransport {
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.transport.HandCrusherBlock.CrusherBlockEntity>> HAND_CRUSHER_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("hand_crusher", () -> MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.transport.HandCrusherBlock.CrusherBlockEntity::new, HAND_CRUSHER.get()));
+
+    public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.transport.FunnelBlock.FunnelBlockEntity>> FUNNEL_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("item_funnel", () -> MiPlatform.get().createBlockEntityType(
+                    io.github.muxue1230.mi.machines.transport.FunnelBlock.FunnelBlockEntity::new, FUNNEL.get()));
 
     private MiTransport() {}
 

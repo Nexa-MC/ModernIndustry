@@ -116,6 +116,7 @@
     "mi:conveyor",
     "mi:sorter",
     "mi:robotic_arm",
+    "mi:item_funnel",
     "mi:hand_crusher",
     "mi:sphalerite_ore",
     "mi:bauxite_ore",

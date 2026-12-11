@@ -123,6 +123,9 @@ public class RoboticArmBlock extends Block implements EntityBlock {
         long swingAt = Long.MIN_VALUE / 2;
         /** 客户端：挥臂动画已进行的 tick 数（≥ PERIOD 表示待命）。 */
         int animTick = PERIOD;
+        /** 开着盖的容器与合盖时刻（不存盘：重进世界时箱子本来就是合着的）。 */
+        private final java.util.List<BlockPos> lids = new java.util.ArrayList<>();
+        private long lidCloseAt;
 
         public ArmBlockEntity(BlockPos pos, BlockState state) {
             super(MiTransport.ARM_BLOCK_ENTITY.get(), pos, state);
@@ -161,6 +164,11 @@ public class RoboticArmBlock extends Block implements EntityBlock {
         }
 
         void tick(ServerLevel level) {
+            if (lidCloseAt != 0 && level.getGameTime() >= lidCloseAt) {
+                for (BlockPos p : lids) ContainerLids.close(level, p);
+                lids.clear();
+                lidCloseAt = 0;
+            }
             if ((level.getGameTime() + worldPosition.asLong()) % PERIOD != 0) return;
             electric.resetTick();
             if (electric.stored() < JOULES_PER_MOVE || level.hasNeighborSignal(worldPosition)) return;
@@ -176,6 +184,11 @@ public class RoboticArmBlock extends Block implements EntityBlock {
             ItemStack left = put(level, to, front, got, false);
             if (!left.isEmpty()) put(level, from, front.getOpposite(), left, false); // 放不下的退回去
             electric.extract(JOULES_PER_MOVE, false);
+            // 伸进箱子、木桶、潜影盒时开盖，挥臂结束后合上
+            for (BlockPos p : new BlockPos[]{from, to}) {
+                if (!lids.contains(p) && ContainerLids.open(level, p)) lids.add(p.immutable());
+            }
+            if (!lids.isEmpty()) lidCloseAt = level.getGameTime() + PERIOD - 1;
             moved += got.getCount() - left.getCount();
             held = got.copyWithCount(1);
             swingAt = level.getGameTime();

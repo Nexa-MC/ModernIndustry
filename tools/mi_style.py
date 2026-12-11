@@ -870,6 +870,22 @@ def sensor():
             el((7, 12, 4), (9, 15, 6), "base", uv_full=True)]
 
 
+def funnel():
+    """物流漏斗：FACING 指北时底板贴北面的容器，喇叭口朝南。"""
+    return [el((1, 1, 0), (15, 15, 3), "frame"),
+            el((3, 3, 3), (13, 13, 7), "body"),
+            el((2, 2, 7), (14, 14, 9), "frame", over={"south": "mouth"})]
+
+
+def t_funnel_mouth():
+    img = new()
+    brushed(img, (0, 0, 15, 15), (190, 150, 70), 41)
+    bevel(img, (0, 0, 15, 15))
+    fill(img, (3, 3, 12, 12), (28, 26, 24))
+    fill(img, (5, 5, 10, 10), (14, 13, 12))
+    return img
+
+
 def gearbox():
     return [el((2, 2, 2), (14, 14, 14), "body", over={"north": "hatch"}),
             el((6, 6, 0), (10, 10, 2), "shaft", uv_full=True), el((6, 6, 14), (10, 10, 16), "shaft", uv_full=True),
@@ -1159,6 +1175,9 @@ def apply(assets, controllers, ores):
                      states={"variants": rot4("mi:block/robotic_arm")}, item="mi:block/robotic_arm_full")
     w.part("robotic_arm_head", arm_tm, robotic_arm()[2:])
     w.part("robotic_arm_full", arm_tm, robotic_arm())
+    funnel_tm = w.block("item_funnel", {"frame": t_plain((190, 150, 70)), "body": t_plain(STEEL_DK), "mouth": t_funnel_mouth()},
+                        funnel(), states={"variants": rot6("mi:block/item_funnel")}, item="mi:block/item_funnel_inventory")
+    w.part("item_funnel_inventory", funnel_tm, mirror_z(funnel()))
     w.block("hand_assembly_bench", {"top": t_wood_top(), "side": t_plain((150, 110, 70), var=4), "leg": t_plain(STEEL_DK)},
             bench())
     w.block("hand_crusher", {"side": panel((130, 130, 126), STEEL_DK, 37), "top": t_hopper(), "hopper": t_hopper(),

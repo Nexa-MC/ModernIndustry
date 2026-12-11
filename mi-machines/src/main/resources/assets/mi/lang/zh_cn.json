@@ -657,5 +657,7 @@
   "mi.process.precision_casting": "精密铸造",
   "mi.process.heat_recovery": "余热回收",
   "mi.datapoint.heat_input": "燃料热输入 W",
-  "mi.datapoint.electrolyte": "电解液 mB"
+  "mi.datapoint.electrolyte": "电解液 mB",
+  "block.mi.item_funnel": "物流漏斗",
+  "mi.item_funnel.status": "物流漏斗：过滤 %s，已搬运 %s 个"
 }

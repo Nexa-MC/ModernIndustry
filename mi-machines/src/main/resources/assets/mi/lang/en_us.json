@@ -657,5 +657,7 @@
   "mi.process.precision_casting": "Precision Casting",
   "mi.process.heat_recovery": "Heat Recovery",
   "mi.datapoint.heat_input": "Fuel heat input W",
-  "mi.datapoint.electrolyte": "Electrolyte mB"
+  "mi.datapoint.electrolyte": "Electrolyte mB",
+  "block.mi.item_funnel": "Logistics Funnel",
+  "mi.item_funnel.status": "Funnel: filter %s, moved %s"
 }

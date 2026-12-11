@@ -250,6 +250,9 @@ public class ConveyorBlock extends Block implements EntityBlock {
             ItemStack left;
             if (level.getBlockEntity(target) instanceof ConveyorBlockEntity next) {
                 left = next.insert(stack, out.getOpposite(), false);
+            } else if (level.getBlockEntity(target) instanceof FunnelBlock.FunnelBlockEntity funnel) {
+                // 漏斗正面对着传送带才收货（侧面撞上就堵着）
+                left = funnel.facing() == out ? funnel.accept(level, stack, false) : stack;
             } else if (level.getBlockState(target).isAir()) {
                 ItemEntity e = new ItemEntity(level, target.getX() + 0.5, target.getY() + 0.2, target.getZ() + 0.5, stack.copy());
                 e.setDeltaMovement(out.getStepX() * 0.1, 0, out.getStepZ() * 0.1);

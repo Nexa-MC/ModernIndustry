@@ -134,6 +134,7 @@ shaped("overvoltage_protector", ["RCR"], {"R": "minecraft:redstone", "C": "coppe
 # ---------- 物流 ----------
 shaped("conveyor", ["LLL", "IRI"], {"L": "minecraft:leather", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, count=8)
 shaped("sorter", ["C", "Q"], {"C": "conveyor", "Q": "minecraft:comparator"})
+shaped("item_funnel", ["I I", "IHI", " P "], {"I": "minecraft:iron_ingot", "H": "minecraft:hopper", "P": "minecraft:copper_ingot"}, count=2)
 shaped("robotic_arm", [" I ", " P ", "CMC"], {"I": "minecraft:iron_ingot", "P": "minecraft:piston", "C": "machine_casing", "M": "electric_motor"})
 
 
