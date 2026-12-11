@@ -93,12 +93,13 @@ class Scene:
 
 
 def transport():
-    """机械臂从西边箱子取件放上朝东的传送带，传送带送进东边箱子。"""
+    """机械臂从西边箱子取件放上朝东的传送带，传送带经漏斗送进东边箱子。"""
     s = Scene(8, 2, 5)
     s.set(1, 1, 2, "minecraft:chest", facing="south")
     s.set(2, 1, 2, "mi:robotic_arm", facing="east")
-    for x in range(3, 6):
+    for x in range(3, 5):
         s.set(x, 1, 2, "mi:conveyor", facing="east")
+    s.set(5, 1, 2, "mi:item_funnel", facing="east")
     s.set(6, 1, 2, "minecraft:chest", facing="south")
     s.set(2, 1, 3, "mi:lv_cable")
     s.set(2, 1, 4, "mi:creative_generator")

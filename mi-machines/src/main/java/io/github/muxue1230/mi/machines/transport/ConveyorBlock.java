@@ -258,8 +258,11 @@ public class ConveyorBlock extends Block implements EntityBlock {
                 e.setDeltaMovement(out.getStepX() * 0.1, 0, out.getStepZ() * 0.1);
                 level.addFreshEntity(e);
                 left = ItemStack.EMPTY;
-            } else {
+            } else if (level.getBlockEntity(target) instanceof io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity) {
+                // 设施的进料口直接收货；箱子等普通容器要经过漏斗
                 left = MiPlatform.get().transfer().insertItem(level, target, out.getOpposite(), stack, false);
+            } else {
+                left = stack;
             }
             if (left.getCount() != stack.getCount()) {
                 stack = left.isEmpty() ? ItemStack.EMPTY : left;

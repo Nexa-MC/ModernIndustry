@@ -36,27 +36,31 @@ final class MiPonderScenes {
         scene.showBasePlate();
         scene.idle(10);
         BlockPos arm = util.grid().at(2, 1, 2);
-        BlockPos[] belts = {util.grid().at(3, 1, 2), util.grid().at(4, 1, 2), util.grid().at(5, 1, 2)};
+        BlockPos[] belts = {util.grid().at(3, 1, 2), util.grid().at(4, 1, 2)};
         scene.world().showSection(util.select().position(1, 1, 2), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(util.select().position(arm), Direction.DOWN);
         scene.world().showSection(util.select().fromTo(2, 1, 3, 2, 1, 4), Direction.DOWN);
         scene.idle(10);
-        say(scene, 70, "The Robotic Arm grabs items from the container behind it and puts them into the one in front",
-                "机械臂从背后的容器抓取物品，放进正面的容器")
+        say(scene, 70, "The Robotic Arm grabs items from the container behind it and puts them on the conveyor, funnel or machine port in front",
+                "机械臂从背后的容器抓取物品，放到正面的传送带、漏斗或设施端口上")
                 .pointAt(util.vector().topOf(arm)).placeNearTarget().attachKeyFrame();
         scene.idle(80);
         say(scene, 60, "It runs on LV power: 500 J per move, one move every half second",
                 "它吃低压电：每半秒动作一次，每次 500 J")
                 .pointAt(util.vector().centerOf(2, 1, 4)).placeNearTarget();
         scene.idle(70);
-        scene.world().showSection(util.select().fromTo(3, 1, 2, 5, 1, 2), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(3, 1, 2, 4, 1, 2), Direction.DOWN);
         scene.idle(5);
-        scene.world().showSection(util.select().position(6, 1, 2), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(5, 1, 2, 6, 1, 2), Direction.DOWN);
         scene.idle(10);
-        say(scene, 80, "Conveyors carry one stack across a block every 8 ticks, into whatever is at the end",
-                "传送带每 8 tick 把物品送过一格，末端送进容器")
+        say(scene, 80, "Conveyors carry one stack across a block every 8 ticks",
+                "传送带每 8 tick 把物品送过一格")
                 .pointAt(util.vector().topOf(belts[1])).placeNearTarget().attachKeyFrame();
+        scene.idle(10);
+        say(scene, 80, "Items only go into a container through a Funnel on its side; a Funnel can also feed a container's items onto a belt",
+                "物品要经过贴在容器上的漏斗才能进去；漏斗也能把容器里的东西送上传送带")
+                .pointAt(util.vector().centerOf(5, 1, 2)).placeNearTarget();
         ItemStack[] items = {new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COPPER_INGOT)};
         // 每 8 tick 一步：传送带上的物品往前挪一格；机械臂上一步挥臂抓起的物品这一步落到第一节带上
         for (int step = 0; step < 10; step++) {
@@ -85,7 +89,7 @@ final class MiPonderScenes {
         scene.idle(80);
         say(scene, 60, "The Sorter variant sends items matching its filter out to its left side",
                 "分拣器是带过滤的传送带：匹配的物品从左侧分出")
-                .pointAt(util.vector().topOf(belts[2])).placeNearTarget();
+                .pointAt(util.vector().topOf(belts[1])).placeNearTarget();
         scene.idle(70);
     }
 

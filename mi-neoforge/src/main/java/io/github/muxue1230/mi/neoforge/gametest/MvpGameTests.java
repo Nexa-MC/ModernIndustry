@@ -361,25 +361,29 @@ public final class MvpGameTests {
 
     // ---------------- 物流 ----------------
 
-    /** 机械臂从箱子抓物品放上传送带，分拣器把铁锭分到左边的箱子，其余直行进前方的箱子。 */
+    /** 机械臂从箱子抓物品放上传送带，分拣器把铁锭分到左边，其余直行；两边都经漏斗进箱子。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 600)
     public static void armConveyorAndSorter(GameTestHelper h) {
         var level = h.getLevel();
         var east = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
-        BlockPos src = h.absolutePos(new BlockPos(1, 1, 1));
+        var f6 = net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+        var funnel = io.github.muxue1230.mi.machines.MiTransport.FUNNEL.get().defaultBlockState();
+        BlockPos src = h.absolutePos(new BlockPos(1, 1, 2));
         put(h, src, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
         var chest = (net.minecraft.world.Container) level.getBlockEntity(src);
         chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
         chest.setItem(1, new ItemStack(Items.COBBLESTONE, 8));
-        put(h, h.absolutePos(new BlockPos(2, 1, 1)), io.github.muxue1230.mi.machines.MiTransport.ROBOTIC_ARM.get().defaultBlockState().setValue(east, Direction.EAST));
-        put(h, h.absolutePos(new BlockPos(2, 1, 2)), ProcessGameTests.line(MiPower.LV_CABLE.get(), Direction.Axis.Z));
-        put(h, h.absolutePos(new BlockPos(2, 1, 3)), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
-        put(h, h.absolutePos(new BlockPos(3, 1, 1)), io.github.muxue1230.mi.machines.MiTransport.CONVEYOR.get().defaultBlockState().setValue(east, Direction.EAST));
-        BlockPos sorterPos = h.absolutePos(new BlockPos(4, 1, 1));
+        put(h, h.absolutePos(new BlockPos(2, 1, 2)), io.github.muxue1230.mi.machines.MiTransport.ROBOTIC_ARM.get().defaultBlockState().setValue(east, Direction.EAST));
+        put(h, h.absolutePos(new BlockPos(2, 1, 3)), ProcessGameTests.line(MiPower.LV_CABLE.get(), Direction.Axis.Z));
+        put(h, h.absolutePos(new BlockPos(2, 1, 4)), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        put(h, h.absolutePos(new BlockPos(3, 1, 2)), io.github.muxue1230.mi.machines.MiTransport.CONVEYOR.get().defaultBlockState().setValue(east, Direction.EAST));
+        BlockPos sorterPos = h.absolutePos(new BlockPos(4, 1, 2));
         put(h, sorterPos, io.github.muxue1230.mi.machines.MiTransport.SORTER.get().defaultBlockState().setValue(east, Direction.EAST));
         ((io.github.muxue1230.mi.machines.transport.ConveyorBlock.ConveyorBlockEntity) level.getBlockEntity(sorterPos)).setFilter(new ItemStack(Items.IRON_INGOT));
+        put(h, h.absolutePos(new BlockPos(4, 1, 1)), funnel.setValue(f6, Direction.NORTH));
+        put(h, h.absolutePos(new BlockPos(5, 1, 2)), funnel.setValue(f6, Direction.EAST));
         BlockPos left = h.absolutePos(new BlockPos(4, 1, 0));
-        BlockPos ahead = h.absolutePos(new BlockPos(5, 1, 1));
+        BlockPos ahead = h.absolutePos(new BlockPos(6, 1, 2));
         put(h, left, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
         put(h, ahead, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
         h.succeedWhen(() -> {
@@ -388,6 +392,48 @@ public final class MvpGameTests {
             check(h, l.countItem(Items.IRON_INGOT) == 8 && l.countItem(Items.COBBLESTONE) == 0,
                     "左边箱子应有 8 个铁锭，实际 " + l.countItem(Items.IRON_INGOT) + " / 圆石 " + l.countItem(Items.COBBLESTONE));
             check(h, a.countItem(Items.COBBLESTONE) == 8 && a.countItem(Items.IRON_INGOT) == 0, "前方箱子应有 8 个圆石");
+        });
+    }
+
+    /** 没电的机械臂不动。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void armNeedsPower(GameTestHelper h) {
+        var level = h.getLevel();
+        var facing = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        BlockPos src = h.absolutePos(new BlockPos(1, 1, 1));
+        put(h, src, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+        ((net.minecraft.world.Container) level.getBlockEntity(src)).setItem(0, new ItemStack(Items.IRON_INGOT, 8));
+        put(h, h.absolutePos(new BlockPos(2, 1, 1)), io.github.muxue1230.mi.machines.MiTransport.ROBOTIC_ARM.get().defaultBlockState().setValue(facing, Direction.EAST));
+        put(h, h.absolutePos(new BlockPos(3, 1, 1)), io.github.muxue1230.mi.machines.MiTransport.CONVEYOR.get().defaultBlockState().setValue(facing, Direction.EAST));
+        h.runAfterDelay(60, () -> {
+            check(h, ((net.minecraft.world.Container) level.getBlockEntity(src)).countItem(Items.IRON_INGOT) == 8, "没电时不应搬运");
+            h.succeed();
+        });
+    }
+
+    /** 进货必须走漏斗：传送带和机械臂都不能直接往箱子里放。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void chestsOnlyAcceptThroughFunnels(GameTestHelper h) {
+        var level = h.getLevel();
+        var hf = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        BlockPos belt = h.absolutePos(new BlockPos(1, 1, 1));
+        put(h, belt, io.github.muxue1230.mi.machines.MiTransport.CONVEYOR.get().defaultBlockState().setValue(hf, Direction.EAST));
+        ((io.github.muxue1230.mi.machines.transport.ConveyorBlock.ConveyorBlockEntity) level.getBlockEntity(belt)).insert(new ItemStack(Items.IRON_INGOT, 4), null, false);
+        BlockPos c1 = h.absolutePos(new BlockPos(2, 1, 1));
+        put(h, c1, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+        BlockPos src = h.absolutePos(new BlockPos(1, 1, 4));
+        put(h, src, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+        ((net.minecraft.world.Container) level.getBlockEntity(src)).setItem(0, new ItemStack(Items.IRON_INGOT, 8));
+        put(h, h.absolutePos(new BlockPos(2, 1, 4)), io.github.muxue1230.mi.machines.MiTransport.ROBOTIC_ARM.get().defaultBlockState().setValue(hf, Direction.EAST));
+        put(h, h.absolutePos(new BlockPos(2, 1, 5)), ProcessGameTests.line(MiPower.LV_CABLE.get(), Direction.Axis.Z));
+        put(h, h.absolutePos(new BlockPos(2, 1, 6)), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        BlockPos c2 = h.absolutePos(new BlockPos(3, 1, 4));
+        put(h, c2, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+        h.runAfterDelay(80, () -> {
+            check(h, ((net.minecraft.world.Container) level.getBlockEntity(c1)).isEmpty(), "传送带不应直接塞进箱子");
+            check(h, ((net.minecraft.world.Container) level.getBlockEntity(c2)).isEmpty(), "机械臂不应直接放进箱子");
+            check(h, ((net.minecraft.world.Container) level.getBlockEntity(src)).countItem(Items.IRON_INGOT) == 8, "源箱子不应少东西");
+            h.succeed();
         });
     }
 
@@ -425,7 +471,9 @@ public final class MvpGameTests {
         put(h, h.absolutePos(new BlockPos(2, 1, 1)), io.github.muxue1230.mi.machines.MiTransport.ROBOTIC_ARM.get().defaultBlockState().setValue(hf, Direction.EAST));
         put(h, h.absolutePos(new BlockPos(2, 1, 2)), ProcessGameTests.line(MiPower.LV_CABLE.get(), Direction.Axis.Z));
         put(h, h.absolutePos(new BlockPos(2, 1, 3)), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
-        put(h, h.absolutePos(new BlockPos(3, 1, 1)), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+        put(h, h.absolutePos(new BlockPos(3, 1, 1)), io.github.muxue1230.mi.machines.MiTransport.FUNNEL.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.EAST));
+        put(h, h.absolutePos(new BlockPos(4, 1, 1)), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
         boolean[] seenOpen = {false};
         h.onEachTick(() -> {
             if (level.getBlockState(src).getValue(net.minecraft.world.level.block.BarrelBlock.OPEN)) seenOpen[0] = true;
@@ -434,23 +482,6 @@ public final class MvpGameTests {
             check(h, seenOpen[0], "搬运时木桶应打开");
             check(h, ((net.minecraft.world.Container) level.getBlockEntity(src)).isEmpty(), "木桶应被搬空");
             check(h, !level.getBlockState(src).getValue(net.minecraft.world.level.block.BarrelBlock.OPEN), "搬完应合上");
-        });
-    }
-
-    /** 没电的机械臂不动。 */
-    @GameTest(template = TEMPLATE, timeoutTicks = 100)
-    public static void armNeedsPower(GameTestHelper h) {
-        var level = h.getLevel();
-        var facing = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
-        BlockPos src = h.absolutePos(new BlockPos(1, 1, 1));
-        put(h, src, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
-        ((net.minecraft.world.Container) level.getBlockEntity(src)).setItem(0, new ItemStack(Items.IRON_INGOT, 8));
-        put(h, h.absolutePos(new BlockPos(2, 1, 1)), io.github.muxue1230.mi.machines.MiTransport.ROBOTIC_ARM.get().defaultBlockState().setValue(facing, Direction.EAST));
-        BlockPos dst = h.absolutePos(new BlockPos(3, 1, 1));
-        put(h, dst, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
-        h.runAfterDelay(60, () -> {
-            check(h, ((net.minecraft.world.Container) level.getBlockEntity(dst)).isEmpty(), "没电时不应搬运");
-            h.succeed();
         });
     }
 

@@ -35,7 +35,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Predicate;
 
 /**
- * 机械臂（主规格 5.3 MVP）：吃 LV 电，从背后的容器（或传送带）抓一叠（最多 16 个）放到正面的容器（或传送带）。
+ * 机械臂（主规格 5.3 MVP）：吃 LV 电，从背后的容器（或传送带）抓一叠（最多 16 个）放到正面的传送带、漏斗或设施进料口
+ * （往箱子里放要经过漏斗）。
  * 每 10 tick 动作一次，每次 500 J（约 1 kW）。手持物品右键设过滤，潜行空手右键清除；红石信号让它暂停。
  */
 public class RoboticArmBlock extends Block implements EntityBlock {
@@ -182,14 +183,19 @@ public class RoboticArmBlock extends Block implements EntityBlock {
             if (fits <= 0) return;
             ItemStack got = take(level, from, front, s -> ItemStack.isSameItemSameComponents(s, peek), fits, false);
             ItemStack left = put(level, to, front, got, false);
-            if (!left.isEmpty()) put(level, from, front.getOpposite(), left, false); // 放不下的退回去
+            int returned = left.getCount();
+            if (!left.isEmpty()) { // 放不下的退回原处（退货不受「进箱要走漏斗」限制）
+                left = level.getBlockEntity(from) instanceof ConveyorBlock.ConveyorBlockEntity c ? c.insert(left, null, false)
+                        : MiPlatform.get().transfer().insertItem(level, from, front, left, false);
+                if (!left.isEmpty()) net.minecraft.world.Containers.dropItemStack(level, from.getX() + 0.5, from.getY() + 1, from.getZ() + 0.5, left);
+            }
             electric.extract(JOULES_PER_MOVE, false);
             // 伸进箱子、木桶、潜影盒时开盖，挥臂结束后合上
             for (BlockPos p : new BlockPos[]{from, to}) {
-                if (!lids.contains(p) && ContainerLids.open(level, p)) lids.add(p.immutable());
+                if (p.equals(from) && !lids.contains(p) && ContainerLids.open(level, p)) lids.add(p.immutable());
             }
             if (!lids.isEmpty()) lidCloseAt = level.getGameTime() + PERIOD - 1;
-            moved += got.getCount() - left.getCount();
+            moved += got.getCount() - returned;
             held = got.copyWithCount(1);
             swingAt = level.getGameTime();
             setChanged();
@@ -205,8 +211,14 @@ public class RoboticArmBlock extends Block implements EntityBlock {
         }
 
         private static ItemStack put(ServerLevel level, BlockPos pos, Direction front, ItemStack s, boolean simulate) {
-            if (level.getBlockEntity(pos) instanceof ConveyorBlock.ConveyorBlockEntity c) return c.insert(s, null, simulate);
-            return MiPlatform.get().transfer().insertItem(level, pos, front.getOpposite(), s, simulate);
+            BlockEntity be = level.getBlockEntity(pos);
+            if (be instanceof ConveyorBlock.ConveyorBlockEntity c) return c.insert(s, null, simulate);
+            // 往箱子里放要经过漏斗（漏斗正面朝着机械臂）；设施的进料口直接放
+            if (be instanceof FunnelBlock.FunnelBlockEntity f) return f.facing() == front ? f.accept(level, s, simulate) : s;
+            if (be instanceof io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity) {
+                return MiPlatform.get().transfer().insertItem(level, pos, front.getOpposite(), s, simulate);
+            }
+            return s;
         }
 
         /** 客户端渲染用：最近搬运的物品。 */
