@@ -28,6 +28,14 @@ config="${mod_id}.mixins.json"
     ordering="NONE"
     side="BOTH"
 
+# 可选：装了帕秋莉（Patchouli）时有游戏内的《现代工业手册》（书 + 铜线合成）
+[[dependencies.${mod_id}]]
+    modId="patchouli"
+    type="optional"
+    versionRange="[1.21.1-93,)"
+    ordering="NONE"
+    side="BOTH"
+
 # 可选：装了 Ponder 时对物品按 W 看 3D 演示
 [[dependencies.${mod_id}]]
     modId="ponder"

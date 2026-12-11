@@ -1,0 +1,19 @@
+{
+  "name": "砖砌熔炉",
+  "icon": "mi:brick_furnace_controller",
+  "category": "mi:facilities",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:brick_furnace_controller",
+      "title": "砖砌熔炉",
+      "link_recipe": false,
+      "text": "$(li)结构：3×3×3（宽×深×高）；控制器：砖砌熔炉控制器$(li)端口：物品 2–3$(li)热工：目标 1150 °C，最大加热 40 kW，燃料：煤炭、木炭、焦炭"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)碎铜矿 ×1 → 铜锭 ×1（10 s，≥1100 °C）$(li)碎铁矿 ×1 → 铁锭 ×1（10 s，≥1100 °C）"
+    }
+  ]
+}

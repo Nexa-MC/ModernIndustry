@@ -1,0 +1,12 @@
+{
+  "name": "已知限制",
+  "icon": "mi:sphalerite_ore",
+  "category": "mi:world",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)反应釜仍是单独的设施，没有并进基础石化装置（它还做钛、催化剂、药剂、覆铜板等化工）。$(li)PLC 还没有结构化文本（ST）写法。$(li)不内置排产、调度或现成的控制程序：工厂中控只提供数据和指令。"
+    }
+  ]
+}

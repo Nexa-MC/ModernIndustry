@@ -1,0 +1,15 @@
+{
+  "name": "轧机机架",
+  "icon": "mi:rolling_stand_controller",
+  "category": "mi:facilities",
+  "sortnum": 14,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:rolling_stand_controller",
+      "title": "轧机机架",
+      "link_recipe": false,
+      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：轧机机架控制器$(li)端口：产线连接 2–2，能源 0–1，机械轴 0–1"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "铝电解槽系列",
+  "icon": "mi:aluminum_smelter_controller",
+  "category": "mi:facilities",
+  "sortnum": 12,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:aluminum_smelter_controller",
+      "title": "铝电解槽系列",
+      "link_recipe": false,
+      "text": "$(li)结构：模块化：头部 + pot 2–16 段 + 尾部，截面 5×3；控制器：铝电解槽系列控制器$(li)端口：物品 1–2，流体 2–4，能源 1–2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)热工：目标 960 °C，最大加热 120 kW，电加热"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)氧化铝 ×8 + 预焙碳阳极 ×1 + 冰晶石熔体 40 mB → 熔融铝 576 mB + 电解烟气 400 mB（160 s，60 kW 电，≥920 °C）"
+    }
+  ]
+}

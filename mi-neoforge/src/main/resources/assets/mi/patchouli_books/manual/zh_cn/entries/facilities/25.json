@@ -1,0 +1,15 @@
+{
+  "name": "基础石化装置",
+  "icon": "mi:petrochemical_plant_controller",
+  "category": "mi:facilities",
+  "sortnum": 25,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:petrochemical_plant_controller",
+      "title": "基础石化装置",
+      "link_recipe": false,
+      "text": "$(li)结构：模块化：头部 + tray 1–16 段 + 尾部，截面 3×3；控制器：基础石化装置控制器$(li)端口：物品 0–4，流体 2–20"
+    }
+  ]
+}

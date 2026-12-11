@@ -1,0 +1,15 @@
+{
+  "name": "液流电池站",
+  "icon": "mi:flow_battery_controller",
+  "category": "mi:facilities",
+  "sortnum": 35,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:flow_battery_controller",
+      "title": "液流电池站",
+      "link_recipe": false,
+      "text": "$(li)结构：模块化：头部 + stack 1–16 段 + 尾部，截面 5×3；控制器：液流电池站控制器$(li)端口：能源 2–7，流体 1–2"
+    }
+  ]
+}

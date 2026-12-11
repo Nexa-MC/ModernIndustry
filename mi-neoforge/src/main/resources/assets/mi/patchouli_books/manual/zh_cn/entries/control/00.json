@@ -1,0 +1,28 @@
+{
+  "name": "控制",
+  "icon": "mi:programmable_controller",
+  "category": "mi:control",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "基础控制器（MVP）按规则表控制数据网络上的设备；T4 的可编程控制器和 T6 的工厂中控见本节后半部分。$(li)用$(l)数据线缆$()把基础控制器和要用的设备连起来（设备贴着线缆或控制器即可）：传感器、设施控制器、阀门。$(li)用改过名的$(l)命名牌$()右键设备给它起名字。不起名时用默认名：传感器是类型名（temperature、pressure、"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "level、inventory、power），设施是结构名（例如 small_boiler），阀门是 valve。$(li)$(l)传感器$()贴在要测的东西上（放置时点中的那一面就是被测对象）：$(li)$(l)温度$()：设施的炉温 / 槽温，或流体口里流体的温度（°C）$(li)$(l)压力$()：流体口里流体的压力（bar）$(li)$(l)液位$()：流体口或储罐的流体量（mB）$(li)$(l)库存$()：容器里的物品总数"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)功率$()：电缆 / 传动轴网络的实际传输功率（W），或能源口的缓冲能量（J）$(li)$(l)流量$()：管道网络上次求解的流量（mB/s）$(li)$(l)转速$()：传动轴网络的转速（rpm）$(li)$(l)物品计数$()：传送带、机械臂、漏斗累计送出的件数$(li)$(l)结构状态$()：0 未成型、1 停机、2 空闲、3 运行、4 阻塞、5 故障$(li)在书与笔里写规则，拿着书右键基础控制器写入（书不消耗）。空手右键控制器看规则数、错误行、"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "找不到的名字和网络上的设备。$(br2)$(2)# 锅炉过热保护$(br)IF temperature > 300 THEN STOP small_boiler; SIGNAL 15 ELSE START small_boiler; SIGNAL 0$(br)# 储罐快满时关进料阀$(br)IF level >= 15000 THEN VALVE inlet 0 ELSE VALVE inlet 100$(br)# 中文关键字也可以$(br)如果 液位 < 1000 并且 redstone = 0 则 启动 水泵站 否则 停止 水泵站$()"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)条件：$(2)名字 比较符 数字$()，比较符 $(2)> < >= <= = !=$()，多个条件用 $(2)AND$() / $(2)OR$()（从左到右计算）。$(2)redstone$() 是控制器自己收到的红石信号。$(li)动作：$(2)START 名字$()、$(2)STOP 名字$()、$(2)VALVE 名字 开度(0–100)$()、$(2)SIGNAL 0–15$()（控制器自己输出红石），多个动作用分号隔开。$(li)控制器每 10 tick 扫描一次；规则的指令数超过每次扫描的预算（默认 1024）时停止执行。两项都在服务端配置里。"
+    }
+  ]
+}

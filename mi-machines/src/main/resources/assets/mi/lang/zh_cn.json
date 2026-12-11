@@ -687,5 +687,8 @@
   "mi.factory.order_hint": "物品 数量 [优先级] [分钟]；-编号删",
   "mi.factory.purge": "清除已完成订单",
   "mi.telemetry.hint": "每行一个信号：设备.字段 [> 上限] [< 下限]；SAMPLE 1s 设采样间隔",
-  "mi.telemetry.sample": "采样间隔"
+  "mi.telemetry.sample": "采样间隔",
+  "mi.manual.name": "现代工业手册",
+  "mi.manual.subtitle": "MI Core",
+  "mi.manual.landing": "从徒手开局到工厂信息化：搭建多方块、T0–T6 科技线、能源、物流、PLC 编程，以及每座设施的参考页。$(br2)数值以「设施参考」为准，它由结构与配方数据生成。"
 }

@@ -1,0 +1,15 @@
+{
+  "name": "燃气轮机",
+  "icon": "mi:gas_turbine_controller",
+  "category": "mi:facilities",
+  "sortnum": 32,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:gas_turbine_controller",
+      "title": "燃气轮机",
+      "link_recipe": false,
+      "text": "$(li)结构：模块化：头部 + stage 1–6 段 + 尾部，截面 3×3；控制器：燃气轮机控制器$(li)端口：流体 1–3，能源 1–2"
+    }
+  ]
+}

@@ -267,6 +267,12 @@ dependencies {
 
 S0 提供端口契约与限速、带压力和纯度的流体状态、统一库存读取与预留、PLC 指令扩展点、仓储公共接口、排队掉落，全部标 `@ApiStatus.Experimental`。PLC 本体还没做，指令先能注册并按预算跨周期执行。
 
+## 游戏内手册（帕秋莉）
+
+装了帕秋莉（Patchouli，可选前置）后，书 + 铜线合成《现代工业手册》。书页由 `tools/gen_patchouli.py` 从 `docs/manual.md`（玩法正文）和 `docs/manual-reference.md`（每座设施的结构、端口、配方，由 `gen_manual.py` 生成）生成：7 个分类、55 个条目。改手册改 markdown 再跑脚本，不要手改生成的 json。英文版暂时沿用中文正文。截图核对：`MI_GUICHECK_SCENE=manual ./gradlew :mi-neoforge:runGuiCheck`。
+
+![手册](docs/img/manual.png)
+
 ## 本次没有做的（后续里程碑）
 
 - 设施渲染（传送带上的物品、机械臂动作）

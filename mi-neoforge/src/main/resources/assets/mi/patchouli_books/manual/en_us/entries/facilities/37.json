@@ -1,0 +1,19 @@
+{
+  "name": "手摇破碎台（单方块）",
+  "icon": "mi:hand_crusher",
+  "category": "mi:facilities",
+  "sortnum": 37,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:hand_crusher",
+      "title": "手摇破碎台（单方块）",
+      "link_recipe": false,
+      "text": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)铝土矿 ×1 → 碎铝土矿 ×1 + 碎铝土矿 ×1（50%%）（8）$(li)圆石 ×1 → 沙砾 ×1（4）$(li)沙砾 ×1 → 沙子 ×1（4）$(li)粗铜 ×1 → 碎铜矿 ×1 + 碎铜矿 ×1（50%%）（8）$(li)粗铁 ×1 → 碎铁矿 ×1 + 碎铁矿 ×1（50%%）（8）$(li)闪锌矿 ×1 → 碎锌矿 ×1 + 碎锌矿 ×1（50%%）（8）"
+    }
+  ]
+}

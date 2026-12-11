@@ -84,6 +84,10 @@ public final class DevGuiCheck {
             plcScene(mc);
             return;
         }
+        if ("manual".equals(System.getenv("MI_GUICHECK_SCENE"))) {
+            manualScene(mc);
+            return;
+        }
         if ("factory".equals(System.getenv("MI_GUICHECK_SCENE"))) {
             factoryScene(mc);
             return;
@@ -244,6 +248,39 @@ public final class DevGuiCheck {
             case 180 -> mc.stop();
             default -> {}
         }
+    }
+
+    /** 帕秋莉手册（环境变量 MI_GUICHECK_SCENE=manual，MI_GUICHECK_PAGES 可列条目，如 "control/02:0,facilities/02:1"）。 */
+    private static void manualScene(Minecraft mc) {
+        String spec = System.getenv().getOrDefault("MI_GUICHECK_PAGES",
+                "-:0,basics/00:0,basics/00:2,tech/00:0,control/01:0,control/02:2,facilities/02:0,facilities/02:2");
+        String[] shots = spec.split(",");
+        if (tick < 40 || !net.neoforged.fml.ModList.get().isLoaded("patchouli")) {
+            if (tick == 40) mc.stop();
+            return;
+        }
+        int i = (tick - 40) / 30;
+        int phase = (tick - 40) % 30;
+        if (i >= shots.length) {
+            if (phase == 0) mc.stop();
+            return;
+        }
+        String[] e = shots[i].split(":");
+        if (phase == 0) {
+            try {
+                Object api = Class.forName("vazkii.patchouli.api.PatchouliAPI").getMethod("get").invoke(null);
+                var book = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("mi", "manual");
+                if (e[0].equals("-")) {
+                    api.getClass().getMethod("openBookGUI", net.minecraft.resources.ResourceLocation.class).invoke(api, book);
+                } else {
+                    api.getClass().getMethod("openBookEntry", net.minecraft.resources.ResourceLocation.class, net.minecraft.resources.ResourceLocation.class, int.class)
+                            .invoke(api, book, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("mi", e[0]), Integer.parseInt(e[1]));
+                }
+            } catch (ReflectiveOperationException ex) {
+                ex.printStackTrace();
+            }
+        }
+        if (phase == 20) shot("manual_" + i);
     }
 
     /** 工厂中控与遥测看板（环境变量 MI_GUICHECK_SCENE=factory）。 */

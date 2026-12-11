@@ -57,6 +57,7 @@ repositories {
         content {
             includeGroup 'mezz.jei'
             includeGroup 'net.mezzdev.config'
+            includeGroup 'vazkii.patchouli'
         }
     }
     // Ponder（及其运行时依赖 Flywheel）
@@ -83,6 +84,8 @@ dependencies {
     implementation "maven.modrinth:jade:${jade_version}"
     compileOnly "net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}"
     runtimeOnly "net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}"
+    // 帕秋莉手册：书页全是数据文件，不需要编译依赖
+    runtimeOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
 }
 
 // 把通用模块的类与资源合并进同一个模组 jar（单一发布 jar，见主规格第七章）

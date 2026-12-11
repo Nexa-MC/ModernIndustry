@@ -1,0 +1,27 @@
+{
+  "name": "机加工中心",
+  "icon": "mi:machining_center_controller",
+  "category": "mi:facilities",
+  "sortnum": 17,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:machining_center_controller",
+      "title": "机加工中心",
+      "link_recipe": false,
+      "text": "$(li)结构：5×5×4（宽×深×高）；控制器：机加工中心控制器$(li)端口：物品 2–4，流体 0–1，能源 1–1$(li)模块槽 4 个：钻床、磨床、车床、铣床"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)耗损件：高速钢刀具 ×1，寿命 500 批"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)合金钢板 ×1 → 合金钢齿轮 ×2 + 废合金钢 ×1（20%%）（12 s，6 kW 电，铣床，磨床）$(li)钢管 ×1 + 钢珠 ×4 → 轴承 ×2 + 废钢 ×1（20%%）（12 s，6 kW 电，车床，磨床）$(li)钢棒 ×1 → 螺栓 ×8 + 废钢 ×1（20%%）（4 s，6 kW 电，车床，钻床）$(li)黄铜板 ×1 → 黄铜齿轮 ×2（8 s，6 kW 电，铣床）$(li)钢棒 ×1 → 精加工轴 ×1 + 废钢 ×1（20%%）（10 s，"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "6 kW 电，车床，磨床）$(li)不锈钢板 ×1 → 不锈钢齿轮 ×2 + 废不锈钢 ×1（20%%）（8 s，6 kW 电，铣床）$(li)钢棒 ×1 → 钢珠 ×8 + 废钢 ×1（20%%）（4 s，6 kW 电，车床，磨床）$(li)钢板 ×1 → 钢齿轮 ×2 + 废钢 ×1（20%%）（8 s，6 kW 电，铣床）$(li)钢板 ×1 → 汽轮机叶片 ×2 + 废钢 ×1（20%%）（16 s，6 kW 电，铣床，磨床）"
+    }
+  ]
+}
