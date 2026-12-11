@@ -160,7 +160,7 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
 
             @Override
             public boolean power(int working, int dt) {
-                long need = stationPower * working * dt / 20;
+                long need = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(io.github.muxue1230.mi.api.unit.FixedMath.mul(stationPower, working), dt, 20);
                 if (ports.storedEnergy(EnergyMedium.ELECTRIC) < need) {
                     why[0] = ReasonCode.NO_ENERGY;
                     return false;

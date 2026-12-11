@@ -92,7 +92,7 @@ public final class SubstationLogic implements StructureLogic, io.github.muxue123
             else if (ep.tier() == VoltageTier.LV) (ep.isProducer() ? lvOut : lvIn).add(ep);
         }
         int step = Math.min(dt, 20);
-        long budget = capacity * step / 20;
+        long budget = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(capacity, step, 20);
         long down = stored(mvIn), up = stored(lvIn);
         if (down + up <= 0) {
             power = 0;
@@ -124,7 +124,7 @@ public final class SubstationLogic implements StructureLogic, io.github.muxue123
             return;
         }
         // 容量按需求比例分给两个方向；空载损耗从有电的一侧扣
-        long idle = idleLoss * step / 20;
+        long idle = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(idleLoss, step, 20);
         double total = Math.max(1, wantDown + wantUp);
         long outDown = transfer(mvIn, lvOut, Math.round(Math.min(wantDown, budget * wantDown / total)), down >= up ? idle : 0);
         long outUp = transfer(lvIn, mvOut, Math.round(Math.min(wantUp, budget * wantUp / total)), down >= up ? 0 : idle);

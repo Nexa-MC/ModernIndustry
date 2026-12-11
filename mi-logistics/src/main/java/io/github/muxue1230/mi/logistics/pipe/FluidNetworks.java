@@ -230,7 +230,7 @@ public final class FluidNetworks {
                 return false;
             }
 
-            long budget = Math.min(available, rate * period / 20);
+            long budget = Math.min(available, io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(rate, period, 20));
             FluidProperties props = FluidPropertiesManager.INSTANCE.get(fluid);
             int arrive = temperature;
             if (!props.gaseous()) {

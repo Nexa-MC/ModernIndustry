@@ -33,7 +33,7 @@ public final class ElectricGridSolver {
      */
     public static Result solve(long supply, List<Consumer> consumers) {
         long demand = 0;
-        for (Consumer c : consumers) demand += Math.max(0, c.demand());
+        for (Consumer c : consumers) demand = io.github.muxue1230.mi.api.unit.FixedMath.add(demand, Math.max(0, c.demand()));
         List<Allocation> out = new ArrayList<>(consumers.size());
         if (demand == 0) {
             for (Consumer c : consumers) out.add(new Allocation(c.id(), 0, 1.0));
@@ -49,7 +49,7 @@ public final class ElectricGridSolver {
         long delivered = 0;
         for (List<Consumer> group : byPriority.values()) {
             long groupDemand = 0;
-            for (Consumer c : group) groupDemand += Math.max(0, c.demand());
+            for (Consumer c : group) groupDemand = io.github.muxue1230.mi.api.unit.FixedMath.add(groupDemand, Math.max(0, c.demand()));
             if (groupDemand == 0) {
                 for (Consumer c : group) out.add(new Allocation(c.id(), 0, 1.0));
                 continue;
@@ -57,12 +57,13 @@ public final class ElectricGridSolver {
             if (left >= groupDemand) {
                 for (Consumer c : group) out.add(new Allocation(c.id(), c.demand(), 1.0));
                 left -= groupDemand;
-                delivered += groupDemand;
+                delivered = io.github.muxue1230.mi.api.unit.FixedMath.add(delivered, groupDemand);
             } else {
                 double ratio = left / (double) groupDemand;
                 long given = 0;
                 for (Consumer c : group) {
-                    long g = (long) Math.floor(Math.max(0, c.demand()) * ratio);
+                    // 组需求饱和时比例偏大；逐个夹住，保证总分配不超过剩余量
+                    long g = Math.min(left - given, (long) Math.floor(Math.max(0, c.demand()) * ratio));
                     given += g;
                     out.add(new Allocation(c.id(), g, c.demand() == 0 ? 1.0 : g / (double) c.demand()));
                 }

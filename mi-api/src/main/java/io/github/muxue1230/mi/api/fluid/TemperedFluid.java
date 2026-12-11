@@ -65,7 +65,7 @@ public record TemperedFluid(Fluid fluid, long amount, int temperature, long pres
         if (other.isEmpty()) return this;
         if (isEmpty()) return other;
         if (fluid != other.fluid) throw new IllegalArgumentException("只能混合同种流体");
-        long total = amount + other.amount;
+        long total = io.github.muxue1230.mi.api.unit.FixedMath.add(amount, other.amount);
         int t = (int) Math.round((amount * (double) temperature + other.amount * (double) other.temperature) / total);
         PurityGrade p = purity.ordinal() <= other.purity.ordinal() ? purity : other.purity;
         return new TemperedFluid(fluid, total, t, Math.max(pressure, other.pressure), p);

@@ -11,6 +11,7 @@
 - `StorageEnvironment.traits` 变为不可变副本。
 
 **新增**
+- `FixedMath`（`api.unit`）：饱和加减乘与不受 long 范围限制的 `mulDiv`；`Units.energyFor` 与 `TemperedFluid.mix` 改用它，越界时饱和而不是回绕。
 - `StructureCapability.byId` 对未注册的 ID 按前缀推断合并规则（`catalyst/` → any，`operation/` → sum，其余 → max），并记为隐式条目；`StructureCapability.implicitIds()` 列出仍是隐式的 ID。
 
 ## 0.2.0（S0，为 MI: Storage 等衍生模组准备，issue #1）

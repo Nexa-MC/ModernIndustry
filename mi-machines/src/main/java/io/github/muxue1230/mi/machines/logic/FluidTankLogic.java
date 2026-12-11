@@ -52,7 +52,7 @@ public final class FluidTankLogic implements StructureLogic {
     }
 
     private void resize(int segments) {
-        long cap = Math.max(1, segments) * perSegment;
+        long cap = io.github.muxue1230.mi.api.unit.FixedMath.mul(Math.max(1, segments), perSegment);
         if (tank.capacity() == cap) return;
         TemperedTank t = new TemperedTank(cap);
         if (!tank.isEmpty()) t.fill(tank.content(), false);

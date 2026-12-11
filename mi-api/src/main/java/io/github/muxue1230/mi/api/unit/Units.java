@@ -55,7 +55,7 @@ public final class Units {
 
     /** 给定功率 W 持续 ticks 个 tick 的能量 J。 */
     public static long energyFor(long watts, long ticks) {
-        return watts * ticks / TICKS_PER_SECOND;
+        return FixedMath.mulDiv(watts, ticks, TICKS_PER_SECOND);
     }
 
     public static String formatPower(long watts) {

@@ -5,8 +5,19 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ElectricGridSolverTest {
+    @Test
+    void hugeDemandsDoNotWrapNegative() {
+        // 两个「要多少给多少」的负载：需求求和越界时饱和，不会回绕成负数而把电全送出去
+        var r = ElectricGridSolver.solve(1_000, List.of(
+                new ElectricGridSolver.Consumer(1, 0, Long.MAX_VALUE),
+                new ElectricGridSolver.Consumer(2, 0, Long.MAX_VALUE)));
+        assertEquals(Long.MAX_VALUE, r.demand());
+        assertTrue(r.delivered() <= 1_000 && r.delivered() >= 0, "送出 " + r.delivered());
+    }
+
     @Test
     void surplusSatisfiesEveryone() {
         var r = ElectricGridSolver.solve(1_000, List.of(new ElectricGridSolver.Consumer(1, 0, 300), new ElectricGridSolver.Consumer(2, 0, 200)));

@@ -192,7 +192,7 @@ public final class LineNetworks {
             long supply = 0;
             double rpm = 0;
             for (EnergyEndpoint e : producers) {
-                supply += e.available();
+                supply = io.github.muxue1230.mi.api.unit.FixedMath.add(supply, Math.max(0, e.available()));
                 rpm = Math.max(rpm, e.rpm());
             }
             if (tier == null) {
@@ -216,26 +216,27 @@ public final class LineNetworks {
             // I²R 线损：按本周期平均功率计算，从可送出的能量里扣
             long loss = 0;
             if (tier != null && supply > 0) {
-                long watts = supply * 20 / periodTicks;
-                loss = ElectricGridSolver.lineLoss(watts, tier.ratedVoltage(), lines.size() * type.ohmPerBlock()) * periodTicks / 20;
+                long watts = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(supply, 20, periodTicks);
+                loss = ElectricGridSolver.lineLoss(watts, tier.ratedVoltage(), lines.size() * type.ohmPerBlock());
+                loss = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(loss, periodTicks, 20);
                 loss = Math.min(loss, supply);
             }
             List<ElectricGridSolver.Consumer> req = new ArrayList<>(consumers.size());
             for (int i = 0; i < consumers.size(); i++) req.add(new ElectricGridSolver.Consumer(i, 0, consumers.get(i).demand()));
             long deliverable = supply - loss;
-            if (tier != null) deliverable = Math.min(deliverable, tier.lineCapacity() * periodTicks / 20); // 回路容量
+            if (tier != null) deliverable = Math.min(deliverable, io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(tier.lineCapacity(), periodTicks, 20)); // 回路容量
             ElectricGridSolver.Result r = ElectricGridSolver.solve(deliverable, req);
             long delivered = 0;
             for (ElectricGridSolver.Allocation a : r.allocations()) {
                 if (a.granted() > 0) delivered += consumers.get(a.id()).accept(a.granted(), rpm);
             }
-            long toTake = delivered + (delivered > 0 ? loss * delivered / Math.max(1, supply - loss) : 0);
+            long toTake = delivered + (delivered > 0 ? io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(loss, delivered, Math.max(1, supply - loss)) : 0);
             for (EnergyEndpoint e : producers) {
                 if (toTake <= 0) break;
                 toTake -= e.extract(Math.min(toTake, e.available()));
             }
-            lastPower = delivered * 20 / periodTicks;
-            lastLoss = loss * 20 / periodTicks;
+            lastPower = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(delivered, 20, periodTicks);
+            lastLoss = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(loss, 20, periodTicks);
             // 断路器：按约 1 秒的平均功率判定（躲开端口缓冲刚接上时的冲击），超过整定值就跳闸
             avgPower += (lastPower - avgPower) * 0.2;
             for (int i = 0; i < breakers.size(); i++) {

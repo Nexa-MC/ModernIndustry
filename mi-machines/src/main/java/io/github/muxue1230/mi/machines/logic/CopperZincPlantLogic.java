@@ -304,7 +304,7 @@ public final class CopperZincPlantLogic implements StructureLogic {
             if (r == null) return false;
         }
         if (!u.done) {
-            long need = power(r) * dt / 20;
+            long need = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(power(r), dt, 20);
             if (need > 0) {
                 if (ports.storedEnergy(io.github.muxue1230.mi.api.energy.EnergyMedium.ELECTRIC) < need) {
                     if (why[0] == null) why[0] = ReasonCode.NO_ENERGY;

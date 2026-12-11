@@ -125,7 +125,7 @@ public final class AssemblyStationLogic implements StructureLogic {
                 }
                 partTaken = true;
             }
-            long need = power * dt / 20;
+            long need = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(power, dt, 20);
             if (ports.storedEnergy(EnergyMedium.ELECTRIC) < need) {
                 ctx.blocked(ReasonCode.NO_ENERGY);
                 ctx.setActive(false);

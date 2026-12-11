@@ -47,14 +47,14 @@ public final class OilPumpLogic implements StructureLogic {
             return;
         }
         PortSet ports = PortSet.of(ctx);
-        long want = rate * dt / 20;
+        long want = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(rate, dt, 20);
         TemperedFluid probe = new TemperedFluid(MiFluids.CRUDE_OIL.get(), want, Temperature.AMBIENT);
         if (!PortSet.fluidsFit(ports.fluidOut, List.of(probe))) {
             ctx.blocked(ReasonCode.OUTPUT_FULL);
             ports.autoPush();
             return;
         }
-        long need = power * dt / 20;
+        long need = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(power, dt, 20);
         EnergyMedium medium = ports.storedEnergy(EnergyMedium.MECHANICAL) >= need ? EnergyMedium.MECHANICAL
                 : ports.storedEnergy(EnergyMedium.ELECTRIC) >= need ? EnergyMedium.ELECTRIC : null;
         if (medium == null) {
