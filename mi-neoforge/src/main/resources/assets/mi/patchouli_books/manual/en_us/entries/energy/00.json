@@ -14,7 +14,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "and right-click with a wrench to cycle the setting (25%% / 50%% / 75%% / 100%% of circuit capacity).$(li)$(l)Overvoltage protector$(): placed next to an energy port. A low-voltage port connected to MV cable then simply receives no power instead of being destroyed."
+      "text": "and right-click with a wrench to cycle the setting (25%% / 50%% / 75%% / 100%% of circuit capacity).$(li)$(l)Overvoltage protector$(): placed next to an energy port. A low-voltage port connected to MV cable then simply receives no power instead of being destroyed.$(li)$(l)Grid-tie converter$(): the only link between Modern Industry's grid and other mods' energy (FE). One side takes Modern Industry cable, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "the other sides connect to the other mod's cables or machines. Its screen sets the voltage (LV / MV / HV) and the direction (import: FE → Modern Industry grid; export: Modern Industry grid → FE). By default 1 FE = 2.5 J with 5%% loss per conversion (server config), so shuffling energy back and forth only loses it."
     }
   ]
 }

@@ -94,6 +94,10 @@ public final class DevGuiCheck {
             manualScene(mc);
             return;
         }
+        if ("compat".equals(System.getenv("MI_GUICHECK_SCENE"))) {
+            compatScene(mc);
+            return;
+        }
         if ("factory".equals(System.getenv("MI_GUICHECK_SCENE"))) {
             factoryScene(mc);
             return;
@@ -335,6 +339,40 @@ public final class DevGuiCheck {
     }
 
     /** Ponder 演示截图（环境变量 MI_GUICHECK_SCENE=ponder）。 */
+    /** 兼容：创建世界界面「更多」页的按钮、平衡方式选择界面、并网变流器界面。用 -Pwith_compat 运行。 */
+    private static void compatScene(Minecraft mc) {
+        switch (tick) {
+            case 40 -> net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, null);
+            case 120 -> {
+                if (mc.screen instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen s) {
+                    try {
+                        var f = s.getClass().getDeclaredField("tabNavigationBar");
+                        f.setAccessible(true);
+                        ((net.minecraft.client.gui.components.tabs.TabNavigationBar) f.get(s)).selectTab(2, false);
+                    } catch (ReflectiveOperationException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            }
+            case 140 -> shot("compat_more_tab");
+            case 150 -> {
+                if (mc.screen instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen s) {
+                    mc.setScreen(new io.github.muxue1230.mi.neoforge.compat.balance.CompatBalanceScreen(s));
+                }
+            }
+            case 170 -> shot("compat_balance");
+            case 180 -> mc.setScreen(null);
+            case 200 -> server((level, sp) -> {
+                BlockPos c = sp.blockPosition().offset(0, 0, -3);
+                level.setBlock(c, MiPower.GRID_TIE_CONVERTER.get().defaultBlockState(), 3);
+                GuiDevices.open(sp, level.getBlockEntity(c));
+            });
+            case 240 -> shot("grid_tie");
+            case 260 -> mc.stop();
+            default -> {}
+        }
+    }
+
     private static void ponderScene(Minecraft mc) {
         if (!ModList.get().isLoaded("ponder")) {
             if (tick == 40) mc.stop();

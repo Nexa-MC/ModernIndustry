@@ -270,7 +270,8 @@ SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "programmable_cont
                  "conveyor": ((60, 60, 66), "belt"), "sorter": ((90, 80, 120), "hfacing"), "robotic_arm": ((220, 150, 40), "hfacing"),
                  "item_funnel": ((190, 150, 70), "facing"), "factory_controller": ((40, 56, 90), "cube"),
                  "telemetry_board": ((70, 76, 86), "hfacing"),
-                 "hand_assembly_bench": ((150, 110, 70), "cube"), "hand_crusher": ((120, 120, 120), "cube")}
+                 "hand_assembly_bench": ((150, 110, 70), "cube"), "hand_crusher": ((120, 120, 120), "cube"),
+                 "grid_tie_converter": ((60, 150, 120), "cube")}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60),
                 "substation_breaker": (200, 110, 60), "energy_meter": (230, 220, 70),
                 "assembly_robot": (230, 170, 60), "soldering_unit": (230, 120, 50), "test_bench": (80, 200, 160)}

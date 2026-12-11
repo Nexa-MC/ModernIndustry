@@ -23,6 +23,9 @@ final class MiCapabilities {
     }
 
     private static void onRegister(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, io.github.muxue1230.mi.machines.MiPower.GRID_TIE_CONVERTER_BLOCK_ENTITY.get(),
+                (be, side) -> new ConverterEnergy(be));
+        io.github.muxue1230.mi.machines.power.GridTieConverterBlock.external = MiCapabilities::pushFe;
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MiLogistics.ITEM_PORT_BLOCK_ENTITY.get(),
                 (be, side) -> new PortItemHandler(be));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, MiLogistics.FLUID_PORT_BLOCK_ENTITY.get(),
@@ -32,6 +35,34 @@ final class MiCapabilities {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, io.github.muxue1230.mi.machines.MiTransport.BENCH_BLOCK_ENTITY.get(),
                 (be, side) -> side == null ? new net.neoforged.neoforge.items.wrapper.InvWrapper(be)
                         : new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(be, side));
+    }
+
+    /** 并网变流器的 FE 一面：并入模式只收、送出模式只放（不收）。 */
+    record ConverterEnergy(io.github.muxue1230.mi.machines.power.GridTieConverterBlock.ConverterBlockEntity c)
+            implements net.neoforged.neoforge.energy.IEnergyStorage {
+        @Override public int receiveEnergy(int max, boolean simulate) { return c.receiveExternal(max, simulate); }
+        @Override public int extractEnergy(int max, boolean simulate) { return c.extractExternal(max, simulate); }
+        @Override public int getEnergyStored() { return (int) Math.min(Integer.MAX_VALUE, c.unitsStored()); }
+        @Override public int getMaxEnergyStored() { return (int) Math.min(Integer.MAX_VALUE, c.unitsCapacity()); }
+        @Override public boolean canExtract() { return c.exporting(); }
+        @Override public boolean canReceive() { return !c.exporting(); }
+    }
+
+    /** 送出模式：把变流器里的能量折成 FE 推给相邻的外部设备（不推给别的变流器）。@return 用掉的焦耳（由变流器扣缓冲） */
+    private static long pushFe(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, long joules) {
+        double perUnit = io.github.muxue1230.mi.machines.power.GridTieConverterBlock.joulesPerUnit
+                / (1 - io.github.muxue1230.mi.machines.power.GridTieConverterBlock.loss);
+        long left = joules;
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+            long units = (long) (left / perUnit);
+            if (units <= 0) break;
+            if (level.getBlockEntity(pos.relative(d)) instanceof io.github.muxue1230.mi.machines.power.GridTieConverterBlock.ConverterBlockEntity) continue;
+            var cap = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(d), d.getOpposite());
+            if (cap == null || !cap.canReceive()) continue;
+            int n = cap.receiveEnergy((int) Math.min(Integer.MAX_VALUE, units), false);
+            left -= Math.min(left, (long) Math.ceil(n * perUnit));
+        }
+        return joules - left;
     }
 
     /** 传送带的 IItemHandler：一格，从出口以外的面放入。 */

@@ -98,6 +98,10 @@ public final class MiPower {
             () -> new HeatTracedPipeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f, 6f)
                     .sound(SoundType.COPPER).noOcclusion()), Rarity.COMMON);
 
+    /** 并网变流器：MI 电网 ↔ 外部能量（FE），有损。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.power.GridTieConverterBlock> GRID_TIE_CONVERTER = register("grid_tie_converter",
+            () -> new io.github.muxue1230.mi.machines.power.GridTieConverterBlock(props()), Rarity.COMMON);
+
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
             () -> new CreativeSourceBlock(props().noOcclusion(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_GENERATOR = register("creative_generator",
@@ -122,6 +126,10 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<CreativeSourceBlock.CreativeSourceBlockEntity>> CREATIVE_SOURCE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("creative_source", () -> MiPlatform.get().createBlockEntityType(
                     CreativeSourceBlock.CreativeSourceBlockEntity::new, CREATIVE_MOTOR.get(), CREATIVE_GENERATOR.get()));
+
+    public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.GridTieConverterBlock.ConverterBlockEntity>> GRID_TIE_CONVERTER_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("grid_tie_converter", () -> MiPlatform.get().createBlockEntityType(
+                    io.github.muxue1230.mi.machines.power.GridTieConverterBlock.ConverterBlockEntity::new, GRID_TIE_CONVERTER.get()));
 
     public static final RegistryRef<BlockEntityType<HeatTracedPipeBlock.HeaterBlockEntity>> HEAT_TRACED_PIPE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("heat_traced_fluid_pipe", () -> MiPlatform.get().createBlockEntityType(

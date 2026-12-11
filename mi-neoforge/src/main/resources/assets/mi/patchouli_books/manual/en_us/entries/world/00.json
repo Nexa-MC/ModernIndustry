@@ -1,16 +1,20 @@
 {
-  "name": "World Generation",
+  "name": "Mod Compatibility",
   "icon": "mi:sphalerite_ore",
   "category": "mi:world",
   "sortnum": 0,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Ore deposits$(): sphalerite, bauxite (shallow), fluorite (deep, rare), rock salt (dry biomes only), limestone, chromite (deep) and pentlandite (mid-deep). Deposits gather into large bodies in rare chunks, suited to a concentrator mining at scale rather than scattered hand mining. "
+      "text": "With Create, Mekanism, Immersive Engineering or Applied Energistics 2 installed, Modern Industry loads the matching compatibility automatically. When creating a world, open the More tab and click \"Modern Industry Compatibility…\" to choose how each mod is balanced:$(li)$(l)Source Native$(): the mod keeps its own numbers; "
     },
     {
       "type": "patchouli:text",
-      "text": "Vanilla iron and copper ore remain as low-grade early sources.$(li)$(l)Oil reservoirs$(): see the petrochemicals section; find them with the prospector."
+      "text": "interoperability still works.$(li)$(l)MI Balanced$() (default): a built-in data pack adjusts the mod's recipes and numbers to Modern Industry's resource curve without changing the mod's files.$(li)$(l)Custom$(): starts from MI Balanced and copies it into the world's $(2)datapacks/mi_custom_<mod>$() for you to edit; delete that folder to restore."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "You can also switch later with $(2)/datapack enable|disable$(). Any single compatibility can be turned off in $(2)config/mi-common.toml$()."
     }
   ]
 }

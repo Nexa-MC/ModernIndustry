@@ -25,6 +25,8 @@ public final class MiNeoForgeConfig {
     private static final ModConfigSpec.IntValue PORT_ITEMS;
     private static final ModConfigSpec.IntValue PORT_FLUID;
     private static final ModConfigSpec.IntValue DROP_STACKS;
+    private static final ModConfigSpec.DoubleValue FE_JOULES;
+    private static final ModConfigSpec.DoubleValue FE_LOSS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -65,6 +67,10 @@ public final class MiNeoForgeConfig {
         b.comment("Dismantling", "拆除").push("drops");
         DROP_STACKS = b.comment("Stacks spawned per tick from the queued drops of a dismantled structure.", "拆除结构时排队掉落的物品，每 tick 生成的堆数。").defineInRange("stacksPerTick", 8, 1, 256);
         b.pop();
+        b.comment("Third-party compatibility (adapters are switched on and off in mi-common.toml)", "第三方兼容（适配器的开关在 mi-common.toml）").push("compat");
+        FE_JOULES = b.comment("Joules per FE at the grid-tie converter.", "并网变流器：1 FE 合多少焦耳。").defineInRange("joulesPerFe", 2.5, 0.01, 1000.0);
+        FE_LOSS = b.comment("Grid-tie converter loss per conversion (0–0.9).", "并网变流器每次转换的损耗比例（0–0.9）。").defineInRange("converterLoss", 0.05, 0.0, 0.9);
+        b.pop();
         SPEC = b.build();
     }
 
@@ -87,5 +93,7 @@ public final class MiNeoForgeConfig {
         MiServerConfig.portItemsPerTick = PORT_ITEMS.get();
         MiServerConfig.portFluidPerTick = PORT_FLUID.get();
         MiServerConfig.dropStacksPerTick = DROP_STACKS.get();
+        io.github.muxue1230.mi.machines.power.GridTieConverterBlock.joulesPerUnit = FE_JOULES.get();
+        io.github.muxue1230.mi.machines.power.GridTieConverterBlock.loss = FE_LOSS.get();
     }
 }

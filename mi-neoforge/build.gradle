@@ -70,7 +70,17 @@ repositories {
             includeGroup 'dev.engine-room.vanillin'
         }
     }
-    // Jade（Modrinth 的 maven 只放它）
+    // Mekanism
+    maven {
+        url = 'https://modmaven.dev'
+        content { includeGroup 'mekanism' }
+    }
+    // 沉浸工程
+    maven {
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'blusunrize.immersiveengineering' }
+    }
+    // Jade、AE2（Modrinth 的 maven）
     exclusiveContent {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
@@ -84,8 +94,20 @@ dependencies {
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     implementation "maven.modrinth:jade:${jade_version}"
     compileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}"
+    // 首批兼容模组：编译期用它们的 jar（Adapter 只在对方装了时加载），开发环境用 -Pwith_xxx 带上运行（-Pwith_compat 全带）
+    compileOnly("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
+    compileOnly("mekanism:Mekanism:${mekanism_version}") { transitive = false }
+    compileOnly("blusunrize.immersiveengineering:ImmersiveEngineering:${ie_version}") { transitive = false }
+    compileOnly("maven.modrinth:ae2:${ae2_version}") { transitive = false }
+    def withAll = project.hasProperty('with_compat')
+    if (withAll || project.hasProperty('with_mekanism')) runtimeOnly("mekanism:Mekanism:${mekanism_version}") { transitive = false }
+    if (withAll || project.hasProperty('with_ie')) runtimeOnly("blusunrize.immersiveengineering:ImmersiveEngineering:${ie_version}") { transitive = false }
+    if (withAll || project.hasProperty('with_ae2')) {
+        runtimeOnly("maven.modrinth:ae2:${ae2_version}") { transitive = false }
+        runtimeOnly("maven.modrinth:guideme:${guideme_version}") { transitive = false }
+    }
     // 开发环境默认单独带 Ponder；-Pwith_create 换成只带 Create（Create 自带 Ponder，用来核对「只装 Create」也能 W 思考）
-    if (project.hasProperty('with_create')) {
+    if (withAll || project.hasProperty('with_create')) {
         // 发布版 Create 把 Ponder、Flywheel、Registrate 都打包在 jar 里（jar-in-jar），不拉传递依赖
         runtimeOnly("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
     } else {

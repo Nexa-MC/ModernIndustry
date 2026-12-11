@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CWC",
+    "LRM",
+    "CWC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "W": {
+      "item": "mi:copper_coil"
+    },
+    "L": {
+      "item": "mi:lv_cable"
+    },
+    "M": {
+      "item": "mi:mv_cable"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "id": "mi:grid_tie_converter",
+    "count": 1
+  }
+}

@@ -136,6 +136,7 @@ for n, k in [("temperature_sensor", "minecraft:copper_ingot"), ("pressure_sensor
 shaped("lv_breaker", ["CLC"], {"C": "lv_cable", "L": "minecraft:lever"})
 shaped("mv_breaker", ["CLC"], {"C": "mv_cable", "L": "minecraft:lever"})
 shaped("overvoltage_protector", ["RCR"], {"R": "minecraft:redstone", "C": "copper_coil"})
+shaped("grid_tie_converter", ["CWC", "LRM", "CWC"], {"C": "machine_casing", "W": "copper_coil", "L": "lv_cable", "M": "mv_cable", "R": "minecraft:redstone_block"})
 
 
 # ---------- 物流 ----------

@@ -56,7 +56,7 @@ CATEGORIES = [
     ("energy", "mi:lv_cable", ["4", "5"]),
     ("logistics", "mi:conveyor", ["6"]),
     ("control", "mi:programmable_controller", ["7"]),
-    ("world", "mi:sphalerite_ore", ["8", "9"]),
+    ("world", "mi:sphalerite_ore", ["7.5", "8", "9"]),
 ]
 REF_CATEGORY = ("facilities", "mi:wrench")
 

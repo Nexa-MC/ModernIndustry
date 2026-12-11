@@ -1,0 +1,298 @@
+"""兼容套利检测（主规格 7.7）：把原版、现代工业和外部模组的配方图合并，找「转一圈东西变多」的正收益循环。
+
+做法：给每种物品 / 流体一个价值 v ≥ 1，要求每个配方「产出总价值 ≤ 投入总价值」。
+如果找得到这样的价值，就不存在正收益循环；找不到（线性规划不可行）就说明能刷，
+这时对每个配方加一个松弛量并最小化松弛总和，松弛大于 0 的配方就是循环里的嫌疑配方。
+
+只看材料，不看能量（能量另由变流器的固定损耗保证不能刷）；不消耗的催化剂 / 工具不算投入；
+产出的概率按期望值计；没有投入的配方（水泵、采集之类）跳过。
+
+用法：
+  python tools/arbitrage_check.py                     # 原版 + 现代工业
+  python tools/arbitrage_check.py --mods create mekanism immersiveengineering ae2
+  python tools/arbitrage_check.py --mods create --tier native   # 不叠加现代工业的平衡包
+外部模组的 jar 从 Gradle 缓存里找（先用 -Pwith_compat 跑过一次开发环境）。只读 jar 里的配方和标签数据。
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import sys
+import zipfile
+from collections import defaultdict
+
+import numpy as np
+from scipy.optimize import linprog
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GRADLE = os.path.expanduser("~/.gradle/caches")
+JARS = {
+    "minecraft": "neoformruntime/artifacts/minecraft_1.21.1_client.jar",
+    "create": "modules-2/files-2.1/com.simibubi.create/create-1.21.1/*/*/create-1.21.1-*.jar",
+    "mekanism": "modules-2/files-2.1/mekanism/Mekanism/*/*/Mekanism-*.jar",
+    "immersiveengineering": "modules-2/files-2.1/blusunrize.immersiveengineering/ImmersiveEngineering/*/*/ImmersiveEngineering-*.jar",
+    "ae2": "modules-2/files-2.1/maven.modrinth/ae2/*/*/ae2-*.jar",
+}
+RECIPE = re.compile(r"^data/([^/]+)/recipes?/(.+)\.json$")
+TAG = re.compile(r"^data/([^/]+)/tags/(items?|fluids?)/(.+)\.json$")
+FLUID_UNIT = 1000.0  # 1000 mB 算 1 份
+
+
+class Source:
+    """一个数据来源：目录或 jar。"""
+
+    def __init__(self, path):
+        self.path = path
+        self.zip = zipfile.ZipFile(path) if path.endswith(".jar") else None
+
+    def files(self):
+        if self.zip:
+            for n in self.zip.namelist():
+                yield n, lambda n=n: self.zip.read(n)
+        else:
+            for dirpath, _, names in os.walk(self.path):
+                for name in names:
+                    full = os.path.join(dirpath, name)
+                    rel = os.path.relpath(full, self.path).replace(os.sep, "/")
+                    yield rel, lambda full=full: open(full, "rb").read()
+
+
+def find_jar(mod):
+    hits = sorted(p for p in glob.glob(os.path.join(GRADLE, JARS[mod])) if "sources" not in p and "-api" not in p)
+    if not hits:
+        sys.exit(f"找不到 {mod} 的 jar；先用 -Pwith_compat 跑一次开发环境让 Gradle 下载")
+    return hits[-1]
+
+
+def load(sources, loaded):
+    """读入配方（后来的来源按 id 覆盖前面的，同数据包规则）和标签。"""
+    recipes, tags = {}, defaultdict(set)
+    for src in sources:
+        for name, read in src.files():
+            m = RECIPE.match(name)
+            if m:
+                try:
+                    data = json.loads(read())
+                except ValueError:
+                    continue
+                if conditions_ok(data, loaded):
+                    recipes[f"{m.group(1)}:{m.group(2)}"] = data
+                else:
+                    recipes.pop(f"{m.group(1)}:{m.group(2)}", None)
+                continue
+            m = TAG.match(name)
+            if m:
+                try:
+                    data = json.loads(read())
+                except ValueError:
+                    continue
+                kind = "fluid" if m.group(2).startswith("fluid") else "item"
+                key = f"#{kind}:{m.group(1)}:{m.group(3)}"
+                if data.get("replace"):
+                    tags[key] = set()
+                for v in data.get("values", []):
+                    if isinstance(v, dict):
+                        v = v.get("id", "")
+                    tags[key].add(f"#{kind}:{v[1:]}" if v.startswith("#") else f"{kind}:{v}")
+    return recipes, tags
+
+
+def conditions_ok(data, loaded):
+    for c in data.get("neoforge:conditions", []) if isinstance(data, dict) else []:
+        t = c.get("type", "")
+        if t == "neoforge:mod_loaded" and c.get("modid") not in loaded:
+            return False
+        if t == "neoforge:not" and c.get("value", {}).get("type") == "neoforge:mod_loaded" and c["value"].get("modid") in loaded:
+            return False
+        if t == "neoforge:false":
+            return False
+    return True
+
+
+def stack(obj, default_count=1.0):
+    """把一个原料 / 产物的 JSON 变成 [(节点, 数量)]。"""
+    if isinstance(obj, list):
+        # 原料列表是「任选其一」：取第一个
+        return stack(obj[0], default_count) if obj else []
+    if isinstance(obj, str):
+        return [(f"item:{obj}", default_count)]
+    if not isinstance(obj, dict):
+        return []
+    chance = float(obj.get("chance", 1.0))
+    if "ingredient" in obj and isinstance(obj["ingredient"], (dict, list)):
+        n = obj.get("count", obj.get("amount", default_count))
+        return [(k, v / default_count * n * chance) for k, v in stack(obj["ingredient"], default_count)]
+    if "basePredicate" in obj:  # 沉浸工程的带数量原料
+        return [(k, v * obj.get("count", 1)) for k, v in stack(obj["basePredicate"], 1)]
+    if "result" in obj and isinstance(obj["result"], dict):
+        return [(k, v * chance) for k, v in stack(obj["result"], default_count)]
+    if "fluid" in obj or ("tag" in obj and "amount" in obj and "count" not in obj and obj.get("type", "").find("fluid") >= 0):
+        amount = obj.get("amount", 1000) / FLUID_UNIT
+        if "fluid" in obj:
+            return [(f"fluid:{obj['fluid']}", amount * chance)]
+        return [(f"#fluid:{obj['tag']}", amount * chance)]
+    count = obj.get("count", obj.get("amount", default_count))
+    for key in ("item", "id"):
+        if key in obj and isinstance(obj[key], str):
+            return [(f"item:{obj[key]}", count * chance)]
+    if "tag" in obj:
+        return [(f"#item:{obj['tag']}", count * chance)]
+    if "fluid_tag" in obj:
+        return [(f"#fluid:{obj['fluid_tag']}", obj.get("amount", 1000) / FLUID_UNIT * chance)]
+    return []
+
+
+IN_KEYS = ("ingredients", "ingredient", "item_inputs", "fluid_inputs", "input", "inputs", "itemInput", "fluidInput",
+           "chemicalInput", "base", "addition", "template", "input0", "input1")
+OUT_KEYS = ("result", "results", "item_outputs", "fluid_outputs", "output", "outputs", "itemOutput", "fluidOutput",
+            "mainOutput", "secondaryOutput", "secondary", "slag")
+# 种植类：种子 / 树苗不消耗，相当于农场，本来就是可再生来源，不算循环
+SKIP_TYPES = ("immersiveengineering:cloche", "immersiveengineering:fertilizer", "minecraft:crafting_special", "minecraft:crafting_decorated_pot", "minecraft:smithing_trim")
+
+
+def parse(rid, data):
+    """配方 → (投入 {节点: 数量}, 产出 {节点: 数量})；看不懂就返回 None。"""
+    t = data.get("type", "")
+    if any(t.startswith(s) for s in SKIP_TYPES):
+        return None
+    ins, outs = defaultdict(float), defaultdict(float)
+    if "pattern" in data and "key" in data:
+        counts = defaultdict(int)
+        for row in data["pattern"]:
+            for ch in row:
+                if ch != " ":
+                    counts[ch] += 1
+        for ch, n in counts.items():
+            for k, v in stack(data["key"].get(ch)):
+                ins[k] += v * n
+    for key in IN_KEYS:
+        if key in data:
+            val = data[key]
+            for item in (val if isinstance(val, list) and key != "ingredient" else [val]):
+                for k, v in stack(item):
+                    ins[k] += v
+    for key in OUT_KEYS:
+        if key in data:
+            val = data[key]
+            for item in (val if isinstance(val, list) else [val]):
+                for k, v in stack(item):
+                    outs[k] += v
+    # 不消耗的东西：Create 的手持物品、催化剂之类
+    if t.endswith("sequenced_assembly"):
+        outs = defaultdict(float)
+        res = data.get("results", [])
+        total = sum(float(r.get("chance", 1)) for r in res) or 1
+        main_out = res[0] if res else None
+        if main_out:  # 只算主产物（其余是废品）按权重比例
+            for k, v in stack({**main_out, "chance": 1}):
+                outs[k] += v * float(main_out.get("chance", 1)) / total
+        loops = data.get("loops", 1)
+        for step in data.get("sequence", []):
+            for extra in step.get("ingredients", [])[1:]:
+                for k, v in stack(extra):
+                    ins[k] += v * loops
+    if data.get("keepHeldItem"):
+        for k in list(ins):
+            ins.pop(k)
+    if not ins or not outs:
+        return None
+    # 同一节点既进又出（例如带回容器）只算净量
+    for k in set(ins) & set(outs):
+        d = min(ins[k], outs[k])
+        ins[k] -= d
+        outs[k] -= d
+    ins = {k: v for k, v in ins.items() if v > 1e-9}
+    outs = {k: v for k, v in outs.items() if v > 1e-9}
+    if not ins or not outs:
+        return None
+    return ins, outs
+
+
+def expand_tags(tags):
+    """标签展开成物品集合（递归）。"""
+    done = {}
+
+    def members(t, seen=()):
+        if t in done:
+            return done[t]
+        out = set()
+        for v in tags.get(t, ()):
+            if v.startswith("#"):
+                if v not in seen:
+                    out |= members(v, seen + (t,))
+            else:
+                out.add(v)
+        done[t] = out
+        return out
+
+    return {t: members(t) for t in tags}
+
+
+def check(recipes, tags):
+    rows = []
+    for rid, data in recipes.items():
+        if not isinstance(data, dict):
+            continue
+        r = parse(rid, data)
+        if r:
+            rows.append((rid, *r))
+    # 标签：任一成员都能当标签用（成员 → 标签 1:1），标签本身不能变回成员
+    expanded = expand_tags(tags)
+    used_tags = {k for _, ins, outs in rows for k in list(ins) + list(outs) if k.startswith("#")}
+    for t in used_tags:
+        for m in expanded.get(t, ()):
+            rows.append((f"tag {t}", {m: 1.0}, {t: 1.0}))
+    nodes = sorted({k for _, ins, outs in rows for k in list(ins) + list(outs)})
+    index = {k: i for i, k in enumerate(nodes)}
+    n, m = len(nodes), len(rows)
+    # 变量：v（n 个，≥1）+ 松弛 s（m 个，≥0）。约束：产出 - 投入 - s ≤ 0
+    A = np.zeros((m, n + m))
+    for j, (_, ins, outs) in enumerate(rows):
+        for k, v in outs.items():
+            A[j, index[k]] += v
+        for k, v in ins.items():
+            A[j, index[k]] -= v
+        A[j, n + j] = -1
+    c = np.concatenate([np.zeros(n), np.ones(m)])
+    bounds = [(1, 1e6)] * n + [(0, None)] * m
+    res = linprog(c, A_ub=A, b_ub=np.zeros(m), bounds=bounds, method="highs")
+    if res.status != 0:
+        print("线性规划没解出来：", res.message)
+        return 2, len(rows)
+    # 对偶变量 = 每个配方要跑多少次才能凑出刷物品的循环：大于 0 的就是循环本身
+    runs = -res.ineqlin.marginals
+    bad = [(rows[j][0], runs[j], rows[j][1], rows[j][2]) for j in range(m) if runs[j] > 1e-9]
+    return bad, len(rows)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--mods", nargs="*", default=[], choices=[k for k in JARS if k != "minecraft"])
+    ap.add_argument("--tier", choices=["balanced", "native"], default="balanced",
+                    help="balanced：叠加现代工业的平衡包（默认）；native：外部模组原始数值")
+    args = ap.parse_args()
+    loaded = {"minecraft", "neoforge", "c", "mi", *args.mods}
+    sources = [Source(find_jar("minecraft"))]
+    sources += [Source(find_jar(mod)) for mod in args.mods]
+    sources += [Source(p) for p in sorted(glob.glob(os.path.join(ROOT, "mi-*", "src", "main", "resources")))]
+    if args.tier == "balanced":
+        sources += [Source(os.path.join(ROOT, "mi-neoforge/src/main/resources/compat", f"{mod}_balanced")) for mod in args.mods]
+    recipes, tags = load(sources, loaded)
+    bad, count = check(recipes, tags)
+    label = " + ".join(["原版", "现代工业", *args.mods])
+    if bad == 2:
+        sys.exit(2)
+    print(f"{label}（{args.tier}）：{len(recipes)} 个配方，参与检测 {count} 条转换")
+    if not bad:
+        print("没有发现正收益循环")
+        return
+    print(f"发现正收益循环，涉及 {len(bad)} 个配方（左边是一轮循环里各配方的相对运行次数）：")
+    fmt = lambda d: " + ".join(f"{v:g} {k.split(':', 1)[1]}" for k, v in d.items())
+    for rid, s, ins, outs in sorted(bad, key=lambda x: -x[1])[:60]:
+        print(f"  {s:8.3f}  {rid}: {fmt(ins)} → {fmt(outs)}")
+    sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

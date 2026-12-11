@@ -125,6 +125,7 @@
     "mi:factory_controller",
     "mi:telemetry_board",
     "mi:hand_crusher",
+    "mi:grid_tie_converter",
     "mi:sphalerite_ore",
     "mi:bauxite_ore",
     "mi:fluorite_ore",

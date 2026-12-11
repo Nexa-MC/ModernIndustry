@@ -131,6 +131,7 @@ The wafer fab's cleanliness = the number of HEPA filter units; if a recipe's inp
 - **Electricity**: boiler → steam turbine generator → MV cable → substation steps down → LV cable → facilities. An LV circuit carries at most 32 kW, MV 1 MW.
 - **Circuit breaker**: one block in series with the cable. It trips open when the network's average power over about 1 second exceeds its setting; right-click with an empty hand to close it, and right-click with a wrench to cycle the setting (25% / 50% / 75% / 100% of circuit capacity).
 - **Overvoltage protector**: placed next to an energy port. A low-voltage port connected to MV cable then simply receives no power instead of being destroyed.
+- **Grid-tie converter**: the only link between Modern Industry's grid and other mods' energy (FE). One side takes Modern Industry cable, the other sides connect to the other mod's cables or machines. Its screen sets the voltage (LV / MV / HV) and the direction (import: FE → Modern Industry grid; export: Modern Industry grid → FE). By default 1 FE = 2.5 J with 5% loss per conversion (server config), so shuffling energy back and forth only loses it.
 
 ## 5 Fluids
 
@@ -221,6 +222,16 @@ rec := CALL("mi:recipe_query", ITEM := ord.ITEM, RECIPE := 0)
 stk := CALL("mi:inventory_count", DEVICE := "raw_bin", ITEM := "minecraft:raw_iron")
 [P go] [stk.AVAILABLE >= 8] -> {CALL send CMD := "mi:dispatch" DEVICE := "crusher" RECIPE := 0 QTY := 4}
 ```
+
+## 7.5 Mod Compatibility
+
+With Create, Mekanism, Immersive Engineering or Applied Energistics 2 installed, Modern Industry loads the matching compatibility automatically. When creating a world, open the More tab and click "Modern Industry Compatibility…" to choose how each mod is balanced:
+
+- **Source Native**: the mod keeps its own numbers; interoperability still works.
+- **MI Balanced** (default): a built-in data pack adjusts the mod's recipes and numbers to Modern Industry's resource curve without changing the mod's files.
+- **Custom**: starts from MI Balanced and copies it into the world's `datapacks/mi_custom_<mod>` for you to edit; delete that folder to restore.
+
+You can also switch later with `/datapack enable|disable`. Any single compatibility can be turned off in `config/mi-common.toml`.
 
 ## 8 World Generation
 
