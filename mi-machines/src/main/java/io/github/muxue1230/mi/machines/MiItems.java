@@ -53,7 +53,7 @@ public final class MiItems {
     public static final RegistryRef<Item> ALUMINA = simple("alumina");
     /** 赤泥：拜耳法废渣，MVP 只能堆存。 */
     public static final RegistryRef<Item> RED_MUD = simple("red_mud");
-    /** 萤石：合成冰晶石的氟源。 */
+    /** 氟石：合成冰晶石的氟源。 */
     public static final RegistryRef<Item> FLUORITE = simple("fluorite");
     /** 冰晶石：铝电解的电解质，熔化后加入电解槽。 */
     public static final RegistryRef<Item> CRYOLITE = simple("cryolite");
