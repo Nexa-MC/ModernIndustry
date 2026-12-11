@@ -1,0 +1,66 @@
+{
+  "kind": "fixed",
+  "controller": "mi:precision_casting_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "R": "mi:refractory_bricks",
+    "I": "mi:insulation",
+    "P": {
+      "port": [
+        "item",
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "CCC",
+        "CCC",
+        "CCC"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "R.R",
+        "CPC"
+      ]
+    },
+    {
+      "rows": [
+        "CIC",
+        "I.I",
+        "CPC"
+      ]
+    },
+    {
+      "rows": [
+        "CCC",
+        "CCC",
+        "CCC"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 2,
+      "max": 2
+    },
+    "fluid": {
+      "min": 1,
+      "max": 1
+    },
+    "energy": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:precision_casting",
+    "tick_interval": 10
+  }
+}

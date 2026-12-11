@@ -1,0 +1,26 @@
+{
+  "type": "mi:process",
+  "process": "mi:precision_casting",
+  "priority": -1,
+  "fluid_inputs": [
+    {
+      "fluid": "mi:molten_superalloy",
+      "amount": 144,
+      "min_temperature": 1350
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:superalloy_ingot",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 200,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 8000
+  }
+}

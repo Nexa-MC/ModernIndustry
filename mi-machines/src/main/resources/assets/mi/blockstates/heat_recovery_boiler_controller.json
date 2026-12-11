@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/heat_recovery_boiler_controller"
+    },
+    "facing=east": {
+      "model": "mi:block/heat_recovery_boiler_controller",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/heat_recovery_boiler_controller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/heat_recovery_boiler_controller",
+      "y": 270
+    }
+  }
+}

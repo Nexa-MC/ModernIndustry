@@ -621,5 +621,92 @@ LIQ4 = {"trichlorosilane": {"density": 1340, "specific_heat": 960, "hazardous": 
 for l, props in LIQ4.items():
     write(f"mi/fluid/{l}.json", props)
 
+
+# ======================== T5（阶段 4c） ========================
+# 高温合金（镍基）：镍 + 铬铁 + 铝 → 电弧炉；精密铸造：钢水换成高温合金熔体浇陶瓷型壳出透平叶片
+recipe("electric_arc_furnace", "superalloy", [("mi:nickel_ingot", 6), ("mi:ferrochrome", 2), ("mi:aluminum_ingot", 1)], [],
+       [("mi:slag", 1, 1, True)], [("mi:molten_superalloy", 1296, 1450)], duration=800, energy=("electric", 600000))
+recipe("electric_arc_furnace", "superalloy_scrap", [("mi:superalloy_scrap", 9)], [], [("mi:slag", 1, 1, True)],
+       [("mi:molten_superalloy", 1296, 1450)], duration=800, energy=("electric", 600000), priority=-2)
+structure("precision_casting", {
+    "kind": "fixed", "controller": "mi:precision_casting_controller",
+    "keys": {"C": "mi:machine_casing", "R": "mi:refractory_bricks", "I": "mi:insulation", "P": port(["item", "fluid", "energy"])},
+    "layers": [{"rows": ["CCC", "CCC", "CCC"]},
+               {"rows": ["P@P", "R.R", "CPC"]},
+               {"rows": ["CIC", "I.I", "CPC"]},
+               {"rows": ["CCC", "CCC", "CCC"]}],
+    "ports": {"item": {"min": 2, "max": 2}, "fluid": {"min": 1, "max": 1}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:precision_casting", "tick_interval": 10}})
+recipe("precision_casting", "superalloy_turbine_blade", [("mi:ceramic_shell", 1)], [("mi:molten_superalloy", 288, 1350)],
+       [("mi:superalloy_turbine_blade", 2)], [], duration=400, energy=("electric", 20000))
+recipe("precision_casting", "superalloy_ingot", [], [("mi:molten_superalloy", 144, 1350)], [("mi:superalloy_ingot", 1)], [],
+       duration=200, energy=("electric", 8000), priority=-1)
+
+# 燃气轮机 + 余热锅炉 = 联合循环：燃机 35%，排气 550 °C 进余热锅炉产高压蒸汽再上汽轮机，合计约 50%
+structure("gas_turbine", {
+    "kind": "modular", "controller": "mi:gas_turbine_controller",
+    "keys": {"C": "mi:machine_casing", "R": "mi:turbine_rotor", "K": "mi:copper_coil", "I": "mi:insulation",
+             "P": {"port": ["fluid", "energy"], "else": "mi:machine_casing"}},
+    "head": [["CCC"], ["P@P"], ["CPC"]],
+    "segments": [{"name": "stage", "layers": [["CIC"], ["IRI"], ["CIC"]], "min": 1, "max": 6}],
+    "tail": [["CCC", "CCC", "CCC"], ["KRK", "KRK", "PCP"], ["CKC", "CKC", "CPC"]],
+    "ports": {"fluid": {"min": 1, "max": 3}, "energy": {"min": 1, "max": 2}},
+    "logic": "mi:gas_turbine",
+    "parameters": {"heat_per_segment": 800000, "efficiency": 0.35}})
+structure("heat_recovery_boiler", {
+    "kind": "fixed", "controller": "mi:heat_recovery_boiler_controller",
+    "keys": {"C": "mi:machine_casing", "S": "mi:steel_frame", "I": "mi:insulation", "P": port(["fluid"])},
+    "layers": [{"rows": ["SSS", "SSS", "SSS"]},
+               {"rows": ["P@P", "I.I", "CPC"]},
+               {"rows": ["CIC", "I.I", "CIC"]},
+               {"rows": ["CPC", "CCC", "CCC"]}],
+    "ports": {"fluid": {"min": 3, "max": 4}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:heat_recovery", "tick_interval": 10}})
+recipe("heat_recovery", "exhaust", [], [("mi:hot_exhaust", 1000, 450), ("minecraft:water", 120)], [],
+       [("mi:high_pressure_steam", 120, 400, False, 40)], duration=20)
+
+# 超导：四氯化钛铝热还原成海绵钛；海绵钛 + 锡 + 电子级铜 → 钛锡超导线（电弧炉）；超导电缆零电阻
+recipe("electric_arc_furnace", "titanium_sponge", [("mi:aluminum_dust", 2)], [("mi:titanium_tetrachloride", 500)],
+       [("mi:titanium_sponge", 2), ("mi:slag", 1, 1, True)], [], duration=400, energy=("electric", 400000))
+recipe("electric_arc_furnace", "superconducting_wire", [("mi:titanium_sponge", 2), ("mi:tin_ingot", 1), ("minecraft:copper_ingot", 1)], [],
+       [("mi:superconducting_wire", 4)], [], duration=600, energy=("electric", 600000))
+
+# 液流电池站：每段一层电堆，电解液罐每段 16 m³，每 mB 钒电解液 50 kJ（每段 800 MJ）；功率每段 1 MW
+recipe("chemical_reactor", "vanadium_electrolyte", [("mi:vanadium_pentoxide", 1)], [("mi:sulfuric_acid", 500)], [],
+       [("mi:vanadium_electrolyte", 500, 40)], duration=200, energy=("electric", 6000), conditions={"capabilities": {"mi:stirring": 1}})
+structure("flow_battery", {
+    "kind": "modular", "controller": "mi:flow_battery_controller",
+    "keys": {"C": "mi:machine_casing", "B": "mi:cell_stack", "G": "mi:industrial_glass",
+             "P": {"port": ["energy", "fluid"], "else": "mi:machine_casing"}},
+    "head": [["CCCCC", "CCCCC"], ["PP@PP", "CCCCC"], ["CPCPC", "CCCCC"]],
+    "segments": [{"name": "stack", "layers": [["CCCCC"], ["GBBBG"], ["CCCCC"]], "min": 1, "max": 16}],
+    "tail": [["CCCCC"], ["CPPPC"], ["CCCCC"]],
+    "ports": {"energy": {"min": 2, "max": 7}, "fluid": {"min": 1, "max": 2}},
+    "logic": "mi:battery_bank",
+    "parameters": {"rate_per_segment": 1000000, "electrolyte": "mi:vanadium_electrolyte", "joules_per_mb": 50000,
+                   "tank_per_segment": 16000, "charge_efficiency": 0.9, "discharge_efficiency": 0.9}})
+
+# 超高压变电站：EHV ↔ HV，200 MW
+structure("ehv_substation", {
+    "kind": "fixed", "controller": "mi:ehv_substation_controller",
+    "keys": {"C": "mi:machine_casing", "K": "mi:copper_coil", "I": "mi:insulation", "S": "mi:steel_frame",
+             "P": {"port": "energy", "else": "mi:machine_casing"}, "1": {"slot": "module_1"}, "2": {"slot": "module_2"}},
+    "slots": {"module_1": {"modules": ["mi:substation_breaker", "mi:energy_meter"], "required": False},
+              "module_2": {"modules": ["mi:substation_breaker", "mi:energy_meter"], "required": False}},
+    "layers": [{"rows": ["SSSSS", "SSSSS", "SSSSS"]},
+               {"rows": ["PP@PP", "PIKIP", "PPPPP"]},
+               {"rows": ["CIIIC", "IKKKI", "CIIIC"]},
+               {"rows": ["CIIIC", "IKKKI", "CIIIC"]},
+               {"rows": ["C1P2C", "CCCCC", "CCPCC"]}],
+    "ports": {"energy": {"min": 2, "max": 20}},
+    "logic": "mi:substation",
+    "parameters": {"capacity": 200000000, "efficiency": 0.99, "idle_loss": 100000, "high_tier": "ehv", "low_tier": "hv"}})
+
+for g, props in {"hot_exhaust": {"specific_heat": 1100, "density": 5, "gaseous": True, "hazardous": True}}.items():
+    write(f"mi/fluid/{g}.json", props)
+write("mi/fluid/vanadium_electrolyte.json", {"density": 1350, "specific_heat": 3000, "corrosive": True})
+
 if __name__ == "__main__":
     print(f"wrote {len(written)} files")

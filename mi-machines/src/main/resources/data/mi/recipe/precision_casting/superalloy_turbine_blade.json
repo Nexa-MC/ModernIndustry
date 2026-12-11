@@ -1,0 +1,33 @@
+{
+  "type": "mi:process",
+  "process": "mi:precision_casting",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:ceramic_shell"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:molten_superalloy",
+      "amount": 288,
+      "min_temperature": 1350
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:superalloy_turbine_blade",
+        "count": 2
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 400,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 20000
+  }
+}

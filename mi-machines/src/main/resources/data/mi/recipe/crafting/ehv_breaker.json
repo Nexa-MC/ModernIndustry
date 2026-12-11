@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CLC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:ehv_cable"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    }
+  },
+  "result": {
+    "id": "mi:ehv_breaker",
+    "count": 1
+  }
+}

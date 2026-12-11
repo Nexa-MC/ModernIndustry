@@ -1,0 +1,36 @@
+{
+  "type": "mi:process",
+  "process": "mi:chemical_reactor",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:vanadium_pentoxide"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:sulfuric_acid",
+      "amount": 500
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:vanadium_electrolyte",
+      "amount": 500,
+      "temperature": 40,
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:stirring": 1
+    }
+  },
+  "duration": 200,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 6000
+  }
+}

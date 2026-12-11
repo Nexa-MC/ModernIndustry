@@ -1,0 +1,219 @@
+package io.github.muxue1230.mi.machines.logic;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.machine.DataPointSink;
+import io.github.muxue1230.mi.api.machine.ReasonCode;
+import io.github.muxue1230.mi.api.multiblock.PortInfo;
+import io.github.muxue1230.mi.api.multiblock.PortRole;
+import io.github.muxue1230.mi.api.multiblock.StructureContext;
+import io.github.muxue1230.mi.api.multiblock.StructureLogic;
+import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.core.machine.WearState;
+import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
+import io.github.muxue1230.mi.machines.MiFluids;
+import io.github.muxue1230.mi.machines.MiItems;
+import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 燃气轮机 {@code mi:gas_turbine}（主规格 T5）：燃料直接在燃烧室里烧，热 → 电，效率 35%。
+ * <ul>
+ *   <li>每级透平每秒最多烧 {@code heat_per_segment} W 的燃料（默认 800 kW）；燃料热值见 {@link #FUELS}；</li>
+ *   <li>按电能输出口能收的量调节燃料，不浪费燃料；</li>
+ *   <li>排气（550 °C 高温烟气，每 800 J 热 1 mB）送流体出料口，接余热锅炉做联合循环；没有出口就放空；</li>
+ *   <li>透平叶片要用高温合金（寿命 400 小时），磨尽停机，手持高温合金叶片（每级 4 片）右键控制器更换。</li>
+ * </ul>
+ */
+public final class GasTurbineLogic implements StructureLogic, io.github.muxue1230.mi.api.machine.WearView.Provider {
+    public static final ResourceLocation TYPE = MiConstants.id("gas_turbine");
+    /** 燃料每 mB 的热值 J。 */
+    public static final Map<ResourceLocation, Long> FUELS = new LinkedHashMap<>();
+
+    static {
+        FUELS.put(MiConstants.id("natural_gas"), 8_000L);
+        FUELS.put(MiConstants.id("fuel_gas"), 4_000L);
+        FUELS.put(MiConstants.id("refinery_gas"), 4_000L);
+        FUELS.put(MiConstants.id("hydrogen"), 3_000L);
+        FUELS.put(MiConstants.id("diesel"), 40_000L);
+        FUELS.put(MiConstants.id("fuel_oil"), 40_000L);
+    }
+
+    private final long heatPerSegment;
+    private final double efficiency;
+    private final double joulesPerExhaustMb;
+    private final int exhaustCelsius;
+    private final int tickInterval;
+    private final WearState blades;
+    private double fuelCarry;
+    private double exhaustCarry;
+    private double power;
+    private double heatRate;
+
+    public GasTurbineLogic(CompoundTag p) {
+        heatPerSegment = p.contains("heat_per_segment") ? p.getLong("heat_per_segment") : 800_000;
+        efficiency = p.contains("efficiency") ? p.getDouble("efficiency") : 0.35;
+        joulesPerExhaustMb = p.contains("joules_per_exhaust_mb") ? p.getDouble("joules_per_exhaust_mb") : 800;
+        exhaustCelsius = p.contains("exhaust_celsius") ? p.getInt("exhaust_celsius") : 550;
+        tickInterval = p.contains("tick_interval") ? p.getInt("tick_interval") : 4;
+        double hours = p.contains("blade_life_hours") ? p.getDouble("blade_life_hours") : 400;
+        blades = new WearState("blades", Math.max(1, Math.round(hours * 3600 * 20)));
+    }
+
+    @Override
+    public int tickInterval() {
+        return tickInterval;
+    }
+
+    public double power() {
+        return power;
+    }
+
+    public WearState blades() {
+        return blades;
+    }
+
+    @Override
+    public List<? extends io.github.muxue1230.mi.api.machine.WearView> wearParts() {
+        return List.of(blades);
+    }
+
+    private static long heatValue(Fluid f) {
+        Long v = FUELS.get(BuiltInRegistries.FLUID.getKey(f));
+        return v == null ? 0 : v;
+    }
+
+    @Override
+    public void tick(StructureContext ctx, int dt) {
+        List<FluidPortBlockEntity> in = new ArrayList<>(), out = new ArrayList<>();
+        List<EnergyPortBlockEntity> electric = new ArrayList<>();
+        for (PortInfo p : ctx.ports()) {
+            var be = ctx.level().getBlockEntity(p.pos());
+            if (be instanceof FluidPortBlockEntity fp) {
+                if (p.role() == PortRole.INPUT) in.add(fp);
+                else out.add(fp);
+            } else if (be instanceof EnergyPortBlockEntity ep && ep.isProducer() && ep.tier() != null) {
+                electric.add(ep);
+            }
+        }
+        int step = Math.min(dt, 20);
+        double seconds = step / 20.0;
+        power = 0;
+        heatRate = 0;
+        if (blades.isWornOut()) {
+            ctx.fault(ReasonCode.WORN_OUT);
+            ctx.setActive(false);
+            return;
+        }
+        if (electric.isEmpty()) {
+            ctx.blocked(ReasonCode.OUTPUT_FULL);
+            ctx.setActive(false);
+            return;
+        }
+        // 燃料：第一种有存量的可燃流体
+        Fluid fuel = null;
+        long available = 0;
+        for (FluidPortBlockEntity p : in) {
+            if (p.tank().isEmpty() || heatValue(p.tank().fluid()) <= 0) continue;
+            if (fuel == null) fuel = p.tank().fluid();
+            if (p.tank().fluid() == fuel) available += p.tank().amount();
+        }
+        if (fuel == null) {
+            ctx.blocked(ReasonCode.MISSING_INPUT);
+            ctx.setActive(false);
+            return;
+        }
+        double room = 0;
+        for (EnergyPortBlockEntity p : electric) room += p.buffer().capacity() - p.buffer().stored();
+        double maxHeat = heatPerSegment * Math.max(1, ctx.segmentCount()) * seconds;
+        double wantHeat = Math.min(maxHeat, room / efficiency);
+        long value = heatValue(fuel);
+        double wantMb = wantHeat / value + fuelCarry;
+        long take = Math.min(available, (long) Math.floor(wantMb));
+        fuelCarry = take < available ? Math.max(0, Math.min(1, wantMb - take)) : 0;
+        long left = take;
+        for (FluidPortBlockEntity p : in) {
+            if (left <= 0) break;
+            if (!p.tank().isEmpty() && p.tank().fluid() == fuel) left -= p.tank().drain(fuel, left, false).amount();
+        }
+        long burnt = take - left;
+        double heat = burnt * (double) value;
+        if (heat <= 0) {
+            ctx.blocked(room < 1 ? ReasonCode.OUTPUT_FULL : ReasonCode.MISSING_INPUT);
+            ctx.setActive(false);
+            return;
+        }
+        long electricJ = Math.round(heat * efficiency);
+        long sent = 0;
+        for (EnergyPortBlockEntity p : electric) {
+            if (sent >= electricJ) break;
+            sent += p.produce(electricJ - sent, 3000);
+        }
+        // 排气：送出料口，满了放空
+        double exhaust = heat / joulesPerExhaustMb + exhaustCarry;
+        long ex = (long) Math.floor(exhaust);
+        exhaustCarry = exhaust - ex;
+        for (FluidPortBlockEntity p : out) {
+            if (ex <= 0) break;
+            ex -= p.tank().fill(MiFluids.HOT_EXHAUST.get(), ex, Temperature.ofCelsius(exhaustCelsius), false);
+        }
+        for (FluidPortBlockEntity p : out) p.autoPush();
+        blades.apply(step, 1.0);
+        power = sent / seconds;
+        heatRate = heat / seconds;
+        ctx.running();
+        ctx.setActive(true);
+        ctx.markDirty();
+    }
+
+    /** 手持高温合金透平叶片（每级 4 片）右键控制器：更换全部叶片。 */
+    @Override
+    public boolean useItem(StructureContext ctx, ItemStack stack, Player player) {
+        if (!stack.is(MiItems.SUPERALLOY_TURBINE_BLADE.get()) || blades.damage() == 0) return false;
+        int need = 4 * Math.max(1, ctx.segmentCount());
+        if (!player.getAbilities().instabuild) {
+            if (stack.getCount() < need) {
+                player.displayClientMessage(Component.translatable("mi.turbine.blades_needed", need), true);
+                return false;
+            }
+            stack.shrink(need);
+        }
+        blades.repair();
+        ctx.markDirty();
+        return true;
+    }
+
+    @Override
+    public void writeDataPoints(DataPointSink sink) {
+        sink.put("power", Math.round(power));
+        sink.put("heat_input", Math.round(heatRate));
+        blades.writeDataPoints(sink);
+    }
+
+    @Override
+    public void save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putDouble("fuel_carry", fuelCarry);
+        tag.putDouble("exhaust_carry", exhaustCarry);
+        CompoundTag w = new CompoundTag();
+        blades.save(w);
+        tag.put("blades", w);
+    }
+
+    @Override
+    public void load(CompoundTag tag, HolderLookup.Provider registries) {
+        fuelCarry = tag.getDouble("fuel_carry");
+        exhaustCarry = tag.getDouble("exhaust_carry");
+        blades.load(tag.getCompound("blades"));
+    }
+}

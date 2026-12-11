@@ -49,7 +49,7 @@ shaped("carbon_electrode", ["K", "K", "K"], {"K": "coke"})
 
 # 端口：机壳 + 介质件 + 漏斗（进料）/ 投掷器（出料）
 for port, medium in (("item", "minecraft:chest"), ("fluid", "minecraft:bucket"), ("lv_energy", "lv_cable"),
-                     ("mv_energy", "mv_cable"), ("hv_energy", "hv_cable"), ("shaft", "shaft"), ("link", "minecraft:piston")):
+                     ("mv_energy", "mv_cable"), ("hv_energy", "hv_cable"), ("ehv_energy", "ehv_cable"), ("shaft", "shaft"), ("link", "minecraft:piston")):
     in_name = f"{port}_input_port" if port in ("item", "fluid", "link") else f"{port}_port"
     out_name = f"{port}_output_port"
     shapeless(in_name, ["machine_casing", medium, "minecraft:hopper"])
@@ -192,6 +192,18 @@ shaped("wafer_fab_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing", "K
 shaped("battery_bank_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing", "K": "battery_module", "R": "mi:control_board"})
 shaped("hepa_filter", ["CPC", "PMP", "CPC"], {"C": "machine_casing", "P": "mi:polyethylene", "M": "electric_motor"})
 shaped("battery_module", ["NSN", "SCS", "NSN"], {"N": "mi:nickel_plate", "S": "mi:steel_plate", "C": "mi:control_board"}, count=2)
+
+# ---------- T5 ----------
+shaped("gas_turbine_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing", "K": "superalloy_turbine_blade", "R": "mi:advanced_control_board"})
+shaped("heat_recovery_boiler_controller", ["FKF", "FRF", "FFF"], {"F": "steel_frame", "K": "large_boiler_controller", "R": "mi:control_board"})
+shaped("precision_casting_controller", ["FKF", "FRF", "FFF"], {"F": "refractory_bricks", "K": "caster_controller", "R": "mi:control_board"})
+shaped("flow_battery_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing", "K": "cell_stack", "R": "mi:advanced_control_board"})
+shaped("ehv_substation_controller", ["FKF", "FRF", "FFF"], {"F": "steel_frame", "K": "hv_substation_controller", "R": "mi:advanced_control_board"})
+shaped("cell_stack", ["GSG", "SCS", "GSG"], {"G": "mi:carbon_electrode", "S": "mi:stainless_steel_plate", "C": "mi:control_board"}, count=2)
+shapeless("ceramic_shell", ["mi:quartz_sand", "mi:quartz_sand", "minecraft:clay_ball", "mi:alumina"], count=2)
+shaped("ehv_cable", ["RRR", "AAA", "RRR"], {"R": "synthetic_rubber", "A": "mi:aluminum_wire"}, count=8)
+shaped("superconducting_cable", ["NNN", "WWW", "NNN"], {"N": "insulation", "W": "superconducting_wire"}, count=4)
+shaped("ehv_breaker", ["CLC"], {"C": "ehv_cable", "L": "minecraft:lever"})
 
 # ---------- 手工金属板：2 锭 → 2 板 ----------
 for f in sorted(os.listdir(MAT)):

@@ -93,6 +93,12 @@ public final class MiFluids {
     /** 光刻胶：晶圆线做集成电路用。 */
     public static final FluidHandle PHOTORESIST = liquid("photoresist", 0xC87830, 25, 1050, 1500);
 
+    /** 燃气轮机排气：550 °C 高温烟气，送余热锅炉。 */
+    public static final FluidHandle HOT_EXHAUST = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("hot_exhaust", 0xB09070, Temperature.ofCelsius(550)));
+    /** 钒电解液：五氧化二钒溶在硫酸里，液流电池站的储能介质。 */
+    public static final FluidHandle VANADIUM_ELECTROLYTE = liquid("vanadium_electrolyte", 0x4060C0, 25, 1350, 1300);
+
     private MiFluids() {}
 
     public static void init() {

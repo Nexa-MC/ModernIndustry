@@ -23,6 +23,8 @@ import java.util.List;
  *   <li>充、放各有效率（默认 95%），往返约 90%；</li>
  *   <li>基础控制器读数是荷电状态 %（SOC），PLC 可按 SOC 切负载。</li>
  * </ul>
+ * 液流电池站（T5）用同一逻辑：参数 {@code electrolyte} 指定电解液，容量 = 灌进去的电解液 × {@code joules_per_mb}，
+ * 每段电解液罐上限 {@code tank_per_segment} mB；电解液从流体进料口抽进来，拆除时不返还（留在罐里）。
  */
 public final class BatteryBankLogic implements StructureLogic, io.github.muxue1230.mi.machines.control.ControlReadable {
     public static final ResourceLocation TYPE = MiConstants.id("battery_bank");
@@ -32,6 +34,10 @@ public final class BatteryBankLogic implements StructureLogic, io.github.muxue12
     private final double chargeEfficiency;
     private final double dischargeEfficiency;
     private final int tickInterval;
+    private final @org.jetbrains.annotations.Nullable ResourceLocation electrolyte;
+    private final long joulesPerMb;
+    private final long tankPerSegment;
+    private long electrolyteHeld;
     private long stored;
     private long capacity;
     private double powerIn;
@@ -43,6 +49,13 @@ public final class BatteryBankLogic implements StructureLogic, io.github.muxue12
         chargeEfficiency = p.contains("charge_efficiency") ? p.getDouble("charge_efficiency") : 0.95;
         dischargeEfficiency = p.contains("discharge_efficiency") ? p.getDouble("discharge_efficiency") : 0.95;
         tickInterval = p.contains("tick_interval") ? p.getInt("tick_interval") : 2;
+        electrolyte = p.contains("electrolyte") ? ResourceLocation.tryParse(p.getString("electrolyte")) : null;
+        joulesPerMb = p.contains("joules_per_mb") ? p.getLong("joules_per_mb") : 50_000;
+        tankPerSegment = p.contains("tank_per_segment") ? p.getLong("tank_per_segment") : 16_000;
+    }
+
+    public long electrolyte() {
+        return electrolyteHeld;
     }
 
     @Override
@@ -66,7 +79,20 @@ public final class BatteryBankLogic implements StructureLogic, io.github.muxue12
     @Override
     public void tick(StructureContext ctx, int dt) {
         int segments = Math.max(1, ctx.segmentCount());
-        capacity = capacityPerSegment * segments;
+        if (electrolyte != null) {
+            long tank = tankPerSegment * segments;
+            var fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.get(electrolyte);
+            for (PortInfo p : ctx.ports()) {
+                if (electrolyteHeld >= tank) break;
+                if (!(ctx.level().getBlockEntity(p.pos()) instanceof io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity fp)) continue;
+                if (fp.tank().isEmpty() || fp.tank().fluid() != fluid) continue;
+                electrolyteHeld += fp.tank().drain(fluid, tank - electrolyteHeld, false).amount();
+            }
+            electrolyteHeld = Math.min(electrolyteHeld, tank);
+            capacity = electrolyteHeld * joulesPerMb;
+        } else {
+            capacity = capacityPerSegment * segments;
+        }
         stored = Math.min(stored, capacity);
         int step = Math.min(dt, 20);
         long budget = FixedMath.mulDiv(ratePerSegment * segments, step, 20);
@@ -99,7 +125,7 @@ public final class BatteryBankLogic implements StructureLogic, io.github.muxue12
             ctx.running();
             ctx.setActive(true);
         } else {
-            ctx.blocked(stored <= 0 ? ReasonCode.NO_ENERGY : ReasonCode.OUTPUT_FULL);
+            ctx.blocked(capacity <= 0 ? ReasonCode.MISSING_INPUT : stored <= 0 ? ReasonCode.NO_ENERGY : ReasonCode.OUTPUT_FULL);
             ctx.setActive(false);
         }
         ctx.markDirty();
@@ -117,15 +143,18 @@ public final class BatteryBankLogic implements StructureLogic, io.github.muxue12
         sink.put("soc", Math.round(soc()));
         sink.put("power_in", Math.round(powerIn));
         sink.put("power_out", Math.round(powerOut));
+        if (electrolyte != null) sink.put("electrolyte", electrolyteHeld);
     }
 
     @Override
     public void save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putLong("stored", stored);
+        tag.putLong("electrolyte", electrolyteHeld);
     }
 
     @Override
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
         stored = tag.getLong("stored");
+        electrolyteHeld = tag.getLong("electrolyte");
     }
 }

@@ -1,0 +1,78 @@
+{
+  "kind": "modular",
+  "controller": "mi:flow_battery_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "B": "mi:cell_stack",
+    "G": "mi:industrial_glass",
+    "P": {
+      "port": [
+        "energy",
+        "fluid"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "head": [
+    [
+      "CCCCC",
+      "CCCCC"
+    ],
+    [
+      "PP@PP",
+      "CCCCC"
+    ],
+    [
+      "CPCPC",
+      "CCCCC"
+    ]
+  ],
+  "segments": [
+    {
+      "name": "stack",
+      "layers": [
+        [
+          "CCCCC"
+        ],
+        [
+          "GBBBG"
+        ],
+        [
+          "CCCCC"
+        ]
+      ],
+      "min": 1,
+      "max": 16
+    }
+  ],
+  "tail": [
+    [
+      "CCCCC"
+    ],
+    [
+      "CPPPC"
+    ],
+    [
+      "CCCCC"
+    ]
+  ],
+  "ports": {
+    "energy": {
+      "min": 2,
+      "max": 7
+    },
+    "fluid": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  "logic": "mi:battery_bank",
+  "parameters": {
+    "rate_per_segment": 1000000,
+    "electrolyte": "mi:vanadium_electrolyte",
+    "joules_per_mb": 50000,
+    "tank_per_segment": 16000,
+    "charge_efficiency": 0.9,
+    "discharge_efficiency": 0.9
+  }
+}

@@ -93,6 +93,14 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> CRYSTAL_PULLER_CONTROLLER = controller("crystal_puller_controller");
     public static final RegistryRef<ControllerBlock> WAFER_FAB_CONTROLLER = controller("wafer_fab_controller");
     public static final RegistryRef<ControllerBlock> BATTERY_BANK_CONTROLLER = controller("battery_bank_controller");
+    /** T5：燃气轮机、余热锅炉、精密铸造、液流电池站、超高压变电站。 */
+    public static final RegistryRef<ControllerBlock> GAS_TURBINE_CONTROLLER = controller("gas_turbine_controller");
+    public static final RegistryRef<ControllerBlock> HEAT_RECOVERY_BOILER_CONTROLLER = controller("heat_recovery_boiler_controller");
+    public static final RegistryRef<ControllerBlock> PRECISION_CASTING_CONTROLLER = controller("precision_casting_controller");
+    public static final RegistryRef<ControllerBlock> FLOW_BATTERY_CONTROLLER = controller("flow_battery_controller");
+    public static final RegistryRef<ControllerBlock> EHV_SUBSTATION_CONTROLLER = controller("ehv_substation_controller");
+    /** 液流电池站的电堆（每段一层）。 */
+    public static final RegistryRef<CasingBlock> CELL_STACK = casing("cell_stack", MapColor.COLOR_BLUE, SoundType.METAL, 4f);
     /** 洁净过滤单元（高效空气过滤器）：每台给结构 +1 洁净度。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> HEPA_FILTER =
             module("hepa_filter", Map.of(io.github.muxue1230.mi.machines.logic.ProcessMachineLogic.CLEANLINESS, 1L));

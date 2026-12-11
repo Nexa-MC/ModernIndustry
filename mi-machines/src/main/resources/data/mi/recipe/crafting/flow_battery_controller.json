@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FKF",
+    "FRF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "mi:machine_casing"
+    },
+    "K": {
+      "item": "mi:cell_stack"
+    },
+    "R": {
+      "item": "mi:advanced_control_board"
+    }
+  },
+  "result": {
+    "id": "mi:flow_battery_controller",
+    "count": 1
+  }
+}

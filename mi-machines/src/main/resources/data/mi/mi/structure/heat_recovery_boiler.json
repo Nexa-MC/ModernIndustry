@@ -1,0 +1,56 @@
+{
+  "kind": "fixed",
+  "controller": "mi:heat_recovery_boiler_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "S": "mi:steel_frame",
+    "I": "mi:insulation",
+    "P": {
+      "port": [
+        "fluid"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "SSS",
+        "SSS",
+        "SSS"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "I.I",
+        "CPC"
+      ]
+    },
+    {
+      "rows": [
+        "CIC",
+        "I.I",
+        "CIC"
+      ]
+    },
+    {
+      "rows": [
+        "CPC",
+        "CCC",
+        "CCC"
+      ]
+    }
+  ],
+  "ports": {
+    "fluid": {
+      "min": 3,
+      "max": 4
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:heat_recovery",
+    "tick_interval": 10
+  }
+}

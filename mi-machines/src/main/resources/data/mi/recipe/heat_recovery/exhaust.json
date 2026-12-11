@@ -1,0 +1,25 @@
+{
+  "type": "mi:process",
+  "process": "mi:heat_recovery",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:hot_exhaust",
+      "amount": 1000,
+      "min_temperature": 450
+    },
+    {
+      "fluid": "minecraft:water",
+      "amount": 120
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:high_pressure_steam",
+      "amount": 120,
+      "temperature": 400,
+      "byproduct": false,
+      "pressure_bar": 40
+    }
+  ],
+  "duration": 20
+}

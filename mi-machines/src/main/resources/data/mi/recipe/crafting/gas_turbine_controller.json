@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FKF",
+    "FRF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "mi:machine_casing"
+    },
+    "K": {
+      "item": "mi:superalloy_turbine_blade"
+    },
+    "R": {
+      "item": "mi:advanced_control_board"
+    }
+  },
+  "result": {
+    "id": "mi:gas_turbine_controller",
+    "count": 1
+  }
+}

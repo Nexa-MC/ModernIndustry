@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mi:quartz_sand"
+    },
+    {
+      "item": "mi:quartz_sand"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "mi:alumina"
+    }
+  ],
+  "result": {
+    "id": "mi:ceramic_shell",
+    "count": 2
+  }
+}

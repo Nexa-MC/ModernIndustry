@@ -48,6 +48,11 @@ public final class MiPower {
     /** HV 电能输出口（高压变电站出线）。 */
     public static final RegistryRef<EnergyPortBlock> HV_ENERGY_OUTPUT_PORT = port("hv_energy_output_port", PortType.ENERGY, PortRole.PRODUCE,
             EnergyMedium.ELECTRIC, VoltageTier.HV, VoltageTier.HV.lineCapacity());
+    /** EHV 电能口：缓冲 1 秒的 EHV 回路上限（200 MJ）。 */
+    public static final RegistryRef<EnergyPortBlock> EHV_ENERGY_PORT = port("ehv_energy_port", PortType.ENERGY, PortRole.CONSUME,
+            EnergyMedium.ELECTRIC, VoltageTier.EHV, VoltageTier.EHV.lineCapacity());
+    public static final RegistryRef<EnergyPortBlock> EHV_ENERGY_OUTPUT_PORT = port("ehv_energy_output_port", PortType.ENERGY, PortRole.PRODUCE,
+            EnergyMedium.ELECTRIC, VoltageTier.EHV, VoltageTier.EHV.lineCapacity());
     /** 机械轴口：缓冲 20 kJ，记录转速。 */
     public static final RegistryRef<EnergyPortBlock> SHAFT_PORT = port("shaft_port", PortType.SHAFT, PortRole.CONSUME,
             EnergyMedium.MECHANICAL, null, 20_000);
@@ -64,6 +69,12 @@ public final class MiPower {
     /** HV 铝芯钢绞线：每格 0.2 mΩ（110 kV 下电流小，远距离损耗低）。 */
     public static final RegistryRef<LineBlock> HV_CABLE = register("hv_cable", () -> new LineBlock(lineProps(),
             EnergyMedium.ELECTRIC, VoltageTier.HV, 0.0002), Rarity.COMMON);
+    /** EHV 分裂导线：每格 0.05 mΩ。 */
+    public static final RegistryRef<LineBlock> EHV_CABLE = register("ehv_cable", () -> new LineBlock(lineProps(),
+            EnergyMedium.ELECTRIC, VoltageTier.EHV, 0.00005), Rarity.UNCOMMON);
+    /** EHV 超导电缆：零电阻。 */
+    public static final RegistryRef<LineBlock> SUPERCONDUCTING_CABLE = register("superconducting_cable", () -> new LineBlock(lineProps(),
+            EnergyMedium.ELECTRIC, VoltageTier.EHV, 0), Rarity.RARE);
     /** 传动轴：沿轴向连接，同一网络共享转速。 */
     public static final RegistryRef<LineBlock> SHAFT = register("shaft", () -> new LineBlock(lineProps(),
             EnergyMedium.MECHANICAL, null, 0), Rarity.COMMON);
@@ -95,7 +106,7 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<EnergyPortBlockEntity>> ENERGY_PORT_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("energy_port", () -> MiPlatform.get().createBlockEntityType(
                     EnergyPortBlockEntity::new, LV_ENERGY_PORT.get(), LV_ENERGY_OUTPUT_PORT.get(),
-                    MV_ENERGY_PORT.get(), MV_ENERGY_OUTPUT_PORT.get(), HV_ENERGY_PORT.get(), HV_ENERGY_OUTPUT_PORT.get(), SHAFT_PORT.get(), SHAFT_OUTPUT_PORT.get()));
+                    MV_ENERGY_PORT.get(), MV_ENERGY_OUTPUT_PORT.get(), HV_ENERGY_PORT.get(), HV_ENERGY_OUTPUT_PORT.get(), EHV_ENERGY_PORT.get(), EHV_ENERGY_OUTPUT_PORT.get(), SHAFT_PORT.get(), SHAFT_OUTPUT_PORT.get()));
     public static final RegistryRef<BlockEntityType<ElectricMotorBlock.MotorBlockEntity>> MOTOR_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("electric_motor", () -> MiPlatform.get().createBlockEntityType(
                     ElectricMotorBlock.MotorBlockEntity::new, ELECTRIC_MOTOR.get()));

@@ -204,6 +204,11 @@ CONTROLLERS["hv_substation_controller"] = (90, 140, 240)
 CONTROLLERS["crystal_puller_controller"] = (180, 190, 230)
 CONTROLLERS["wafer_fab_controller"] = (120, 220, 230)
 CONTROLLERS["battery_bank_controller"] = (110, 210, 110)
+CONTROLLERS["gas_turbine_controller"] = (240, 160, 60)
+CONTROLLERS["heat_recovery_boiler_controller"] = (220, 120, 90)
+CONTROLLERS["precision_casting_controller"] = (230, 200, 150)
+CONTROLLERS["flow_battery_controller"] = (70, 100, 210)
+CONTROLLERS["ehv_substation_controller"] = (160, 100, 240)
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
          "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
@@ -212,13 +217,14 @@ PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "mv_energy_output_port": (250, 200, 90), "shaft_output_port": (190, 140, 90),
          "electric_motor": (90, 170, 240), "air_blower": (170, 220, 240),
          "link_input_port": (120, 240, 120), "link_output_port": (240, 120, 240),
-         "water_pump": (60, 120, 230), "hv_energy_port": (80, 130, 230), "hv_energy_output_port": (130, 170, 250)}
+         "water_pump": (60, 120, 230), "hv_energy_port": (80, 130, 230), "hv_energy_output_port": (130, 170, 250),
+         "ehv_energy_port": (150, 90, 230), "ehv_energy_output_port": (190, 140, 250)}
 # 流体管道：名字 → 贴图底色
 PIPES = {"copper_fluid_pipe": (196, 112, 64), "steel_fluid_pipe": (130, 136, 146), "lined_fluid_pipe": (190, 90, 60),
          "insulated_steel_fluid_pipe": (196, 200, 204), "heat_traced_fluid_pipe": (200, 150, 120),
          "stainless_steel_fluid_pipe": (214, 218, 224)}
 # 线路方块：名字 → (贴图底色, 是否传动轴)
-LINES = {"lv_cable": ((200, 110, 60), False), "mv_cable": ((150, 70, 40), False), "hv_cable": ((70, 130, 230), False), "shaft": ((150, 154, 160), True)}
+LINES = {"lv_cable": ((200, 110, 60), False), "mv_cable": ((150, 70, 40), False), "hv_cable": ((70, 130, 230), False), "ehv_cable": ((150, 90, 230), False), "superconducting_cable": ((90, 200, 230), False), "shaft": ((150, 154, 160), True)}
 ITEMS = {"coke": ((70, 72, 78), 14, "lump"), "coke_dust": ((60, 62, 66), 12, "dust"),
          "iron_concentrate": ((120, 70, 60), 16, "dust"), "slag": ((150, 140, 120), 18, "lump"),
          "carbon_electrode": ((50, 50, 54), 8, "rod"),
@@ -258,7 +264,7 @@ SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "data_cable": ((80
                  "temperature_sensor": ((220, 90, 60), "facing"), "pressure_sensor": ((90, 160, 220), "facing"),
                  "level_sensor": ((60, 200, 200), "facing"), "inventory_sensor": ((200, 160, 60), "facing"),
                  "power_sensor": ((230, 220, 70), "facing"), "lv_breaker": ((200, 110, 60), "small"),
-                 "mv_breaker": ((150, 70, 40), "small"), "hv_breaker": ((70, 130, 230), "small"), "overvoltage_protector": ((230, 200, 60), "cube"),
+                 "mv_breaker": ((150, 70, 40), "small"), "hv_breaker": ((70, 130, 230), "small"), "ehv_breaker": ((150, 90, 230), "small"), "overvoltage_protector": ((230, 200, 60), "cube"),
                  "conveyor": ((60, 60, 66), "belt"), "sorter": ((90, 80, 120), "hfacing"), "robotic_arm": ((220, 150, 40), "hfacing"),
                  "hand_assembly_bench": ((150, 110, 70), "cube"), "hand_crusher": ((120, 120, 120), "cube")}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60),
@@ -294,15 +300,19 @@ ITEMS["silicon_boule"] = ((90, 96, 110), 8, "rod")
 ITEMS["silicon_wafer"] = ((110, 120, 150), 6, "lump")
 ITEMS["integrated_circuit"] = ((40, 42, 46), 6, "lump")
 ITEMS["advanced_control_board"] = ((30, 110, 140), 10, "lump")
+ITEMS["ceramic_shell"] = ((230, 220, 200), 10, "lump")
+ITEMS["superalloy_turbine_blade"] = ((180, 170, 150), 8, "rod")
+ITEMS["titanium_sponge"] = ((170, 170, 178), 22, "lump")
+ITEMS["superconducting_wire"] = ((120, 160, 220), 6, "rod")
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["crude_oil", "naphtha", "diesel", "fuel_oil", "heavy_oil", "light_oil_mix", "titanium_tetrachloride"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]
-LIQUIDS += ["trichlorosilane", "photoresist"]  # 气体（蒸汽、煤气）没有方块和桶
+LIQUIDS += ["trichlorosilane", "photoresist", "vanadium_electrolyte"]  # 气体（蒸汽、煤气）没有方块和桶
 
 
 def main():
     blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
-              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module"]
+              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module", "cell_stack"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))

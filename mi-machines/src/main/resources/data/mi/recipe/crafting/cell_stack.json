@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GSG",
+    "SCS",
+    "GSG"
+  ],
+  "key": {
+    "G": {
+      "item": "mi:carbon_electrode"
+    },
+    "S": {
+      "item": "mi:stainless_steel_plate"
+    },
+    "C": {
+      "item": "mi:control_board"
+    }
+  },
+  "result": {
+    "id": "mi:cell_stack",
+    "count": 2
+  }
+}

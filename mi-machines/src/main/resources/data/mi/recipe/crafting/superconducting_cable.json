@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NNN",
+    "WWW",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "item": "mi:insulation"
+    },
+    "W": {
+      "item": "mi:superconducting_wire"
+    }
+  },
+  "result": {
+    "id": "mi:superconducting_cable",
+    "count": 4
+  }
+}

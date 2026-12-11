@@ -26,6 +26,8 @@ FLUID_C = (52, 136, 222)
 LV_C = (240, 200, 50)
 MV_C = (214, 70, 56)
 HV_C = (70, 130, 230)
+EHV_C = (150, 90, 230)
+SC_C = (90, 200, 230)
 SHAFT_C = (176, 120, 70)
 LINK_IN = (90, 200, 110)
 LINK_OUT = (200, 90, 200)
@@ -440,6 +442,7 @@ def ic_battery(img):
 
 MODULES = {
     "hepa_filter": ((200, 214, 230), ic_filter), "battery_module": ((90, 200, 100), ic_battery),
+    "cell_stack": ((70, 100, 210), ic_battery),
     "assembly_robot": ((230, 170, 60), ic_robot), "soldering_unit": ((230, 120, 50), ic_solder),
     "test_bench": ((80, 200, 160), ic_test),
     "agitator": ((90, 160, 200), ic_agitator), "heating_jacket": ((230, 100, 40), ic_heat),
@@ -1047,6 +1050,7 @@ def apply(assets, controllers, ores):
         "lv_energy_port": (LV_C, False, port_energy, "term"), "lv_energy_output_port": (LV_C, True, port_energy, "term"),
         "mv_energy_port": (MV_C, False, port_energy, "term"), "mv_energy_output_port": (MV_C, True, port_energy, "term"),
         "hv_energy_port": (HV_C, False, port_energy, "term"), "hv_energy_output_port": (HV_C, True, port_energy, "term"),
+        "ehv_energy_port": (EHV_C, False, port_energy, "term"), "ehv_energy_output_port": (EHV_C, True, port_energy, "term"),
         "shaft_port": (SHAFT_C, False, port_shaft, "shaft"), "shaft_output_port": (SHAFT_C, True, port_shaft, "shaft"),
         "link_input_port": (LINK_IN, False, port_link, "link"), "link_output_port": (LINK_OUT, True, port_link, "link"),
     }
@@ -1096,7 +1100,9 @@ def apply(assets, controllers, ores):
     # 电缆：LV 细（4 像素）黄带，MV 粗（6 像素）红带；传动轴按轴向旋转
     cables = {"lv_cable": (2, w.tex("lv_cable", t_cable((40, 42, 46), LV_C))),
               "mv_cable": (3, w.tex("mv_cable", t_cable((40, 42, 46), MV_C))),
-              "hv_cable": (3, w.tex("hv_cable", t_cable((150, 156, 164), HV_C)))}
+              "hv_cable": (3, w.tex("hv_cable", t_cable((150, 156, 164), HV_C))),
+              "ehv_cable": (4, w.tex("ehv_cable", t_cable((150, 156, 164), EHV_C))),
+              "superconducting_cable": (4, w.tex("superconducting_cable", t_cable((200, 226, 240), SC_C)))}
     for name, (r, t) in cables.items():
         tm = {"pipe": t}
         w.part(name, tm, pipe_core(r))
@@ -1111,8 +1117,8 @@ def apply(assets, controllers, ores):
     w.json("models/item/shaft.json", {"parent": "mi:block/shaft"})
 
     # 断路器：外壳 + 手柄（合闸朝上、跳闸朝下）+ 电缆接线
-    for name, tier in {"lv_breaker": "lv_cable", "mv_breaker": "mv_cable", "hv_breaker": "hv_cable"}.items():
-        color = {"lv_cable": LV_C, "mv_cable": MV_C, "hv_cable": HV_C}[tier]
+    for name, tier in {"lv_breaker": "lv_cable", "mv_breaker": "mv_cable", "hv_breaker": "hv_cable", "ehv_breaker": "ehv_cable"}.items():
+        color = {"lv_cable": LV_C, "mv_cable": MV_C, "hv_cable": HV_C, "ehv_cable": EHV_C}[tier]
         face = new()
         brushed(face, (0, 0, 15, 15), (70, 76, 84), 35)
         bevel(face, (0, 0, 15, 15))

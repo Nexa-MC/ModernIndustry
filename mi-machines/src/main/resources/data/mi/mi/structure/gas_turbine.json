@@ -1,0 +1,78 @@
+{
+  "kind": "modular",
+  "controller": "mi:gas_turbine_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "R": "mi:turbine_rotor",
+    "K": "mi:copper_coil",
+    "I": "mi:insulation",
+    "P": {
+      "port": [
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "head": [
+    [
+      "CCC"
+    ],
+    [
+      "P@P"
+    ],
+    [
+      "CPC"
+    ]
+  ],
+  "segments": [
+    {
+      "name": "stage",
+      "layers": [
+        [
+          "CIC"
+        ],
+        [
+          "IRI"
+        ],
+        [
+          "CIC"
+        ]
+      ],
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "tail": [
+    [
+      "CCC",
+      "CCC",
+      "CCC"
+    ],
+    [
+      "KRK",
+      "KRK",
+      "PCP"
+    ],
+    [
+      "CKC",
+      "CKC",
+      "CPC"
+    ]
+  ],
+  "ports": {
+    "fluid": {
+      "min": 1,
+      "max": 3
+    },
+    "energy": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  "logic": "mi:gas_turbine",
+  "parameters": {
+    "heat_per_segment": 800000,
+    "efficiency": 0.35
+  }
+}

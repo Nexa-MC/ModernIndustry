@@ -39,6 +39,9 @@ public final class MiControl {
     public static final RegistryRef<BreakerBlock> HV_BREAKER = register("hv_breaker",
             () -> new BreakerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1f, 3f)
                     .sound(SoundType.METAL).noOcclusion(), VoltageTier.HV));
+    public static final RegistryRef<BreakerBlock> EHV_BREAKER = register("ehv_breaker",
+            () -> new BreakerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1f, 3f)
+                    .sound(SoundType.METAL).noOcclusion(), VoltageTier.EHV));
     /** 过压保护器：贴在能源口旁，接错电压等级时端口拒收而不是损毁。 */
     public static final RegistryRef<Block> OVERVOLTAGE_PROTECTOR = register("overvoltage_protector", () -> new Block(props()));
 

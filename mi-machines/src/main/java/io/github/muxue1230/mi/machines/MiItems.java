@@ -122,6 +122,16 @@ public final class MiItems {
     /** 高级控制板：集成电路 + 元件，PLC、工厂中控用。 */
     public static final RegistryRef<Item> ADVANCED_CONTROL_BOARD = simple("advanced_control_board");
 
+    // ---- T5：高温合金、精密铸造、超导 ----
+    /** 陶瓷型壳：精密铸造（熔模铸造）的一次性模壳。 */
+    public static final RegistryRef<Item> CERAMIC_SHELL = simple("ceramic_shell");
+    /** 高温合金透平叶片：精密铸造出，燃气轮机叶片。 */
+    public static final RegistryRef<Item> SUPERALLOY_TURBINE_BLADE = simple("superalloy_turbine_blade");
+    /** 海绵钛：四氯化钛用铝热还原。 */
+    public static final RegistryRef<Item> TITANIUM_SPONGE = simple("titanium_sponge");
+    /** 钛锡超导线：超导电缆的芯线。 */
+    public static final RegistryRef<Item> SUPERCONDUCTING_WIRE = simple("superconducting_wire");
+
     private MiItems() {}
 
     private static RegistryRef<Item> register(String name, java.util.function.Supplier<Item> factory) {
