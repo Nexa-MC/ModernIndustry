@@ -59,6 +59,15 @@ repositories {
             includeGroup 'net.mezzdev.config'
         }
     }
+    // Ponder（及其运行时依赖 Flywheel）
+    maven {
+        url = 'https://maven.createmod.net'
+        content {
+            includeGroup 'net.createmod.ponder'
+            includeGroup 'dev.engine-room.flywheel'
+            includeGroup 'dev.engine-room.vanillin'
+        }
+    }
     // Jade（Modrinth 的 maven 只放它）
     exclusiveContent {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
@@ -72,6 +81,8 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     implementation "maven.modrinth:jade:${jade_version}"
+    compileOnly "net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}"
+    runtimeOnly "net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}"
 }
 
 // 把通用模块的类与资源合并进同一个模组 jar（单一发布 jar，见主规格第七章）

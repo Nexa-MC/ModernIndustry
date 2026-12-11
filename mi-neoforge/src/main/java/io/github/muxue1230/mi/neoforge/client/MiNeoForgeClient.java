@@ -37,6 +37,7 @@ public final class MiNeoForgeClient {
     public static void clientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
         io.github.muxue1230.mi.machines.gui.client.MiClientGui.init();
         DevGuiCheck.init();
+        if (net.neoforged.fml.ModList.get().isLoaded("ponder")) io.github.muxue1230.mi.neoforge.compat.ponder.MiPonderPlugin.init();
     }
 
     @SubscribeEvent

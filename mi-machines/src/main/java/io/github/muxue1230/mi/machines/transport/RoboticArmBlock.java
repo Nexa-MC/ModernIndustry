@@ -66,7 +66,11 @@ public class RoboticArmBlock extends Block implements EntityBlock {
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide) return null;
+        if (level.isClientSide) {
+            return (l, pos, s, be) -> {
+                if (be instanceof ArmBlockEntity a && a.animTick < PERIOD) a.animTick++;
+            };
+        }
         return (l, pos, s, be) -> {
             if (l instanceof ServerLevel sl && be instanceof ArmBlockEntity a) a.tick(sl);
         };
@@ -117,6 +121,8 @@ public class RoboticArmBlock extends Block implements EntityBlock {
         /** 最近一次搬运的物品与开始时刻（只同步给客户端画挥臂动画）。 */
         ItemStack held = ItemStack.EMPTY;
         long swingAt = Long.MIN_VALUE / 2;
+        /** 客户端：挥臂动画已进行的 tick 数（≥ PERIOD 表示待命）。 */
+        int animTick = PERIOD;
 
         public ArmBlockEntity(BlockPos pos, BlockState state) {
             super(MiTransport.ARM_BLOCK_ENTITY.get(), pos, state);
@@ -195,9 +201,15 @@ public class RoboticArmBlock extends Block implements EntityBlock {
             return held;
         }
 
-        /** 客户端渲染用：挥臂开始的游戏刻。 */
-        public long swingAt() {
-            return swingAt;
+        /** 客户端渲染用：挥臂动画已进行的 tick 数（≥ {@link #PERIOD} 表示待命）。 */
+        public int animTick() {
+            return animTick;
+        }
+
+        /** 客户端：从头播放一次挥臂（演示场景用）。 */
+        public void playSwing(ItemStack item) {
+            held = item.copyWithCount(1);
+            animTick = 0;
         }
 
         @Override
@@ -231,6 +243,8 @@ public class RoboticArmBlock extends Block implements EntityBlock {
                 // 只在发给客户端的更新包里
                 swingAt = tag.getLong("swing");
                 held = tag.contains("held", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("held")) : ItemStack.EMPTY;
+                long ago = level == null ? PERIOD : level.getGameTime() - swingAt;
+                animTick = (int) Math.max(0, Math.min(PERIOD, ago));
             }
         }
     }

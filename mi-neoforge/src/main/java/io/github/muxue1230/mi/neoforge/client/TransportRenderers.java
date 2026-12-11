@@ -79,7 +79,7 @@ public final class TransportRenderers {
         @Override
         public void render(RoboticArmBlock.ArmBlockEntity be, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
             if (be.getLevel() == null) return;
-            float t = (be.getLevel().getGameTime() - be.swingAt() + partial) / RoboticArmBlock.PERIOD;
+            float t = be.animTick() >= RoboticArmBlock.PERIOD ? 1 : (be.animTick() + partial) / RoboticArmBlock.PERIOD;
             float swing = 0;
             float dip = 0;
             boolean carrying = false;

@@ -27,3 +27,11 @@ config="${mod_id}.mixins.json"
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+# 可选：装了 Ponder 时对物品按 W 看 3D 演示
+[[dependencies.${mod_id}]]
+    modId="ponder"
+    type="optional"
+    versionRange="[1.0.0,)"
+    ordering="NONE"
+    side="CLIENT"

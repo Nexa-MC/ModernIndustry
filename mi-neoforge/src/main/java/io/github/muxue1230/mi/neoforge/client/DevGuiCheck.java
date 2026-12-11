@@ -80,6 +80,10 @@ public final class DevGuiCheck {
             transportScene(mc);
             return;
         }
+        if ("ponder".equals(System.getenv("MI_GUICHECK_SCENE"))) {
+            ponderScene(mc);
+            return;
+        }
         switch (tick) {
             case 40 -> server((level, sp) -> {
                 sp.setGameMode(GameType.CREATIVE);
@@ -188,6 +192,28 @@ public final class DevGuiCheck {
             case 160 -> mc.stop();
             default -> {}
         }
+    }
+
+    /** Ponder 演示截图（环境变量 MI_GUICHECK_SCENE=ponder）。 */
+    private static void ponderScene(Minecraft mc) {
+        if (!ModList.get().isLoaded("ponder")) {
+            if (tick == 40) mc.stop();
+            return;
+        }
+        net.minecraft.world.level.ItemLike[] items = {io.github.muxue1230.mi.machines.MiTransport.ROBOTIC_ARM.get(),
+                io.github.muxue1230.mi.machines.MiBlocks.FLUID_TANK_CONTROLLER.get(), MiPower.WATER_PUMP.get()};
+        int[] shots = {120, 300, 520};
+        int span = 600;
+        int start = 40;
+        if (tick < start) return;
+        int i = (tick - start) / span;
+        int local = (tick - start) % span;
+        if (i >= items.length) {
+            if (local == 10) mc.stop();
+            return;
+        }
+        if (local == 0) io.github.muxue1230.mi.neoforge.compat.ponder.MiPonderPlugin.openForDev(items[i]);
+        for (int k = 0; k < shots.length; k++) if (local == shots[k]) shot("ponder_" + i + "_" + k);
     }
 
     private static void showJei(net.minecraft.resources.ResourceLocation process) {
