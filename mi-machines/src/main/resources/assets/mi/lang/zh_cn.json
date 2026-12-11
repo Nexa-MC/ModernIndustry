@@ -1070,5 +1070,11 @@
   "mi.generator.coils_needed": "更换发电机绕组需要 %s 个铜线圈",
   "mi.reason.mi.generator_fault": "发电机损坏或保护跳闸",
   "gamerule.miGridFrequency": "现代工业：电网额定频率（50 或 60 Hz）",
-  "gamerule.miGridFrequency.description": "本世界所有交流电网的额定频率。填其他值按 50 处理。"
+  "gamerule.miGridFrequency.description": "本世界所有交流电网的额定频率。填其他值按 50 处理。",
+  "death.attack.mi.electric_shock": "%1$s 触电身亡",
+  "death.attack.mi.electric_shock.player": "%1$s 在与 %2$s 战斗时触电身亡",
+  "death.attack.mi.machinery": "%1$s 被卷进了机器",
+  "death.attack.mi.machinery.player": "%1$s 在与 %2$s 战斗时被卷进了机器",
+  "death.attack.mi.chemical_burn": "%1$s 被化学品灼伤致死",
+  "death.attack.mi.chemical_burn.player": "%1$s 在与 %2$s 战斗时被化学品灼伤致死"
 }

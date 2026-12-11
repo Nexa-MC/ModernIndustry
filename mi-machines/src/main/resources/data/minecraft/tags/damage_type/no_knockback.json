@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "mi:electric_shock",
+    "mi:machinery",
+    "mi:chemical_burn"
+  ]
+}

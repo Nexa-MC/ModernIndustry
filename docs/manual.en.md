@@ -319,6 +319,23 @@ Read-only, with no balance tiers:
 - **Reading the ME network**: an inventory sensor or logistics funnel placed against any block on an ME network (cable, drive, energy cell and so on) sees the whole network's items. So does the PLC's `inventory_count`, which charges the instruction budget by the number of item types. An unpowered network reads as nothing. Modern Industry never takes items out of the ME network.
 - **Materials**: the jaw crusher turns certus quartz crystals or certus quartz dust into quartz sand (1:1); Modern Industry's metallurgical silicon and polysilicon stand in for AE2 silicon when inscribing silicon circuits.
 
+## 7.6 Safety
+
+Running plants glow, smoke, spark and vent steam, and they are dangerous up close (creative mode is unaffected; the server config `hazards` turns this off and `hazardDamageMultiplier` scales the damage):
+
+| Touching | Effect |
+|---|---|
+| A running furnace, boiler, arc furnace, gas turbine or petrochemical plant | Burns and sets you on fire (fire resistance protects) |
+| A running substation, converter station or battery station | Electric shock: damage, knockback, slowness |
+| A live HV / EHV conductor (bare wire) | Severe shock: more damage, slowness and weakness. LV and MV cables are insulated and safe; dead conductors are safe |
+| Superconducting cable | Liquid-nitrogen cold, freezing |
+| A running crusher, rolling stand, turbine and so on, or a spinning shaft | Caught in machinery: damage and knockback |
+| Molten metal | Like lava: burns and sets you on fire |
+| Acids (sulfuric acid, vanadium electrolyte and so on) / caustic soda | Chemical burns with poison / weakness (armor does not help) |
+| Solvents (naphtha, photoresist) / crude oil, heavy oil, coal tar | Nausea / sticky slowness |
+
+Breaker trips, burnt-out devices, AC/DC shorts and unsynchronized closures throw sparks and smoke.
+
 ## 8 World Generation
 
 - **Ore deposits**: sphalerite, bauxite (shallow), fluorite (deep, rare), rock salt (dry biomes only), limestone, chromite (deep) and pentlandite (mid-deep). Deposits gather into large bodies in rare chunks, suited to a concentrator mining at scale rather than scattered hand mining. Vanilla iron and copper ore remain as low-grade early sources.

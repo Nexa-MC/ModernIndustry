@@ -16,6 +16,9 @@ public final class MiServerConfig {
     public static volatile float overvoltageExplosionPower = 2.0f;
     /** 设备磨损倍率；0 = 不磨损。 */
     public static volatile double wearMultiplier = 1.0;
+    /** 接触反应（高温烫伤、电击、机械夹伤、化工流体）。 */
+    public static volatile boolean hazards = true;
+    public static volatile double hazardDamageMultiplier = 1.0;
     /** 污染是否启用（扩散到世界）。 */
     public static volatile boolean pollutionEnabled = true;
     public static volatile double pollutionEmissionMultiplier = 1.0;

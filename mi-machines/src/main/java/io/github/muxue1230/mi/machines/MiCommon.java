@@ -28,6 +28,7 @@ public final class MiCommon {
         MiApi.structures().registerLogicType(io.github.muxue1230.mi.machines.logic.FluidTankLogic.TYPE, io.github.muxue1230.mi.machines.logic.FluidTankLogic::new);
         MiApi.structures().registerLogicType(io.github.muxue1230.mi.machines.line.LineStationLogic.TYPE, io.github.muxue1230.mi.machines.line.LineStationLogic::new);
         MiApi.structures().registerLogicType(io.github.muxue1230.mi.machines.logic.SubstationLogic.TYPE, io.github.muxue1230.mi.machines.logic.SubstationLogic::new);
+        io.github.muxue1230.mi.machines.effect.ContactHazards.init();
         MiApi.structures().registerLogicType(io.github.muxue1230.mi.machines.logic.PowerConversionLogic.TYPE, io.github.muxue1230.mi.machines.logic.PowerConversionLogic::new);
         MiApi.structures().registerLogicType(io.github.muxue1230.mi.machines.logic.BatteryBankLogic.TYPE, io.github.muxue1230.mi.machines.logic.BatteryBankLogic::new);
         MiApi.structures().registerLogicType(io.github.muxue1230.mi.machines.logic.GasTurbineLogic.TYPE, io.github.muxue1230.mi.machines.logic.GasTurbineLogic::new);

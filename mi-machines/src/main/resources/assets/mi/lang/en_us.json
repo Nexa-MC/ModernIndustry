@@ -1070,5 +1070,11 @@
   "mi.generator.coils_needed": "Rewinding the generator takes %s copper coils",
   "mi.reason.mi.generator_fault": "Generator damaged or protection tripped",
   "gamerule.miGridFrequency": "Modern Industry: grid rated frequency (50 or 60 Hz)",
-  "gamerule.miGridFrequency.description": "Rated frequency of every AC grid in this world. Other values count as 50."
+  "gamerule.miGridFrequency.description": "Rated frequency of every AC grid in this world. Other values count as 50.",
+  "death.attack.mi.electric_shock": "%1$s was electrocuted",
+  "death.attack.mi.electric_shock.player": "%1$s was electrocuted while fighting %2$s",
+  "death.attack.mi.machinery": "%1$s was caught in machinery",
+  "death.attack.mi.machinery.player": "%1$s was caught in machinery while fighting %2$s",
+  "death.attack.mi.chemical_burn": "%1$s was dissolved by chemicals",
+  "death.attack.mi.chemical_burn.player": "%1$s was dissolved by chemicals while fighting %2$s"
 }

@@ -51,7 +51,7 @@ SPOT_LINES = 7
 # 玩法正文：## 章节 → 分类；### 小节 → 单独的条目
 CATEGORIES = [
     # (id, 图标, 章节号前缀)；名字见 TEXT[...]["cats"]
-    ("basics", "mi:wrench", ["1", "2"]),
+    ("basics", "mi:wrench", ["1", "2", "7.6"]),
     ("tech", "mi:blast_furnace_controller", ["3"]),
     ("energy", "mi:lv_cable", ["4", "5"]),
     ("logistics", "mi:conveyor", ["6"]),

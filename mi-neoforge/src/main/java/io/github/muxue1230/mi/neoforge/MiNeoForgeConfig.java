@@ -15,6 +15,8 @@ public final class MiNeoForgeConfig {
     private static final ModConfigSpec.IntValue REVALIDATE_THRESHOLD;
     private static final ModConfigSpec.BooleanValue OVERVOLTAGE_EXPLOSION;
     private static final ModConfigSpec.DoubleValue OVERVOLTAGE_POWER;
+    private static final ModConfigSpec.BooleanValue HAZARDS;
+    private static final ModConfigSpec.DoubleValue HAZARD_DAMAGE;
     private static final ModConfigSpec.BooleanValue POLLUTION;
     private static final ModConfigSpec.DoubleValue POLLUTION_EMISSION;
     private static final ModConfigSpec.DoubleValue POLLUTION_DIFFUSION;
@@ -44,6 +46,8 @@ public final class MiNeoForgeConfig {
         b.comment("Electricity", "电力").push("electric");
         OVERVOLTAGE_EXPLOSION = b.comment("Whether a device destroyed by the wrong voltage without a protector also explodes.", "接错电压且无保护装置时，设备损毁是否伴随爆炸。").define("overvoltageExplosion", true);
         OVERVOLTAGE_POWER = b.comment("Overvoltage explosion power.", "过压爆炸威力。").defineInRange("overvoltageExplosionPower", 2.0, 0.0, 10.0);
+        HAZARDS = b.comment("Contact hazards: touching running hot, live or moving machinery, bare live HV conductors, chemical fluids.", "接触反应：贴着运行中的高温、带电、转动设施，碰带电的高压裸导线，泡在化工流体里。").define("hazards", true);
+        HAZARD_DAMAGE = b.comment("Contact hazard damage multiplier.", "接触伤害倍率。").defineInRange("hazardDamageMultiplier", 1.0, 0.0, 10.0);
         b.pop();
         b.comment("Environment and pollution", "环境与污染").push("pollution");
         POLLUTION = b.comment("Whether pollution spreads into the world. When off, flue gas and waste water are still output as byproducts but do not affect the world.", "污染是否扩散到世界。关闭后废气、废水仍作为副产物输出，但不影响世界。").define("enabled", true);
@@ -88,6 +92,8 @@ public final class MiNeoForgeConfig {
         MiServerConfig.scanBlocksPerTick = SCAN_BLOCKS.get();
         MiServerConfig.revalidateFullThreshold = REVALIDATE_THRESHOLD.get();
         MiServerConfig.overvoltageExplosion = OVERVOLTAGE_EXPLOSION.get();
+        MiServerConfig.hazards = HAZARDS.get();
+        MiServerConfig.hazardDamageMultiplier = HAZARD_DAMAGE.get();
         MiServerConfig.overvoltageExplosionPower = OVERVOLTAGE_POWER.get().floatValue();
         MiServerConfig.pollutionEnabled = POLLUTION.get();
         MiServerConfig.pollutionEmissionMultiplier = POLLUTION_EMISSION.get();
