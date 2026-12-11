@@ -117,6 +117,8 @@ public final class StructureInstance {
     public void setNeedsFullCheck(boolean b) { needsFullCheck = b; }
     public long lastTick() { return lastTick; }
     void setLastTick(long t) { lastTick = t; }
+    /** 从挂起恢复时调用：挂起期间不算运行时间，下一次调度的 dt 从这里起算。 */
+    public void restartClock(long gameTime) { lastTick = gameTime; }
     public boolean active() { return active; }
 
     void updateSummary(List<PortInfo> ports, List<MatchResult.ModuleEntry> modules, CapabilitySet caps) {

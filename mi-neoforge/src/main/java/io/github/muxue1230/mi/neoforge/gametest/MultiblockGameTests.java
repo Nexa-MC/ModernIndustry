@@ -11,6 +11,13 @@ import io.github.muxue1230.mi.multiblock.definition.BlockMatcher;
 import io.github.muxue1230.mi.multiblock.definition.Cell;
 import io.github.muxue1230.mi.multiblock.definition.StructureDefinition;
 import net.minecraft.core.BlockPos;
+import io.github.muxue1230.mi.multiblock.world.StructureInstance;
+import io.github.muxue1230.mi.multiblock.world.StructureWorlds;
+import io.github.muxue1230.mi.multiblock.world.StructureWorld;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -139,5 +146,65 @@ public final class MultiblockGameTests {
             check(helper, !helper.getLevel().getBlockState(casing).getValue(MiBlockStateProperties.FORMED), "拆除后外壳应恢复 formed=false");
             helper.succeed();
         });
+    }
+
+    /**
+     * 路线 #5：跨区块结构的挂起与恢复。
+     * 1) 成员区块卸载 → 挂起；漏掉区块加载事件时，低频巡检也要把它恢复。
+     * 2) 恢复后调度时钟从恢复时刻起算，不补算挂起期间的产量。
+     * 3) 控制器所在区块卸载再加载（方块实体存档往返）→ 以同一实例 ID 恢复成型。
+     */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void crossChunkSuspendResumeAndReload(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // 尽量让结构跨区块边界：控制器落在区块的第 15 或第 0 列
+        int ctrlX = 4;
+        for (int x = 1; x <= 7; x++) {
+            int m = Math.floorMod(helper.absolutePos(new BlockPos(x, 1, 2)).getX(), 16);
+            if (m == 15 || m == 0) {
+                ctrlX = x;
+                break;
+            }
+        }
+        BlockPos ctrl = new BlockPos(ctrlX, 1, 2);
+        BlockPos abs = helper.absolutePos(ctrl);
+        ControllerBlockEntity be = build(helper, "prototype_chamber", ctrl, Direction.NORTH, new int[0]);
+        check(helper, be.tryForm(null, true), "应当成型：" + be.lastErrors());
+        StructureWorld world = StructureWorlds.get(level);
+        StructureInstance inst = be.instance();
+        int id = inst.id();
+        long ctrlChunk = new ChunkPos(abs).toLong();
+        long member = inst.memberChunks().longStream().filter(c -> c != ctrlChunk).findFirst().orElse(ctrlChunk);
+
+        world.onChunkUnload(new ChunkPos(member));
+        check(helper, be.state() == StructureState.SUSPENDED && inst.suspended(), "成员区块卸载后应挂起");
+
+        helper.startSequence()
+                // 不发区块加载事件：靠巡检恢复
+                .thenWaitUntil(() -> {
+                    if (be.state() != StructureState.FORMED) throw new GameTestAssertException("巡检应在区块就绪后恢复结构");
+                })
+                .thenExecuteAfter(3, () -> {
+                    world.onChunkUnload(new ChunkPos(member));
+                    be.resume(world, inst);
+                    check(helper, inst.lastTick() == level.getGameTime(), "恢复时调度时钟应重置为当前时刻，实际 " + inst.lastTick());
+                })
+                // 控制器方块实体存档往返（模拟控制器区块卸载再加载）
+                .thenExecute(() -> {
+                    CompoundTag tag = be.saveWithFullMetadata(level.registryAccess());
+                    BlockState st = level.getBlockState(abs);
+                    level.removeBlockEntity(abs);
+                    check(helper, world.live(id) == null, "控制器卸载后实例应移出运行时");
+                    BlockEntity loaded = BlockEntity.loadStatic(abs, st, tag, level.registryAccess());
+                    check(helper, loaded != null, "控制器应能从存档恢复");
+                    level.setBlockEntity(loaded);
+                })
+                .thenWaitUntil(() -> {
+                    if (!(level.getBlockEntity(abs) instanceof ControllerBlockEntity nb) || nb.state() != StructureState.FORMED)
+                        throw new GameTestAssertException("重新加载的控制器应恢复成型");
+                    if (nb.instance() == null || nb.instance().id() != id)
+                        throw new GameTestAssertException("应沿用存档里的实例 ID " + id);
+                })
+                .thenSucceed();
     }
 }

@@ -39,6 +39,8 @@ public final class StructureWorld {
     /** IDLE 结构的兜底轮询间隔：端口收到物料会立即唤醒，这里只处理没有经过端口的变化（冷却、配方重载）。 */
     private static final int IDLE_POLL = 100;
     private static final int MAX_DT = 1200;
+    /** 挂起结构的兜底巡检周期 tick。 */
+    static final int SUSPENDED_SWEEP = 100;
 
     private final ServerLevel level;
     private final StructureIndex index;
@@ -204,7 +206,12 @@ public final class StructureWorld {
             ControllerBlockEntity be = activations.poll();
             if (!be.isRemoved() && be.getLevel() == level) be.activateFromSave(this);
         }
-        // 2. 区块重新加载：成员区块全部加载后恢复运行
+        // 2. 区块重新加载：成员区块全部加载后恢复运行。
+        //    区块加载事件可能早于区块对 hasChunk 可见，那一次复查会落空；再加一次低频巡检兜底，
+        //    保证挂起的结构在全部成员区块就绪后一定会恢复。
+        if (level.getGameTime() % SUSPENDED_SWEEP == 0) {
+            for (StructureInstance inst : live.values()) if (inst.suspended()) loadRechecks.add(inst.id());
+        }
         if (!loadRechecks.isEmpty()) {
             for (int id : loadRechecks.toIntArray()) {
                 StructureInstance inst = live.get(id);
