@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "ingredient": {
-        "item": "mi:stainless_steel_plate"
+        "tag": "c:plates/stainless_steel"
       },
       "count": 1
     }

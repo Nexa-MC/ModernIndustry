@@ -10,7 +10,7 @@
     },
     {
       "ingredient": {
-        "item": "mi:copper_plate"
+        "tag": "c:plates/copper"
       },
       "count": 1
     }

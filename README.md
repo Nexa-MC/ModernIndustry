@@ -284,6 +284,10 @@ S0 提供端口契约与限速、带压力和纯度的流体状态、统一库�
 - **平衡方式**：创建世界的「更多」页有「现代工业兼容…」按钮，每个模组选「原始数值 / MI 平衡（默认）/ 自定义」。实现上是内置数据包 `mi-neoforge/src/main/resources/compat/<模组>_balanced`（MI 平衡）和 `<模组>_custom`（标记包；世界启动时把平衡包复制到存档 `datapacks/mi_custom_<模组>` 供编辑，删掉就恢复）。开世界后也能 `/datapack` 切换。平衡数值只放数据包，不改对方文件。
 - **并网变流器**：现代工业电网 ↔ FE 的唯一通道，双向、有损（默认 1 FE = 2.5 J、损耗 5%，服务端配置 `compat.joulesPerFe` / `compat.converterLoss`）。外部能量不直接进入现代工业的电压体系。
 - **套利检测**：`python tools/arbitrage_check.py --mods create mekanism immersiveengineering ae2 [--tier native]` 把原版、现代工业和对方模组 jar 里的配方图合并，用线性规划找「转一圈东西变多」的循环，找到就列出循环里的配方和运行次数。目前四个模组合并、两档数值都没有循环。
+- **材料统一**：`tools/unify.py` 给现代工业的材料物品写 `c:` 标签（79 个），`gen_mvp.py` / `gen_recipes.py` 生成配方时原料改用这些标签。矿石方块按矿物名挂 `c:ores/sphalerite` 等，不挂金属名，免得别的模组把它们直接熔成锭；颚式破碎机另有配方接收别的模组的锌、铝、镍粗矿和矿石。
+- **机械动力**：动力耦合器（`compat/create/`，Create 应力 ↔ 现代工业轴功，默认 1 SU = 4 W，配置 `compat.wattsPerSu` 等）；互通配方和 MI 平衡包由 `tools/gen_compat.py` 生成（粉碎轮处理现代工业矿石 / 矿物、辊压机压现代工业的板；平衡档把矿石粉碎额外产量 75% → 50%、黄铜改成 2 铜 + 1 锌 = 3）。
+
+  ![动力耦合器](docs/img/coupler.png)
 - **开发**：`-Pwith_create`、`-Pwith_mekanism`、`-Pwith_ie`、`-Pwith_ae2`，或 `-Pwith_compat` 一次装上四个；`MI_GUICHECK_SCENE=compat` 截兼容界面。
 
 ![兼容平衡方式](docs/img/compat_balance.png)

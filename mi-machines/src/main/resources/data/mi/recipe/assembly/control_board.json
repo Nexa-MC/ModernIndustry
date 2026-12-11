@@ -16,7 +16,7 @@
     },
     {
       "ingredient": {
-        "item": "mi:copper_wire"
+        "tag": "c:wires/copper"
       },
       "count": 2
     }
@@ -51,7 +51,7 @@
       "duration": 80,
       "part": {
         "ingredient": {
-          "item": "mi:copper_wire"
+          "tag": "c:wires/copper"
         },
         "count": 2
       }

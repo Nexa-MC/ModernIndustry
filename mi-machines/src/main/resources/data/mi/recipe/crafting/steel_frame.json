@@ -8,7 +8,7 @@
   ],
   "key": {
     "S": {
-      "item": "mi:steel_ingot"
+      "tag": "c:ingots/steel"
     },
     "B": {
       "item": "minecraft:iron_bars"

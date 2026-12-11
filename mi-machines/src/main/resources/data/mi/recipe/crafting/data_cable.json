@@ -6,7 +6,7 @@
   ],
   "key": {
     "W": {
-      "item": "mi:copper_wire"
+      "tag": "c:wires/copper"
     },
     "R": {
       "item": "minecraft:redstone"

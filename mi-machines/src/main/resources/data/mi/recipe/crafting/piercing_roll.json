@@ -6,7 +6,7 @@
   ],
   "key": {
     "S": {
-      "item": "mi:steel_ingot"
+      "tag": "c:ingots/steel"
     },
     "P": {
       "item": "minecraft:pointed_dripstone"

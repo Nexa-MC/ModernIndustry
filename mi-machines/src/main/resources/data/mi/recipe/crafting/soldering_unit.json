@@ -11,13 +11,13 @@
       "item": "mi:machine_casing"
     },
     "W": {
-      "item": "mi:copper_wire"
+      "tag": "c:wires/copper"
     },
     "R": {
       "item": "minecraft:redstone"
     },
     "T": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     }
   },
   "result": {

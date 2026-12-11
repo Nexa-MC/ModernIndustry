@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "GBG",
+    "CAC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "S": {
+      "item": "mi:shaft"
+    },
+    "G": {
+      "item": "mi:gearbox"
+    },
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "A": {
+      "item": "create:shaft"
+    }
+  },
+  "result": {
+    "id": "mi:power_coupler",
+    "count": 1
+  }
+}

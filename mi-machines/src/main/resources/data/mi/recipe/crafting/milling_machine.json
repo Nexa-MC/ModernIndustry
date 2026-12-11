@@ -10,7 +10,7 @@
       "item": "mi:hss_tool"
     },
     "G": {
-      "item": "mi:steel_gear"
+      "tag": "c:gears/steel"
     },
     "C": {
       "item": "mi:machine_casing"

@@ -27,6 +27,9 @@ public final class MiNeoForgeConfig {
     private static final ModConfigSpec.IntValue DROP_STACKS;
     private static final ModConfigSpec.DoubleValue FE_JOULES;
     private static final ModConfigSpec.DoubleValue FE_LOSS;
+    private static final ModConfigSpec.DoubleValue SU_WATTS;
+    private static final ModConfigSpec.DoubleValue SU_MAX;
+    private static final ModConfigSpec.DoubleValue SU_IMPACT;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -70,6 +73,9 @@ public final class MiNeoForgeConfig {
         b.comment("Third-party compatibility (adapters are switched on and off in mi-common.toml)", "第三方兼容（适配器的开关在 mi-common.toml）").push("compat");
         FE_JOULES = b.comment("Joules per FE at the grid-tie converter.", "并网变流器：1 FE 合多少焦耳。").defineInRange("joulesPerFe", 2.5, 0.01, 1000.0);
         FE_LOSS = b.comment("Grid-tie converter loss per conversion (0–0.9).", "并网变流器每次转换的损耗比例（0–0.9）。").defineInRange("converterLoss", 0.05, 0.0, 0.9);
+        SU_WATTS = b.comment("Power coupler (Create): watts per SU (stress × rpm).", "动力耦合器（机械动力）：1 SU（应力 × 转速）合多少瓦。").defineInRange("wattsPerSu", 4.0, 0.01, 1000.0);
+        SU_MAX = b.comment("Power coupler: maximum SU offered to a Create network when exporting.", "动力耦合器：送出时最多给 Create 网络提供多少 SU。").defineInRange("couplerMaxSu", 16384.0, 1.0, 1.0e7);
+        SU_IMPACT = b.comment("Power coupler: stress impact per rpm when importing from Create.", "动力耦合器：从 Create 并入时每 rpm 占用的应力。").defineInRange("couplerImpactPerRpm", 64.0, 1.0, 1.0e5);
         b.pop();
         SPEC = b.build();
     }
@@ -95,5 +101,12 @@ public final class MiNeoForgeConfig {
         MiServerConfig.dropStacksPerTick = DROP_STACKS.get();
         io.github.muxue1230.mi.machines.power.GridTieConverterBlock.joulesPerUnit = FE_JOULES.get();
         io.github.muxue1230.mi.machines.power.GridTieConverterBlock.loss = FE_LOSS.get();
+        if (io.github.muxue1230.mi.neoforge.compat.MiCompat.active("create")) applyCreate();
+    }
+
+    private static void applyCreate() {
+        io.github.muxue1230.mi.neoforge.compat.create.CreateCompat.wattsPerSu = SU_WATTS.get();
+        io.github.muxue1230.mi.neoforge.compat.create.CreateCompat.maxCapacitySu = SU_MAX.get();
+        io.github.muxue1230.mi.neoforge.compat.create.CreateCompat.impactPerRpm = SU_IMPACT.get();
     }
 }

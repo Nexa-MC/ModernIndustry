@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "ingredient": {
-        "item": "mi:nickel_ingot"
+        "tag": "c:ingots/nickel"
       },
       "count": 6
     },
@@ -16,7 +16,7 @@
     },
     {
       "ingredient": {
-        "item": "mi:aluminum_ingot"
+        "tag": "c:ingots/aluminum"
       },
       "count": 1
     }

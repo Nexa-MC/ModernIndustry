@@ -5,7 +5,7 @@
   "item_inputs": [
     {
       "ingredient": {
-        "item": "mi:fluorite"
+        "tag": "c:gems/fluorite"
       },
       "count": 2
     },

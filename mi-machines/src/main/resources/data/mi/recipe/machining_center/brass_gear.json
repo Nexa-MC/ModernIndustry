@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "ingredient": {
-        "item": "mi:brass_plate"
+        "tag": "c:plates/brass"
       },
       "count": 1
     }

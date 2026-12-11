@@ -1,0 +1,16 @@
+{
+  "values": [
+    "#c:plates/alloy_steel",
+    "#c:plates/aluminum",
+    "#c:plates/brass",
+    "#c:plates/bronze",
+    "#c:plates/copper",
+    "#c:plates/iron",
+    "#c:plates/nickel",
+    "#c:plates/stainless_steel",
+    "#c:plates/steel",
+    "#c:plates/superalloy",
+    "#c:plates/tin",
+    "#c:plates/zinc"
+  ]
+}

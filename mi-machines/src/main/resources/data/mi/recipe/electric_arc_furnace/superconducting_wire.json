@@ -10,13 +10,13 @@
     },
     {
       "ingredient": {
-        "item": "mi:tin_ingot"
+        "tag": "c:ingots/tin"
       },
       "count": 1
     },
     {
       "ingredient": {
-        "item": "minecraft:copper_ingot"
+        "tag": "c:ingots/copper"
       },
       "count": 1
     }

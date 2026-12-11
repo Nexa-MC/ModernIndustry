@@ -10,7 +10,7 @@
       "item": "minecraft:leather"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "R": {
       "item": "minecraft:redstone"

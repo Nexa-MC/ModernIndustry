@@ -330,7 +330,7 @@ public final class DevGuiCheck {
             });
             case 100 -> { shot("factory"); mc.player.closeContainer(); }
             case 105 -> server((level, sp) -> GuiDevices.open(sp, level.getBlockEntity(base.east().east())));
-            case 330 -> { shot("telemetry"); mc.player.closeContainer(); }
+            case 330 -> shot("coupler_world");
             case 340 -> server((level, sp) -> sp.teleportTo(level, base.getX() + 1.5, base.getY() + 0.8, base.getZ() + 3.2, 180f, 10f));
             case 370 -> shot("factory_world");
             case 380 -> mc.stop();
@@ -368,9 +368,55 @@ public final class DevGuiCheck {
                 GuiDevices.open(sp, level.getBlockEntity(c));
             });
             case 240 -> shot("grid_tie");
-            case 260 -> mc.stop();
+            case 250 -> {
+                mc.setScreen(null);
+                if (io.github.muxue1230.mi.neoforge.compat.MiCompat.active("create")) server(DevGuiCheck::couplerScene);
+            }
+            case 330 -> {
+                shot("coupler_world");
+                server((level, sp) -> {
+                    var be = level.getBlockEntity(couplerPos);
+                    var motor = level.getBlockEntity(couplerPos.west(2));
+                    var net = io.github.muxue1230.mi.machines.power.LineNetworks.get(level).netAt(couplerPos.west());
+                    io.github.muxue1230.mi.core.MiCore.LOGGER.info("GUICHECK net size={} rpm={} power={} paused={} time={}", net == null ? -1 : net.size(), net == null ? 0 : net.lastRpm(), net == null ? 0 : net.lastPower(), level.getServer().isPaused(), level.getGameTime());
+                    io.github.muxue1230.mi.core.MiCore.LOGGER.info("GUICHECK coupler {} speed={} motor={} shaft={}", be,
+                            be instanceof io.github.muxue1230.mi.neoforge.compat.create.PowerCouplerBlockEntity c ? c.getSpeed() + "/" + c.miRpm() : "-",
+                            motor, level.getBlockState(couplerPos.west()));
+                });
+            }
+            case 340 -> server((level, sp) -> GuiDevices.open(sp, level.getBlockEntity(couplerPos)));
+            case 380 -> shot("coupler_gui");
+            case 400 -> mc.stop();
             default -> {}
         }
+    }
+
+    private static BlockPos couplerPos = BlockPos.ZERO;
+
+    /** 创造模式电动机 → 现代工业传动轴 → 动力耦合器 → Create 传动杆、齿轮和辊压机。 */
+    private static void couplerScene(net.minecraft.server.level.ServerLevel level, net.minecraft.server.level.ServerPlayer sp) {
+        level.setDayTime(6000);
+        BlockPos base = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                level.getSharedSpawnPos().offset(40, 0, 40));
+        for (int x = -12; x < 20; x++) for (int z = -16; z < 16; z++) for (int y = 0; y < 4; y++) {
+            level.setBlock(base.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        }
+        var east = net.minecraft.core.Direction.EAST;
+        var facing = net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+        var axis = net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS;
+        level.setBlock(base, MiPower.CREATIVE_MOTOR.get().defaultBlockState(), 3);
+        level.setBlock(base.east(1), MiPower.SHAFT.get().defaultBlockState().trySetValue(axis, net.minecraft.core.Direction.Axis.X), 3);
+        couplerPos = base.east(2);
+        level.setBlock(couplerPos, io.github.muxue1230.mi.neoforge.compat.create.CreateCompat.POWER_COUPLER.get().defaultBlockState()
+                .setValue(facing, east), 3);
+        var reg = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        java.util.function.Function<String, net.minecraft.world.level.block.Block> b = id -> reg.get(net.minecraft.resources.ResourceLocation.parse(id));
+        level.setBlock(base.east(3), b.apply("create:shaft").defaultBlockState().setValue(axis, net.minecraft.core.Direction.Axis.X), 3);
+        level.setBlock(base.east(4), b.apply("create:cogwheel").defaultBlockState().setValue(axis, net.minecraft.core.Direction.Axis.X), 3);
+        level.setBlock(base.east(5), b.apply("create:shaft").defaultBlockState().setValue(axis, net.minecraft.core.Direction.Axis.X), 3);
+        level.setBlock(base.east(6), b.apply("create:gearbox").defaultBlockState().setValue(axis, net.minecraft.core.Direction.Axis.Y), 3);
+        level.setBlock(base.east(6).north(), b.apply("create:large_cogwheel").defaultBlockState().setValue(axis, net.minecraft.core.Direction.Axis.Z), 3);
+        sp.teleportTo(level, base.getX() + 3.5, base.getY() + 2.4, base.getZ() - 4.5, 0f, 25f);
     }
 
     private static void ponderScene(Minecraft mc) {

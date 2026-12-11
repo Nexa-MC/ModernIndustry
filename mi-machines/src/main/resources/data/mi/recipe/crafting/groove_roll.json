@@ -6,7 +6,7 @@
   ],
   "key": {
     "S": {
-      "item": "mi:steel_ingot"
+      "tag": "c:ingots/steel"
     },
     "F": {
       "item": "minecraft:flint"

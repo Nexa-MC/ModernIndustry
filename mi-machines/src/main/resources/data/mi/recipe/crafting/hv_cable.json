@@ -11,10 +11,10 @@
       "item": "mi:synthetic_rubber"
     },
     "A": {
-      "item": "mi:aluminum_wire"
+      "tag": "c:wires/aluminum"
     },
     "S": {
-      "item": "mi:steel_rod"
+      "tag": "c:rods/steel"
     }
   },
   "result": {

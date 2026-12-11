@@ -5,6 +5,10 @@
 """
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import unify  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "mi-machines", "src", "main", "resources", "data", "mi")
@@ -21,7 +25,8 @@ def write(rel, data):
 
 
 def item(i):
-    return {"tag": i[1:]} if i.startswith("#") else {"item": i}
+    # 材料原料统一成 c: 标签（tools/unify.py）
+    return unify.ingredient(i)
 
 
 def recipe(process, name, items_in=(), fluids_in=(), items_out=(), fluids_out=(), duration=200, energy=None,
@@ -500,6 +505,12 @@ recipe("electric_arc_furnace", "sponge_iron", [("mi:sponge_iron", 9)], [], [("mi
 recipe("jaw_crusher", "chromite", [("mi:chromite", 1)], [], [("mi:crushed_chromite", 2)], duration=40, energy=("mechanical", 3000))
 recipe("jaw_crusher", "pentlandite", [("mi:pentlandite", 1)], [], [("mi:crushed_nickel_ore", 2), ("minecraft:gravel", 1, 0.1, True)],
        duration=40, energy=("mechanical", 2500))
+# 兼容：别的模组的粗矿、矿石方块也能进颚式破碎机（标签为空时这些配方不生效）
+for metal, crushed in (("zinc", "mi:crushed_zinc_ore"), ("aluminum", "mi:crushed_bauxite"), ("nickel", "mi:crushed_nickel_ore")):
+    recipe("jaw_crusher", f"raw_{metal}", [(f"#c:raw_materials/{metal}", 1)], [], [(crushed, 2), ("minecraft:gravel", 1, 0.1, True)],
+           duration=40, energy=("mechanical", 2500))
+    recipe("jaw_crusher", f"{metal}_ore", [(f"#c:ores/{metal}", 1)], [], [(crushed, 4), ("minecraft:gravel", 1, 0.1, True)],
+           duration=60, energy=("mechanical", 2500))
 recipe("flotation", "nickel", [("mi:crushed_nickel_ore", 1)], [("minecraft:water", 250), ("mi:flotation_reagent", 10)],
        [("mi:nickel_concentrate", 1), ("mi:nickel_concentrate", 1, 0.25), ("mi:tailings", 1, 1, True),
         ("mi:copper_concentrate", 1, 0.1, True)], WATER_BACK, duration=100,

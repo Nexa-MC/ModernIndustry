@@ -1,0 +1,17 @@
+{
+  "values": [
+    "#c:dusts/alloy_steel",
+    "#c:dusts/aluminum",
+    "#c:dusts/brass",
+    "#c:dusts/bronze",
+    "#c:dusts/copper",
+    "#c:dusts/iron",
+    "#c:dusts/nickel",
+    "#c:dusts/salt",
+    "#c:dusts/stainless_steel",
+    "#c:dusts/steel",
+    "#c:dusts/superalloy",
+    "#c:dusts/tin",
+    "#c:dusts/zinc"
+  ]
+}

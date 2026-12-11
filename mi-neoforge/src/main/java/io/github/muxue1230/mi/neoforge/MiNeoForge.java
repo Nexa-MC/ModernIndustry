@@ -29,6 +29,7 @@ public final class MiNeoForge {
 
         container.registerConfig(ModConfig.Type.SERVER, MiNeoForgeConfig.SPEC);
         container.registerConfig(ModConfig.Type.STARTUP, io.github.muxue1230.mi.neoforge.compat.MiCompat.SPEC, "mi-common.toml");
+        io.github.muxue1230.mi.neoforge.compat.MiCompat.initAdapters(modBus);
         modBus.addListener(net.neoforged.neoforge.event.AddPackFindersEvent.class,
                 io.github.muxue1230.mi.neoforge.compat.balance.CompatBalance::onAddPackFinders);
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class,

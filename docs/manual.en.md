@@ -233,6 +233,14 @@ With Create, Mekanism, Immersive Engineering or Applied Energistics 2 installed,
 
 You can also switch later with `/datapack enable|disable`. Any single compatibility can be turned off in `config/mi-common.toml`.
 
+Materials are shared: Modern Industry's ingots, plates, dusts, granules, rods, wires and gears carry `c:` tags and its recipes accept those tags, so the same metal from another mod goes straight into Modern Industry's facilities and the other way round. Modern Industry's ore blocks are tagged by mineral (sphalerite, bauxite…) so other mods won't smelt them straight into ingots, but the jaw crusher does accept other mods' raw zinc, aluminum and nickel and their ores.
+
+### Create
+
+- **Power coupler**: the front takes a Create shaft, the back a Modern Industry shaft. Its screen switches direction. "Modern Industry → Create" follows the Modern Industry shaft speed (at most 256 rpm) and draws as much shaft power as the Create network actually uses. "Create → Modern Industry" takes a fixed stress share in the Create network (64 per rpm) and sends the matching power into the Modern Industry shaft network at Create's speed, nothing when Create is overstressed. By default 1 SU = 4 W (server config).
+- **Interop recipes**: crushing wheels crush Modern Industry's ore blocks and minerals (same yield as the jaw crusher); the mechanical press presses Modern Industry's steel, stainless steel, aluminum, zinc, nickel, tin, bronze, alloy steel and superalloy ingots into plates.
+- **MI Balanced**: the extra yield of crushing ore blocks drops from 75% to 50% (1.5 per ore, like Modern Industry's hand crusher); brass follows Modern Industry's ratio, 2 copper + 1 zinc = 3 brass.
+
 ## 8 World Generation
 
 - **Ore deposits**: sphalerite, bauxite (shallow), fluorite (deep, rare), rock salt (dry biomes only), limestone, chromite (deep) and pentlandite (mid-deep). Deposits gather into large bodies in rare chunks, suited to a concentrator mining at scale rather than scattered hand mining. Vanilla iron and copper ore remain as low-grade early sources.

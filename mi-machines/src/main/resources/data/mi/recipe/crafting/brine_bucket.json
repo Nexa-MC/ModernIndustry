@@ -6,16 +6,16 @@
       "item": "minecraft:water_bucket"
     },
     {
-      "item": "mi:rock_salt"
+      "tag": "c:dusts/salt"
     },
     {
-      "item": "mi:rock_salt"
+      "tag": "c:dusts/salt"
     },
     {
-      "item": "mi:rock_salt"
+      "tag": "c:dusts/salt"
     },
     {
-      "item": "mi:rock_salt"
+      "tag": "c:dusts/salt"
     }
   ],
   "result": {

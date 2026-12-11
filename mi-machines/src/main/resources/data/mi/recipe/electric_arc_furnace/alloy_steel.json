@@ -5,7 +5,7 @@
   "item_inputs": [
     {
       "ingredient": {
-        "item": "mi:steel_ingot"
+        "tag": "c:ingots/steel"
       },
       "count": 8
     },

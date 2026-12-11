@@ -10,7 +10,7 @@
     },
     {
       "ingredient": {
-        "item": "mi:steel_gear"
+        "tag": "c:gears/steel"
       },
       "count": 1
     },
@@ -53,7 +53,7 @@
       "duration": 80,
       "part": {
         "ingredient": {
-          "item": "mi:steel_gear"
+          "tag": "c:gears/steel"
         },
         "count": 1
       }

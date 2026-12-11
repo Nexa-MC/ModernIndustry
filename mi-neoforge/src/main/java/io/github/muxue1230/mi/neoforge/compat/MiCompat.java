@@ -48,6 +48,11 @@ public final class MiCompat {
 
     private MiCompat() {}
 
+    /** 模组构造时调用：加载各个启用的适配器（各自注册方块、事件）。适配器类只在这里按需加载。 */
+    public static void initAdapters(net.neoforged.bus.api.IEventBus modBus) {
+        if (active("create")) io.github.muxue1230.mi.neoforge.compat.create.CreateCompat.init(modBus);
+    }
+
     public static boolean enabled(String modId) {
         var v = ENABLED.get(modId);
         if (v == null) return false;

@@ -11,7 +11,7 @@
       "item": "mi:carbon_electrode"
     },
     "S": {
-      "item": "mi:stainless_steel_plate"
+      "tag": "c:plates/stainless_steel"
     },
     "C": {
       "item": "mi:control_board"

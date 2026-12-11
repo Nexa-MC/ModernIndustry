@@ -14,7 +14,7 @@
       "item": "minecraft:glass_pane"
     },
     "W": {
-      "item": "mi:copper_wire"
+      "tag": "c:wires/copper"
     },
     "R": {
       "item": "mi:control_board"

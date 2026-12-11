@@ -8,6 +8,10 @@
 """
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import unify  # noqa: E402
 import shutil
 
 OUT = "mi-machines/src/main/resources/data/mi/recipe/crafting"
@@ -15,7 +19,8 @@ MAT = "mi-material/src/main/resources/data/mi/mi/material"
 
 
 def ing(x):
-    return {"tag": x[1:]} if x.startswith("#") else {"item": x if ":" in x else "mi:" + x}
+    # 材料原料统一成 c: 标签（tools/unify.py），别的模组的同种材料也能用
+    return unify.ingredient(x if x.startswith("#") or ":" in x else "mi:" + x)
 
 
 def res(x):
@@ -137,6 +142,9 @@ shaped("lv_breaker", ["CLC"], {"C": "lv_cable", "L": "minecraft:lever"})
 shaped("mv_breaker", ["CLC"], {"C": "mv_cable", "L": "minecraft:lever"})
 shaped("overvoltage_protector", ["RCR"], {"R": "minecraft:redstone", "C": "copper_coil"})
 shaped("grid_tie_converter", ["CWC", "LRM", "CWC"], {"C": "machine_casing", "W": "copper_coil", "L": "lv_cable", "M": "mv_cable", "R": "minecraft:redstone_block"})
+# 机械动力兼容：动力耦合器（只在装了 Create 时存在）
+shaped("power_coupler", ["CSC", "GBG", "CAC"], {"C": "machine_casing", "S": "shaft", "G": "gearbox", "B": "minecraft:iron_block", "A": "create:shaft"})
+recipes["power_coupler"] = {"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "create"}], **recipes["power_coupler"]}
 
 
 # ---------- 物流 ----------

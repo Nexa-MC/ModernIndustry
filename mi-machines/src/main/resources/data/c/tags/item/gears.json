@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#c:gears/alloy_steel",
+    "#c:gears/aluminum",
+    "#c:gears/brass",
+    "#c:gears/bronze",
+    "#c:gears/copper",
+    "#c:gears/iron",
+    "#c:gears/stainless_steel",
+    "#c:gears/steel",
+    "#c:gears/tin",
+    "#c:gears/zinc"
+  ]
+}

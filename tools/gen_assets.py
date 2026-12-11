@@ -271,7 +271,9 @@ SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "programmable_cont
                  "item_funnel": ((190, 150, 70), "facing"), "factory_controller": ((40, 56, 90), "cube"),
                  "telemetry_board": ((70, 76, 86), "hfacing"),
                  "hand_assembly_bench": ((150, 110, 70), "cube"), "hand_crusher": ((120, 120, 120), "cube"),
-                 "grid_tie_converter": ((60, 150, 120), "cube")}
+                 "grid_tie_converter": ((60, 150, 120), "cube"), "power_coupler": ((200, 150, 60), "facing")}
+# 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
+COMPAT_BLOCKS = {"power_coupler": "create"}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60),
                 "substation_breaker": (200, 110, 60), "energy_meter": (230, 220, 70),
                 "assembly_robot": (230, 170, 60), "soldering_unit": (230, 120, 50), "test_bench": (80, 200, 160)}
@@ -519,15 +521,18 @@ def main():
         write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{n}.json"), {"type": "minecraft:block", "pools": [{
             "rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:alternatives", "children": children}]}]})
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "needs_stone_tool.json"), {"values": [f"mi:{n}" for n in ORES]})
-    write_json(os.path.join(DATA, "c", "tags", "block", "ores.json"), {"values": [f"mi:{n}" for n in ORES]})
-    write_json(os.path.join(DATA, "c", "tags", "item", "ores.json"), {"values": [f"mi:{n}" for n in ORES]})
+    # c:ores 等通用标签由 tools/unify.py 写
 
     # 战利品表与挖掘工具标签
     drops = blocks + list(CONTROLLERS) + list(PORTS) + list(LINES) + list(PIPES) + ["gearbox", "valve"] + list(SIMPLE_BLOCKS)
     for b in drops:
-        write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{b}.json"), self_drop(b))
+        loot = self_drop(b)
+        if b in COMPAT_BLOCKS:
+            loot = {"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": COMPAT_BLOCKS[b]}], **loot}
+        write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{b}.json"), loot)
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json"),
-               {"values": [f"mi:{b}" for b in drops + list(ORES) if b not in ("hand_assembly_bench",)]})
+               {"values": [{"id": f"mi:{b}", "required": False} if b in COMPAT_BLOCKS else f"mi:{b}"
+                           for b in drops + list(ORES) if b not in ("hand_assembly_bench",)]})
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "axe.json"), {"values": ["mi:hand_assembly_bench"]})
     write_json(os.path.join(ASSETS, "models", "item", "wrench.json"),
                {"parent": "minecraft:item/handheld", "textures": {"layer0": "mi:item/wrench"}})

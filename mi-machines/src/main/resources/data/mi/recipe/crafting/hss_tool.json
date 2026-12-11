@@ -10,7 +10,7 @@
       "item": "mi:vanadium_pentoxide"
     },
     "S": {
-      "item": "mi:steel_ingot"
+      "tag": "c:ingots/steel"
     }
   },
   "result": {

@@ -980,5 +980,17 @@
   "mi.grid_tie.ratio": "Conversion",
   "mi.grid_tie.cycle_tier": "Change voltage",
   "mi.grid_tie.to_import": "Switch to import",
-  "mi.grid_tie.to_export": "Switch to export"
+  "mi.grid_tie.to_export": "Switch to export",
+  "block.mi.power_coupler": "Power Coupler",
+  "mi.coupler.mode": "Direction",
+  "mi.coupler.export": "MI shaft → Create",
+  "mi.coupler.import": "Create → MI shaft",
+  "mi.coupler.mi_rpm": "MI shaft",
+  "mi.coupler.create_rpm": "Create shaft",
+  "mi.coupler.offered": "Stress capacity",
+  "mi.coupler.impact": "Stress impact",
+  "mi.coupler.power": "Power",
+  "mi.coupler.overstressed": "Create network overstressed: nothing transferred",
+  "mi.coupler.to_import": "Switch to Create → MI",
+  "mi.coupler.to_export": "Switch to MI → Create"
 }

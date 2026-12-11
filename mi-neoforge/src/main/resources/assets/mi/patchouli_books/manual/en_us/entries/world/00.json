@@ -14,7 +14,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "You can also switch later with $(2)/datapack enable|disable$(). Any single compatibility can be turned off in $(2)config/mi-common.toml$()."
+      "text": "You can also switch later with $(2)/datapack enable|disable$(). Any single compatibility can be turned off in $(2)config/mi-common.toml$().$(br2)Materials are shared: Modern Industry's ingots, plates, dusts, granules, rods, wires and gears carry $(2)c:$() tags and its recipes accept those tags, so the same metal from another mod goes straight into Modern Industry's facilities and the other way round. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Modern Industry's ore blocks are tagged by mineral (sphalerite, bauxite…) so other mods won't smelt them straight into ingots, but the jaw crusher does accept other mods' raw zinc, aluminum and nickel and their ores."
     }
   ]
 }

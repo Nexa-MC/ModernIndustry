@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#c:nuggets/aluminum",
+    "#c:nuggets/brass",
+    "#c:nuggets/bronze",
+    "#c:nuggets/copper",
+    "#c:nuggets/steel",
+    "#c:nuggets/tin",
+    "#c:nuggets/zinc"
+  ]
+}

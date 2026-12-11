@@ -980,5 +980,17 @@
   "mi.grid_tie.ratio": "换算",
   "mi.grid_tie.cycle_tier": "切换电压等级",
   "mi.grid_tie.to_import": "改为并入",
-  "mi.grid_tie.to_export": "改为送出"
+  "mi.grid_tie.to_export": "改为送出",
+  "block.mi.power_coupler": "动力耦合器",
+  "mi.coupler.mode": "方向",
+  "mi.coupler.export": "现代工业 → Create",
+  "mi.coupler.import": "Create → 现代工业",
+  "mi.coupler.mi_rpm": "现代工业轴",
+  "mi.coupler.create_rpm": "Create 轴",
+  "mi.coupler.offered": "提供应力",
+  "mi.coupler.impact": "占用应力",
+  "mi.coupler.power": "功率",
+  "mi.coupler.overstressed": "Create 网络过载，没有传动力",
+  "mi.coupler.to_import": "改为 Create → 现代工业",
+  "mi.coupler.to_export": "改为现代工业 → Create"
 }

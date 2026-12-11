@@ -126,6 +126,10 @@
     "mi:telemetry_board",
     "mi:hand_crusher",
     "mi:grid_tie_converter",
+    {
+      "id": "mi:power_coupler",
+      "required": false
+    },
     "mi:sphalerite_ore",
     "mi:bauxite_ore",
     "mi:fluorite_ore",

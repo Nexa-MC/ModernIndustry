@@ -1,10 +1,10 @@
 {
   "values": [
-    "mi:sphalerite_ore",
-    "mi:bauxite_ore",
-    "mi:fluorite_ore",
-    "mi:rock_salt_ore",
-    "mi:chromite_ore",
-    "mi:pentlandite_ore"
+    "#c:ores/bauxite",
+    "#c:ores/chromite",
+    "#c:ores/fluorite",
+    "#c:ores/pentlandite",
+    "#c:ores/salt",
+    "#c:ores/sphalerite"
   ]
 }

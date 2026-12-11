@@ -11,7 +11,7 @@
       "item": "minecraft:glass_pane"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "C": {
       "item": "minecraft:compass"

@@ -10,7 +10,7 @@
       "item": "mi:hss_tool"
     },
     "S": {
-      "item": "mi:steel_rod"
+      "tag": "c:rods/steel"
     },
     "C": {
       "item": "mi:machine_casing"

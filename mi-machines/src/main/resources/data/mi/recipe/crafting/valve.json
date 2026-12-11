@@ -9,7 +9,7 @@
       "item": "mi:steel_fluid_pipe"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     }
   },
   "result": {

@@ -1,0 +1,15 @@
+{
+  "values": [
+    "#c:ingots/alloy_steel",
+    "#c:ingots/aluminum",
+    "#c:ingots/brass",
+    "#c:ingots/bronze",
+    "#c:ingots/nickel",
+    "#c:ingots/pig_iron",
+    "#c:ingots/stainless_steel",
+    "#c:ingots/steel",
+    "#c:ingots/superalloy",
+    "#c:ingots/tin",
+    "#c:ingots/zinc"
+  ]
+}

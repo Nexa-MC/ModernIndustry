@@ -11,7 +11,7 @@
       "item": "mi:synthetic_rubber"
     },
     "A": {
-      "item": "mi:aluminum_wire"
+      "tag": "c:wires/aluminum"
     }
   },
   "result": {

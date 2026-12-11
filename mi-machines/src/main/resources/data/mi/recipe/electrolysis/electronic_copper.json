@@ -5,7 +5,7 @@
   "item_inputs": [
     {
       "ingredient": {
-        "item": "minecraft:copper_ingot"
+        "tag": "c:ingots/copper"
       },
       "count": 1
     }

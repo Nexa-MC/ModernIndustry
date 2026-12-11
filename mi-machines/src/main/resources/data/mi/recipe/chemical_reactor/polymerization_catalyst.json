@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "ingredient": {
-        "item": "mi:aluminum_dust"
+        "tag": "c:dusts/aluminum"
       },
       "count": 1
     }

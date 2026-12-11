@@ -8,10 +8,10 @@
   ],
   "key": {
     "N": {
-      "item": "mi:nickel_plate"
+      "tag": "c:plates/nickel"
     },
     "S": {
-      "item": "mi:steel_plate"
+      "tag": "c:plates/steel"
     },
     "C": {
       "item": "mi:control_board"

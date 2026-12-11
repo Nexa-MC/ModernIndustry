@@ -1,0 +1,34 @@
+{
+  "type": "mi:process",
+  "process": "mi:jaw_crusher",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "tag": "c:ores/zinc"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:crushed_zinc_ore",
+        "count": 4
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "minecraft:gravel",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.1
+    }
+  ],
+  "duration": 60,
+  "energy": {
+    "medium": "mi:mechanical",
+    "power": 2500
+  }
+}
