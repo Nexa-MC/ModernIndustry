@@ -330,6 +330,8 @@ public final class LineNetworks {
             currentType = !acLive.isEmpty() ? AC : !dcLive.isEmpty() ? DC : sourceType(null);
             boolean live = !acLive.isEmpty() || !dcLive.isEmpty();
             if (currentType == AC && !forming) producers.removeIf(e -> e.currentType() == AC && !e.gridForming());
+            // 跟网电源按可发功率注入（恒功率），构网电源承担余下的负荷：跟网的排在前面先取
+            if (currentType == AC && forming) producers.sort(java.util.Comparator.comparingInt(e -> e.currentType() == AC && !e.gridForming() ? 0 : 1));
             for (var it = consumers.iterator(); it.hasNext(); ) {
                 EnergyEndpoint c = it.next();
                 if (c.currentType().compatibleWith(currentType)) continue;

@@ -1,0 +1,57 @@
+{
+  "name": "直流换流站",
+  "icon": "mi:hvdc_converter_station_controller",
+  "category": "mi:facilities",
+  "sortnum": 41,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:hvdc_converter_station_controller",
+      "title": "直流换流站",
+      "link_recipe": false,
+      "text": "$(li)结构：5×3×5（宽×深×高）；控制器：直流换流站控制器$(li)端口：能源 2–16"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "直流换流站",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:hvdc_converter_station_controller[facing=south]",
+          "C": "mi:power_valve",
+          "D": "mi:copper_coil"
+        },
+        "pattern": [
+          [
+            "BBBBB",
+            "BBBBB",
+            "BBBBB"
+          ],
+          [
+            "BCCCB",
+            "CDDDC",
+            "BCCCB"
+          ],
+          [
+            "BCCCB",
+            "CDDDC",
+            "BCCCB"
+          ],
+          [
+            "BBBBB",
+            "BCDCB",
+            "BB0BB"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    }
+  ]
+}

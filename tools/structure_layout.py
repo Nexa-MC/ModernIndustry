@@ -20,7 +20,8 @@ FACILITIES = ["brick_furnace", "coke_oven", "blast_furnace", "hot_stove", "conve
               "machining_center", "assembly_station", "small_boiler", "large_boiler", "steam_turbine", "substation",
               "fluid_tank", "oil_pump", "petrochemical_plant", "chemical_reactor", "direct_reduction_furnace",
               "hv_substation", "crystal_puller", "wafer_fab", "battery_bank", "gas_turbine", "heat_recovery_boiler",
-              "precision_casting", "flow_battery", "ehv_substation"]
+              "precision_casting", "flow_battery", "ehv_substation",
+              "rectifier_station", "inverter_station", "grid_forming_inverter", "dcdc_converter", "hvdc_converter_station"]
 
 PORT_NAMES = {"item": ("Item", "物品"), "fluid": ("Fluid", "流体"), "energy": ("Energy", "能源"),
               "shaft": ("Shaft", "机械轴"), "link": ("Line link", "产线连接"), "data": ("Data", "数据")}

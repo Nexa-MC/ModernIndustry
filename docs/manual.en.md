@@ -133,6 +133,36 @@ The wafer fab's cleanliness = the number of HEPA filter units; if a recipe's inp
 - **Overvoltage protector**: placed next to an energy port. A low-voltage port connected to MV cable then simply receives no power instead of being destroyed.
 - **Grid-tie converter**: the only link between Modern Industry's grid and other mods' energy (FE). One side takes Modern Industry cable, the other sides connect to the other mod's cables or machines. Its screen sets the voltage (LV / MV / HV) and the direction (import: FE → Modern Industry grid; export: Modern Industry grid → FE). Its rated power is the circuit capacity of the selected voltage (LV 32 kW, MV 1 MW, HV 20 MW). By default 1 FE = 2.5 J (the same joule as Mekanism) with 5% loss per conversion (server config), so shuffling energy back and forth only loses it.
 
+### AC and DC
+
+Each grid (a stretch of cable separated by transformers, converters and open breakers) takes its type from its sources: AC, DC, or undetermined when it has none. Cable works for both.
+
+![New AC/DC blocks](img/acdc_blocks.png)
+
+- **Sources**: steam and gas turbines are grid-forming AC sources; battery banks, flow batteries and the DC generator are DC. Grid-following inverters and the AC side of the grid-tie converter only follow: they output nothing unless the AC grid has a grid-forming source (a generator, a grid-forming inverter or a substation output).
+- **Loads**: motors, air blowers, water pumps, robotic arms and most facilities need AC. The electrolysis plant, aluminum smelter and copper-zinc plant (electrochemistry) and battery charging need DC. Resistive devices such as heat tracing work on both.
+- **Wrong current**: coil or transformer devices and batteries on the wrong current are close to a short circuit. A working breaker trips; without one the device burns out. Electrochemical facilities on AC produce nothing and only heat up. The AC side of a rectifier on DC works normally. Screens and Jade show a red "Current type mismatch".
+- **AC/DC short circuit**: when live AC and DC grids are joined by cable, a DC breaker at the junction trips; without one the cable block at the junction burns (dropping a copper scrap) and the grids separate.
+- **DC circuit breakers**: LV to EHV, crafted from a breaker of the same tier and 4 copper plates. An ordinary breaker gives no protection on a DC grid (DC has no zero crossing to interrupt); a DC breaker works on both.
+- **Conversion devices**:
+
+| Device | Tech | Form | Purpose | Efficiency |
+|---|---|---|---|---|
+| Rectifier Cabinet | T2 | LV single block, input at the back, output at the front | AC → DC | 96% |
+| Inverter Cabinet | T3 | LV single block | DC → AC (grid-following) | 96% |
+| DC Generator | T1–T2 | single block, shaft at the back | mechanical → DC, 16 kW | 90% |
+| Rectifier Station | T2 | 3×3×4 multiblock, MV and up | AC → DC, same tier on both sides | 97% |
+| Inverter Station | T3 | 3×3×4 multiblock | DC → AC (grid-following) | 96% |
+| Grid-Forming Inverter | T4 | 3×3×4 multiblock | DC → AC, can run an island on its own | 96% |
+| DC-DC Converter | T4 | 3×3×4 multiblock | between DC voltage tiers | 96% |
+| HVDC Converter Station | T5 | 5×3×5 multiblock, EHV | one at each end; wrench right-click switches rectifying / inverting | 98.5% |
+
+- **DC transmission**: AC line loss is multiplied by a length factor 1 + L / 1000 (L is the number of line blocks in the grid); DC lines are not. Above about 2000 blocks of EHV line, HVDC converter stations pay off.
+- **Grid-tie converter**: its screen switches the Modern Industry side between AC (grid-following) and DC.
+- **Creative generator**: right-click with an empty hand to cycle universal, AC and DC; universal does not set the grid type.
+
+![Current type mismatch](img/acdc_mismatch.png)
+
 ## 5 Fluids
 
 Pipes have temperature and pressure limits (copper 16 bar, steel 64 bar, fire-brick lined 6 bar); going over burns through or bursts the pipe. High-pressure steam (40 bar) needs steel pipe. Valves separate two pipe networks: the wrench changes the opening, redstone shuts them, and a basic controller can set any opening. A fluid tank holds 16 m³ per section and withstands 16 bar. Steam condenses and is lost along long pipes.

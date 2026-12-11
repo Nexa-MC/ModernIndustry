@@ -48,11 +48,19 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Recipes$()$(li)Bauxite ×1 → Crushed Bauxite ×2 (2 s, 2.5 kW mechanical)$(li)Chromite ×1 → Crushed Chromite ×2 (2 s, 3 kW mechanical)$(li)#c:ores/copper ×1 → Crushed Copper Ore ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)$(li)#c:ores/iron ×1 → Crushed Iron Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)"
+      "text": "$(l)Recipes$()$(li)#c:ores/aluminum ×1 → Crushed Bauxite ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)$(li)Bauxite ×1 → Crushed Bauxite ×2 (2 s, 2.5 kW mechanical)$(li)Chromite ×1 → Crushed Chromite ×2 (2 s, 3 kW mechanical)$(li)#c:ores/copper ×1 → Crushed Copper Ore ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Pentlandite ×1 → Crushed Nickel Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)Raw Copper ×1 → Crushed Copper Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)Raw Iron ×1 → Crushed Iron Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)Sphalerite ×1 → Crushed Zinc Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)"
+      "text": "$(li)#c:ores/iron ×1 → Crushed Iron Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)#c:ores/nickel ×1 → Crushed Nickel Ore ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)$(li)Pentlandite ×1 → Crushed Nickel Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)#c:raw_materials/aluminum ×1 → Crushed Bauxite ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Raw Copper ×1 → Crushed Copper Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)Raw Iron ×1 → Crushed Iron Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)#c:raw_materials/nickel ×1 → Crushed Nickel Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)#c:raw_materials/zinc ×1 → Crushed Zinc Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Sphalerite ×1 → Crushed Zinc Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)#c:ores/zinc ×1 → Crushed Zinc Ore ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)"
     }
   ]
 }

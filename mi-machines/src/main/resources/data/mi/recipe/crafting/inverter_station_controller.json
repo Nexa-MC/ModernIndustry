@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FVF",
+    "FRF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "mi:machine_casing"
+    },
+    "V": {
+      "item": "mi:power_valve"
+    },
+    "R": {
+      "item": "mi:integrated_circuit"
+    }
+  },
+  "result": {
+    "id": "mi:inverter_station_controller",
+    "count": 1
+  }
+}

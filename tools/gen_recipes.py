@@ -221,6 +221,16 @@ shapeless("ceramic_shell", ["mi:quartz_sand", "mi:quartz_sand", "minecraft:clay_
 shaped("ehv_cable", ["RRR", "AAA", "RRR"], {"R": "synthetic_rubber", "A": "mi:aluminum_wire"}, count=8)
 shaped("superconducting_cable", ["NNN", "WWW", "NNN"], {"N": "insulation", "W": "superconducting_wire"}, count=4)
 shaped("ehv_breaker", ["CLC"], {"C": "ehv_cable", "L": "minecraft:lever"})
+# 交直流变换（主规格 4.6）：LV 变换柜、功率阀组、变换站控制器
+shaped("rectifier_cabinet", ["LQL", "PBP", "LRL"], {"L": "lv_cable", "Q": "minecraft:quartz", "P": "mi:copper_plate", "B": "machine_casing", "R": "minecraft:redstone"})
+shaped("inverter_cabinet", ["LKL", "PBP", "LRL"], {"L": "lv_cable", "K": "mi:control_board", "P": "mi:copper_plate", "B": "machine_casing", "R": "minecraft:redstone"})
+shaped("dc_generator", ["PKP", "SBL", "PKP"], {"P": "mi:copper_plate", "K": "copper_coil", "S": "shaft", "B": "machine_casing", "L": "lv_cable"})
+shaped("power_valve", ["QPQ", "PRP", "QPQ"], {"Q": "minecraft:quartz", "P": "mi:copper_plate", "R": "minecraft:redstone"}, count=2)
+shaped("rectifier_station_controller", ["FVF", "FRF", "FFF"], {"F": "machine_casing", "V": "power_valve", "R": "mi:control_board"})
+shaped("inverter_station_controller", ["FVF", "FRF", "FFF"], {"F": "machine_casing", "V": "power_valve", "R": "mi:integrated_circuit"})
+shaped("grid_forming_inverter_controller", ["FVF", "FRF", "FFF"], {"F": "machine_casing", "V": "inverter_station_controller", "R": "mi:advanced_control_board"})
+shaped("dcdc_converter_controller", ["FVF", "FRF", "FVF"], {"F": "machine_casing", "V": "power_valve", "R": "mi:advanced_control_board"})
+shaped("hvdc_converter_station_controller", ["FVF", "FRF", "FVF"], {"F": "steel_frame", "V": "rectifier_station_controller", "R": "mi:advanced_control_board"})
 # 直流断路器（主规格 4.6）：同等级交流断路器 + 4 铜板（灭弧室），造价更高
 for _t in ("lv", "mv", "hv", "ehv"):
     shaped(f"{_t}_dc_breaker", [" P ", "PBP", " P "], {"P": "mi:copper_plate", "B": f"{_t}_breaker"})

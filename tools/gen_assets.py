@@ -209,6 +209,11 @@ CONTROLLERS["heat_recovery_boiler_controller"] = (220, 120, 90)
 CONTROLLERS["precision_casting_controller"] = (230, 200, 150)
 CONTROLLERS["flow_battery_controller"] = (70, 100, 210)
 CONTROLLERS["ehv_substation_controller"] = (160, 100, 240)
+CONTROLLERS["rectifier_station_controller"] = (220, 150, 50)
+CONTROLLERS["inverter_station_controller"] = (70, 170, 120)
+CONTROLLERS["grid_forming_inverter_controller"] = (40, 200, 160)
+CONTROLLERS["dcdc_converter_controller"] = (230, 200, 70)
+CONTROLLERS["hvdc_converter_station_controller"] = (60, 120, 230)
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
          "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
@@ -273,7 +278,9 @@ SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "programmable_cont
                  "hand_assembly_bench": ((150, 110, 70), "cube"), "hand_crusher": ((120, 120, 120), "cube"),
                  "grid_tie_converter": ((60, 150, 120), "cube"), "power_coupler": ((200, 150, 60), "facing"),
                  "lv_dc_breaker": ((60, 110, 200), "small"), "mv_dc_breaker": ((60, 110, 200), "small"),
-                 "hv_dc_breaker": ((60, 110, 200), "small"), "ehv_dc_breaker": ((60, 110, 200), "small")}
+                 "hv_dc_breaker": ((60, 110, 200), "small"), "ehv_dc_breaker": ((60, 110, 200), "small"),
+                 "rectifier_cabinet": ((220, 150, 50), "hfacing"), "inverter_cabinet": ((70, 170, 120), "hfacing"),
+                 "dc_generator": ((210, 120, 60), "hfacing"), "power_valve": ((150, 150, 160), "cube")}
 # 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
 COMPAT_BLOCKS = {"power_coupler": "create"}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60),
@@ -568,6 +575,8 @@ def main():
     import mi_style
     styled = mi_style.apply(ASSETS, CONTROLLERS, {n: spot for n, (spot, _) in ORES.items()})
     art_compat.paint(tex, ASSETS, write_json)  # 兼容方块的手绘贴图
+    import art_acdc  # noqa: E402
+    art_acdc.paint(tex, ASSETS, write_json)  # 交直流电网新增方块
     used = set()
     mdir = os.path.join(ASSETS, "models")
     for sub in ("block", "item"):

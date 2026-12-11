@@ -7,6 +7,7 @@ import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.PortType;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.machines.power.AirBlowerBlock;
+import io.github.muxue1230.mi.machines.power.ConversionCabinetBlock;
 import io.github.muxue1230.mi.machines.power.GearboxBlock;
 import io.github.muxue1230.mi.machines.power.WaterPumpBlock;
 import io.github.muxue1230.mi.machines.power.HeatTracedPipeBlock;
@@ -102,6 +103,14 @@ public final class MiPower {
     public static final RegistryRef<io.github.muxue1230.mi.machines.power.GridTieConverterBlock> GRID_TIE_CONVERTER = register("grid_tie_converter",
             () -> new io.github.muxue1230.mi.machines.power.GridTieConverterBlock(props()), Rarity.COMMON);
 
+    /** LV 变换柜（主规格 4.6）：整流柜、逆变柜（跟网）、直流发电机。 */
+    public static final RegistryRef<ConversionCabinetBlock> RECTIFIER_CABINET = register("rectifier_cabinet",
+            () -> new ConversionCabinetBlock(props().noOcclusion(), ConversionCabinetBlock.Kind.RECTIFIER), Rarity.COMMON);
+    public static final RegistryRef<ConversionCabinetBlock> INVERTER_CABINET = register("inverter_cabinet",
+            () -> new ConversionCabinetBlock(props().noOcclusion(), ConversionCabinetBlock.Kind.INVERTER), Rarity.COMMON);
+    public static final RegistryRef<ConversionCabinetBlock> DC_GENERATOR = register("dc_generator",
+            () -> new ConversionCabinetBlock(props().noOcclusion(), ConversionCabinetBlock.Kind.DC_GENERATOR), Rarity.COMMON);
+
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
             () -> new CreativeSourceBlock(props().noOcclusion(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_GENERATOR = register("creative_generator",
@@ -130,6 +139,10 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.GridTieConverterBlock.ConverterBlockEntity>> GRID_TIE_CONVERTER_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("grid_tie_converter", () -> MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.power.GridTieConverterBlock.ConverterBlockEntity::new, GRID_TIE_CONVERTER.get()));
+
+    public static final RegistryRef<BlockEntityType<ConversionCabinetBlock.CabinetBlockEntity>> CONVERSION_CABINET_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("conversion_cabinet", () -> MiPlatform.get().createBlockEntityType(
+                    ConversionCabinetBlock.CabinetBlockEntity::new, RECTIFIER_CABINET.get(), INVERTER_CABINET.get(), DC_GENERATOR.get()));
 
     public static final RegistryRef<BlockEntityType<HeatTracedPipeBlock.HeaterBlockEntity>> HEAT_TRACED_PIPE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("heat_traced_fluid_pipe", () -> MiPlatform.get().createBlockEntityType(

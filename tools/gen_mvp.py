@@ -730,6 +730,39 @@ for g, props in {"hot_exhaust": {"specific_heat": 1100, "density": 5, "gaseous":
     write(f"mi/fluid/{g}.json", props)
 write("mi/fluid/vanadium_electrolyte.json", {"density": 1350, "specific_heat": 3000, "corrosive": True})
 
+# ======================== 交直流电网：电力电子变换站（主规格 4.6） ========================
+# 进线口取电、出线口送电；整流 / 逆变只在同电压等级之间，DC-DC 跨等级；直流换流站扳手切换整流 / 逆变
+_VALVE_KEYS = {"C": "mi:machine_casing", "V": "mi:power_valve", "K": "mi:copper_coil", "S": "mi:steel_frame",
+               "P": {"port": "energy", "else": "mi:machine_casing"}}
+_STATION_3 = [{"rows": ["CCC", "CCC", "CCC"]},
+              {"rows": ["P@P", "PVP", "PPP"]},
+              {"rows": ["PVP", "VKV", "PVP"]},
+              {"rows": ["CPC", "PCP", "CPC"]}]
+for _name, _params in {
+    "rectifier_station": {"capacity": 20000000, "efficiency": 0.97, "idle_loss": 5000, "same_tier": True,
+                          "current_in": "ac", "current_out": "dc"},
+    "inverter_station": {"capacity": 20000000, "efficiency": 0.96, "idle_loss": 5000, "same_tier": True,
+                         "current_in": "dc", "current_out": "ac", "grid": "following"},
+    "grid_forming_inverter": {"capacity": 20000000, "efficiency": 0.96, "idle_loss": 10000, "same_tier": True,
+                              "current_in": "dc", "current_out": "ac", "grid": "forming"},
+    "dcdc_converter": {"capacity": 20000000, "efficiency": 0.96, "idle_loss": 5000, "same_tier": False,
+                       "current_in": "dc", "current_out": "dc"},
+}.items():
+    structure(_name, {"kind": "fixed", "controller": f"mi:{_name}_controller", "keys": _VALVE_KEYS,
+                      "layers": _STATION_3, "ports": {"energy": {"min": 2, "max": 12}},
+                      "logic": "mi:power_conversion", "parameters": _params})
+structure("hvdc_converter_station", {
+    "kind": "fixed", "controller": "mi:hvdc_converter_station_controller", "keys": _VALVE_KEYS,
+    "layers": [{"rows": ["SSSSS", "SSSSS", "SSSSS"]},
+               {"rows": ["PP@PP", "PVKVP", "PPPPP"]},
+               {"rows": ["CVVVC", "VKKKV", "CVVVC"]},
+               {"rows": ["CVVVC", "VKKKV", "CVVVC"]},
+               {"rows": ["CCPCC", "CCCCC", "CCPCC"]}],
+    "ports": {"energy": {"min": 2, "max": 16}},
+    "logic": "mi:power_conversion",
+    "parameters": {"capacity": 200000000, "efficiency": 0.985, "idle_loss": 100000, "same_tier": True, "reversible": True,
+                   "current_in": "ac", "current_out": "dc"}})
+
 # 手写的结构定义（MVP 早期）：只补交直流参数
 for _name, _extra in HAND_WRITTEN_CURRENT.items():
     _path = os.path.join(DATA, "mi", "structure", f"{_name}.json")

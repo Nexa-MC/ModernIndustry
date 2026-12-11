@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "mi:block/rectifier_cabinet_front",
+    "south": "mi:block/rectifier_cabinet_back",
+    "east": "mi:block/rectifier_cabinet",
+    "west": "mi:block/rectifier_cabinet",
+    "up": "mi:block/rectifier_cabinet",
+    "down": "mi:block/rectifier_cabinet",
+    "particle": "mi:block/rectifier_cabinet"
+  }
+}

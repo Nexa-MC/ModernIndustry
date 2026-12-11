@@ -152,9 +152,19 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
         return new net.minecraft.nbt.CompoundTag();
     }
 
+    private @org.jetbrains.annotations.Nullable CurrentTyped typedLogic() {
+        if (level instanceof ServerLevel sl) {
+            var inst = structure(sl);
+            if (inst != null && inst.controller().logic() instanceof CurrentTyped t) return t;
+        }
+        return null;
+    }
+
     @Override
     public io.github.muxue1230.mi.api.energy.CurrentType currentType() {
         if (!medium().equals(EnergyMedium.ELECTRIC)) return io.github.muxue1230.mi.api.energy.CurrentType.ANY;
+        CurrentTyped t = typedLogic();
+        if (t != null) return isProducer() ? t.currentOut() : t.currentIn();
         var p = params();
         String key = isProducer() ? "current_out" : "current_in";
         return io.github.muxue1230.mi.api.energy.CurrentType.byName(p.getString(key), io.github.muxue1230.mi.api.energy.CurrentType.AC);
@@ -162,6 +172,8 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
 
     @Override
     public boolean gridForming() {
+        CurrentTyped t = typedLogic();
+        if (t != null) return t.outputFormsGrid();
         return !"following".equals(params().getString("grid"));
     }
 
@@ -171,6 +183,8 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
         var p = params();
         if (!isProducer() && p.getBoolean("electrochemical")) return WrongCurrent.NO_OUTPUT;
         if (!isProducer() && p.getBoolean("rectifier_input")) return WrongCurrent.NONE;
+        CurrentTyped t = typedLogic();
+        if (!isProducer() && t != null && t.inputTolerant()) return WrongCurrent.NONE;
         return WrongCurrent.OVERCURRENT;
     }
 

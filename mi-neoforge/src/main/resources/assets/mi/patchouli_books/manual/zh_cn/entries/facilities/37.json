@@ -1,19 +1,51 @@
 {
-  "name": "手摇破碎台（单方块）",
-  "icon": "mi:hand_crusher",
+  "name": "整流站",
+  "icon": "mi:rectifier_station_controller",
   "category": "mi:facilities",
   "sortnum": 37,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:hand_crusher",
-      "title": "手摇破碎台（单方块）",
+      "item": "mi:rectifier_station_controller",
+      "title": "整流站",
       "link_recipe": false,
-      "text": ""
+      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：整流站控制器$(li)端口：能源 2–12"
     },
     {
-      "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)铝土矿 ×1 → 碎铝土矿 ×1 + 碎铝土矿 ×1（50%%）（8）$(li)圆石 ×1 → 沙砾 ×1（4）$(li)沙砾 ×1 → 沙子 ×1（4）$(li)粗铜 ×1 → 碎铜矿 ×1 + 碎铜矿 ×1（50%%）（8）$(li)粗铁 ×1 → 碎铁矿 ×1 + 碎铁矿 ×1（50%%）（8）$(li)闪锌矿 ×1 → 碎锌矿 ×1 + 碎锌矿 ×1（50%%）（8）"
+      "type": "patchouli:multiblock",
+      "name": "整流站",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:rectifier_station_controller[facing=south]",
+          "B": "mi:power_valve",
+          "C": "mi:copper_coil"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "ABA",
+            "BCB",
+            "ABA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
     }
   ]
 }

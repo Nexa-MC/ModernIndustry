@@ -57,6 +57,8 @@ public final class MiBlocks {
     public static final RegistryRef<CasingBlock> TURBINE_ROTOR = casing("turbine_rotor", MapColor.METAL, SoundType.METAL, 5f);
     /** 发电机线圈：铜线圈 + 铁芯（汽轮发电机组、变电站）。 */
     public static final RegistryRef<CasingBlock> COPPER_COIL = casing("copper_coil", MapColor.COLOR_ORANGE, SoundType.METAL, 4f);
+    /** 功率阀组（晶闸管 / 二极管串，主规格 4.6）：变换站的结构方块。 */
+    public static final RegistryRef<CasingBlock> POWER_VALVE = casing("power_valve", MapColor.COLOR_GRAY, SoundType.METAL, 4f);
 
     public static final RegistryRef<ControllerBlock> SMALL_BOILER_CONTROLLER = controller("small_boiler_controller");
     public static final RegistryRef<ControllerBlock> LARGE_BOILER_CONTROLLER = controller("large_boiler_controller");
@@ -99,6 +101,12 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> PRECISION_CASTING_CONTROLLER = controller("precision_casting_controller");
     public static final RegistryRef<ControllerBlock> FLOW_BATTERY_CONTROLLER = controller("flow_battery_controller");
     public static final RegistryRef<ControllerBlock> EHV_SUBSTATION_CONTROLLER = controller("ehv_substation_controller");
+    /** 交直流电网（主规格 4.6）：整流站（T2）、跟网逆变站（T3）、构网逆变站与 DC-DC 变换站（T4）、直流换流站（T5）。 */
+    public static final RegistryRef<ControllerBlock> RECTIFIER_STATION_CONTROLLER = controller("rectifier_station_controller");
+    public static final RegistryRef<ControllerBlock> INVERTER_STATION_CONTROLLER = controller("inverter_station_controller");
+    public static final RegistryRef<ControllerBlock> GRID_FORMING_INVERTER_CONTROLLER = controller("grid_forming_inverter_controller");
+    public static final RegistryRef<ControllerBlock> DCDC_CONVERTER_CONTROLLER = controller("dcdc_converter_controller");
+    public static final RegistryRef<ControllerBlock> HVDC_CONVERTER_STATION_CONTROLLER = controller("hvdc_converter_station_controller");
     /** 液流电池站的电堆（每段一层）。 */
     public static final RegistryRef<CasingBlock> CELL_STACK = casing("cell_stack", MapColor.COLOR_BLUE, SoundType.METAL, 4f);
     /** 洁净过滤单元（高效空气过滤器）：每台给结构 +1 洁净度。 */

@@ -1,0 +1,19 @@
+{
+  "name": "Hand Crusher",
+  "icon": "mi:hand_crusher",
+  "category": "mi:facilities",
+  "sortnum": 42,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:hand_crusher",
+      "title": "Hand Crusher",
+      "link_recipe": false,
+      "text": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Recipes$()$(li)Bauxite ×1 → Crushed Bauxite ×1 + Crushed Bauxite ×1 (50%%) (8)$(li)Cobblestone ×1 → Gravel ×1 (4)$(li)Gravel ×1 → Sand ×1 (4)$(li)Raw Copper ×1 → Crushed Copper Ore ×1 + Crushed Copper Ore ×1 (50%%) (8)$(li)Raw Iron ×1 → Crushed Iron Ore ×1 + Crushed Iron Ore ×1 (50%%) (8)$(li)Sphalerite ×1 → Crushed Zinc Ore ×1 + Crushed Zinc Ore ×1 (50%%) (8)"
+    }
+  ]
+}

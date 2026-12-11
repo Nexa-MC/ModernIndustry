@@ -282,7 +282,9 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
                     cy += 10;
                 }
                 case "line" -> {
-                    g.drawString(font, font.plainSubstrByWidth(parse(w.getString("text")).getString(), aw2 - 14), x + 8, cy, GuiDraw.TEXT, false);
+                    // 保留文字样式（「电流类型不匹配」是红字）
+                    g.drawString(font, net.minecraft.locale.Language.getInstance().getVisualOrder(
+                            font.substrByWidth(parse(w.getString("text")), aw2 - 14)), x + 8, cy, GuiDraw.TEXT, false);
                     cy += 10;
                 }
                 case "bar" -> {

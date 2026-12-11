@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LQL",
+    "PBP",
+    "LRL"
+  ],
+  "key": {
+    "L": {
+      "item": "mi:lv_cable"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "P": {
+      "tag": "c:plates/copper"
+    },
+    "B": {
+      "item": "mi:machine_casing"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "mi:rectifier_cabinet",
+    "count": 1
+  }
+}

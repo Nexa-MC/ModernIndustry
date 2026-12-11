@@ -16,7 +16,8 @@ ORDER = ["brick_furnace", "coke_oven", "blast_furnace", "hot_stove", "converter"
          "small_boiler", "large_boiler", "steam_turbine", "substation", "fluid_tank",
          "oil_pump", "petrochemical_plant", "chemical_reactor", "direct_reduction_furnace", "hv_substation",
          "crystal_puller", "wafer_fab", "battery_bank",
-         "gas_turbine", "heat_recovery_boiler", "precision_casting", "flow_battery", "ehv_substation"]
+         "gas_turbine", "heat_recovery_boiler", "precision_casting", "flow_battery", "ehv_substation",
+              "rectifier_station", "inverter_station", "grid_forming_inverter", "dcdc_converter", "hvdc_converter_station"]
 
 
 def load_lang(code):

@@ -1,0 +1,60 @@
+{
+  "kind": "fixed",
+  "controller": "mi:inverter_station_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "V": "mi:power_valve",
+    "K": "mi:copper_coil",
+    "S": "mi:steel_frame",
+    "P": {
+      "port": "energy",
+      "else": "mi:machine_casing"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "CCC",
+        "CCC",
+        "CCC"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "PVP",
+        "PPP"
+      ]
+    },
+    {
+      "rows": [
+        "PVP",
+        "VKV",
+        "PVP"
+      ]
+    },
+    {
+      "rows": [
+        "CPC",
+        "PCP",
+        "CPC"
+      ]
+    }
+  ],
+  "ports": {
+    "energy": {
+      "min": 2,
+      "max": 12
+    }
+  },
+  "logic": "mi:power_conversion",
+  "parameters": {
+    "capacity": 20000000,
+    "efficiency": 0.96,
+    "idle_loss": 5000,
+    "same_tier": true,
+    "current_in": "dc",
+    "current_out": "ac",
+    "grid": "following"
+  }
+}

@@ -47,7 +47,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Recipes$()$(li)Bauxite Concentrate ×4 + Caustic Soda Solution 250 mB + Low-Pressure Steam 1000 mB → Alumina ×2 + Red Mud ×1 + Caustic Soda Solution 200 mB (20 s, 16 kW electric, ≥10 bar)$(li)Fluorite ×2 + Alumina ×1 + Sulfuric Acid 250 mB + Caustic Soda Solution 250 mB → Cryolite ×2 (20 s, 8 kW electric)"
+      "text": "$(l)Recipes$()$(li)Bauxite Concentrate ×4 + Caustic Soda Solution 250 mB + Low-Pressure Steam 1000 mB → Alumina ×2 + Red Mud ×1 + Caustic Soda Solution 200 mB (20 s, 16 kW electric, ≥10 bar)$(li)#c:gems/fluorite ×2 + Alumina ×1 + Sulfuric Acid 250 mB + Caustic Soda Solution 250 mB → Cryolite ×2 (20 s, 8 kW electric)"
     }
   ]
 }

@@ -119,4 +119,96 @@ public final class AcDcGameTests {
             for (int x : new int[]{2, 3, 5, 6}) check(h, !h.getLevel().getBlockState(p(h, x)).isAir(), "电缆不应烧掉");
         });
     }
+
+    // ---------------- 第 2 批：变换设备 ----------------
+
+    private static io.github.muxue1230.mi.machines.power.GridTieConverterBlock.ConverterBlockEntity dcSink(GameTestHelper h, int x) {
+        put(h, p(h, x), MiPower.GRID_TIE_CONVERTER.get().defaultBlockState());
+        var c = (io.github.muxue1230.mi.machines.power.GridTieConverterBlock.ConverterBlockEntity) h.getLevel().getBlockEntity(p(h, x));
+        c.guiButton(null, 2);  // 送出：从现代工业电网取电
+        c.guiButton(null, 3);  // 直流
+        return c;
+    }
+
+    private static void cabinet(GameTestHelper h, int x, Block b) {
+        put(h, p(h, x), b.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+    }
+
+    /** 交流 → 整流柜 → 直流负载（变流器直流送出）：负载收到电、完好。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void rectifierCabinetFeedsDc(GameTestHelper h) {
+        source(h, 1, CurrentType.AC);
+        cable(h, 2);
+        cabinet(h, 3, MiPower.RECTIFIER_CABINET.get());
+        cable(h, 4);
+        var sink = dcSink(h, 5);
+        h.succeedWhen(() -> check(h, sink.stored() > 0, "直流负载应收到整流柜的电"));
+    }
+
+    /** 直流发电机：创造模式电动机带轴 → 直流发电机 → 直流负载。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void dcGeneratorFromShaft(GameTestHelper h) {
+        put(h, p(h, 1), MiPower.CREATIVE_MOTOR.get().defaultBlockState());
+        put(h, p(h, 2), ProcessGameTests.line(MiPower.SHAFT.get(), Direction.Axis.X));
+        cabinet(h, 3, MiPower.DC_GENERATOR.get());
+        cable(h, 4);
+        var sink = dcSink(h, 5);
+        h.succeedWhen(() -> check(h, sink.stored() > 0, "直流发电机应向直流负载送电"));
+    }
+
+    /** 跟网逆变柜：交流侧没有构网电源时不输出；接上构网电源后输出。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void inverterNeedsGridForming(GameTestHelper h) {
+        source(h, 1, CurrentType.DC);
+        cable(h, 2);
+        cabinet(h, 3, MiPower.INVERTER_CABINET.get());
+        cable(h, 4);
+        cable(h, 5);
+        put(h, p(h, 6), MiPower.ELECTRIC_MOTOR.get().defaultBlockState());
+        var inv = (io.github.muxue1230.mi.machines.power.ConversionCabinetBlock.CabinetBlockEntity) h.getLevel().getBlockEntity(p(h, 3));
+        h.runAfterDelay(60, () -> {
+            check(h, inv.power() == 0, "没有构网电源时逆变柜不应输出，实际 " + inv.power());
+            BlockPos grid = h.absolutePos(new BlockPos(5, 1, 3));
+            put(h, grid, MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+            ((CreativeSourceBlock.CreativeSourceBlockEntity) h.getLevel().getBlockEntity(grid)).setCurrent(CurrentType.AC);
+        });
+        h.succeedWhen(() -> {
+            check(h, h.getTick() > 60, "等接上构网电源");
+            check(h, inv.power() > 0, "接上构网电源后逆变柜应输出");
+            check(h, h.getLevel().getBlockState(p(h, 6)).is(MiPower.ELECTRIC_MOTOR.get()), "电动机应完好");
+        });
+    }
+
+    /** 整流站（多方块）：MV 进线口有交流电，MV 出线口送出直流。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void rectifierStationConverts(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 4);
+        var be = MultiblockGameTests.build(h, "rectifier_station", ctrl, MvpGameTests.F, new int[0]);
+        var in = ProcessGameTests.place(h, ProcessGameTests.at(h, ctrl, MvpGameTests.F, -1, 0, 0), MiPower.MV_ENERGY_PORT.get(),
+                io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity.class);
+        var out = ProcessGameTests.place(h, ProcessGameTests.at(h, ctrl, MvpGameTests.F, 1, 0, 0), MiPower.MV_ENERGY_OUTPUT_PORT.get(),
+                io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity.class);
+        MvpGameTests.form(h, be, "整流站");
+        h.succeedWhen(() -> {
+            in.accept(in.demand(), 0);
+            check(h, in.currentType() == CurrentType.AC && out.currentType() == CurrentType.DC, "进线交流、出线直流");
+            check(h, out.buffer().stored() > 0, "出线口应有电，状态 " + MvpGameTests.reason(be));
+        });
+    }
+
+    /** 直流换流站：默认整流；逆变时进出线类型对调。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 20)
+    public static void hvdcStationReverses(GameTestHelper h) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putBoolean("reversible", true);
+        tag.putString("current_in", "ac");
+        tag.putString("current_out", "dc");
+        var logic = new io.github.muxue1230.mi.machines.logic.PowerConversionLogic(tag);
+        check(h, logic.currentIn() == CurrentType.AC && logic.currentOut() == CurrentType.DC, "默认整流");
+        var save = new net.minecraft.nbt.CompoundTag();
+        save.putBoolean("inverting", true);
+        logic.load(save, h.getLevel().registryAccess());
+        check(h, logic.currentIn() == CurrentType.DC && logic.currentOut() == CurrentType.AC, "逆变时对调");
+        h.succeed();
+    }
 }

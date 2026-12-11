@@ -98,6 +98,10 @@ public final class DevGuiCheck {
             compatScene(mc);
             return;
         }
+        if ("acdc".equals(System.getenv("MI_GUICHECK_SCENE"))) {
+            acdcScene(mc);
+            return;
+        }
         if ("factory".equals(System.getenv("MI_GUICHECK_SCENE"))) {
             factoryScene(mc);
             return;
@@ -400,6 +404,75 @@ public final class DevGuiCheck {
             case 460 -> shot("compat_blocks");
             case 465 -> mc.options.hideGui = false;
             case 530 -> mc.stop();
+            default -> {}
+        }
+    }
+
+    private static BlockPos acdcBase = BlockPos.ZERO;
+
+    /** 交直流电网（环境变量 MI_GUICHECK_SCENE=acdc）：新方块一排、整流柜界面、电流类型不匹配提示。 */
+    private static void acdcScene(Minecraft mc) {
+        var hf = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        switch (tick) {
+            case 40 -> server((level, sp) -> {
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                level.setDayTime(6000);
+                BlockPos base = sp.blockPosition().offset(-4, 0, 4);
+                acdcBase = base;
+                for (int x = -2; x < 14; x++) for (int z = -2; z < 10; z++) for (int y = 0; y < 4; y++) {
+                    level.setBlock(base.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                }
+                var reg = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+                java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b =
+                        id -> reg.get(net.minecraft.resources.ResourceLocation.parse("mi:" + id)).defaultBlockState();
+                // 展示一排（正面朝北，朝着相机）
+                String[] row = {"rectifier_cabinet", "inverter_cabinet", "dc_generator", "dc_generator", "power_valve",
+                        "rectifier_station_controller", "hvdc_converter_station_controller"};
+                for (int i = 0; i < row.length; i++) {
+                    var st = b.apply(row[i]);
+                    if (st.hasProperty(hf)) st = st.setValue(hf, i == 3 ? Direction.SOUTH : Direction.NORTH);
+                    level.setBlock(base.offset(i, 0, 0), st, 3);
+                }
+                String[] breakers = {"lv_breaker", "lv_dc_breaker", "mv_dc_breaker", "hv_dc_breaker", "ehv_dc_breaker"};
+                for (int i = 0; i < breakers.length; i++) level.setBlock(base.offset(i + 1, 1, 0), b.apply(breakers[i]), 3);
+                // 工作链：交流 → 整流柜 → 并网变流器（直流送出）
+                BlockPos w = base.offset(0, 0, 4);
+                level.setBlock(w, MiPower.CREATIVE_GENERATOR.get().defaultBlockState(), 3);
+                if (level.getBlockEntity(w) instanceof io.github.muxue1230.mi.machines.power.CreativeSourceBlock.CreativeSourceBlockEntity c)
+                    c.setCurrent(io.github.muxue1230.mi.api.energy.CurrentType.AC);
+                level.setBlock(w.east(1), MiPower.LV_CABLE.get().defaultBlockState(), 3);
+                level.setBlock(w.east(2), b.apply("rectifier_cabinet").setValue(hf, Direction.EAST), 3);
+                level.setBlock(w.east(3), MiPower.LV_CABLE.get().defaultBlockState(), 3);
+                level.setBlock(w.east(4), MiPower.GRID_TIE_CONVERTER.get().defaultBlockState(), 3);
+                if (level.getBlockEntity(w.east(4)) instanceof io.github.muxue1230.mi.machines.power.GridTieConverterBlock.ConverterBlockEntity c) {
+                    c.guiButton(sp, 2);
+                    c.guiButton(sp, 3);
+                }
+                // 接错：直流电源 → 并网变流器（交流送出）
+                BlockPos m = base.offset(0, 0, 7);
+                level.setBlock(m, MiPower.CREATIVE_GENERATOR.get().defaultBlockState(), 3);
+                if (level.getBlockEntity(m) instanceof io.github.muxue1230.mi.machines.power.CreativeSourceBlock.CreativeSourceBlockEntity c)
+                    c.setCurrent(io.github.muxue1230.mi.api.energy.CurrentType.DC);
+                level.setBlock(m.east(1), MiPower.LV_CABLE.get().defaultBlockState(), 3);
+                level.setBlock(m.east(2), MiPower.GRID_TIE_CONVERTER.get().defaultBlockState(), 3);
+                if (level.getBlockEntity(m.east(2)) instanceof io.github.muxue1230.mi.machines.power.GridTieConverterBlock.ConverterBlockEntity c) c.guiButton(sp, 2);
+                sp.teleportTo(level, base.getX() + 3.5, base.getY() + 1.8, base.getZ() - 4.0, 0f, 15f);
+            });
+            case 60 -> mc.options.hideGui = true;
+            case 100 -> shot("acdc_blocks");
+            case 105 -> {
+                mc.options.hideGui = false;
+                server((level, sp) -> sp.teleportTo(level, acdcBase.getX() + 2.5, acdcBase.getY() + 1.0, acdcBase.getZ() + 5.5, 0f, 30f));
+            }
+            case 110 -> server((level, sp) -> GuiDevices.open(sp, level.getBlockEntity(acdcBase.offset(2, 0, 4))));
+            case 150 -> shot("acdc_rectifier");
+            case 155 -> server((level, sp) -> GuiDevices.open(sp, level.getBlockEntity(acdcBase.offset(4, 0, 4))));
+            case 190 -> shot("acdc_converter_dc");
+            case 195 -> server((level, sp) -> GuiDevices.open(sp, level.getBlockEntity(acdcBase.offset(2, 0, 7))));
+            case 230 -> shot("acdc_mismatch");
+            case 240 -> mc.stop();
             default -> {}
         }
     }

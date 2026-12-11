@@ -1,0 +1,67 @@
+{
+  "kind": "fixed",
+  "controller": "mi:hvdc_converter_station_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "V": "mi:power_valve",
+    "K": "mi:copper_coil",
+    "S": "mi:steel_frame",
+    "P": {
+      "port": "energy",
+      "else": "mi:machine_casing"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "SSSSS",
+        "SSSSS",
+        "SSSSS"
+      ]
+    },
+    {
+      "rows": [
+        "PP@PP",
+        "PVKVP",
+        "PPPPP"
+      ]
+    },
+    {
+      "rows": [
+        "CVVVC",
+        "VKKKV",
+        "CVVVC"
+      ]
+    },
+    {
+      "rows": [
+        "CVVVC",
+        "VKKKV",
+        "CVVVC"
+      ]
+    },
+    {
+      "rows": [
+        "CCPCC",
+        "CCCCC",
+        "CCPCC"
+      ]
+    }
+  ],
+  "ports": {
+    "energy": {
+      "min": 2,
+      "max": 16
+    }
+  },
+  "logic": "mi:power_conversion",
+  "parameters": {
+    "capacity": 200000000,
+    "efficiency": 0.985,
+    "idle_loss": 100000,
+    "same_tier": true,
+    "reversible": true,
+    "current_in": "ac",
+    "current_out": "dc"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/inverter_cabinet"
+    },
+    "facing=east": {
+      "model": "mi:block/inverter_cabinet",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/inverter_cabinet",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/inverter_cabinet",
+      "y": 270
+    }
+  }
+}

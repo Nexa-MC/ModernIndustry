@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "mi:block/dc_generator_front",
+    "south": "mi:block/dc_generator_back",
+    "east": "mi:block/dc_generator",
+    "west": "mi:block/dc_generator",
+    "up": "mi:block/dc_generator",
+    "down": "mi:block/dc_generator",
+    "particle": "mi:block/dc_generator"
+  }
+}

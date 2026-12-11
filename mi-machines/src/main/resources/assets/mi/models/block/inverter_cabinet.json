@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "mi:block/inverter_cabinet_front",
+    "south": "mi:block/inverter_cabinet_back",
+    "east": "mi:block/inverter_cabinet",
+    "west": "mi:block/inverter_cabinet",
+    "up": "mi:block/inverter_cabinet",
+    "down": "mi:block/inverter_cabinet",
+    "particle": "mi:block/inverter_cabinet"
+  }
+}
