@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,6 +47,8 @@ public final class FluidNetworks {
     static final double LATENT_J_PER_MB = 2000;
     /** 额定流量对应的压差 Pa。 */
     static final long REFERENCE_DP = 100_000;
+    /** 腐蚀性流体每流过这么多 mB，网里每格不耐腐蚀的管道腐蚀一级。 */
+    public static final long CORRODE_MB = 8_000;
     /** 压差流量的上限倍数（√16）。 */
     static final double MAX_FLOW_FACTOR = 4.0;
     private static final int MAX_PIPES = 65_536;
@@ -127,7 +130,9 @@ public final class FluidNetworks {
         while (!queue.isEmpty()) {
             long at = queue.dequeueLong();
             cur.set(at);
-            PipeBlock pipe = (PipeBlock) level.getBlockState(cur).getBlock();
+            BlockState pipeState = level.getBlockState(cur);
+            PipeBlock pipe = (PipeBlock) pipeState.getBlock();
+            if (pipeState.hasBlockEntity()) net.heaters.add(at);
             net.rate = Math.min(net.rate, pipe.mbPerSecond());
             net.lossK += pipe.lossPerBlock();
             for (Direction d : Direction.values()) {
@@ -152,6 +157,8 @@ public final class FluidNetworks {
         final LongOpenHashSet pipes = new LongOpenHashSet();
         /** 与管道相邻的非管道位置：设备可能在这里，每次求解现查方块实体。 */
         final LongOpenHashSet boundary = new LongOpenHashSet();
+        /** 带方块实体的管道（电伴热）。 */
+        final LongOpenHashSet heaters = new LongOpenHashSet();
         long rate = Long.MAX_VALUE;
         double lossK;
         boolean dead;
@@ -162,6 +169,8 @@ public final class FluidNetworks {
         boolean frozen;
         int rotate;
         double condenseCarry;
+        double corrodeCarry;
+        double lastHeaterWatts;
         long totalCondensed;
 
         /** 累计冷凝的蒸汽 mB（测试与调试）。 */
@@ -192,6 +201,11 @@ public final class FluidNetworks {
         static double flowFactor(long dp) {
             if (dp <= 0) return 0;
             return Math.min(MAX_FLOW_FACTOR, Math.sqrt(dp / (double) REFERENCE_DP));
+        }
+
+        /** 上次求解电伴热补给的热功率 W。 */
+        public double lastHeaterWatts() {
+            return lastHeaterWatts;
         }
 
         /** 管道里的流体低于凝固点、冻结堵塞。 */
@@ -271,12 +285,15 @@ public final class FluidNetworks {
             }
             long budget = Math.min(available, maxCap);
             FluidProperties props = FluidPropertiesManager.INSTANCE.get(fluid);
+            double heater = heaterWatts((int) period);
+            lastHeaterWatts = heater;
             int arrive = temperature;
             if (!props.gaseous()) {
-                // 液体在管道里停留的时间 ≈ 容积 / 流量，按散热系数降温
+                // 液体在管道里停留的时间 ≈ 容积 / 流量，按散热系数降温；电伴热只补偿散热，不把流体加热到比源头更高
                 int residence = (int) Math.min(200, pipes.size() * VOLUME_PER_BLOCK * period / Math.max(1, budget));
                 arrive = FluidThermal.coolTowardsAmbient(temperature, Temperature.AMBIENT,
-                        pipes.size() * VOLUME_PER_BLOCK, props, lossK, 0, residence);
+                        pipes.size() * VOLUME_PER_BLOCK, props, lossK, heater, residence);
+                arrive = Math.min(arrive, Math.max(temperature, Temperature.AMBIENT));
                 if (FluidThermal.phase(arrive, props) == FluidThermal.Phase.FROZEN) {
                     frozen = true;
                     lastFlow = 0;
@@ -287,7 +304,7 @@ public final class FluidNetworks {
             TemperedFluid sample = mixed.withTemperature(arrive);
             // 蒸汽沿途散热：散掉的热按汽化潜热折成冷凝水（凝结在管里，从流量里扣除，能接收水的设备收走，否则排掉）
             if (props.gaseous()) {
-                condenseCarry += Math.max(0, lossK * (temperature - Temperature.AMBIENT) / 10.0) * period / 20.0 / LATENT_J_PER_MB;
+                condenseCarry += Math.max(0, lossK * (temperature - Temperature.AMBIENT) / 10.0 - heater) * period / 20.0 / LATENT_J_PER_MB;
             }
 
             // 先模拟分配，再从源头取出实际要送的量
@@ -341,7 +358,38 @@ public final class FluidNetworks {
                 }
             }
             lastFlow = (taken - condensed - left) * 20 / period;
+            if (props.corrosive()) {
+                corrodeCarry += (taken - left) / (double) CORRODE_MB;
+                while (corrodeCarry >= 1 && !dead) {
+                    corrodeCarry -= 1;
+                    corrode();
+                }
+            }
             return true;
+        }
+
+        /** 电伴热：网里每格带 PipeHeater 的管道补给的热功率之和。 */
+        private double heaterWatts(int ticks) {
+            double w = 0;
+            for (long p : heaters) {
+                BlockPos pos = BlockPos.of(p);
+                if (level.getBlockEntity(pos) instanceof PipeHeater h) w += h.drawHeat(ticks);
+            }
+            return w;
+        }
+
+        /** 不耐腐蚀的管道各腐蚀一级；已到第 3 级的泄漏损毁。 */
+        private void corrode() {
+            List<BlockPos> leak = new ArrayList<>();
+            for (long p : pipes) {
+                BlockPos pos = BlockPos.of(p);
+                BlockState s = level.getBlockState(pos);
+                if (!(s.getBlock() instanceof PipeBlock pipe) || pipe.corrosionResistant()) continue;
+                int c = s.getValue(PipeBlock.CORROSION);
+                if (c >= 3) leak.add(pos);
+                else level.setBlock(pos, s.setValue(PipeBlock.CORROSION, c + 1), 2);
+            }
+            for (BlockPos pos : leak) level.destroyBlock(pos, false);
         }
 
         /** 流体温度或压力超出某格管道的上限：那几格烧穿 / 爆管。@return 是否有管道损毁 */

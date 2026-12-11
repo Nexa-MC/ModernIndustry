@@ -861,6 +861,68 @@ public final class ProcessGameTests {
         });
     }
 
+    /** 16 m³ 硫酸流过钢管：每 8 m³ 腐蚀一级，送完后每格钢管腐蚀 2 级。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void acidCorrodesSteelPipes(GameTestHelper helper) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        java.util.List<BlockPos> pipes = new java.util.ArrayList<>();
+        pipeRig(helper, MiLogistics.STEEL_FLUID_PIPE.get(), ports, pipes);
+        ports[1].tank().fill(new TemperedFluid(MiFluids.SULFURIC_ACID.get(), 16_000, Temperature.ofCelsius(25)), false);
+        helper.succeedWhen(() -> {
+            check(helper, ports[1].tank().isEmpty(), "硫酸应送完，剩 " + ports[1].tank().amount());
+            for (BlockPos p : pipes) {
+                var st = helper.getLevel().getBlockState(p);
+                check(helper, st.getBlock() instanceof io.github.muxue1230.mi.logistics.pipe.PipeBlock
+                        && st.getValue(io.github.muxue1230.mi.logistics.pipe.PipeBlock.CORROSION) == 2, "钢管应腐蚀 2 级：" + p + " " + st);
+            }
+        });
+    }
+
+    /** 耐火内衬管耐腐蚀：9 m³ 硫酸（钢管会腐蚀一级）流过不留腐蚀。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void linedPipeResistsAcid(GameTestHelper helper) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        java.util.List<BlockPos> pipes = new java.util.ArrayList<>();
+        pipeRig(helper, MiLogistics.LINED_FLUID_PIPE.get(), ports, pipes);
+        ports[1].tank().fill(new TemperedFluid(MiFluids.SULFURIC_ACID.get(), 9_000, Temperature.ofCelsius(25)), false);
+        helper.succeedWhen(() -> {
+            check(helper, ports[1].tank().isEmpty(), "硫酸应送完，剩 " + ports[1].tank().amount());
+            for (BlockPos p : pipes) {
+                check(helper, helper.getLevel().getBlockState(p).getValue(io.github.muxue1230.mi.logistics.pipe.PipeBlock.CORROSION) == 0,
+                        "内衬管不应腐蚀：" + p);
+            }
+        });
+    }
+
+    /** 电伴热保温钢管通上 LV 电：4 格 × 100 W 盖过 160 W 散热，蒸汽一点不冷凝。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void heatTracingPreventsCondensation(GameTestHelper helper) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        java.util.List<BlockPos> pipes = new java.util.ArrayList<>();
+        pipeRig(helper, MiPower.HEAT_TRACED_FLUID_PIPE.get(), ports, pipes);
+        BlockPos ctrl = new BlockPos(4, 1, 2);
+        Direction f = Direction.NORTH;
+        for (int y = 0; y <= 3; y++) put(helper, at(helper, ctrl, f, -1, y, -1), MiPower.LV_CABLE.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, -1, 4, -1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        var nets = io.github.muxue1230.mi.logistics.pipe.FluidNetworks.get(helper.getLevel());
+        double[] heater = {0};
+        helper.onEachTick(() -> {
+            var net = nets.netAt(pipes.get(0));
+            if (net != null) heater[0] = Math.max(heater[0], net.lastHeaterWatts());
+        });
+        // 先让电缆把伴热带充上电，再放蒸汽
+        helper.runAfterDelay(40, () -> ports[1].tank().fill(new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), 16_000,
+                Temperature.ofCelsius(180), io.github.muxue1230.mi.api.unit.Units.bar(10), TemperedFluid.DEFAULT_PURITY), false));
+        helper.succeedWhen(() -> {
+            check(helper, helper.getTick() > 40, "等待充电");
+            check(helper, ports[1].tank().isEmpty(), "出料口应排空，剩 " + ports[1].tank().amount());
+            var net = nets.netAt(pipes.get(0));
+            check(helper, net != null && net.totalCondensed() == 0, "伴热时不应冷凝，实际 " + (net == null ? -1 : net.totalCondensed()));
+            check(helper, heater[0] >= 300, "伴热功率应约 400 W，实际 " + heater[0]);
+            check(helper, ports[0].tank().amount() == 16_000, "16000 mB 全部送达，实际 " + ports[0].tank().amount());
+        });
+    }
+
     /** 蒸汽沿管道散热，部分冷凝成水，送达的蒸汽相应减少。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 600)
     public static void steamCondensesInPipes(GameTestHelper helper) {

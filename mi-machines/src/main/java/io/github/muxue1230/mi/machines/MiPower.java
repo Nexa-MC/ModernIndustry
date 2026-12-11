@@ -9,6 +9,7 @@ import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.machines.power.AirBlowerBlock;
 import io.github.muxue1230.mi.machines.power.GearboxBlock;
 import io.github.muxue1230.mi.machines.power.WaterPumpBlock;
+import io.github.muxue1230.mi.machines.power.HeatTracedPipeBlock;
 import io.github.muxue1230.mi.machines.power.CreativeSourceBlock;
 import io.github.muxue1230.mi.machines.power.ElectricMotorBlock;
 import io.github.muxue1230.mi.machines.power.LineBlock;
@@ -72,6 +73,11 @@ public final class MiPower {
     public static final RegistryRef<GearboxBlock> GEARBOX = register("gearbox",
             () -> new GearboxBlock(props().noOcclusion()), Rarity.COMMON);
 
+    /** 电伴热保温钢管：每格 LV 100 W 补偿散热。 */
+    public static final RegistryRef<HeatTracedPipeBlock> HEAT_TRACED_FLUID_PIPE = register("heat_traced_fluid_pipe",
+            () -> new HeatTracedPipeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f, 6f)
+                    .sound(SoundType.COPPER).noOcclusion()), Rarity.COMMON);
+
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
             () -> new CreativeSourceBlock(props().noOcclusion(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_GENERATOR = register("creative_generator",
@@ -96,6 +102,10 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<CreativeSourceBlock.CreativeSourceBlockEntity>> CREATIVE_SOURCE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("creative_source", () -> MiPlatform.get().createBlockEntityType(
                     CreativeSourceBlock.CreativeSourceBlockEntity::new, CREATIVE_MOTOR.get(), CREATIVE_GENERATOR.get()));
+
+    public static final RegistryRef<BlockEntityType<HeatTracedPipeBlock.HeaterBlockEntity>> HEAT_TRACED_PIPE_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("heat_traced_fluid_pipe", () -> MiPlatform.get().createBlockEntityType(
+                    HeatTracedPipeBlock.HeaterBlockEntity::new, HEAT_TRACED_FLUID_PIPE.get()));
 
     private MiPower() {}
 

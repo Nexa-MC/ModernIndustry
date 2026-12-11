@@ -51,6 +51,30 @@ public class MiJadePlugin implements IWailaPlugin {
     public void registerClient(IWailaClientRegistration r) {
         r.registerBlockComponent(Facility.INSTANCE, ControllerBlock.class);
         r.registerBlockComponent(Device.INSTANCE, Block.class);
+        r.registerBlockComponent(Pipe.INSTANCE, io.github.muxue1230.mi.logistics.pipe.PipeBlock.class);
+    }
+
+    /** 管道：耐温、耐压、额定流量，腐蚀等级（只读方块状态，不需要服务端数据）。 */
+    enum Pipe implements IBlockComponentProvider {
+        INSTANCE;
+
+        @Override
+        public void appendTooltip(ITooltip t, BlockAccessor accessor, IPluginConfig config) {
+            if (!(accessor.getBlock() instanceof io.github.muxue1230.mi.logistics.pipe.PipeBlock pipe)) return;
+            t.add(Component.translatable("mi.jade.pipe_rating", Math.round(Temperature.toCelsius(pipe.maxTemperature())),
+                    Math.round(io.github.muxue1230.mi.api.unit.Units.toBar(pipe.maxPressure())), pipe.mbPerSecond()).withStyle(ChatFormatting.GRAY));
+            if (pipe.corrosionResistant()) {
+                t.add(Component.translatable("mi.jade.corrosion_resistant").withStyle(ChatFormatting.AQUA));
+            } else {
+                int c = accessor.getBlockState().getValue(io.github.muxue1230.mi.logistics.pipe.PipeBlock.CORROSION);
+                if (c > 0) t.add(Component.translatable("mi.jade.corrosion", c).withStyle(c >= 3 ? ChatFormatting.RED : ChatFormatting.GOLD));
+            }
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return MiConstants.id("pipe");
+        }
     }
 
     static Component parse(String json, HolderLookup.Provider registries) {

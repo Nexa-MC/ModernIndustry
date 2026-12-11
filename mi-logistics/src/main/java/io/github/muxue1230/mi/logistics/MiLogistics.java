@@ -46,7 +46,9 @@ public final class MiLogistics {
      */
     public static final RegistryRef<PipeBlock> COPPER_FLUID_PIPE = pipe("copper_fluid_pipe", 250, 500, 2.0, 16);
     public static final RegistryRef<PipeBlock> STEEL_FLUID_PIPE = pipe("steel_fluid_pipe", 600, 1000, 2.0, 64);
-    public static final RegistryRef<PipeBlock> LINED_FLUID_PIPE = pipe("lined_fluid_pipe", 1800, 500, 0.2, 6);
+    public static final RegistryRef<PipeBlock> LINED_FLUID_PIPE = pipe("lined_fluid_pipe", 1800, 500, 0.2, 6, true);
+    /** 保温钢管：钢管外包保温层，散热只有钢管的十分之一。 */
+    public static final RegistryRef<PipeBlock> INSULATED_STEEL_FLUID_PIPE = pipe("insulated_steel_fluid_pipe", 600, 1000, 0.2, 64, false);
     /** 阀门：背面进、正面出，扳手调开度，红石信号关闭。 */
     public static final RegistryRef<ValveBlock> VALVE = valve();
 
@@ -65,8 +67,12 @@ public final class MiLogistics {
     }
 
     private static RegistryRef<PipeBlock> pipe(String name, double maxCelsius, long mbPerSecond, double loss, double maxBar) {
+        return pipe(name, maxCelsius, mbPerSecond, loss, maxBar, false);
+    }
+
+    private static RegistryRef<PipeBlock> pipe(String name, double maxCelsius, long mbPerSecond, double loss, double maxBar, boolean resistant) {
         RegistryRef<PipeBlock> block = MiRegistries.BLOCKS.register(name, () -> new PipeBlock(BlockBehaviour.Properties.of()
-                .mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.COPPER).noOcclusion(), maxCelsius, mbPerSecond, loss, maxBar));
+                .mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.COPPER).noOcclusion(), maxCelsius, mbPerSecond, loss, maxBar, resistant));
         RegistryRef<BlockItem> item = MiRegistries.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
         MiRegistries.addToCreativeTab(item);
         return block;

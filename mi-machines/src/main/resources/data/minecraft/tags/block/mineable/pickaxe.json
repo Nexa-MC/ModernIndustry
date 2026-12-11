@@ -76,6 +76,8 @@
     "mi:copper_fluid_pipe",
     "mi:steel_fluid_pipe",
     "mi:lined_fluid_pipe",
+    "mi:insulated_steel_fluid_pipe",
+    "mi:heat_traced_fluid_pipe",
     "mi:gearbox",
     "mi:valve",
     "mi:basic_controller",

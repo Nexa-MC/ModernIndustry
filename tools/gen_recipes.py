@@ -77,6 +77,8 @@ shapeless("copper_fluid_pipe_from_pipe", ["mi:copper_pipe"], result="copper_flui
 shaped("steel_fluid_pipe", ["PPP"], {"P": "mi:steel_plate"}, count=4)
 shapeless("steel_fluid_pipe_from_pipe", ["mi:steel_pipe"], result="steel_fluid_pipe", count=2)
 shapeless("lined_fluid_pipe", ["steel_fluid_pipe", "refractory_bricks"])
+shapeless("insulated_steel_fluid_pipe", ["steel_fluid_pipe", "insulation"])
+shapeless("heat_traced_fluid_pipe", ["insulated_steel_fluid_pipe", "lv_cable"])
 shaped("water_pump", ["IBI", "IMI", "IPI"], {"I": "minecraft:iron_ingot", "B": "minecraft:bucket", "M": "electric_motor", "P": "copper_fluid_pipe"})
 shaped("valve", ["PIP"], {"P": "steel_fluid_pipe", "I": "minecraft:iron_ingot"}, count=2)
 shaped("gearbox", ["ISI", "SBS", "ISI"], {"I": "minecraft:iron_ingot", "S": "shaft", "B": "minecraft:iron_block"})

@@ -209,7 +209,8 @@ PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "link_input_port": (120, 240, 120), "link_output_port": (240, 120, 240),
          "water_pump": (60, 120, 230)}
 # 流体管道：名字 → 贴图底色
-PIPES = {"copper_fluid_pipe": (196, 112, 64), "steel_fluid_pipe": (130, 136, 146), "lined_fluid_pipe": (190, 90, 60)}
+PIPES = {"copper_fluid_pipe": (196, 112, 64), "steel_fluid_pipe": (130, 136, 146), "lined_fluid_pipe": (190, 90, 60),
+         "insulated_steel_fluid_pipe": (196, 200, 204), "heat_traced_fluid_pipe": (200, 150, 120)}
 # 线路方块：名字 → (贴图底色, 是否传动轴)
 LINES = {"lv_cable": ((200, 110, 60), False), "mv_cable": ((150, 70, 40), False), "shaft": ((150, 154, 160), True)}
 ITEMS = {"coke": ((70, 72, 78), 14, "lump"), "coke_dust": ((60, 62, 66), 12, "dust"),

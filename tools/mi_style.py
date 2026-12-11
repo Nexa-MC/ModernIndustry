@@ -1057,7 +1057,9 @@ def apply(assets, controllers, ores):
     # 管道：六向连接（multipart），物品模型是一段直管
     flange = w.tex("pipe_flange", plain_steel(STEEL_DK, 22))
     for name, (base_c, band) in {"copper_fluid_pipe": (COPPER, (240, 180, 120)), "steel_fluid_pipe": (STEEL, FLUID_C),
-                                 "lined_fluid_pipe": ((120, 84, 64), (232, 128, 44))}.items():
+                                 "lined_fluid_pipe": ((120, 84, 64), (232, 128, 44)),
+                                 "insulated_steel_fluid_pipe": ((196, 200, 204), (120, 126, 134)),
+                                 "heat_traced_fluid_pipe": ((196, 200, 204), (226, 92, 40))}.items():
         tm = {"pipe": w.tex(name, t_pipe(base_c, band)), "flange": flange}
         w.part(name, tm, pipe_core())
         w.part(name + "_arm", tm, pipe_arm())
