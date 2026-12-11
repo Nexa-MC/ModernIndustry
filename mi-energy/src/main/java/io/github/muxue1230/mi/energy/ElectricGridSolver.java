@@ -19,7 +19,11 @@ public final class ElectricGridSolver {
 
     public record Allocation(int id, long granted, double satisfaction) {}
 
-    public record Result(long supply, long demand, long delivered, double generatorLoad, List<Allocation> allocations) {}
+    public record Result(long supply, long demand, long delivered, double generatorLoad, List<Allocation> allocations) {
+        public Result {
+            allocations = List.copyOf(allocations);
+        }
+    }
 
     private ElectricGridSolver() {}
 

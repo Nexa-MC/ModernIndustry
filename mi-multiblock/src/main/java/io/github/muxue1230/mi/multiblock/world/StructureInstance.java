@@ -70,8 +70,8 @@ public final class StructureInstance {
         this.transform = r.transform();
         this.segmentCounts = r.segmentCounts().clone();
         this.members = r.members();
-        this.ports = r.ports();
-        this.modules = r.modules();
+        this.ports = List.copyOf(r.ports());
+        this.modules = List.copyOf(r.modules());
         this.capabilities = r.capabilities();
         this.needsFullCheck = false;
         recomputeChunks();
@@ -120,8 +120,8 @@ public final class StructureInstance {
     public boolean active() { return active; }
 
     void updateSummary(List<PortInfo> ports, List<MatchResult.ModuleEntry> modules, CapabilitySet caps) {
-        this.ports = ports;
-        this.modules = modules;
+        this.ports = List.copyOf(ports);
+        this.modules = List.copyOf(modules);
         this.capabilities = caps;
     }
 

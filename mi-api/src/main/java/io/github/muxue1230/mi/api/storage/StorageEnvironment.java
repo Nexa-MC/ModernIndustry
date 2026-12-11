@@ -14,6 +14,10 @@ import java.util.Set;
  */
 @ApiStatus.Experimental
 public record StorageEnvironment(int temperature, double humidity, Set<ResourceLocation> traits) {
+    public StorageEnvironment {
+        traits = Set.copyOf(traits);
+    }
+
     public boolean has(ResourceLocation trait) {
         return traits.contains(trait);
     }

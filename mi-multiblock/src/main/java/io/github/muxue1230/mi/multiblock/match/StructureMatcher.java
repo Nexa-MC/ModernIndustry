@@ -180,7 +180,13 @@ public final class StructureMatcher {
     }
 
     public record Summary(List<PortInfo> ports, List<MatchResult.ModuleEntry> modules, CapabilitySet capabilities,
-                          List<MatchError> errors) {}
+                          List<MatchError> errors) {
+        public Summary {
+            ports = List.copyOf(ports);
+            modules = List.copyOf(modules);
+            errors = List.copyOf(errors);
+        }
+    }
 
     /**
      * 汇总端口与模块并检查约束。成型时调用一次；之后只有端口格或模块槽格发生变化时才重新调用。

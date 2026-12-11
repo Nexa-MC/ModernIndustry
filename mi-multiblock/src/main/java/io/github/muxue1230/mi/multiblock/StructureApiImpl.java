@@ -34,12 +34,16 @@ public final class StructureApiImpl implements StructureApi {
 
     @Override
     public void bindLogic(ResourceLocation structureId, StructureLogicFactory factory) {
-        bound.put(structureId, factory);
+        if (bound.putIfAbsent(structureId, factory) != null) {
+            throw new IllegalStateException("结构 " + structureId + " 已绑定逻辑，不能重复绑定");
+        }
     }
 
     @Override
     public void registerLogicType(ResourceLocation logicType, StructureLogicFactory factory) {
-        types.put(logicType, factory);
+        if (types.putIfAbsent(logicType, factory) != null) {
+            throw new IllegalStateException("结构逻辑类型 " + logicType + " 重复注册");
+        }
     }
 
     @Override

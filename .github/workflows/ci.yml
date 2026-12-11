@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+
+jobs:
+  # Gradle 9.2.1 一次跑多个模块的 test 会在测试进程收尾时卡死，所以每个模块一个 job（同 tools/test-modules.ps1）。
+  unit-test:
+    name: test (${{ matrix.module }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [mi-core, mi-material, mi-multiblock, mi-process, mi-energy, mi-logistics, mi-machines]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - name: Unit tests
+        run: ./gradlew :${{ matrix.module }}:test --no-daemon --console=plain
+      - name: Test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-${{ matrix.module }}
+          path: ${{ matrix.module }}/build/reports/tests
+
+  balance-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Balance check against facility spec §8
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python tools/balance_check.py
+
+  gametest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - name: GameTest server
+        run: |
+          set -o pipefail
+          ./gradlew :mi-neoforge:runGameTestServer --no-daemon --console=plain 2>&1 | tee gametest.log
+          grep -E "All [0-9]+ required tests passed" gametest.log
+      - name: GameTest log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gametest-log
+          path: gametest.log
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - name: Build mod jar
+        run: ./gradlew :mi-neoforge:jar --no-daemon --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mi-neoforge-jar
+          path: mi-neoforge/build/libs/*.jar

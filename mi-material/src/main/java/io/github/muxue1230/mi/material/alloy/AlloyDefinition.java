@@ -15,6 +15,10 @@ import java.util.List;
  * @param components 各成分的质量分数区间（0–1）
  */
 public record AlloyDefinition(ResourceLocation result, List<Component> components) {
+    public AlloyDefinition {
+        components = List.copyOf(components);
+    }
+
     public record Component(ResourceLocation material, double min, double max) {
         public static final Codec<Component> CODEC = RecordCodecBuilder.<Component>create(i -> i.group(
                 ResourceLocation.CODEC.fieldOf("material").forGetter(Component::material),

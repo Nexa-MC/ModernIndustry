@@ -26,6 +26,10 @@ import java.util.Map;
 public record MaterialDefinition(ResourceLocation id, int color, PurityGrade maxPurity, List<ResourceLocation> forms,
                                  MaterialProperties properties, Map<ResourceLocation, ResourceLocation> existingItems)
         implements Material {
+    public MaterialDefinition {
+        forms = List.copyOf(forms);
+        existingItems = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(existingItems));
+    }
 
     /** 颜色写 "#RRGGBB" 字符串或整数。 */
     private static final Codec<Integer> COLOR = Codec.withAlternative(

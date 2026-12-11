@@ -49,6 +49,14 @@ public record ProcessRecipe(ResourceLocation process, List<ItemInput> itemInputs
                             Conditions conditions, int duration, List<EnergyUse> energy,
                             Optional<PurityGrade> outputPurity, int priority, long heat,
                             List<Operation> operations) implements Recipe<ProcessInput> {
+    public ProcessRecipe {
+        itemInputs = List.copyOf(itemInputs);
+        fluidInputs = List.copyOf(fluidInputs);
+        itemOutputs = List.copyOf(itemOutputs);
+        fluidOutputs = List.copyOf(fluidOutputs);
+        energy = List.copyOf(energy);
+        operations = List.copyOf(operations);
+    }
 
     /**
      * 有序工序（机加工中心）：零件按顺序走过对应的机床工位，每道 duration tick。

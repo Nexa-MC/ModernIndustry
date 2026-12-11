@@ -24,6 +24,8 @@ IntelliJ IDEA：直接打开根目录，Gradle JVM 选 JDK 21。
 已知问题：一次 `gradlew test` 跑全部模块时，Gradle 9.2.1 会卡在测试进程收尾（守护进程与测试 worker 互相等待），
 单个模块的 `:mi-xxx:test` 正常。原因查清之前用 `tools/test-modules.ps1` 逐个模块跑。
 
+CI（`.github/workflows/ci.yml`，JDK 21）：每个模块一个单元测试 job、平衡核对、GameTest 服务器和打包 jar，推送 main 与 PR 时运行。
+
 ## 模块（主规格 7.1）
 
 依赖严格单向，除 `mi-neoforge` 外的模块都只编译原版 Minecraft（MDG Vanilla 模式），不接触加载器 API，二期 Fabric 可以直接复用。

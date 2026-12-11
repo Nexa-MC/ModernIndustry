@@ -3,6 +3,16 @@
 版本按 semver，以 `MiConstants.API_VERSION` 为准，独立于模组版本。1.0 之前次版本号可以有破坏性变更，在这里单列。
 新接口统一标 `@ApiStatus.Experimental`，评审冻结后去掉；准备移除的标 `@Deprecated(forRemoval = true)` 并至少保留一个次版本。实现包（`mi-core`、`mi-logistics` 等）不承诺兼容。
 
+## 0.3.0（开发中）
+
+**破坏性变更**
+- `StructureCapability.register` 对同一 ID 用不同合并规则重复注册时抛出 `IllegalStateException`（以前静默返回先注册的一方）。
+- `StructureApi.registerLogicType` / `bindLogic` 重复注册同一 ID 时抛出 `IllegalStateException`（以前静默覆盖）。
+- `StorageEnvironment.traits` 变为不可变副本。
+
+**新增**
+- `StructureCapability.byId` 对未注册的 ID 按前缀推断合并规则（`catalyst/` → any，`operation/` → sum，其余 → max），并记为隐式条目；`StructureCapability.implicitIds()` 列出仍是隐式的 ID。
+
 ## 0.2.0（S0，为 MI: Storage 等衍生模组准备，issue #1）
 
 **破坏性变更**

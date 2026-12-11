@@ -55,7 +55,13 @@ public final class ControlProgram {
 
     public record Action(Verb verb, String target, int value) {}
 
-    public record Rule(int line, List<Clause> condition, List<Action> then, List<Action> otherwise) {}
+    public record Rule(int line, List<Clause> condition, List<Action> then, List<Action> otherwise) {
+        public Rule {
+            condition = List.copyOf(condition);
+            then = List.copyOf(then);
+            otherwise = List.copyOf(otherwise);
+        }
+    }
 
     public record Error(int line, String message) {}
 

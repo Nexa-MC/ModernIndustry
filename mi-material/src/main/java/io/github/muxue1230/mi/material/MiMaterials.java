@@ -26,6 +26,40 @@ import java.util.Optional;
 public final class MiMaterials {
     private static final Map<ResourceLocation, Map<ResourceLocation, RegistryRef<MaterialItem>>> ITEMS = new LinkedHashMap<>();
     private static final Map<ResourceLocation, Map<ResourceLocation, FluidHandle>> FLUIDS = new LinkedHashMap<>();
+    private static final Map<ResourceLocation, Map<ResourceLocation, RegistryRef<MaterialItem>>> ITEMS_VIEW = readOnly(ITEMS);
+    private static final Map<ResourceLocation, Map<ResourceLocation, FluidHandle>> FLUIDS_VIEW = readOnly(FLUIDS);
+
+    /** 两层都只读的视图（内层在注册期仍会增长，视图随之可见）。 */
+    private static <V> Map<ResourceLocation, Map<ResourceLocation, V>> readOnly(Map<ResourceLocation, Map<ResourceLocation, V>> map) {
+        return new java.util.AbstractMap<>() {
+            @Override
+            public java.util.Set<Entry<ResourceLocation, Map<ResourceLocation, V>>> entrySet() {
+                return new java.util.AbstractSet<>() {
+                    @Override
+                    public java.util.Iterator<Entry<ResourceLocation, Map<ResourceLocation, V>>> iterator() {
+                        var it = map.entrySet().iterator();
+                        return new java.util.Iterator<>() {
+                            @Override public boolean hasNext() { return it.hasNext(); }
+                            @Override public Entry<ResourceLocation, Map<ResourceLocation, V>> next() {
+                                var e = it.next();
+                                return Map.entry(e.getKey(), java.util.Collections.unmodifiableMap(e.getValue()));
+                            }
+                        };
+                    }
+
+                    @Override public int size() { return map.size(); }
+                };
+            }
+
+            @Override
+            public Map<ResourceLocation, V> get(Object key) {
+                var v = map.get(key);
+                return v == null ? null : java.util.Collections.unmodifiableMap(v);
+            }
+
+            @Override public boolean containsKey(Object key) { return map.containsKey(key); }
+        };
+    }
     private static MaterialRegistryImpl registry;
 
     private MiMaterials() {}
@@ -83,8 +117,9 @@ public final class MiMaterials {
         return forms == null ? Optional.empty() : Optional.ofNullable(forms.get(form));
     }
 
+    /** 只读视图。 */
     public static Map<ResourceLocation, Map<ResourceLocation, FluidHandle>> fluids() {
-        return FLUIDS;
+        return FLUIDS_VIEW;
     }
 
     public static MaterialRegistryImpl registry() {
@@ -103,7 +138,8 @@ public final class MiMaterials {
         return ref == null ? Optional.empty() : Optional.of(ref.get());
     }
 
+    /** 只读视图。 */
     public static Map<ResourceLocation, Map<ResourceLocation, RegistryRef<MaterialItem>>> items() {
-        return ITEMS;
+        return ITEMS_VIEW;
     }
 }

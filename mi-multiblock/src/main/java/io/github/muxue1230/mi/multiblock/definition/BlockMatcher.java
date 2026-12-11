@@ -71,6 +71,10 @@ public sealed interface BlockMatcher {
 
     /** 方块 + 指定属性。方向类属性按以控制器朝北为基准书写，随结构旋转 / 镜像。 */
     record StateIs(Block block, Map<String, String> properties) implements BlockMatcher {
+        public StateIs {
+            properties = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(properties));
+        }
+
         public boolean test(BlockState s, Transform t) {
             if (!s.is(block)) return false;
             for (var e : properties.entrySet()) {
@@ -100,6 +104,10 @@ public sealed interface BlockMatcher {
 
     /** 此处可放这些类型的端口，否则按 orElse 匹配（通常是外壳）。 */
     record Port(Set<PortType> types, BlockMatcher orElse) implements BlockMatcher {
+        public Port {
+            types = Set.copyOf(types);
+        }
+
         public boolean test(BlockState s, Transform t) {
             return isPort(s) || orElse.test(s, t);
         }
@@ -118,6 +126,10 @@ public sealed interface BlockMatcher {
 
     /** 模块槽：放允许的功能模块；没有模块时按 orElse 匹配（默认空气）。 */
     record Slot(String name, Set<ResourceLocation> moduleTypes, BlockMatcher orElse) implements BlockMatcher {
+        public Slot {
+            moduleTypes = Set.copyOf(moduleTypes);
+        }
+
         public boolean test(BlockState s, Transform t) {
             return isModule(s) || orElse.test(s, t);
         }
@@ -134,6 +146,10 @@ public sealed interface BlockMatcher {
     }
 
     record AnyOf(List<BlockMatcher> options) implements BlockMatcher {
+        public AnyOf {
+            options = List.copyOf(options);
+        }
+
         public boolean test(BlockState s, Transform t) {
             for (BlockMatcher m : options) if (m.test(s, t)) return true;
             return false;
