@@ -29,8 +29,10 @@ import java.util.WeakHashMap;
  * 一个世界里的管道网络（主规格 4.3、5.2）：
  * <ul>
  *   <li>网络只在管道放置 / 破坏时失效并重建，运行时不扫描方块；</li>
- *   <li>集总模型：整张网络是一个节点，每 5 tick 求解一次，从源头（出料口、水泵）取流体按顺序分给接收端，
- *       流量上限取网络里最低一级管道；</li>
+ *   <li>集总模型：整张网络是一个节点，每 5 tick 求解一次，从源头（出料口、水泵）取流体按顺序分给接收端；</li>
+ *   <li>压差流量：驱动压力 = 源头流体压力 + 扬程（默认 1 bar），每个接收端的流量上限
+ *       = 额定流量 × √(压差 / 1 bar)（最多 4 倍），额定流量取网络里最低一级管道；压差不为正的接收端收不到（不倒流）。
+ *       送达的压力 = 驱动压力 − 管阻（满额定流量时 1 bar，按流量平方），不高于源头流体压力、不低于接收端背压；</li>
  *   <li>流体带温度：超出某格管道耐温上限时该格烧穿；液体经过管道按散热系数降温，低于凝固点则冻结堵管；</li>
  *   <li>只有「活跃」网络参与求解：管道刚建好、出料口或水泵往里推时激活，源头都空了就休眠。</li>
  * </ul>
@@ -42,6 +44,10 @@ public final class FluidNetworks {
     static final long VOLUME_PER_BLOCK = 250;
     /** 蒸汽冷凝放出的热 J/mB（与低压蒸汽 1 mB = 2 kJ 的可用焓降一致）。 */
     static final double LATENT_J_PER_MB = 2000;
+    /** 额定流量对应的压差 Pa。 */
+    static final long REFERENCE_DP = 100_000;
+    /** 压差流量的上限倍数（√16）。 */
+    static final double MAX_FLOW_FACTOR = 4.0;
     private static final int MAX_PIPES = 65_536;
     private static final Map<ServerLevel, FluidNetworks> BY_LEVEL = new WeakHashMap<>();
 
@@ -151,6 +157,8 @@ public final class FluidNetworks {
         boolean dead;
         long lastSolve = -1;
         long lastFlow;
+        long lastDrivePressure;
+        long lastDeliveredPressure;
         boolean frozen;
         int rotate;
         double condenseCarry;
@@ -168,6 +176,22 @@ public final class FluidNetworks {
         /** 上次求解的流量 mB/s。 */
         public long lastFlow() {
             return lastFlow;
+        }
+
+        /** 上次求解的驱动压力 Pa（源头流体压力 + 扬程）。 */
+        public long lastDrivePressure() {
+            return lastDrivePressure;
+        }
+
+        /** 上次求解送达流体的压力 Pa。 */
+        public long lastDeliveredPressure() {
+            return lastDeliveredPressure;
+        }
+
+        /** 流量系数：额定流量的几倍。压差不为正时为 0。 */
+        static double flowFactor(long dp) {
+            if (dp <= 0) return 0;
+            return Math.min(MAX_FLOW_FACTOR, Math.sqrt(dp / (double) REFERENCE_DP));
         }
 
         /** 管道里的流体低于凝固点、冻结堵塞。 */
@@ -210,6 +234,7 @@ public final class FluidNetworks {
             Fluid fluid = null;
             TemperedFluid mixed = TemperedFluid.EMPTY;
             List<FluidEndpoint> sources = new ArrayList<>();
+            long head = 0;
             for (FluidEndpoint e : endpoints) {
                 TemperedFluid o = e.offer();
                 if (o.isEmpty()) continue;
@@ -217,6 +242,7 @@ public final class FluidNetworks {
                 if (o.fluid() != fluid) continue;
                 mixed = mixed.mix(o);
                 sources.add(e);
+                head = Math.max(head, Math.max(0, e.pumpHead()));
             }
             if (fluid == null) {
                 lastFlow = 0;
@@ -230,7 +256,20 @@ public final class FluidNetworks {
                 return false;
             }
 
-            long budget = Math.min(available, io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(rate, period, 20));
+            // 压差流量：每个接收端按自己的背压算流量上限；源头自己不当接收端
+            long fluidPressure = Math.max(io.github.muxue1230.mi.api.unit.Units.ATMOSPHERE_PA, mixed.pressure());
+            long drive = io.github.muxue1230.mi.api.unit.FixedMath.add(fluidPressure, head);
+            lastDrivePressure = drive;
+            long nominal = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(rate, period, 20);
+            int n = endpoints.size() + externals.size();
+            long[] cap = new long[n];
+            long maxCap = 0;
+            for (int i = 0; i < n; i++) {
+                long back = i < endpoints.size() ? endpoints.get(i).backPressure() : io.github.muxue1230.mi.api.unit.Units.ATMOSPHERE_PA;
+                cap[i] = i < endpoints.size() && sources.contains(endpoints.get(i)) ? 0 : (long) (nominal * flowFactor(drive - back));
+                maxCap = Math.max(maxCap, cap[i]);
+            }
+            long budget = Math.min(available, maxCap);
             FluidProperties props = FluidPropertiesManager.INSTANCE.get(fluid);
             int arrive = temperature;
             if (!props.gaseous()) {
@@ -252,16 +291,17 @@ public final class FluidNetworks {
             }
 
             // 先模拟分配，再从源头取出实际要送的量
-            int n = endpoints.size() + externals.size();
             long[] plan = new long[n];
             long remaining = budget;
             int start = n == 0 ? 0 : Math.floorMod(rotate++, n);
             for (int k = 0; k < n && remaining > 0; k++) {
                 int i = (start + k) % n;
+                long want = Math.min(remaining, cap[i]);
+                if (want <= 0) continue;
                 long got = i < endpoints.size()
-                        ? endpoints.get(i).receive(sample.withAmount(remaining), true)
+                        ? endpoints.get(i).receive(sample.withAmount(want), true)
                         : MiPlatform.get().transfer().insertFluid(level, externals.get(i - endpoints.size()),
-                        externalSides.get(i - endpoints.size()), fluid, remaining, arrive, true);
+                        externalSides.get(i - endpoints.size()), fluid, want, arrive, true);
                 plan[i] = got;
                 remaining -= got;
             }
@@ -270,6 +310,10 @@ public final class FluidNetworks {
                 lastFlow = 0;
                 return true;
             }
+            // 送达压力：驱动压力减管阻（按流量平方），不高于源头流体压力（扬程不加压）
+            double frac = nominal <= 0 ? 0 : total / (double) nominal;
+            long delivered = Math.min(fluidPressure, drive - (long) (REFERENCE_DP * frac * frac));
+            lastDeliveredPressure = Math.max(io.github.muxue1230.mi.api.unit.Units.ATMOSPHERE_PA, delivered);
             long taken = 0;
             for (FluidEndpoint s : sources) {
                 if (taken >= total) break;
@@ -283,7 +327,8 @@ public final class FluidNetworks {
                 if (plan[i] <= 0) continue;
                 long amount = Math.min(plan[i], left);
                 left -= i < endpoints.size()
-                        ? endpoints.get(i).receive(sample.withAmount(amount), false)
+                        ? endpoints.get(i).receive(sample.withAmount(amount)
+                                .withPressure(Math.max(endpoints.get(i).backPressure(), lastDeliveredPressure)), false)
                         : MiPlatform.get().transfer().insertFluid(level, externals.get(i - endpoints.size()),
                         externalSides.get(i - endpoints.size()), fluid, amount, arrive, false);
             }

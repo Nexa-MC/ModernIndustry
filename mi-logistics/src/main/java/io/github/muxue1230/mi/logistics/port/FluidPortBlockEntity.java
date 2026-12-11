@@ -77,6 +77,16 @@ public class FluidPortBlockEntity extends PortBlockEntity implements io.github.m
         return fillExternal(fluid, simulate);
     }
 
+    /** 装着气体时，背压就是罐里气体的压力；液体按常压。 */
+    @Override
+    public long backPressure() {
+        TemperedFluid c = tank.content();
+        if (c.isEmpty() || !io.github.muxue1230.mi.logistics.fluid.FluidPropertiesManager.INSTANCE.get(c.fluid()).gaseous()) {
+            return io.github.muxue1230.mi.api.unit.Units.ATMOSPHERE_PA;
+        }
+        return Math.max(io.github.muxue1230.mi.api.unit.Units.ATMOSPHERE_PA, c.pressure());
+    }
+
     @Override
     public boolean isEmpty() {
         return tank.isEmpty();

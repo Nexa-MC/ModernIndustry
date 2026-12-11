@@ -813,6 +813,54 @@ public final class ProcessGameTests {
         });
     }
 
+    /** 路线 #4 压差流量：16 bar 蒸汽在钢管里的流量约为额定的 4 倍；水按扬程 1 bar 走额定流量。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void pressureDifferenceDrivesFlow(GameTestHelper helper) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        java.util.List<BlockPos> pipes = new java.util.ArrayList<>();
+        pipeRig(helper, MiLogistics.STEEL_FLUID_PIPE.get(), ports, pipes);
+        ports[1].tank().fill(new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), 16_000, Temperature.ofCelsius(200),
+                io.github.muxue1230.mi.api.unit.Units.bar(16), TemperedFluid.DEFAULT_PURITY), false);
+        var nets = io.github.muxue1230.mi.logistics.pipe.FluidNetworks.get(helper.getLevel());
+        long[] peak = {0};
+        helper.onEachTick(() -> {
+            var net = nets.netAt(pipes.get(0));
+            if (net != null) peak[0] = Math.max(peak[0], net.lastFlow());
+        });
+        helper.runAfterDelay(40, () -> {
+            check(helper, peak[0] >= 3500 && peak[0] <= 4000,
+                    "16 bar 蒸汽在 1000 mB/s 的钢管里应约 4000 mB/s，实际峰值 " + peak[0]);
+            var net = nets.netAt(pipes.get(0));
+            check(helper, net != null && net.lastDeliveredPressure() <= io.github.muxue1230.mi.api.unit.Units.bar(16),
+                    "送达压力不应高于源头");
+            helper.succeed();
+        });
+    }
+
+    /** 路线 #4：驱动压力（10 bar + 扬程 1 bar）低于接收端里 20 bar 的气体压力时送不进去；源头升到 30 bar 后能送。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 300)
+    public static void backPressureBlocksLowerPressureSource(GameTestHelper helper) {
+        FluidPortBlockEntity[] ports = new FluidPortBlockEntity[2];
+        java.util.List<BlockPos> pipes = new java.util.ArrayList<>();
+        pipeRig(helper, MiLogistics.STEEL_FLUID_PIPE.get(), ports, pipes);
+        var steam = MiFluids.LOW_PRESSURE_STEAM.get();
+        ports[0].tank().fill(new TemperedFluid(steam, 1000, Temperature.ofCelsius(250),
+                io.github.muxue1230.mi.api.unit.Units.bar(20), TemperedFluid.DEFAULT_PURITY), false);
+        ports[1].tank().fill(new TemperedFluid(steam, 2000, Temperature.ofCelsius(200),
+                io.github.muxue1230.mi.api.unit.Units.bar(10), TemperedFluid.DEFAULT_PURITY), false);
+        helper.runAfterDelay(60, () -> {
+            check(helper, ports[1].tank().amount() == 2000, "10 bar 推不进 20 bar 的端口，出料口应原样 2000，实际 " + ports[1].tank().amount());
+            check(helper, ports[0].tank().amount() == 1000, "接收端不应变化，实际 " + ports[0].tank().amount());
+            ports[1].tank().drain(null, 2000, false);
+            ports[1].tank().fill(new TemperedFluid(steam, 2000, Temperature.ofCelsius(250),
+                    io.github.muxue1230.mi.api.unit.Units.bar(30), TemperedFluid.DEFAULT_PURITY), false);
+        });
+        helper.succeedWhen(() -> {
+            check(helper, helper.getTick() > 60, "等待第一阶段");
+            check(helper, ports[1].tank().isEmpty(), "30 bar 应能推进 20 bar 的端口，剩 " + ports[1].tank().amount());
+        });
+    }
+
     /** 蒸汽沿管道散热，部分冷凝成水，送达的蒸汽相应减少。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 600)
     public static void steamCondensesInPipes(GameTestHelper helper) {
@@ -923,8 +971,10 @@ public final class ProcessGameTests {
         helper.succeedWhen(() -> {
             TemperedFluid got = ports[0].tank().content();
             check(helper, got.amount() == 500, "500 mB 应送达，实际 " + got.amount());
-            check(helper, got.pressure() == 500_000 && got.purity() == io.github.muxue1230.mi.api.material.PurityGrade.HIGH,
-                    "压力与纯度应保留，实际 " + got.pressure() + " Pa / " + got.purity());
+            // 纯度原样保留；压力经管阻下降（路线 #4），但不高于源头、不低于常压
+            check(helper, got.purity() == io.github.muxue1230.mi.api.material.PurityGrade.HIGH, "纯度应保留，实际 " + got.purity());
+            check(helper, got.pressure() <= 500_000 && got.pressure() >= io.github.muxue1230.mi.api.unit.Units.ATMOSPHERE_PA,
+                    "压力应在常压到 5 bar 之间，实际 " + got.pressure() + " Pa");
         });
     }
 

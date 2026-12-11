@@ -19,6 +19,25 @@ public interface FluidEndpoint {
     /** 送来流体。@return 实际接收的 mB */
     long receive(TemperedFluid fluid, boolean simulate);
 
+    /** 出料口、水泵等源头自带的扬程（相当于内置的输送泵）：默认 1 bar。 */
+    long DEFAULT_HEAD_PA = 100_000;
+
+    /**
+     * 作为源头时附加的驱动压力 Pa（压差流量，路线 #4）：管网的驱动压力 = 流体自身压力 + 扬程。
+     * 扬程只推动流动，不会抬高送达流体的压力。
+     */
+    default long pumpHead() {
+        return DEFAULT_HEAD_PA;
+    }
+
+    /**
+     * 作为接收端时的背压（绝对压力 Pa）：驱动压力不高于背压时管网不向它送流体，也不会倒流。
+     * 默认一个大气压；装着气体的端口返回气体当前的压力。
+     */
+    default long backPressure() {
+        return io.github.muxue1230.mi.api.unit.Units.ATMOSPHERE_PA;
+    }
+
     /** 不同的面是不同的端（阀门：背面进、正面出）。管道网络按贴着自己管道的那一面取端。 */
     @ApiStatus.Experimental
     interface Sided {
