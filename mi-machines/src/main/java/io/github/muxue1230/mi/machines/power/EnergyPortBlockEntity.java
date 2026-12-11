@@ -155,6 +155,15 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
     }
 
     @Override
+    protected void writePortGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+        boolean shaft = medium().equals(EnergyMedium.MECHANICAL);
+        out.bar(Component.translatable("mi.gui.buffer"), buffer.capacity() > 0 ? (double) buffer.stored() / buffer.capacity() : 0,
+                shaft ? 0xFFB0703A : 0xFFE8C43A, Component.literal(String.format(Locale.ROOT, "%,d / %,d J", buffer.stored(), buffer.capacity())));
+        if (shaft) out.value(Component.translatable("mi.gui.rpm"), String.format(Locale.ROOT, "%.0f", rpm()));
+        else if (tier() != null) out.value(Component.translatable("mi.gui.voltage"), tier().getSerializedName().toUpperCase(Locale.ROOT) + " " + tier().ratedVoltage() + " V");
+    }
+
+    @Override
     public boolean isEmpty() {
         return true; // 能源口不向外推送
     }

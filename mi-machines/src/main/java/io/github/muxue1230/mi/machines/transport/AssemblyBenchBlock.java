@@ -78,6 +78,7 @@ public class AssemblyBenchBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof BenchBlockEntity b) {
+            if (io.github.muxue1230.mi.core.gui.GuiDevices.tryOpen(level, pos, player)) return InteractionResult.CONSUME;
             ItemStack out = b.removeItemNoUpdate(INPUTS);
             if (!out.isEmpty()) {
                 player.getInventory().placeItemBackInInventory(out);
@@ -94,7 +95,28 @@ public class AssemblyBenchBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    public static class BenchBlockEntity extends BlockEntity implements WorldlyContainer {
+    public static class BenchBlockEntity extends BlockEntity implements WorldlyContainer, io.github.muxue1230.mi.core.gui.GuiDevice {
+        private static final java.util.List<SlotSpec> GUI_SLOTS = java.util.stream.IntStream.rangeClosed(0, INPUTS)
+                .mapToObj(i -> i < INPUTS ? new SlotSpec(i, 18 + (i % 3) * 18, 26 + (i / 3) * 18, true) : new SlotSpec(i, 116, 44, false)).toList();
+
+        @Override public net.minecraft.world.Container guiContainer() { return this; }
+
+        @Override public java.util.List<SlotSpec> guiSlots() { return GUI_SLOTS; }
+
+        @Override
+        public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+            RecipeHolder<ProcessRecipe> r = pipeline.recipeAt(0);
+            if (r != null) {
+                int steps = Math.max(1, AssemblyRecipes.steps(r.value()));
+                out.value(Component.translatable("mi.gui.making"), AssemblyRecipes.result(r.value()).getHoverName());
+                out.value(Component.translatable("mi.gui.step"), Component.literal((pipeline.doneAt(0) + 1) + " / " + steps));
+                out.progress((pipeline.doneAt(0) + pipeline.stepFraction(0)) / steps);
+            } else {
+                out.line(Component.translatable("mi.gui.waiting_parts"));
+            }
+            out.value(Component.translatable("mi.gui.completed"), Long.toString(pipeline.completed()));
+        }
+
         private static final int[] IN_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
         private static final int[] ALL_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
         private final NonNullList<ItemStack> items = NonNullList.withSize(INPUTS + 1, ItemStack.EMPTY);

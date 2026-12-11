@@ -98,6 +98,7 @@ public class BasicControllerBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide && io.github.muxue1230.mi.core.gui.GuiDevices.tryOpen(level, pos, player)) return InteractionResult.CONSUME;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ControllerBE c) c.report(player);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -121,7 +122,30 @@ public class BasicControllerBlock extends Block implements EntityBlock {
         return null;
     }
 
-    public static class ControllerBE extends BlockEntity {
+    public static class ControllerBE extends BlockEntity implements io.github.muxue1230.mi.core.gui.GuiDevice {
+        @Override
+        public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+            out.editor(0, source, true, Component.translatable("mi.gui.program_hint"));
+            out.value(Component.translatable("mi.gui.rules"), Integer.toString(program.rules().size()));
+            out.value(Component.translatable("mi.gui.cost"), program.cost() + " / " + MiServerConfig.plcBudgetPerScan);
+            out.value(Component.translatable("mi.gui.signal"), Integer.toString(signal));
+            int n = 0;
+            for (ControlProgram.Error e : program.errors()) {
+                if (n++ >= 4) break;
+                out.line(Component.translatable("mi.basic_controller.error", e.line(), e.message()).withStyle(ChatFormatting.RED));
+            }
+            if (overBudget) out.line(Component.translatable("mi.basic_controller.over_budget").withStyle(ChatFormatting.RED));
+            if (!missing.isEmpty()) out.line(Component.translatable("mi.basic_controller.missing", String.join(", ", missing)).withStyle(ChatFormatting.GOLD));
+            for (int i = 0; i < Math.min(devices.size(), 6); i++) out.line(Component.literal("· " + devices.get(i).label()).withStyle(ChatFormatting.DARK_GRAY));
+        }
+
+        @Override
+        public boolean guiText(net.minecraft.server.level.ServerPlayer player, int id, String text) {
+            if (id != 0) return false;
+            setProgram(text);
+            return true;
+        }
+
         private String source = "";
         private ControlProgram program = ControlProgram.EMPTY;
         private int signal;

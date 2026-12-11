@@ -1,0 +1,253 @@
+package io.github.muxue1230.mi.machines.gui.client;
+
+import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.api.unit.Units;
+import io.github.muxue1230.mi.machines.gui.DeviceMenu;
+import io.github.muxue1230.mi.platform.MiPlatform;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.level.material.Fluid;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** 单方块设备界面（见 {@link DeviceMenu}）。主面板放物品槽和进度，右侧信息栏按设备写入的顺序排版。 */
+public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<DeviceMenu> {
+    static final int SIDE_W = 132;
+    private final List<Button> buttons = new ArrayList<>();
+    private String buttonKey = "";
+    private final List<FacilityScreen.Hover> hovers = new ArrayList<>();
+    /** 文本框按 id 保留：重建按钮时不丢玩家正在输入的内容。 */
+    private final java.util.Map<Integer, net.minecraft.client.gui.components.AbstractWidget> editors = new java.util.HashMap<>();
+
+    public DeviceScreen(DeviceMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        imageWidth = 176;
+        imageHeight = 186;
+        inventoryLabelY = 94;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        leftPos = (width - imageWidth - SIDE_W - 2) / 2;
+        buttonKey = "";
+        buttons.clear();
+        editors.clear();
+    }
+
+    private void sendText(int id, String text) {
+        io.github.muxue1230.mi.platform.MiPlatform.get().sendToServer(
+                new io.github.muxue1230.mi.machines.gui.DeviceTextPayload(menu.containerId, id, text));
+    }
+
+    /** 多行编辑框放在主面板上半部分（这类设备没有物品槽），下面一个保存按钮。 */
+    private void ensureEditor(CompoundTag w, int sideX, int cy) {
+        int id = w.getInt("id");
+        boolean multi = w.getBoolean("multi");
+        if (editors.containsKey(id)) {
+            if (!multi) editors.get(id).setPosition(sideX + 7, cy);
+            return;
+        }
+        Component hint = parse(w.getString("hint"));
+        if (multi) {
+            var box = new net.minecraft.client.gui.components.MultiLineEditBox(font, leftPos + 7, topPos + 17, 162, 62, hint, hint);
+            box.setCharacterLimit(io.github.muxue1230.mi.machines.gui.DeviceTextPayload.MAX);
+            box.setValue(w.getString("text"));
+            editors.put(id, addRenderableWidget(box));
+            addRenderableWidget(Button.builder(Component.translatable("mi.gui.save"), b -> sendText(id, box.getValue()))
+                    .bounds(leftPos + 7, topPos + 81, 162, 12).build());
+        } else {
+            var box = new net.minecraft.client.gui.components.EditBox(font, sideX + 7, cy, SIDE_W - 14, 14, hint) {
+                @Override
+                public boolean keyPressed(int key, int scan, int mods) {
+                    if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || key == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) {
+                        sendText(id, getValue());
+                        setFocused(false);
+                        return true;
+                    }
+                    return super.keyPressed(key, scan, mods);
+                }
+            };
+            box.setMaxLength(32);
+            box.setHint(hint);
+            box.setValue(w.getString("text"));
+            editors.put(id, addRenderableWidget(box));
+        }
+    }
+
+    /** 文本框获得焦点时，键盘输入不触发「E 关闭界面」等快捷键。 */
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (key != org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && getFocused() != null && editors.containsValue(getFocused())) {
+            return getFocused().keyPressed(key, scan, mods) || true;
+        }
+        return super.keyPressed(key, scan, mods);
+    }
+
+    private Component parse(String json) {
+        try {
+            Component c = Component.Serializer.fromJson(json, minecraft.level.registryAccess());
+            return c != null ? c : Component.empty();
+        } catch (RuntimeException e) {
+            return Component.literal(json);
+        }
+    }
+
+    private ListTag widgets() {
+        return menu.data().getList("widgets", Tag.TAG_COMPOUND);
+    }
+
+    /** 按钮集合变了才重建（避免每帧重建导致点击丢失）。 */
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        StringBuilder key = new StringBuilder();
+        for (Tag t : widgets()) {
+            CompoundTag w = (CompoundTag) t;
+            if (w.getString("w").equals("button")) key.append(w.getInt("id")).append(':').append(w.getString("label")).append(';');
+            if (w.getString("w").equals("editor") && !editors.containsKey(w.getInt("id"))) key.append("e").append(w.getInt("id"));
+        }
+        if (key.toString().equals(buttonKey)) return;
+        buttonKey = key.toString();
+        buttons.forEach(this::removeWidget);
+        buttons.clear();
+        layout(true);
+    }
+
+    /** 计算信息栏布局；build 为真时同时创建按钮。返回信息栏高度。 */
+    private int layout(boolean build) {
+        int x = leftPos + imageWidth + 2, y = topPos;
+        int cy = y + 7;
+        ListTag ws = widgets();
+        int gauges = 0;
+        for (Tag t : ws) if (((CompoundTag) t).getString("w").equals("fluid")) gauges++;
+        if (gauges > 0) cy += 52;
+        for (Tag t : ws) {
+            CompoundTag w = (CompoundTag) t;
+            switch (w.getString("w")) {
+                case "value", "line" -> cy += 10;
+                case "editor" -> {
+                    if (build) ensureEditor(w, x, cy);
+                    if (!w.getBoolean("multi")) cy += 18;
+                }
+                case "bar" -> cy += 18;
+                case "button" -> {
+                    if (build) {
+                        int id = w.getInt("id");
+                        Button b = Button.builder(parse(w.getString("label")), btn -> click(id))
+                                .bounds(x + 7, cy, SIDE_W - 14, 16).build();
+                        buttons.add(addRenderableWidget(b));
+                    }
+                    cy += 18;
+                }
+                default -> {}
+            }
+        }
+        return cy - y + 4;
+    }
+
+    private void click(int id) {
+        if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        int x = leftPos, y = topPos;
+        GuiDraw.panel(g, x, y, imageWidth, imageHeight);
+        for (var s : menu.slots) GuiDraw.slot(g, x + s.x, y + s.y);
+        double p = menu.data().contains("progress") ? menu.data().getDouble("progress") : -1;
+        if (p >= 0) GuiDraw.arrow(g, x + 77, y + 44, p, 0xFFFFFFFF);
+        renderSide(g, x + imageWidth + 2, y);
+    }
+
+    private void renderSide(GuiGraphics g, int x, int y) {
+        hovers.clear();
+        ListTag ws = widgets();
+        if (ws.isEmpty()) return;
+        GuiDraw.panel(g, x, y, SIDE_W, Math.max(layout(false), 30));
+        int cy = y + 7;
+        int gi = 0;
+        boolean anyGauge = false;
+        for (Tag t : ws) {
+            CompoundTag w = (CompoundTag) t;
+            if (!w.getString("w").equals("fluid")) continue;
+            anyGauge = true;
+            int gx = x + 8 + gi++ * 20;
+            Fluid fluid = w.contains("fluid") ? BuiltInRegistries.FLUID.get(ResourceLocation.parse(w.getString("fluid"))) : null;
+            double frac = w.getLong("cap") > 0 ? (double) w.getLong("amount") / w.getLong("cap") : 0;
+            GuiDraw.fluidGauge(g, gx, cy, 16, 44, fluid, frac);
+            List<Component> tip = new ArrayList<>();
+            tip.add(parse(w.getString("name")).copy().withStyle(ChatFormatting.GRAY));
+            if (fluid != null) {
+                tip.add(MiPlatform.get().fluidName(fluid).copy().withStyle(ChatFormatting.WHITE));
+                tip.add(Component.literal(String.format(Locale.ROOT, "%,d / %,d mB", w.getLong("amount"), w.getLong("cap"))));
+                tip.add(Component.literal(String.format(Locale.ROOT, "%.0f °C · %.1f bar",
+                        Temperature.toCelsius(w.getInt("temp")), Units.toBar(w.getLong("pressure")))).withStyle(ChatFormatting.GRAY));
+            } else {
+                tip.add(Component.translatable("mi.gui.empty").withStyle(ChatFormatting.DARK_GRAY));
+            }
+            hovers.add(new FacilityScreen.Hover(gx, cy, 16, 44, tip));
+        }
+        if (anyGauge) cy += 52;
+        for (Tag t : ws) {
+            CompoundTag w = (CompoundTag) t;
+            switch (w.getString("w")) {
+                case "value" -> {
+                    String v = parse(w.getString("value")).getString();
+                    int vw = font.width(v);
+                    String n = font.plainSubstrByWidth(parse(w.getString("name")).getString(), SIDE_W - 20 - vw);
+                    g.drawString(font, n, x + 8, cy, 0xFF5A5A5A, false);
+                    g.drawString(font, v, x + SIDE_W - 8 - vw, cy, GuiDraw.TEXT, false);
+                    cy += 10;
+                }
+                case "line" -> {
+                    g.drawString(font, font.plainSubstrByWidth(parse(w.getString("text")).getString(), SIDE_W - 14), x + 8, cy, GuiDraw.TEXT, false);
+                    cy += 10;
+                }
+                case "bar" -> {
+                    g.drawString(font, parse(w.getString("name")), x + 8, cy, 0xFF5A5A5A, false);
+                    GuiDraw.hbar(g, x + 8, cy + 10, SIDE_W - 16, 5, w.getDouble("frac"), w.getInt("color"));
+                    hovers.add(new FacilityScreen.Hover(x + 8, cy, SIDE_W - 16, 16, List.of(parse(w.getString("tip")))));
+                    cy += 18;
+                }
+                case "button" -> cy += 18;
+                case "editor" -> {
+                    if (!w.getBoolean("multi")) cy += 18;
+                }
+                default -> {}
+            }
+        }
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+        g.drawString(font, font.plainSubstrByWidth(title.getString(), 160), 8, 6, GuiDraw.TEXT, false);
+        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, GuiDraw.TEXT, false);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        renderTooltip(g, mouseX, mouseY);
+        for (FacilityScreen.Hover h : hovers) {
+            if (mouseX >= h.x() && mouseX < h.x() + h.w() && mouseY >= h.y() && mouseY < h.y() + h.h()) {
+                g.renderComponentTooltip(font, h.lines(), mouseX, mouseY);
+                return;
+            }
+        }
+        double p = menu.data().contains("progress") ? menu.data().getDouble("progress") : -1;
+        if (p >= 0 && mouseX >= leftPos + 77 && mouseX < leftPos + 99 && mouseY >= topPos + 44 && mouseY < topPos + 59) {
+            g.renderTooltip(font, Component.literal(Math.round(p * 100) + "%"), mouseX, mouseY);
+        }
+    }
+}

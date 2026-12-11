@@ -26,6 +26,19 @@ import java.util.function.Predicate;
  * NeoForge 侧再包装为 IItemHandler 能力。进料口只进不出，出料口只出不进；未成型时两头都关闭。
  */
 public class ItemPortBlockEntity extends PortBlockEntity implements WorldlyContainer, ItemEndpoint {
+    private static final java.util.List<SlotSpec> GUI_SLOTS = java.util.stream.IntStream.range(0, 9)
+            .mapToObj(i -> new SlotSpec(i, 62 + (i % 3) * 18, 26 + (i / 3) * 18, true)).toList();
+
+    @Override
+    public net.minecraft.world.Container guiContainer() {
+        return this;
+    }
+
+    @Override
+    public java.util.List<SlotSpec> guiSlots() {
+        return GUI_SLOTS;
+    }
+
     public static final int SIZE = 9;
     private static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
     private final NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);

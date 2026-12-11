@@ -1,0 +1,159 @@
+package io.github.muxue1230.mi.machines.gui;
+
+import io.github.muxue1230.mi.core.gui.GuiDevice;
+import io.github.muxue1230.mi.core.gui.GuiWriter;
+import io.github.muxue1230.mi.platform.MiPlatform;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** 单方块设备的通用界面：上半是设备的物品槽，右侧信息栏由 {@link GuiDevice#writeGui} 填写。 */
+public class DeviceMenu extends AbstractContainerMenu implements SyncedMenu {
+    private final BlockPos pos;
+    private final @Nullable BlockEntity be;
+    private final @Nullable ServerPlayer player;
+    private final List<GuiDevice.SlotSpec> specs;
+    private final int deviceSlots;
+    private CompoundTag data = new CompoundTag();
+    private int tick;
+
+    /** 客户端：从打开时附带的数据读出槽位布局。 */
+    public static DeviceMenu client(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
+        BlockPos pos = buf.readBlockPos();
+        int n = buf.readVarInt();
+        List<GuiDevice.SlotSpec> specs = new ArrayList<>();
+        for (int i = 0; i < n; i++) specs.add(new GuiDevice.SlotSpec(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean()));
+        return new DeviceMenu(id, inv, pos, null, specs);
+    }
+
+    public static void writeOpen(RegistryFriendlyByteBuf buf, BlockEntity be) {
+        buf.writeBlockPos(be.getBlockPos());
+        List<GuiDevice.SlotSpec> specs = ((GuiDevice) be).guiSlots();
+        buf.writeVarInt(specs.size());
+        for (GuiDevice.SlotSpec s : specs) {
+            buf.writeVarInt(s.index());
+            buf.writeVarInt(s.x());
+            buf.writeVarInt(s.y());
+            buf.writeBoolean(s.insert());
+        }
+    }
+
+    public DeviceMenu(int id, Inventory inv, BlockPos pos, @Nullable BlockEntity be, List<GuiDevice.SlotSpec> specs) {
+        super(MiMenus.DEVICE.get(), id);
+        this.pos = pos;
+        this.be = be;
+        this.player = inv.player instanceof ServerPlayer sp ? sp : null;
+        this.specs = specs;
+        Container c;
+        if (be instanceof GuiDevice d && d.guiContainer() != null) {
+            c = d.guiContainer();
+        } else {
+            int size = 0;
+            for (GuiDevice.SlotSpec s : specs) size = Math.max(size, s.index() + 1);
+            c = new SimpleContainer(Math.max(1, size));
+        }
+        for (GuiDevice.SlotSpec s : specs) {
+            boolean insert = s.insert();
+            addSlot(new Slot(c, s.index(), s.x(), s.y()) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return insert && container.canPlaceItem(getContainerSlot(), stack);
+                }
+            });
+        }
+        deviceSlots = specs.size();
+        for (int r = 0; r < 3; r++) {
+            for (int col = 0; col < 9; col++) addSlot(new Slot(inv, col + r * 9 + 9, 8 + col * 18, 104 + r * 18));
+        }
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inv, col, 8 + col * 18, 162));
+    }
+
+    public BlockPos pos() {
+        return pos;
+    }
+
+    public int deviceSlots() {
+        return deviceSlots;
+    }
+
+    @Override
+    public void broadcastChanges() {
+        super.broadcastChanges();
+        if (!(be instanceof GuiDevice d) || player == null) return;
+        if (tick++ % 10 != 0) return;
+        GuiWriter w = new GuiWriter(player.registryAccess());
+        d.writeGui(w);
+        MiPlatform.get().sendToPlayer(player, new FacilitySyncPayload(containerId, w.build()));
+    }
+
+    @Override
+    public boolean clickMenuButton(Player p, int id) {
+        if (!(be instanceof GuiDevice d) || !(p instanceof ServerPlayer sp)) return false;
+        boolean ok = d.guiButton(sp, id);
+        if (ok) {
+            be.setChanged();
+            tick = 0;
+            broadcastChanges();
+        }
+        return ok;
+    }
+
+    void text(ServerPlayer p, int id, String text) {
+        if (!(be instanceof GuiDevice d) || !stillValid(p)) return;
+        if (d.guiText(p, id, text)) {
+            be.setChanged();
+            tick = 0;
+            broadcastChanges();
+        }
+    }
+
+    @Override
+    public void receive(CompoundTag data) {
+        this.data = data;
+    }
+
+    @Override
+    public CompoundTag data() {
+        return data;
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player p, int index) {
+        Slot slot = slots.get(index);
+        if (!slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem();
+        ItemStack copy = stack.copy();
+        if (index < deviceSlots) {
+            if (!moveItemStackTo(stack, deviceSlots, slots.size(), true)) return ItemStack.EMPTY;
+        } else {
+            boolean moved = false;
+            for (int i = 0; i < deviceSlots && !stack.isEmpty(); i++) {
+                if (slots.get(i).mayPlace(stack)) moved |= moveItemStackTo(stack, i, i + 1, false);
+            }
+            if (!moved) return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+        else slot.setChanged();
+        return copy;
+    }
+
+    @Override
+    public boolean stillValid(Player p) {
+        if (be == null) return true;
+        return !be.isRemoved() && p.level().getBlockEntity(pos) == be
+                && p.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64;
+    }
+}

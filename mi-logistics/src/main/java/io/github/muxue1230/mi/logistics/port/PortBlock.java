@@ -85,7 +85,11 @@ public class PortBlock extends Block implements EntityBlock, io.github.muxue1230
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof PortBlockEntity be) {
-            player.displayClientMessage(be.describe(), false);
+            // 潜行右键：聊天栏一行；否则打开端口界面
+            if (player.isShiftKeyDown() || !(player instanceof net.minecraft.server.level.ServerPlayer sp)
+                    || !io.github.muxue1230.mi.core.gui.GuiDevices.open(sp, be)) {
+                player.displayClientMessage(be.describe(), false);
+            }
         }
         return InteractionResult.CONSUME;
     }

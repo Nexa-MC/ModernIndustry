@@ -58,7 +58,7 @@ import java.util.List;
  * 配方的 {@code energy} 从能源口取用：电或机械能不足时按比例减速（欠压），完全没有时停在「缺能源」。
  * 投料在一批开始时扣除；产物在完成时放入输出口，放不下则停在「出料满」等待（不丢产物、不再进料）。
  */
-public final class ProcessMachineLogic implements StructureLogic, io.github.muxue1230.mi.api.machine.WearView.Provider {
+public final class ProcessMachineLogic implements StructureLogic, io.github.muxue1230.mi.api.machine.WearView.Provider, io.github.muxue1230.mi.machines.gui.GuiProgress {
     /** 结构的段数（模块化结构），供配方条件使用。 */
     public static final io.github.muxue1230.mi.api.capability.StructureCapability SEGMENTS =
             io.github.muxue1230.mi.api.capability.StructureCapability.register(MiConstants.id("segments"),
@@ -94,6 +94,13 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     /** 安全阀整定压力 Pa；0 = 没有安全阀（不限压）。 */
     private final long reliefPressure;
     private long vented;
+    private int lastDuration;
+
+    @Override
+    public double guiProgress() {
+        if (progress.recipeId() == null || lastDuration <= 0) return -1;
+        return finished ? 1 : Math.min(1, progress.progress() / lastDuration);
+    }
 
     public ProcessMachineLogic(CompoundTag p) {
         ResourceLocation proc = ResourceLocation.tryParse(p.getString("process"));
@@ -202,6 +209,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             ctx.markDirty();
         }
 
+        if (current != null) lastDuration = current.duration();
         // 先投料再烧燃料：同一种物品既是原料又是燃料时（高炉的焦炭），优先保证配方用量
         double scale = thermal != null && thermal.scaleWithSegments() ? k : 1;
         if (thermal != null) heat(ports, seconds, scale, wantHeat);

@@ -28,6 +28,12 @@ public class FluidPortBlockEntity extends PortBlockEntity implements io.github.m
     }
 
     /** 设施逻辑直接读写的储罐（不检查方向与成型）。 */
+    @Override
+    protected void writePortGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+        out.fluid(getBlockState().getBlock().getName(), tank.fluid(), tank.amount(), tank.capacity(), tank.temperature(),
+                tank.content().pressure());
+    }
+
     public TemperedTank tank() {
         return tank;
     }

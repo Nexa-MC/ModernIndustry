@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
  * 端口方块实体（多方块框架 6.1）：结构与外界的唯一接触面。自带小缓冲；
  * 未成型时对外表现为空存储（管道、漏斗无法注入）。是否成型直接查位置索引，端口自身不保存结构状态。
  */
-public abstract class PortBlockEntity extends BlockEntity implements PortRateLimit.Limited {
+public abstract class PortBlockEntity extends BlockEntity implements PortRateLimit.Limited, io.github.muxue1230.mi.core.gui.GuiDevice {
     private @Nullable TokenBucket bucket;
 
     protected PortBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -46,6 +46,18 @@ public abstract class PortBlockEntity extends BlockEntity implements PortRateLim
         long now = level.getGameTime();
         return simulate ? Math.min(want, bucket().available(now)) : bucket().take(want, now);
     }
+
+    @Override
+    public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+        out.value(net.minecraft.network.chat.Component.translatable("mi.gui.port_role"),
+                net.minecraft.network.chat.Component.translatable("mi.gui.role." + role().getSerializedName()));
+        out.line(net.minecraft.network.chat.Component.translatable(isFormed() ? "mi.port.formed" : "mi.port.unformed")
+                .withStyle(isFormed() ? net.minecraft.ChatFormatting.DARK_GREEN : net.minecraft.ChatFormatting.DARK_RED));
+        writePortGui(out);
+    }
+
+    /** 端口自己的内容（物品端口不用写：物品槽在主面板）。 */
+    protected void writePortGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {}
 
     public PortRole role() {
         return getBlockState().getBlock() instanceof PortBlock pb ? pb.role() : PortRole.NONE;

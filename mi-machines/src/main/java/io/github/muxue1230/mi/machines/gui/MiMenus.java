@@ -1,0 +1,44 @@
+package io.github.muxue1230.mi.machines.gui;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
+import io.github.muxue1230.mi.platform.MiPlatform;
+import io.github.muxue1230.mi.platform.Registrar;
+import io.github.muxue1230.mi.platform.RegistryRef;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.MenuType;
+
+/** 界面：菜单类型与数据包。 */
+public final class MiMenus {
+    public static final Registrar<MenuType<?>> MENUS = MiPlatform.get().registrar(Registries.MENU, MiConstants.MOD_ID);
+
+    public static final RegistryRef<MenuType<FacilityMenu>> FACILITY = MENUS.register("facility",
+            () -> MiPlatform.get().createMenuType((id, inv, buf) -> new FacilityMenu(id, inv, buf.readBlockPos())));
+
+    public static final RegistryRef<MenuType<DeviceMenu>> DEVICE = MENUS.register("device",
+            () -> MiPlatform.get().createMenuType(DeviceMenu::client));
+
+    private MiMenus() {}
+
+    public static void init() {
+        MiPlatform.get().registerClientbound(FacilitySyncPayload.TYPE, FacilitySyncPayload.CODEC);
+        MiPlatform.get().registerServerbound(DeviceTextPayload.TYPE, DeviceTextPayload.CODEC, (p, player) -> {
+            if (player.containerMenu.containerId == p.containerId() && player.containerMenu instanceof DeviceMenu m) m.text(player, p.id(), p.text());
+        });
+        ControllerBlockEntity.menuOpener = (player, be) -> MiPlatform.get().openMenu(player,
+                new SimpleMenuProvider((id, inv, p) -> new FacilityMenu(id, inv, be.getBlockPos(), be), title(be)),
+                buf -> buf.writeBlockPos(be.getBlockPos()));
+        io.github.muxue1230.mi.core.gui.GuiDevices.setOpener((player, be) -> MiPlatform.get().openMenu(player,
+                new SimpleMenuProvider((id, inv, p) -> new DeviceMenu(id, inv, be.getBlockPos(), be,
+                        ((io.github.muxue1230.mi.core.gui.GuiDevice) be).guiSlots()), be.getBlockState().getBlock().getName()),
+                buf -> DeviceMenu.writeOpen(buf, be)));
+    }
+
+    static Component title(ControllerBlockEntity be) {
+        if (!be.label().isEmpty()) return Component.literal(be.label());
+        if (be.definitionId() != null) return Component.translatable(ControllerBlockEntity.structureNameKey(be.definitionId()));
+        return be.getBlockState().getBlock().getName();
+    }
+}

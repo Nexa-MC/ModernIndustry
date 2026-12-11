@@ -45,6 +45,7 @@ public final class NeoForgePlatform implements MiPlatform {
     /** 必须在 MI 通用代码初始化前调用。 */
     static void bindModBus(IEventBus bus) {
         modBus = bus;
+        NeoForgeNetwork.bind(bus);
     }
 
     @Override
@@ -123,6 +124,61 @@ public final class NeoForgePlatform implements MiPlatform {
     @Override
     public PlatformEvents events() {
         return events;
+    }
+
+    @Override
+    public <M extends net.minecraft.world.inventory.AbstractContainerMenu> net.minecraft.world.inventory.MenuType<M> createMenuType(MenuFactory<M> factory) {
+        return net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(factory::create);
+    }
+
+    @Override
+    public void openMenu(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.MenuProvider provider,
+                         java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> extra) {
+        player.openMenu(provider, extra);
+    }
+
+    @Override
+    public <T extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> void registerClientbound(
+            net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<T> type,
+            net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, T> codec) {
+        NeoForgeNetwork.clientbound(type, codec);
+    }
+
+    @Override
+    public <T extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> void setClientHandler(
+            net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<T> type, java.util.function.Consumer<T> handler) {
+        NeoForgeNetwork.clientHandler(type, handler);
+    }
+
+    @Override
+    public <T extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> void registerServerbound(
+            net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<T> type,
+            net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, T> codec,
+            java.util.function.BiConsumer<T, net.minecraft.server.level.ServerPlayer> handler) {
+        NeoForgeNetwork.serverbound(type, codec, handler);
+    }
+
+    @Override
+    public void sendToPlayer(net.minecraft.server.level.ServerPlayer player, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+        // 没装本模组的客户端（或测试用的假玩家）没有这个频道：不发
+        if (!player.connection.hasChannel(payload)) return;
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, payload);
+    }
+
+    @Override
+    public void sendToServer(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(payload);
+    }
+
+    @Override
+    public FluidSprite fluidSprite(net.minecraft.world.level.material.Fluid fluid) {
+        var ext = net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.of(fluid);
+        return new FluidSprite(ext.getStillTexture(), ext.getTintColor());
+    }
+
+    @Override
+    public net.minecraft.network.chat.Component fluidName(net.minecraft.world.level.material.Fluid fluid) {
+        return fluid.getFluidType().getDescription();
     }
 
     private static final class NeoRegistrar<T> implements Registrar<T> {

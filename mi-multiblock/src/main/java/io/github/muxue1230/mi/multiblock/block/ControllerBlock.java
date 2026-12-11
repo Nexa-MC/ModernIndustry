@@ -96,7 +96,12 @@ public class ControllerBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof ControllerBlockEntity be) {
-            be.reportStatus(player);
+            // 潜行右键：聊天栏报状态；否则打开设施界面
+            if (!player.isShiftKeyDown() && ControllerBlockEntity.menuOpener != null && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                ControllerBlockEntity.menuOpener.accept(sp, be);
+            } else {
+                be.reportStatus(player);
+            }
         }
         return InteractionResult.CONSUME;
     }

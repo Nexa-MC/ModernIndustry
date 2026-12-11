@@ -347,6 +347,9 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
 
     // ---------------- 玩家反馈 ----------------
 
+    /** 打开设施界面（由设施模块设置）；为空时右键只在聊天栏报状态。 */
+    public static java.util.function.@Nullable BiConsumer<net.minecraft.server.level.ServerPlayer, ControllerBlockEntity> menuOpener;
+
     public void reportStatus(Player player) {
         Component name = definitionId != null ? Component.translatable(structureNameKey(definitionId))
                 : Component.translatable("mi.multiblock.unknown");

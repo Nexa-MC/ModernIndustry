@@ -88,6 +88,16 @@ public final class AssemblyPipeline<R> {
         return n;
     }
 
+    /** 第 i 个工位上工件的配方；空工位返回 null。 */
+    public @Nullable R recipeAt(int i) {
+        return stations[i] == null ? null : stations[i].recipe;
+    }
+
+    /** 第 i 个工位当前工序的进度（0–1）。 */
+    public double stepFraction(int i) {
+        return stations[i] == null || stepTicks <= 0 ? 0 : Math.min(1, (double) stations[i].progress / stepTicks);
+    }
+
     /** 第 i 个工位上工件已完成的工序数；空工位返回 -1。 */
     public int doneAt(int i) {
         return stations[i] == null ? -1 : stations[i].done;

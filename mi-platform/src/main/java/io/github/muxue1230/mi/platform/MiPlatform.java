@@ -57,6 +57,49 @@ public interface MiPlatform {
     /** 平台无关的事件总线；平台实现负责在合适的时机触发。 */
     PlatformEvents events();
 
+    // ---------------- 界面与网络 ----------------
+
+    /** 菜单工厂：客户端打开界面时由服务端附带的数据构造菜单。 */
+    interface MenuFactory<M extends net.minecraft.world.inventory.AbstractContainerMenu> {
+        M create(int containerId, net.minecraft.world.entity.player.Inventory inventory, net.minecraft.network.RegistryFriendlyByteBuf extra);
+    }
+
+    /** 创建能附带额外数据的菜单类型（注册仍走 {@link #registrar}）。 */
+    <M extends net.minecraft.world.inventory.AbstractContainerMenu> net.minecraft.world.inventory.MenuType<M> createMenuType(MenuFactory<M> factory);
+
+    /** 给玩家打开菜单，extra 写入的数据会传给客户端的 {@link MenuFactory}。 */
+    void openMenu(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.MenuProvider provider,
+                  java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> extra);
+
+    /**
+     * 注册服务端 → 客户端的数据包。必须在模组构造阶段调用；客户端处理器用 {@link #setClientHandler} 在客户端初始化时设置，
+     * 处理器在主线程执行。
+     */
+    <T extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> void registerClientbound(
+            net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<T> type,
+            net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, T> codec);
+
+    <T extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> void setClientHandler(
+            net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<T> type, java.util.function.Consumer<T> handler);
+
+    /** 注册客户端 → 服务端的数据包，处理器在服务端主线程执行。 */
+    <T extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> void registerServerbound(
+            net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<T> type,
+            net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, T> codec,
+            java.util.function.BiConsumer<T, net.minecraft.server.level.ServerPlayer> handler);
+
+    void sendToPlayer(net.minecraft.server.level.ServerPlayer player, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload);
+
+    void sendToServer(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload);
+
+    /** 客户端：流体的静止贴图（方块图集里的精灵 id）和着色 ARGB，用于界面里画流体。 */
+    record FluidSprite(net.minecraft.resources.ResourceLocation texture, int tint) {}
+
+    FluidSprite fluidSprite(net.minecraft.world.level.material.Fluid fluid);
+
+    /** 流体的显示名。 */
+    net.minecraft.network.chat.Component fluidName(net.minecraft.world.level.material.Fluid fluid);
+
     final class Holder {
         private static final MiPlatform INSTANCE = ServiceLoader.load(MiPlatform.class, MiPlatform.class.getClassLoader())
                 .findFirst()

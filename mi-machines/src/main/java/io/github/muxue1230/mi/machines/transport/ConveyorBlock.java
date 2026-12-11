@@ -108,6 +108,7 @@ public class ConveyorBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!sorter) return InteractionResult.PASS;
+        if (!level.isClientSide && io.github.muxue1230.mi.core.gui.GuiDevices.tryOpen(level, pos, player)) return InteractionResult.CONSUME;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ConveyorBlockEntity c) {
             if (player.isShiftKeyDown()) c.setFilter(ItemStack.EMPTY);
             player.displayClientMessage(c.filter.isEmpty() ? Component.translatable("mi.filter.none")
@@ -116,7 +117,21 @@ public class ConveyorBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    public static class ConveyorBlockEntity extends BlockEntity {
+    public static class ConveyorBlockEntity extends BlockEntity implements io.github.muxue1230.mi.core.gui.GuiDevice {
+        @Override
+        public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+            out.value(Component.translatable("mi.gui.filter"), filter.isEmpty() ? Component.translatable("mi.filter.none") : filter.getHoverName());
+            out.value(Component.translatable("mi.gui.carrying"), stack.isEmpty() ? Component.translatable("mi.gui.empty") : stack.getHoverName());
+            out.button(0, Component.translatable("mi.gui.filter_from_cursor"));
+        }
+
+        @Override
+        public boolean guiButton(net.minecraft.server.level.ServerPlayer player, int id) {
+            if (id != 0) return false;
+            setFilter(player.containerMenu.getCarried());
+            return true;
+        }
+
         ItemStack stack = ItemStack.EMPTY;
         int progress;
         ItemStack filter = ItemStack.EMPTY;

@@ -88,6 +88,7 @@ public class ValveBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide && io.github.muxue1230.mi.core.gui.GuiDevices.tryOpen(level, pos, player)) return InteractionResult.CONSUME;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ValveBlockEntity v) {
             int effective = v.effectiveOpening(level);
             player.displayClientMessage(Component.translatable(getDescriptionId()).append(String.format(Locale.ROOT,
@@ -96,7 +97,34 @@ public class ValveBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    public static class ValveBlockEntity extends BlockEntity implements FluidEndpoint.Sided, io.github.muxue1230.mi.api.control.DataLabeled {
+    public static class ValveBlockEntity extends BlockEntity implements FluidEndpoint.Sided, io.github.muxue1230.mi.api.control.DataLabeled, io.github.muxue1230.mi.core.gui.GuiDevice {
+        private static final int[] STEPS = {0, 25, 50, 75, 100};
+
+        @Override
+        public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+            out.fluid(Component.translatable("mi.gui.buffer"), buffer.fluid(), buffer.amount(), BUFFER, buffer.temperature(), buffer.pressure());
+            int eff = effectiveOpening(level);
+            out.bar(Component.translatable("mi.gui.opening"), opening / 100.0, 0xFF3F8FD8,
+                    Component.literal(opening + "%" + (eff == 0 && opening > 0 ? " (redstone)" : "")));
+            out.button(0, Component.translatable("mi.gui.open_more"));
+            out.button(1, Component.translatable("mi.gui.open_less"));
+            out.editor(2, label(), false, Component.translatable("mi.gui.label_hint"));
+        }
+
+        @Override
+        public boolean guiButton(net.minecraft.server.level.ServerPlayer player, int id) {
+            if (id == 0) { for (int s : STEPS) if (s > opening) { setOpening(s); return true; } return true; }
+            if (id == 1) { for (int i = STEPS.length - 1; i >= 0; i--) if (STEPS[i] < opening) { setOpening(STEPS[i]); return true; } return true; }
+            return false;
+        }
+
+        @Override
+        public boolean guiText(net.minecraft.server.level.ServerPlayer player, int id, String text) {
+            if (id != 2) return false;
+            setLabel(text);
+            return true;
+        }
+
         private TemperedFluid buffer = TemperedFluid.EMPTY;
         /** 开度 %（0–100）；扳手按 100 → 75 → 50 → 25 → 0 循环，控制器可写任意值。 */
         private int opening = 100;

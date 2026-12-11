@@ -51,6 +51,7 @@ public class ElectricMotorBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide && io.github.muxue1230.mi.core.gui.GuiDevices.tryOpen(level, pos, player)) return InteractionResult.CONSUME;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof MotorBlockEntity m) {
             player.displayClientMessage(Component.translatable(getDescriptionId()).append(String.format(Locale.ROOT,
                     ": %d / %d J, %.0f rpm", m.electric.stored(), m.electric.capacity(), m.running ? RPM : 0)), true);
@@ -58,7 +59,17 @@ public class ElectricMotorBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    public static class MotorBlockEntity extends BlockEntity implements EnergyEndpoints.Multi {
+    public static class MotorBlockEntity extends BlockEntity implements EnergyEndpoints.Multi, io.github.muxue1230.mi.core.gui.GuiDevice {
+        @Override
+        public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+            out.bar(Component.translatable("mi.gui.electric"), (double) electric.stored() / electric.capacity(), 0xFFE8C43A,
+                    Component.literal(String.format(Locale.ROOT, "%,d / %,d J", electric.stored(), electric.capacity())));
+            out.bar(Component.translatable("mi.gui.shaft"), (double) shaft.stored() / shaft.capacity(), 0xFFB0703A,
+                    Component.literal(String.format(Locale.ROOT, "%,d / %,d J", shaft.stored(), shaft.capacity())));
+            out.value(Component.translatable("mi.gui.rpm"), String.format(Locale.ROOT, "%.0f", running ? RPM : 0));
+            out.value(Component.translatable("mi.gui.rated_power"), String.format(Locale.ROOT, "%.1f kW", RATED_POWER / 1000.0));
+        }
+
         final EnergyBuffer electric = new EnergyBuffer(EnergyMedium.ELECTRIC, VoltageTier.LV, RATED_POWER, RATED_POWER, RATED_POWER);
         final EnergyBuffer shaft = new EnergyBuffer(EnergyMedium.MECHANICAL, null, RATED_POWER, RATED_POWER, RATED_POWER);
         boolean running;

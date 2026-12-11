@@ -85,6 +85,7 @@ public class RoboticArmBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide && io.github.muxue1230.mi.core.gui.GuiDevices.tryOpen(level, pos, player)) return InteractionResult.CONSUME;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ArmBlockEntity a) {
             if (player.isShiftKeyDown()) a.setFilter(ItemStack.EMPTY);
             player.displayClientMessage(Component.translatable("mi.robotic_arm.status",
@@ -93,7 +94,23 @@ public class RoboticArmBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    public static class ArmBlockEntity extends BlockEntity implements EnergyEndpoint {
+    public static class ArmBlockEntity extends BlockEntity implements EnergyEndpoint, io.github.muxue1230.mi.core.gui.GuiDevice {
+        @Override
+        public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+            out.value(Component.translatable("mi.gui.filter"), filter.isEmpty() ? Component.translatable("mi.filter.any") : filter.getHoverName());
+            out.value(Component.translatable("mi.gui.moved"), Long.toString(moved));
+            out.bar(Component.translatable("mi.gui.electric"), (double) electric.stored() / electric.capacity(), 0xFFE8C43A,
+                    Component.literal(electric.stored() + " / " + electric.capacity() + " J"));
+            out.button(0, Component.translatable("mi.gui.filter_from_cursor"));
+        }
+
+        @Override
+        public boolean guiButton(net.minecraft.server.level.ServerPlayer player, int id) {
+            if (id != 0) return false;
+            setFilter(player.containerMenu.getCarried());
+            return true;
+        }
+
         private final EnergyBuffer electric = new EnergyBuffer(EnergyMedium.ELECTRIC, VoltageTier.LV, 2_000, 2_000, 2_000);
         ItemStack filter = ItemStack.EMPTY;
         long moved;

@@ -1,0 +1,249 @@
+package io.github.muxue1230.mi.machines.gui.client;
+
+import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.api.unit.Units;
+import io.github.muxue1230.mi.machines.gui.FacilityMenu;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.level.material.Fluid;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** 多方块设施界面（见 {@link FacilityMenu}）。主面板 176×186，右侧附加信息栏。 */
+public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
+    static final int SIDE_W = 118;
+    private Button prevIn, nextIn, prevOut, nextOut, power;
+    /** 侧栏里可悬停的区域与提示。 */
+    private final List<Hover> hovers = new ArrayList<>();
+
+    record Hover(int x, int y, int w, int h, List<Component> lines) {}
+
+    public FacilityScreen(FacilityMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        imageWidth = 176;
+        imageHeight = 186;
+        inventoryLabelY = 94;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        // 主面板和侧栏一起居中
+        leftPos = (width - imageWidth - SIDE_W - 2) / 2;
+        prevIn = addRenderableWidget(small("<", leftPos + 8, FacilityMenu.BTN_PREV_IN));
+        nextIn = addRenderableWidget(small(">", leftPos + 52, FacilityMenu.BTN_NEXT_IN));
+        prevOut = addRenderableWidget(small("<", leftPos + 116, FacilityMenu.BTN_PREV_OUT));
+        nextOut = addRenderableWidget(small(">", leftPos + 160, FacilityMenu.BTN_NEXT_OUT));
+        power = addRenderableWidget(Button.builder(Component.empty(), b -> click(FacilityMenu.BTN_POWER))
+                .bounds(leftPos + 75, topPos + 70, 26, 14).build());
+    }
+
+    private Button small(String label, int x, int id) {
+        return Button.builder(Component.literal(label), b -> click(id)).bounds(x, topPos + 85, 10, 10).build();
+    }
+
+    private void click(int id) {
+        if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+    }
+
+    private CompoundTag data() {
+        return menu.data();
+    }
+
+    private boolean formed() {
+        return "formed".equals(data().getString("state"));
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        CompoundTag d = data();
+        boolean f = formed();
+        prevIn.visible = nextIn.visible = f && d.getInt("in") > 1;
+        prevOut.visible = nextOut.visible = f && d.getInt("out") > 1;
+        power.visible = f;
+        boolean off = "off".equals(d.getString("status"));
+        power.setMessage(Component.translatable(off ? "mi.gui.power_on" : "mi.gui.power_off"));
+    }
+
+    static int statusColor(String status) {
+        return switch (status) {
+            case "running" -> 0xFF3FD24A;
+            case "idle" -> 0xFF8C8C8C;
+            case "blocked" -> 0xFFE8B52A;
+            case "fault" -> 0xFFE0412F;
+            default -> 0xFF2A2A2A;
+        };
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        int x = leftPos, y = topPos;
+        GuiDraw.panel(g, x, y, imageWidth, imageHeight);
+        CompoundTag d = data();
+        for (int i = 0; i < 18; i++) {
+            var s = menu.slots.get(i);
+            if (s.isActive()) GuiDraw.slot(g, x + s.x, y + s.y);
+        }
+        for (int i = 18; i < menu.slots.size(); i++) GuiDraw.slot(g, x + menu.slots.get(i).x, y + menu.slots.get(i).y);
+        if (formed()) {
+            double p = d.contains("progress") ? d.getDouble("progress") : -1;
+            GuiDraw.arrow(g, x + 77, y + 46, Math.max(0, p), 0xFFFFFFFF);
+            if (d.getInt("in") > 1) {
+                g.drawCenteredString(font, (d.getInt("sel_in") + 1) + "/" + d.getInt("in"), x + 35, y + 86, 0xFFFFFFFF);
+            }
+            if (d.getInt("out") > 1) {
+                g.drawCenteredString(font, (d.getInt("sel_out") + 1) + "/" + d.getInt("out"), x + 143, y + 86, 0xFFFFFFFF);
+            }
+        }
+        renderSide(g, x + imageWidth + 2, y);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+        g.drawString(font, font.plainSubstrByWidth(title.getString(), 150), 8, 6, GuiDraw.TEXT, false);
+        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, GuiDraw.TEXT, false);
+        CompoundTag d = data();
+        if (!d.contains("state")) return;
+        String status = d.getString("status");
+        GuiDraw.lamp(g, 161, 6, formed() ? statusColor(status) : 0xFFE0412F);
+        if (!formed()) {
+            g.drawString(font, Component.translatable("mi.gui.unformed"), 8, 18, 0xFFB02E26, false);
+            int ty = 30;
+            for (Tag t : d.getList("errors", Tag.TAG_STRING)) {
+                Component c = parse(t.getAsString());
+                for (FormattedCharSequence line : font.split(c, 160)) {
+                    if (ty > 84) break;
+                    g.drawString(font, line, 8, ty, GuiDraw.TEXT, false);
+                    ty += 9;
+                }
+            }
+            return;
+        }
+        MutableComponent line = Component.translatable("mi.machine_status." + status);
+        String reason = d.getString("reason");
+        if (!reason.isEmpty() && !reason.endsWith(".none")) line.append(" · ").append(Component.translatable(reason));
+        g.drawString(font, font.plainSubstrByWidth(line.getString(), 160), 8, 17, darker(statusColor(status)), false);
+    }
+
+    private static int darker(int c) {
+        return GuiDraw.brighten(c, -60);
+    }
+
+    private Component parse(String json) {
+        try {
+            Component c = Component.Serializer.fromJson(json, minecraft.level.registryAccess());
+            return c != null ? c : Component.literal(json);
+        } catch (RuntimeException e) {
+            return Component.literal(json);
+        }
+    }
+
+    // ---------------- 侧栏 ----------------
+
+    private void renderSide(GuiGraphics g, int x, int y) {
+        hovers.clear();
+        CompoundTag d = data();
+        ListTag fluids = d.getList("fluids", Tag.TAG_COMPOUND);
+        ListTag energy = d.getList("energy", Tag.TAG_COMPOUND);
+        ListTag dp = d.getList("dp", Tag.TAG_COMPOUND);
+        int fluidRows = (fluids.size() + 5) / 6;
+        int h = 8;
+        if (!fluids.isEmpty()) h += 12 + fluidRows * 46;
+        if (!energy.isEmpty()) h += 12 + energy.size() * 10;
+        if (!dp.isEmpty()) h += 12 + Math.min(dp.size(), 14) * 10;
+        if (h <= 8) return;
+        GuiDraw.panel(g, x, y, SIDE_W, Math.max(h + 2, 40));
+        int cy = y + 6;
+        if (!fluids.isEmpty()) {
+            g.drawString(font, Component.translatable("mi.gui.fluids"), x + 7, cy, GuiDraw.TEXT, false);
+            cy += 12;
+            for (int i = 0; i < fluids.size(); i++) {
+                CompoundTag f = fluids.getCompound(i);
+                int gx = x + 8 + (i % 6) * 17, gy = cy + (i / 6) * 46;
+                Fluid fluid = f.contains("fluid") ? BuiltInRegistries.FLUID.get(ResourceLocation.parse(f.getString("fluid"))) : null;
+                double frac = f.getLong("cap") > 0 ? (double) f.getLong("amount") / f.getLong("cap") : 0;
+                GuiDraw.fluidGauge(g, gx, gy, 14, 38, fluid, frac);
+                boolean out = !f.getString("role").equals("input");
+                g.fill(gx, gy + 39, gx + 14, gy + 41, out ? 0xFFE07B22 : 0xFF2F7FD8);
+                List<Component> tip = new ArrayList<>();
+                tip.add(Component.translatable(f.getString("block")).withStyle(ChatFormatting.GRAY));
+                if (fluid != null) {
+                    tip.add(io.github.muxue1230.mi.platform.MiPlatform.get().fluidName(fluid).copy().withStyle(ChatFormatting.WHITE));
+                    tip.add(Component.literal(String.format(Locale.ROOT, "%,d / %,d mB", f.getLong("amount"), f.getLong("cap"))));
+                    tip.add(Component.literal(String.format(Locale.ROOT, "%.0f °C · %.1f bar",
+                            Temperature.toCelsius(f.getInt("temp")), Units.toBar(f.getLong("pressure")))).withStyle(ChatFormatting.GRAY));
+                } else {
+                    tip.add(Component.translatable("mi.gui.empty").withStyle(ChatFormatting.DARK_GRAY));
+                }
+                hovers.add(new Hover(gx, gy, 14, 41, tip));
+            }
+            cy += fluidRows * 46;
+        }
+        if (!energy.isEmpty()) {
+            g.drawString(font, Component.translatable("mi.gui.energy"), x + 7, cy, GuiDraw.TEXT, false);
+            cy += 12;
+            for (int i = 0; i < energy.size(); i++) {
+                CompoundTag e = energy.getCompound(i);
+                boolean shaft = e.getString("medium").endsWith("mechanical");
+                double frac = e.getLong("cap") > 0 ? (double) e.getLong("stored") / e.getLong("cap") : 0;
+                GuiDraw.hbar(g, x + 8, cy, SIDE_W - 16, 5, frac, shaft ? 0xFFB0703A : 0xFFE8C43A);
+                List<Component> tip = new ArrayList<>();
+                tip.add(Component.translatable(e.getString("block")));
+                tip.add(Component.literal(String.format(Locale.ROOT, "%s / %s", joules(e.getLong("stored")), joules(e.getLong("cap")))).withStyle(ChatFormatting.GRAY));
+                if (shaft) tip.add(Component.literal(String.format(Locale.ROOT, "%.0f rpm", e.getDouble("rpm"))).withStyle(ChatFormatting.GRAY));
+                hovers.add(new Hover(x + 8, cy - 1, SIDE_W - 16, 7, tip));
+                cy += 10;
+            }
+        }
+        if (!dp.isEmpty()) {
+            g.drawString(font, Component.translatable("mi.gui.data"), x + 7, cy, GuiDraw.TEXT, false);
+            cy += 12;
+            for (int i = 0; i < Math.min(dp.size(), 14); i++) {
+                CompoundTag t = dp.getCompound(i);
+                Component name = Component.translatableWithFallback("mi.datapoint." + t.getString("k"), t.getString("k"));
+                String value = t.getString("v");
+                int vw = font.width(value);
+                String n = font.plainSubstrByWidth(name.getString(), SIDE_W - 20 - vw);
+                g.drawString(font, n, x + 8, cy, 0xFF5A5A5A, false);
+                g.drawString(font, value, x + SIDE_W - 8 - vw, cy, GuiDraw.TEXT, false);
+                cy += 10;
+            }
+        }
+    }
+
+    static String joules(long j) {
+        if (j >= 1_000_000) return String.format(Locale.ROOT, "%.1f MJ", j / 1e6);
+        if (j >= 1_000) return String.format(Locale.ROOT, "%.1f kJ", j / 1e3);
+        return j + " J";
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        renderTooltip(g, mouseX, mouseY);
+        for (Hover h : hovers) {
+            if (mouseX >= h.x() && mouseX < h.x() + h.w() && mouseY >= h.y() && mouseY < h.y() + h.h()) {
+                g.renderComponentTooltip(font, h.lines(), mouseX, mouseY);
+                break;
+            }
+        }
+        if (formed() && mouseX >= leftPos + 77 && mouseX < leftPos + 99 && mouseY >= topPos + 46 && mouseY < topPos + 61) {
+            double p = data().contains("progress") ? data().getDouble("progress") : -1;
+            if (p >= 0) g.renderTooltip(font, Component.literal(Math.round(p * 100) + "%"), mouseX, mouseY);
+        }
+    }
+}

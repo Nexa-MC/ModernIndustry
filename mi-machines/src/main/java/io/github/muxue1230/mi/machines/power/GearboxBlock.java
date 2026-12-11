@@ -83,6 +83,7 @@ public class GearboxBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide && io.github.muxue1230.mi.core.gui.GuiDevices.tryOpen(level, pos, player)) return InteractionResult.CONSUME;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof GearboxBlockEntity g) {
             player.displayClientMessage(Component.translatable(getDescriptionId()).append(String.format(Locale.ROOT,
                     ": %s, %.0f → %.0f rpm", g.ratioText(), g.inputRpm(sl(level)), g.outputRpm(sl(level)))), true);
@@ -94,7 +95,23 @@ public class GearboxBlock extends Block implements EntityBlock {
         return (ServerLevel) level;
     }
 
-    public static class GearboxBlockEntity extends BlockEntity implements EnergyEndpoints.Sided {
+    public static class GearboxBlockEntity extends BlockEntity implements EnergyEndpoints.Sided, io.github.muxue1230.mi.core.gui.GuiDevice {
+        @Override
+        public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+            ServerLevel sl = (ServerLevel) level;
+            out.value(Component.translatable("mi.gui.ratio"), ratioText());
+            out.value(Component.translatable("mi.gui.input_rpm"), String.format(Locale.ROOT, "%.0f", inputRpm(sl)));
+            out.value(Component.translatable("mi.gui.output_rpm"), String.format(Locale.ROOT, "%.0f", outputRpm(sl)));
+            out.button(0, Component.translatable("mi.gui.next_ratio"));
+        }
+
+        @Override
+        public boolean guiButton(net.minecraft.server.level.ServerPlayer player, int id) {
+            if (id != 0) return false;
+            cycle();
+            return true;
+        }
+
         private long stored;
         private double inRpm;
         private long lastInput = -100;

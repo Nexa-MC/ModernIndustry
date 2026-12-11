@@ -116,6 +116,7 @@ public class SensorBlock extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide && io.github.muxue1230.mi.core.gui.GuiDevices.tryOpen(level, pos, player)) return InteractionResult.CONSUME;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof SensorBlockEntity s) {
             double v = s.read();
             player.displayClientMessage(Component.literal(s.label() + " = ")
@@ -124,7 +125,23 @@ public class SensorBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    public static class SensorBlockEntity extends BlockEntity implements DataLabeled {
+    public static class SensorBlockEntity extends BlockEntity implements DataLabeled, io.github.muxue1230.mi.core.gui.GuiDevice {
+        @Override
+        public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+            double v = read();
+            out.value(Component.translatable("mi.gui.reading"), Double.isNaN(v) ? Component.translatable("mi.sensor.no_target")
+                    : Component.literal(String.format(Locale.ROOT, "%.1f", v)));
+            out.line(Component.translatable("mi.gui.sensor_hint", label()));
+            out.editor(0, label, false, Component.translatable("mi.gui.label_hint"));
+        }
+
+        @Override
+        public boolean guiText(net.minecraft.server.level.ServerPlayer player, int id, String text) {
+            if (id != 0) return false;
+            setLabel(text);
+            return true;
+        }
+
         private String label = "";
 
         public SensorBlockEntity(BlockPos pos, BlockState state) {

@@ -41,6 +41,13 @@ public class WaterPumpBlock extends Block implements EntityBlock {
     }
 
     @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                                                   net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        if (!level.isClientSide && io.github.muxue1230.mi.core.gui.GuiDevices.tryOpen(level, pos, player)) return net.minecraft.world.InteractionResult.CONSUME;
+        return super.useWithoutItem(state, level, pos, player, hit);
+    }
+
+    @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new PumpBlockEntity(pos, state);
     }
@@ -53,7 +60,15 @@ public class WaterPumpBlock extends Block implements EntityBlock {
         };
     }
 
-    public static class PumpBlockEntity extends BlockEntity implements EnergyEndpoint, FluidEndpoint {
+    public static class PumpBlockEntity extends BlockEntity implements EnergyEndpoint, FluidEndpoint, io.github.muxue1230.mi.core.gui.GuiDevice {
+        @Override
+        public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
+            out.fluid(net.minecraft.network.chat.Component.translatable("mi.gui.buffer"), net.minecraft.world.level.material.Fluids.WATER, water, BUFFER,
+                    io.github.muxue1230.mi.api.unit.Temperature.AMBIENT, 0);
+            out.bar(net.minecraft.network.chat.Component.translatable("mi.gui.electric"), (double) electric.stored() / electric.capacity(), 0xFFE8C43A,
+                    net.minecraft.network.chat.Component.literal(electric.stored() + " / " + electric.capacity() + " J"));
+        }
+
         private final EnergyBuffer electric = new EnergyBuffer(EnergyMedium.ELECTRIC, VoltageTier.LV, RATED_POWER, RATED_POWER, RATED_POWER);
         private long water;
 

@@ -34,6 +34,22 @@ public final class MiNeoForgeClient {
     }
 
     @SubscribeEvent
+    public static void clientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+        io.github.muxue1230.mi.machines.gui.client.MiClientGui.init();
+    }
+
+    @SubscribeEvent
+    public static void screens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+        io.github.muxue1230.mi.machines.gui.client.MiClientGui.registerScreens(new io.github.muxue1230.mi.machines.gui.client.MiClientGui.ScreenSink() {
+            @Override
+            public <M extends net.minecraft.world.inventory.AbstractContainerMenu, S extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<M>> void register(
+                    net.minecraft.world.inventory.MenuType<? extends M> type, io.github.muxue1230.mi.machines.gui.client.MiClientGui.ScreenFactory<M, S> ctor) {
+                event.<M, S>register(type, ctor::create);
+            }
+        });
+    }
+
+    @SubscribeEvent
     public static void itemColors(RegisterColorHandlersEvent.Item event) {
         Item[] items = MiMaterials.items().values().stream()
                 .flatMap(m -> m.values().stream())
