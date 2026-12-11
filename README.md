@@ -275,7 +275,7 @@ SCAN 4
 - **机加工中心**零件在机床之间流转；**装配线**改成组合式工位，新增控制板；**铜锌冶炼厂**、**基础石化装置**各合为一座模块化设施；反应釜安全阀；裂解收率随炉温变化。
 - **界面**（原版增强风格）：右键设施控制器打开设施界面，进料口 / 出料口 3×3 槽直接对应端口库存（多个端口可切换），中间进度与开停机，侧栏是流体液位、能源口储能与转速、数据点；没成型时列出错误。端口、电动机、齿轮箱、阀门、装配台、机械臂、分拣器、传感器、基础控制器（直接在界面里写程序）、鼓风机、水泵也有界面。潜行右键保留原来的聊天栏信息。设施成型后，空手右键结构里任意方块（外壳、玻璃、端口、模块）都打开这个设施的控制面板；潜行右键端口打开端口自己的界面，潜行右键其他成员在聊天栏报状态；手持替换件右键任意成员也能热替换耗损部件，手持其他物品（放方块、用工具）照常。
 - **Jade**：准星对着设施显示状态、原因、进度、流体和关键数据；对着设备显示和界面同一份信息。
-- **JEI**：21 种工艺各一个配方分类（催化剂是能做它的设施），写明时长、能耗、温度压力、所需模块、概率产物；「多方块结构」分类是可拖动旋转、滚轮缩放的 3D 模型，可以逐层查看（只显示到选中层），下面列出材料数量；在 JEI 里对控制器按 R 或 U 都能找到它的搭建页。JEI 和 Jade 都是可选依赖。截图：[设施界面](docs/img/gui-facility.png)、[无物品端口的设施](docs/img/gui-facility-compact.png)、[Jade](docs/img/jade.png)、[JEI 结构页](docs/img/jei-structure.png)、[成型外壳](docs/img/formed-casing.png)。
+- **JEI**：26 种工艺各一个配方分类（催化剂是能做它的设施），写明时长、能耗、温度压力、所需模块、概率产物；「多方块结构」分类是可拖动旋转、滚轮缩放的 3D 模型，可以逐层查看（只显示到选中层），下面列出材料数量；在 JEI 里对控制器按 R 或 U 都能找到它的搭建页。JEI 和 Jade 都是可选依赖。截图：[设施界面](docs/img/gui-facility.png)、[无物品端口的设施](docs/img/gui-facility-compact.png)、[Jade](docs/img/jade.png)、[JEI 结构页](docs/img/jei-structure.png)、[成型外壳](docs/img/formed-casing.png)。
 - **动画**：传送带上的物品沿带面平滑移动（分拣器分出的物品在中间拐弯），带面人字纹按传送速度滚动；机械臂每次搬运都转身到背后取件、俯身夹取、带着物品转回正面放下；伸进箱子、木桶、潜影盒时容器会开盖，搬完合上。
 
   ![传送带与机械臂](docs/img/transport.png)
@@ -301,11 +301,11 @@ dependencies {
 }
 ```
 
-S0 提供端口契约与限速、带压力和纯度的流体状态、统一库存读取与预留、PLC 指令扩展点、仓储公共接口、排队掉落，全部标 `@ApiStatus.Experimental`。PLC 本体还没做，指令先能注册并按预算跨周期执行。
+S0 提供端口契约与限速、带压力和纯度的流体状态、统一库存读取与预留、PLC 指令扩展点、仓储公共接口、排队掉落，全部标 `@ApiStatus.Experimental`。PLC 本体（梯形图与语句表、数据线缆、PLC 扩展指令）已经接上这些扩展点。
 
 ## 游戏内手册（帕秋莉）
 
-装了帕秋莉（Patchouli，可选前置）后，书 + 铜线合成《现代工业手册》。书页由 `tools/gen_patchouli.py` 从 `docs/manual.md`（玩法正文）和 `docs/manual-reference.md`（每座设施的结构、端口、配方，由 `gen_manual.py` 生成）生成：7 个分类、55 个条目，中英文两套（英文正文在 `docs/manual.en.md`，设施参考 `docs/manual-reference.en.md` 也由 `gen_manual.py` 生成）。每座设施的条目里有一页 **3D 搭建图**，可以转着看、点「投影」把轮廓放到世界里对照着搭（端口位画成外壳，模块化结构画最少段数）。改手册改 markdown 再跑脚本，不要手改生成的 json。截图核对：`MI_GUICHECK_SCENE=manual ./gradlew :mi-neoforge:runGuiCheck`，加 `MI_GUICHECK_LANG=en_us` 看英文版。
+装了帕秋莉（Patchouli，可选前置）后，书 + 铜线合成《现代工业手册》。书页由 `tools/gen_patchouli.py` 从 `docs/manual.md`（玩法正文）和 `docs/manual-reference.md`（每座设施的结构、端口、配方，由 `gen_manual.py` 生成）生成：7 个分类、67 个条目，中英文两套（英文正文在 `docs/manual.en.md`，设施参考 `docs/manual-reference.en.md` 也由 `gen_manual.py` 生成）。每座设施的条目里有一页 **3D 搭建图**，可以转着看、点「投影」把轮廓放到世界里对照着搭（端口位画成外壳，模块化结构画最少段数）。改手册改 markdown 再跑脚本，不要手改生成的 json。截图核对：`MI_GUICHECK_SCENE=manual ./gradlew :mi-neoforge:runGuiCheck`，加 `MI_GUICHECK_LANG=en_us` 看英文版。
 
 ![3D 搭建页](docs/img/manual_multiblock.png)
 
