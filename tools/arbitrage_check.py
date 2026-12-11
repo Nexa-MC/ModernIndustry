@@ -127,6 +127,8 @@ def stack(obj, default_count=1.0):
         return [(k, v * obj.get("count", 1)) for k, v in stack(obj["basePredicate"], 1)]
     if "result" in obj and isinstance(obj["result"], dict):
         return [(k, v * chance) for k, v in stack(obj["result"], default_count)]
+    if "output" in obj and isinstance(obj["output"], dict):  # 沉浸工程的概率副产 {chance, output}
+        return [(k, v * chance) for k, v in stack(obj["output"], default_count)]
     if "fluid" in obj or ("tag" in obj and "amount" in obj and "count" not in obj and obj.get("type", "").find("fluid") >= 0):
         amount = obj.get("amount", 1000) / FLUID_UNIT
         if "fluid" in obj:
@@ -152,7 +154,7 @@ IN_KEYS = ("ingredients", "ingredient", "item_inputs", "fluid_inputs", "input", 
            "left_chemical_input", "right_chemical_input", "base", "addition", "template", "input0", "input1")
 OUT_KEYS = ("result", "results", "item_outputs", "fluid_outputs", "output", "outputs", "itemOutput", "fluidOutput",
             "item_output", "chemical_output", "fluid_output", "main_output", "secondary_output",
-            "mainOutput", "secondaryOutput", "secondary", "slag")
+            "mainOutput", "secondaryOutput", "secondary", "slag", "secondaries")
 # 种植类：种子 / 树苗不消耗，相当于农场，本来就是可再生来源，不算循环
 SKIP_TYPES = ("immersiveengineering:cloche", "immersiveengineering:fertilizer", "minecraft:crafting_special", "minecraft:crafting_decorated_pot", "minecraft:smithing_trim")
 
@@ -181,9 +183,10 @@ def parse(rid, data):
     for key in OUT_KEYS:
         if key in data:
             val = data[key]
+            scale = float(data.get("secondary_chance", 1)) if key == "secondary_output" else 1.0  # Mekanism 锯木机
             for item in (val if isinstance(val, list) else [val]):
                 for k, v in stack(item):
-                    outs[k] += v
+                    outs[k] += v * scale
     # 不消耗的东西：Create 的手持物品、催化剂之类
     if t.endswith("sequenced_assembly"):
         outs = defaultdict(float)

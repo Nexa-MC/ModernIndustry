@@ -52,6 +52,11 @@ public final class MiCompat {
     public static void initAdapters(net.neoforged.bus.api.IEventBus modBus) {
         if (active("create")) io.github.muxue1230.mi.neoforge.compat.create.CreateCompat.init(modBus);
         if (active("mekanism")) io.github.muxue1230.mi.neoforge.compat.mekanism.MekanismCompat.init(modBus);
+        if (active("immersiveengineering")) {
+            // 燃气轮机也能烧沉浸工程的生物柴油（36 kJ/mB，同 tools/gen_compat.py 的 BIODIESEL_J）；其余互通都在数据里
+            io.github.muxue1230.mi.machines.logic.GasTurbineLogic.FUELS.put(
+                    net.minecraft.resources.ResourceLocation.parse("immersiveengineering:biodiesel"), 36_000L);
+        }
     }
 
     public static boolean enabled(String modId) {

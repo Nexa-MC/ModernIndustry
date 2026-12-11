@@ -52,7 +52,8 @@ class Out:
 
     def override(self, rid, data):
         ns, path = rid.split(":")
-        unify.write_json(os.path.join(self.balanced, ns, "recipe", path + ".json"), data)
+        # 带 mod_loaded 条件：自定义档会把包复制进存档，之后卸掉对方模组时也不会报解析错误
+        unify.write_json(os.path.join(self.balanced, ns, "recipe", path + ".json"), {"neoforge:conditions": loaded(self.mod), **data})
         self.counts[1] += 1
 
     def report(self):
@@ -168,6 +169,102 @@ def mekanism():
     out.report()
 
 
+# ============================== 沉浸工程 ==============================
+IE_MOLDS = {"plate": "mold_plate", "rod": "mold_rod", "gear": "mold_gear", "wire": "mold_wire"}
+# 燃料热值（J/mB）：现代工业柴油 40 kJ/mB（燃气轮机表）；生物柴油按实际热值约 0.9 倍取 36 kJ/mB。
+# 沉浸工程柴油发电机按 burnTime 计，生物柴油 250 → 现代工业柴油 250 × 40/36 ≈ 278，燃料油同柴油。
+IE_FUEL_BURN = {"diesel": 278, "fuel_oil": 278}
+BIODIESEL_J = 36000
+
+
+def _ie_out(item, count=1):
+    return {"id": item, "count": count} if count != 1 else {"id": item}
+
+
+def immersiveengineering():
+    out = Out("immersiveengineering")
+    z = jar("modules-2/files-2.1/blusunrize.immersiveengineering/ImmersiveEngineering/*/*/ImmersiveEngineering-*.jar")
+    names = set(z.namelist())
+
+    # 互通 1：破碎机粉碎现代工业矿石方块 → 矿物 1 + 50%（同 Create，对齐现代工业 T0 手摇破碎）
+    drops = {"sphalerite_ore": "mi:sphalerite", "bauxite_ore": "mi:bauxite", "pentlandite_ore": "mi:pentlandite",
+             "chromite_ore": "mi:chromite", "fluorite_ore": "mi:fluorite", "rock_salt_ore": "mi:rock_salt"}
+    for ore in unify.ORES:
+        out.recipe(f"crusher/{ore}", {"type": "immersiveengineering:crusher", "energy": 6000, "input": {"item": f"mi:{ore}"},
+                                      "result": _ie_out(drops[ore]),
+                                      "secondaries": [{"chance": 0.5, "output": {"item": drops[ore]}}]})
+    # 互通 2：破碎机代替颚式破碎机处理矿物（产量同颚式破碎机）
+    for name in ("sphalerite", "bauxite", "pentlandite", "chromite"):
+        r = mi_recipe(f"jaw_crusher/{name}")
+        main = [o for o in r["item_outputs"] if o.get("chance", 1) >= 1]
+        sec = [o for o in r["item_outputs"] if o.get("chance", 1) < 1]
+        out.recipe(f"crusher/{name}", {"type": "immersiveengineering:crusher", "energy": 4000,
+                                       "input": r["item_inputs"][0]["ingredient"],
+                                       "result": _ie_out(main[0]["result"]["id"], main[0]["result"].get("count", 1)),
+                                       "secondaries": [{"chance": o["chance"], "output": {"item": o["result"]["id"]}} for o in sec]})
+    # 互通 3：金属压模机给沉浸工程没有的现代工业材料压板 / 棒 / 齿轮 / 线（1 锭 = 1 板 / 2 棒 / 1/4 齿轮 / 2 线，同沉浸工程）
+    per = {"plate": (1, 1), "rod": (1, 2), "gear": (4, 1), "wire": (1, 2)}
+    for mat, forms in unify._materials().items():
+        if "ingot" not in forms:
+            continue
+        for form, mold in IE_MOLDS.items():
+            if form not in forms or f"data/immersiveengineering/recipe/metalpress/{form}_{mat}.json" in names:
+                continue
+            n_in, n_out = per[form]
+            inp = {"tag": f"c:ingots/{mat}"} if n_in == 1 else {"basePredicate": {"tag": f"c:ingots/{mat}"}, "count": n_in}
+            out.recipe(f"metalpress/{form}_{mat}", {"type": "immersiveengineering:metal_press", "energy": 2400, "input": inp,
+                                                    "mold": f"immersiveengineering:{mold}", "result": _ie_out(forms[form], n_out)})
+    # 互通 4：方铅精矿 → 铅（破碎机 1 铅粉，电弧炉 1 铅锭）
+    out.recipe("crusher/galena_concentrate", {"type": "immersiveengineering:crusher", "energy": 3200,
+                                              "input": {"item": "mi:galena_concentrate"}, "result": {"tag": "c:dusts/lead"}})
+    out.recipe("arcfurnace/galena_concentrate", {"type": "immersiveengineering:arc_furnace", "additives": [], "energy": 25600,
+                                                 "input": {"item": "mi:galena_concentrate"}, "results": [{"tag": "c:ingots/lead"}],
+                                                 "slag": {"tag": "c:slag"}, "time": 100})
+    # 互通 5：柴油发电机烧现代工业柴油 / 燃料油（流体标签 c:diesel / c:fuel_oil 在 mi-neoforge 的 data/c 里）
+    for fuel, burn in IE_FUEL_BURN.items():
+        out.recipe(f"generator_fuel/{fuel}", {"type": "immersiveengineering:generator_fuel", "burnTime": burn, "fluidTag": f"c:{fuel}"})
+    # 互通 6：现代工业锅炉烧沉浸工程的生物柴油（等热值换算，同燃料油配方）
+    for boiler, joules in (("small_boiler", 2_000_000), ("large_boiler", 3_000_000)):
+        r = mi_recipe(f"{boiler}/fuel_oil")
+        r["fluid_inputs"][0] = {"fluid": "immersiveengineering:biodiesel", "amount": joules // BIODIESEL_J}
+        out.recipe(f"{boiler}_biodiesel", r)
+
+    # MI 平衡：矿石处理压到每块矿 1.5（同 Mekanism 平衡档的粉），粗矿 1:1，粗矿块 1:9
+    for kind, unit in (("crusher", "dusts"), ("arcfurnace", "ingots")):
+        for name in sorted(names):
+            pre = f"data/immersiveengineering/recipe/{kind}/"
+            if not name.startswith(pre):
+                continue
+            base = name[len(pre):-5]
+            if not base.startswith(("ore_", "raw_ore_", "raw_block_")):
+                continue
+            data = json.loads(z.read(name))
+            key = "result" if kind == "crusher" else "results"
+            res = data[key] if kind == "crusher" else data[key][0]
+            tag = res.get("basePredicate", res).get("tag")
+            if not tag or not tag.startswith(f"c:{unit}/"):
+                continue
+            # 去掉同种产物的概率副产，其余（比如铁矿顺带的镍粉）保留
+            secs = [x for x in data.get("secondaries", []) if x.get("output", {}).get("tag") != tag]
+            if base.startswith("ore_"):
+                new_res, secs = {"tag": tag}, secs + [{"chance": 0.5, "output": {"tag": tag}}]
+            elif base.startswith("raw_ore_"):
+                new_res = {"tag": tag}
+            else:
+                new_res = {"basePredicate": {"tag": tag}, "count": 9}
+            if kind == "crusher":
+                data[key] = new_res
+            else:
+                data[key][0] = new_res
+            if secs:
+                data["secondaries"] = secs
+            else:
+                data.pop("secondaries", None)
+            out.override(f"immersiveengineering:{kind}/{base}", data)
+    out.report()
+
+
 if __name__ == "__main__":
     create()
     mekanism()
+    immersiveengineering()

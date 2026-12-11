@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "immersiveengineering"
+    }
+  ],
+  "type": "immersiveengineering:metal_press",
+  "energy": 2400,
+  "input": {
+    "tag": "c:ingots/stainless_steel"
+  },
+  "mold": "immersiveengineering:mold_plate",
+  "result": {
+    "id": "mi:stainless_steel_plate"
+  }
+}

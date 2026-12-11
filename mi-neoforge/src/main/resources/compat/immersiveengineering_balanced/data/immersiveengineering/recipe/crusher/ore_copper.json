@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "immersiveengineering"
+    }
+  ],
+  "type": "immersiveengineering:crusher",
+  "energy": 6000,
+  "input": {
+    "tag": "c:ores/copper"
+  },
+  "result": {
+    "tag": "c:dusts/copper"
+  },
+  "secondaries": [
+    {
+      "chance": 0.1,
+      "conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/gold"
+          }
+        }
+      ],
+      "output": {
+        "tag": "c:dusts/gold"
+      }
+    },
+    {
+      "chance": 0.5,
+      "output": {
+        "tag": "c:dusts/copper"
+      }
+    }
+  ]
+}

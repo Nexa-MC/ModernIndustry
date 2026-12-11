@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "immersiveengineering"
+    }
+  ],
+  "type": "immersiveengineering:arc_furnace",
+  "additives": [],
+  "energy": 25600,
+  "input": {
+    "item": "mi:galena_concentrate"
+  },
+  "results": [
+    {
+      "tag": "c:ingots/lead"
+    }
+  ],
+  "slag": {
+    "tag": "c:slag"
+  },
+  "time": 100
+}
