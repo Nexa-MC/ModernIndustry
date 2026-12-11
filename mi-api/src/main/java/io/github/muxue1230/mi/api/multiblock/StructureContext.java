@@ -57,4 +57,14 @@ public interface StructureContext {
 
     /** 标记业务状态已改变，需要保存。 */
     void markDirty();
+
+    /**
+     * 已成型结构里有多少个成员是这种方块（例如储罐壁里的保温层）。逐个读方块状态，适合在成型时调用一次后缓存。
+     *
+     * @since 0.3.0
+     */
+    @org.jetbrains.annotations.ApiStatus.Experimental
+    default int memberCount(net.minecraft.world.level.block.Block block) {
+        return 0;
+    }
 }

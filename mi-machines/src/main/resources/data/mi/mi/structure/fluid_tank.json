@@ -3,10 +3,21 @@
   "controller": "mi:fluid_tank_controller",
   "keys": {
     "C": "mi:machine_casing",
-    "G": "mi:industrial_glass",
+    "G": {
+      "any_of": [
+        "mi:industrial_glass",
+        "mi:insulation"
+      ]
+    },
     "P": {
-      "port": "fluid",
+      "port": [
+        "fluid",
+        "energy"
+      ],
       "else": "mi:machine_casing"
+    },
+    "H": {
+      "slot": "heater"
     }
   },
   "head": [
@@ -55,19 +66,34 @@
       "CPC"
     ],
     [
-      "CCC"
+      "CHC"
     ]
   ],
   "ports": {
     "fluid": {
       "min": 2,
       "max": 6
+    },
+    "energy": {
+      "min": 0,
+      "max": 1
     }
   },
   "logic": "mi:fluid_tank",
   "parameters": {
     "capacity_per_segment": 16000,
     "max_pressure_bar": 16,
-    "loss_per_segment": 1.0
+    "loss_per_segment": 1.0,
+    "insulated_loss_factor": 0.1,
+    "heater_watts": 2000,
+    "heater_target": 90
+  },
+  "slots": {
+    "heater": {
+      "modules": [
+        "mi:heating_jacket"
+      ],
+      "required": false
+    }
   }
 }

@@ -954,10 +954,107 @@ public final class ProcessGameTests {
         a.tank().fill(new TemperedFluid(Fluids.WATER, 16_000, Temperature.ofCelsius(25)), false);
         b.tank().fill(new TemperedFluid(Fluids.WATER, 16_000, Temperature.ofCelsius(25)), false);
         helper.succeedWhen(() -> {
-            var tank = ((io.github.muxue1230.mi.machines.logic.FluidTankLogic) be.logic()).tank();
+            var tank = (io.github.muxue1230.mi.machines.logic.FluidTankLogic) be.logic();
             check(helper, tank.capacity() == 32_000, "两段储罐应为 32000 mB，实际 " + tank.capacity());
-            check(helper, tank.amount() == 32_000 && a.tank().isEmpty() && b.tank().isEmpty(), "两口的水应全部入罐，实际 " + tank.amount());
+            check(helper, tank.totalAmount() == 32_000 && a.tank().isEmpty() && b.tank().isEmpty(), "两口的水应全部入罐，实际 " + tank.totalAmount());
         });
+    }
+
+    /**
+     * 分层：水和原油（轻）进同一个储罐后分成两层；最低的出料口（罐顶中间口下方的左右口）取水，罐顶出料口取原油。
+     */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void fluidTankStratifies(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "fluid_tank", ctrl, f, new int[]{1});
+        FluidPortBlockEntity a = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        FluidPortBlockEntity low = place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        FluidPortBlockEntity high = place(helper, at(helper, ctrl, f, 0, 1, 0), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "储罐应当成型：" + be.lastErrors());
+        var tank = (io.github.muxue1230.mi.machines.logic.FluidTankLogic) be.logic();
+        tank.fill(new TemperedFluid(Fluids.WATER, 8_000, Temperature.ofCelsius(25)), false);
+        tank.fill(new TemperedFluid(MiFluids.CRUDE_OIL.get(), 8_000, Temperature.ofCelsius(25)), false);
+        check(helper, tank.layers().size() == 2 && tank.layers().get(0).fluid() == Fluids.WATER, "水（重）应在底层：" + tank.layers());
+        helper.succeedWhen(() -> {
+            check(helper, low.tank().fluid() == Fluids.WATER && low.tank().amount() > 0, "低处出料口应取到水，实际 " + low.tank().content());
+            check(helper, high.tank().fluid() == MiFluids.CRUDE_OIL.get() && high.tank().amount() > 0, "高处出料口应取到原油，实际 " + high.tank().content());
+        });
+    }
+
+    /** 保温层罐壁 + 加热夹套 + LV 电：冷水被加热到 90 °C 附近，不超过设定温度。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 4000)
+    public static void fluidTankHeaterAndInsulation(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "fluid_tank", ctrl, f, new int[]{1});
+        // 罐壁的玻璃全换成保温层
+        BlockPos.betweenClosedStream(helper.absolutePos(new BlockPos(0, 0, 0)), helper.absolutePos(new BlockPos(8, 6, 8))).forEach(p -> {
+            if (helper.getLevel().getBlockState(p).is(MiBlocks.INDUSTRIAL_GLASS.get())) helper.getLevel().setBlock(p, MiBlocks.INSULATION.get().defaultBlockState(), 3);
+        });
+        place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        // 尾部顶层中间是加热槽，尾部第 2 层中间放 LV 能源口
+        put(helper, at(helper, ctrl, f, 0, 2, 2), MiBlocks.HEATING_JACKET.get().defaultBlockState());
+        BlockPos ep = at(helper, ctrl, f, 0, 0, 2);
+        put(helper, ep, MiPower.LV_ENERGY_PORT.get().defaultBlockState());
+        check(helper, be.tryForm(null, true), "储罐应当成型：" + be.lastErrors());
+        var tank = (io.github.muxue1230.mi.machines.logic.FluidTankLogic) be.logic();
+        check(helper, tank.insulation() > 0.99, "罐壁应全是保温层，实际 " + tank.insulation());
+        tank.fill(new TemperedFluid(Fluids.WATER, 500, Temperature.ofCelsius(20)), false);
+        helper.onEachTick(() -> {
+            if (helper.getLevel().getBlockEntity(ep) instanceof io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity e) {
+                e.buffer().resetTick();
+                e.buffer().insert(e.buffer().capacity(), false);
+            }
+        });
+        helper.succeedWhen(() -> {
+            check(helper, !tank.layers().isEmpty(), "罐里应有水");
+            double c = Temperature.toCelsius(tank.layers().getFirst().temperature());
+            check(helper, c >= 85, "水应被加热到约 90 °C，实际 " + c + "，加热 " + tank.lastHeaterWatts() + " W");
+            check(helper, c <= 91, "加热不应超过设定温度，实际 " + c);
+        });
+    }
+
+    /** 右键已成型储罐的外壳、玻璃、端口都打开储罐的控制面板；潜行右键端口打开端口自己的界面；未成型时外壳不响应。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void rightClickAnyMemberOpensPanel(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "fluid_tank", ctrl, f, new int[]{1});
+        BlockPos portPos = at(helper, ctrl, f, -1, 0, 0);
+        place(helper, portPos, MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        var level = helper.getLevel();
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "mi_test"));
+        player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(helper.absolutePos(ctrl)));
+        BlockPos casing = at(helper, ctrl, f, 0, -1, 0);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        check(helper, !io.github.muxue1230.mi.neoforge.MemberInteraction.handle(level, player, casing, hand, net.minecraft.world.item.ItemStack.EMPTY),
+                "未成型时右键外壳不应拦截");
+        check(helper, be.tryForm(null, true), "储罐应当成型：" + be.lastErrors());
+        BlockPos glass = at(helper, ctrl, f, -1, 0, 1);
+        check(helper, level.getBlockState(glass).is(MiBlocks.INDUSTRIAL_GLASS.get()), "罐壁应是玻璃：" + level.getBlockState(glass));
+        // FakePlayer 打不开真正的界面：临时替换打开面板的回调，记录打开的是哪个控制器
+        var original = ControllerBlockEntity.menuOpener;
+        java.util.List<ControllerBlockEntity> opened = new java.util.ArrayList<>();
+        ControllerBlockEntity.menuOpener = (pl, c) -> opened.add(c);
+        try {
+            for (BlockPos p : new BlockPos[]{casing, glass, portPos}) {
+                check(helper, io.github.muxue1230.mi.neoforge.MemberInteraction.handle(level, player, p, hand, net.minecraft.world.item.ItemStack.EMPTY), "右键成员应被处理：" + p);
+            }
+            check(helper, opened.size() == 3 && opened.stream().allMatch(c -> c == be), "外壳、玻璃、端口都应打开储罐面板，实际 " + opened.size());
+            player.setShiftKeyDown(true);
+            check(helper, io.github.muxue1230.mi.neoforge.MemberInteraction.handle(level, player, portPos, hand, net.minecraft.world.item.ItemStack.EMPTY)
+                    && opened.size() == 3, "潜行右键端口应走端口自己的界面，不开设施面板");
+        } finally {
+            ControllerBlockEntity.menuOpener = original;
+        }
+        // 手持方块右键外壳照常（放方块），不被拦截
+        player.setShiftKeyDown(false);
+        check(helper, !io.github.muxue1230.mi.neoforge.MemberInteraction.handle(level, player, casing, hand, new net.minecraft.world.item.ItemStack(MiBlocks.MACHINE_CASING.get())),
+                "手持方块右键外壳不应拦截");
+        helper.succeed();
     }
 
     @GameTest(template = TEMPLATE, timeoutTicks = 200)

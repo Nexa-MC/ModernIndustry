@@ -51,6 +51,7 @@ public final class MiNeoForge {
         bus.addListener(ServerStoppedEvent.class, e -> events.fireServerStopped(e.getServer()));
         bus.addListener(AddReloadListenerEvent.class, e -> events.serverReloadListeners().values().forEach(e::addListener));
 
+        bus.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, MemberInteraction::onRightClick);
         MiBlockChangeHook.install(events);
     }
 }

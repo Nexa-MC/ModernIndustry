@@ -465,6 +465,17 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
 
     private final class Context implements StructureContext {
         @Override public ServerLevel level() { return (ServerLevel) level; }
+
+        @Override
+        public int memberCount(net.minecraft.world.level.block.Block block) {
+            if (instance == null || level == null) return 0;
+            int n = 0;
+            BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+            for (long p : instance.members().keySet()) {
+                if (level.getBlockState(m.set(p)).is(block)) n++;
+            }
+            return n;
+        }
         @Override public BlockPos controllerPos() { return worldPosition; }
         @Override public ResourceLocation structureId() { return definitionId; }
 
