@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 并网变流器（主规格 4.5）：MI 电网与外部能量单位（NeoForge 版是 FE）双向有损转换，外部能量不直接进入 MI 的电压体系。
  * 一面接 MI 电缆（电压等级可选），其余面接外部模组的线缆或机器；界面里切换方向：
- * 「并入」外部能量 → MI 电网，「送出」MI 电网 → 外部能量。缓冲 1 秒的回路容量。
+ * 「并入」外部能量 → MI 电网，「送出」MI 电网 → 外部能量。额定功率 = 所选电压等级的回路容量，缓冲 1 秒。
  */
 public class GridTieConverterBlock extends Block implements EntityBlock {
     /** 外部能量接口（平台层设置）：把 J 换算成外部单位推给相邻设备。 */
@@ -71,9 +71,12 @@ public class GridTieConverterBlock extends Block implements EntityBlock {
         private long stored;
         private long movedLastSecond, movedAcc;
         private int clock;
+        /** 本 tick 外部一侧还能进 / 出多少焦耳：额定功率 = 所选电压等级的回路容量（LV 32 kW……）。 */
+        private long budget;
 
         public ConverterBlockEntity(BlockPos pos, BlockState state) {
             super(io.github.muxue1230.mi.machines.MiPower.GRID_TIE_CONVERTER_BLOCK_ENTITY.get(), pos, state);
+            budget = perTick();
         }
 
         public long capacity() {
@@ -88,12 +91,19 @@ public class GridTieConverterBlock extends Block implements EntityBlock {
             return stored;
         }
 
+        /** 每 tick 额定能量：回路容量（W）/ 20。 */
+        public long perTick() {
+            return Math.max(1, capacity() / 20);
+        }
+
         void tick(ServerLevel level) {
+            budget = perTick();
             if (export) {
                 if (external != null && stored > 0) {
-                    long used = external.push(level, worldPosition, stored);
+                    long used = external.push(level, worldPosition, Math.min(stored, budget));
                     if (used > 0) {
                         stored -= used;
+                        budget -= used;
                         movedAcc += used;
                         setChanged();
                     }
@@ -114,12 +124,14 @@ public class GridTieConverterBlock extends Block implements EntityBlock {
         /** 外部设备送来 units 个单位能量；@return 接收的单位数 */
         public int receiveExternal(int units, boolean simulate) {
             if (export || units <= 0) return 0;
-            long room = capacity() - stored;
+            long room = Math.min(capacity() - stored, budget);
             long perUnit = Math.max(1, Math.round(joulesPerUnit * (1 - loss) * 1000));  // 毫焦，避免小数
-            long accept = Math.min(units, room * 1000 / perUnit);
+            long accept = Math.max(0, Math.min(units, room * 1000 / perUnit));
             if (!simulate && accept > 0) {
-                stored += accept * perUnit / 1000;
-                movedAcc += accept * perUnit / 1000;
+                long j = accept * perUnit / 1000;
+                stored += j;
+                budget -= j;
+                movedAcc += j;
                 setChanged();
             }
             return (int) accept;
@@ -128,9 +140,13 @@ public class GridTieConverterBlock extends Block implements EntityBlock {
         /** 外部设备取走最多 units 个单位能量；@return 取走的单位数 */
         public int extractExternal(int units, boolean simulate) {
             if (!export || units <= 0) return 0;
-            long n = Math.min(units, unitsAvailable());
+            long byBudget = (long) (budget * (1 - loss) / joulesPerUnit);
+            long n = Math.max(0, Math.min(Math.min(units, unitsAvailable()), byBudget));
             if (!simulate && n > 0) {
-                stored -= joulesFor(n);
+                long j = joulesFor(n);
+                stored -= j;
+                budget -= j;
+                movedAcc += j;
                 setChanged();
             }
             return (int) n;

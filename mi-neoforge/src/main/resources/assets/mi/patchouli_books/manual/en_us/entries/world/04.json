@@ -1,0 +1,16 @@
+{
+  "name": "Known Limitations",
+  "icon": "mi:sphalerite_ore",
+  "category": "mi:world",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)The chemical reactor is still a separate facility and has not been merged into the petrochemical plant (it also makes titanium, catalysts, reagents, copper-clad boards and other chemicals).$(li)PLCs do not yet support Structured Text (ST).$(li)No built-in production planning, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "scheduling or ready-made control programs: the factory controller only provides data and instructions."
+    }
+  ]
+}

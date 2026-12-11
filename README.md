@@ -288,6 +288,9 @@ S0 提供端口契约与限速、带压力和纯度的流体状态、统一库�
 - **机械动力**：动力耦合器（`compat/create/`，Create 应力 ↔ 现代工业轴功，默认 1 SU = 4 W，配置 `compat.wattsPerSu` 等）；互通配方和 MI 平衡包由 `tools/gen_compat.py` 生成（粉碎轮处理现代工业矿石 / 矿物、辊压机压现代工业的板；平衡档把矿石粉碎额外产量 75% → 50%、黄铜改成 2 铜 + 1 锌 = 3）。
 
   ![动力耦合器](docs/img/coupler.png)
+- **通用机械**：`compat/mekanism/` 把现代工业流体口包装成 Mekanism 化学品接口（氢、氯、二氧化硫、硫酸、乙烯、盐水、蒸汽 1:1）；方铅精矿 → 铅；MI 平衡包把矿处理 2/3/4/5 倍压到 1.5/2/2.5/3 倍。并网变流器额定功率 = 电压等级的回路容量。
+
+  ![并网变流器送 FE 给 Mekanism 线缆](docs/img/grid_tie.png)
 - **开发**：`-Pwith_create`、`-Pwith_mekanism`、`-Pwith_ie`、`-Pwith_ae2`，或 `-Pwith_compat` 一次装上四个；`MI_GUICHECK_SCENE=compat` 截兼容界面。
 
 ![兼容平衡方式](docs/img/compat_balance.png)

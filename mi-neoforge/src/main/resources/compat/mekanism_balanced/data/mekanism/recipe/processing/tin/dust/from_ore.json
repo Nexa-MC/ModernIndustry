@@ -1,0 +1,11 @@
+{
+  "type": "mekanism:enriching",
+  "input": {
+    "count": 2,
+    "tag": "c:ores/tin"
+  },
+  "output": {
+    "count": 3,
+    "id": "mekanism:dust_tin"
+  }
+}

@@ -23,7 +23,7 @@ import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.put;
 public final class CompatGameTests {
     private CompatGameTests() {}
 
-    /** 并入：外部送 1000 FE 进来，扣 5% 损耗按 2.5 J/FE 存成焦耳，再喂给贴着的电动机。 */
+    /** 并入：外部送 600 FE 进来，扣 5% 损耗按 2.5 J/FE 存成焦耳，再喂给贴着的电动机；每 tick 不超过 LV 额定（1600 J）。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 60)
     public static void converterImportsFe(GameTestHelper h) {
         BlockPos pos = h.absolutePos(new BlockPos(2, 1, 2));
@@ -31,12 +31,14 @@ public final class CompatGameTests {
         var c = (GridTieConverterBlock.ConverterBlockEntity) h.getLevel().getBlockEntity(pos);
         var fe = h.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, pos, null);
         check(h, fe != null && fe.canReceive() && !fe.canExtract(), "并入模式应只收 FE");
-        int got = fe.receiveEnergy(1000, false);
-        check(h, got == 1000, "应收下 1000 FE，实际 " + got);
-        check(h, c.stored() == 2375, "1000 FE 应折成 2375 J，实际 " + c.stored());
+        int got = fe.receiveEnergy(600, false);
+        check(h, got == 600, "应收下 600 FE，实际 " + got);
+        check(h, c.stored() == 1425, "600 FE 应折成 1425 J，实际 " + c.stored());
+        int more = fe.receiveEnergy(10000, false);
+        check(h, more == 73, "同一 tick 只能再收到 LV 额定剩下的 175 J（73 FE），实际 " + more);
         put(h, pos.east(), MiPower.ELECTRIC_MOTOR.get().defaultBlockState());
         h.runAfterDelay(10, () -> {
-            check(h, c.stored() < 2375, "贴着的电动机应取走电能，剩 " + c.stored());
+            check(h, c.stored() < 1600, "贴着的电动机应取走电能，剩 " + c.stored());
             h.succeed();
         });
     }
@@ -54,10 +56,10 @@ public final class CompatGameTests {
             check(h, c.stored() == c.capacity(), "发电机应充满缓冲，实际 " + c.stored());
             var fe = h.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, pos, null);
             check(h, fe != null && fe.canExtract() && !fe.canReceive(), "送出模式应只放 FE");
-            int n = fe.extractEnergy(1000, false);
-            check(h, n == 1000, "应放出 1000 FE，实际 " + n);
-            check(h, fe.extractEnergy(Integer.MAX_VALUE, true) == (int) (c.capacity() * 0.95 / 2.5) - 1000
-                    || fe.extractEnergy(Integer.MAX_VALUE, true) > 0, "缓冲里应还有 FE");
+            int n = fe.extractEnergy(500, false);
+            check(h, n == 500, "应放出 500 FE，实际 " + n);
+            int rest = fe.extractEnergy(Integer.MAX_VALUE, true);
+            check(h, rest == 107, "同一 tick 只能再放 LV 额定剩下的 107 FE，实际 " + rest);
             h.succeed();
         });
     }

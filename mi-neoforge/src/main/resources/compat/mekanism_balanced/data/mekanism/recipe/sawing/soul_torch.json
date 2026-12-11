@@ -1,0 +1,11 @@
+{
+  "type": "mekanism:sawing",
+  "input": {
+    "count": 4,
+    "item": "minecraft:soul_torch"
+  },
+  "main_output": {
+    "count": 4,
+    "id": "minecraft:torch"
+  }
+}

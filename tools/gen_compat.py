@@ -121,5 +121,53 @@ def create():
     out.report()
 
 
+# ============================== 通用机械 ==============================
+# MI 平衡：Mekanism 的 2× / 3× / 4× / 5× 矿石处理压到 1.5× / 2× / 2.5× / 3×（每块矿石；粗矿按原比例的 2/3 左右），
+# 让高级矿处理仍然值得，但不至于让现代工业有限矿床的产出曲线失去意义。
+# 表：(配方目录, 来源) → (投入数量, 产出数量)；slurry 是流体量 mB（200 mB 结晶 1 个）
+MEK_TIERS = {
+    ("dust", "from_ore"): (2, 3), ("dust", "from_raw_ore"): (1, 1), ("dust", "from_raw_block"): (1, 9),
+    ("clump", "from_ore"): (1, 2), ("clump", "from_raw_ore"): (3, 4), ("clump", "from_raw_block"): (1, 12),
+    ("shard", "from_ore"): (2, 5), ("shard", "from_raw_ore"): (3, 5), ("shard", "from_raw_block"): (1, 15),
+    ("slurry/dirty", "from_ore"): (1, 600), ("slurry/dirty", "from_raw_ore"): (3, 1200), ("slurry/dirty", "from_raw_block"): (1, 3600),
+}
+
+
+def mekanism():
+    out = Out("mekanism")
+    z = jar("modules-2/files-2.1/mekanism/Mekanism/*/*/Mekanism-*.jar")
+    prefix = "data/mekanism/recipe/processing/"
+    for name in z.namelist():
+        if not name.startswith(prefix) or not name.endswith(".json"):
+            continue
+        rel = name[len(prefix):-5]          # iron/dust/from_ore
+        metal, _, rest = rel.partition("/")
+        step, _, source = rest.rpartition("/")
+        if (step, source) not in MEK_TIERS:
+            continue
+        data = json.loads(z.read(name))
+        n_in, n_out = MEK_TIERS[(step, source)]
+        inp = data.get("item_input") or data.get("input")
+        if not isinstance(inp, dict) or "count" not in inp or not isinstance(data.get("output"), dict):
+            continue
+        inp["count"] = n_in
+        key = "amount" if "amount" in data["output"] else "count"
+        data["output"][key] = n_out
+        out.override("mekanism:processing/" + rel, data)
+    # MI 平衡：Create 的鬼火把火把免费变成灵魂火把，Mekanism 再把 4 个灵魂火把锯回 4 个火把 + 1 灵魂土 → 灵魂土可以无中生有。
+    # 去掉锯出的灵魂土（套利检测发现的跨模组循环，和现代工业无关，但两个都装时会出现）
+    torch = json.loads(z.read("data/mekanism/recipe/sawing/soul_torch.json"))
+    torch.pop("secondary_output", None)
+    torch.pop("secondary_chance", None)
+    out.override("mekanism:sawing/soul_torch", torch)
+    # 互通：现代工业浮选闪锌矿的副产物方铅精矿 → Mekanism 的铅（富集 1 份铅粉，熔炉烧 1 锭）
+    out.recipe("galena_to_lead_dust", {"type": "mekanism:enriching", "input": {"count": 1, "item": "mi:galena_concentrate"},
+                                       "output": {"count": 1, "id": "mekanism:dust_lead"}})
+    out.recipe("galena_to_lead_ingot", {"type": "minecraft:smelting", "category": "misc", "cookingtime": 200, "experience": 0.3,
+                                        "ingredient": {"item": "mi:galena_concentrate"}, "result": {"id": "mekanism:ingot_lead"}})
+    out.report()
+
+
 if __name__ == "__main__":
     create()
+    mekanism()

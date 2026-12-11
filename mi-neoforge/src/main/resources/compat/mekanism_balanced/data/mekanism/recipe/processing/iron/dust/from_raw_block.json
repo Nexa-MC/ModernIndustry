@@ -1,0 +1,11 @@
+{
+  "type": "mekanism:enriching",
+  "input": {
+    "count": 1,
+    "tag": "c:storage_blocks/raw_iron"
+  },
+  "output": {
+    "count": 9,
+    "id": "mekanism:dust_iron"
+  }
+}

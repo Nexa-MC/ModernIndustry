@@ -131,7 +131,7 @@ The wafer fab's cleanliness = the number of HEPA filter units; if a recipe's inp
 - **Electricity**: boiler → steam turbine generator → MV cable → substation steps down → LV cable → facilities. An LV circuit carries at most 32 kW, MV 1 MW.
 - **Circuit breaker**: one block in series with the cable. It trips open when the network's average power over about 1 second exceeds its setting; right-click with an empty hand to close it, and right-click with a wrench to cycle the setting (25% / 50% / 75% / 100% of circuit capacity).
 - **Overvoltage protector**: placed next to an energy port. A low-voltage port connected to MV cable then simply receives no power instead of being destroyed.
-- **Grid-tie converter**: the only link between Modern Industry's grid and other mods' energy (FE). One side takes Modern Industry cable, the other sides connect to the other mod's cables or machines. Its screen sets the voltage (LV / MV / HV) and the direction (import: FE → Modern Industry grid; export: Modern Industry grid → FE). By default 1 FE = 2.5 J with 5% loss per conversion (server config), so shuffling energy back and forth only loses it.
+- **Grid-tie converter**: the only link between Modern Industry's grid and other mods' energy (FE). One side takes Modern Industry cable, the other sides connect to the other mod's cables or machines. Its screen sets the voltage (LV / MV / HV) and the direction (import: FE → Modern Industry grid; export: Modern Industry grid → FE). Its rated power is the circuit capacity of the selected voltage (LV 32 kW, MV 1 MW, HV 20 MW). By default 1 FE = 2.5 J (the same joule as Mekanism) with 5% loss per conversion (server config), so shuffling energy back and forth only loses it.
 
 ## 5 Fluids
 
@@ -240,6 +240,13 @@ Materials are shared: Modern Industry's ingots, plates, dusts, granules, rods, w
 - **Power coupler**: the front takes a Create shaft, the back a Modern Industry shaft. Its screen switches direction. "Modern Industry → Create" follows the Modern Industry shaft speed (at most 256 rpm) and draws as much shaft power as the Create network actually uses. "Create → Modern Industry" takes a fixed stress share in the Create network (64 per rpm) and sends the matching power into the Modern Industry shaft network at Create's speed, nothing when Create is overstressed. By default 1 SU = 4 W (server config).
 - **Interop recipes**: crushing wheels crush Modern Industry's ore blocks and minerals (same yield as the jaw crusher); the mechanical press presses Modern Industry's steel, stainless steel, aluminum, zinc, nickel, tin, bronze, alloy steel and superalloy ingots into plates.
 - **MI Balanced**: the extra yield of crushing ore blocks drops from 75% to 50% (1.5 per ore, like Modern Industry's hand crusher); brass follows Modern Industry's ratio, 2 copper + 1 zinc = 3 brass.
+
+### Mekanism
+
+- **Chemicals**: Modern Industry's fluid ports are also Mekanism chemical handlers. Hydrogen, chlorine, sulfur dioxide, sulfuric acid, ethylene (ethene), brine and steam (Modern Industry's low-pressure steam) exchange 1 mB for 1 mB, so pressurized tubes can pull from and push into fluid ports directly.
+- **Energy**: connect Mekanism universal cables through the grid-tie converter.
+- **Materials**: tin, copper, fluorite, salt and so on are shared through common tags. Galena concentrate from sphalerite flotation smelts into Mekanism's lead ingot or enriches into lead dust.
+- **MI Balanced**: ore processing at 2× / 3× / 4× / 5× becomes 1.5× / 2× / 2.5× / 3× per ore (raw ore and raw blocks scaled to match), so advanced processing still pays off without making Modern Industry's finite deposits pointless.
 
 ## 8 World Generation
 

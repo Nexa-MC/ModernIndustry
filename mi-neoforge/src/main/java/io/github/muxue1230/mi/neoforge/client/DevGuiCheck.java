@@ -386,7 +386,13 @@ public final class DevGuiCheck {
             }
             case 340 -> server((level, sp) -> GuiDevices.open(sp, level.getBlockEntity(couplerPos)));
             case 380 -> shot("coupler_gui");
-            case 400 -> mc.stop();
+            case 390 -> {
+                mc.setScreen(null);
+                if (io.github.muxue1230.mi.neoforge.compat.MiCompat.active("mekanism")) server(DevGuiCheck::mekanismScene);
+            }
+            case 400 -> server((level, sp) -> GuiDevices.open(sp, level.getBlockEntity(converterPos)));
+            case 425 -> shot("mekanism_converter");
+            case 530 -> mc.stop();
             default -> {}
         }
     }
@@ -417,6 +423,24 @@ public final class DevGuiCheck {
         level.setBlock(base.east(6), b.apply("create:gearbox").defaultBlockState().setValue(axis, net.minecraft.core.Direction.Axis.Y), 3);
         level.setBlock(base.east(6).north(), b.apply("create:large_cogwheel").defaultBlockState().setValue(axis, net.minecraft.core.Direction.Axis.Z), 3);
         sp.teleportTo(level, base.getX() + 3.5, base.getY() + 2.4, base.getZ() - 4.5, 0f, 25f);
+    }
+
+    private static BlockPos converterPos = BlockPos.ZERO;
+
+    /** 现代工业创造模式发电机 → 并网变流器（送出）→ Mekanism 通用线缆。 */
+    private static void mekanismScene(net.minecraft.server.level.ServerLevel level, net.minecraft.server.level.ServerPlayer sp) {
+        level.setDayTime(6000);
+        BlockPos base = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                level.getSharedSpawnPos().offset(40, 0, 40)).offset(0, 0, 8);
+        level.setBlock(base, MiPower.CREATIVE_GENERATOR.get().defaultBlockState(), 3);
+        converterPos = base.east();
+        level.setBlock(converterPos, MiPower.GRID_TIE_CONVERTER.get().defaultBlockState(), 3);
+        if (level.getBlockEntity(converterPos) instanceof io.github.muxue1230.mi.machines.power.GridTieConverterBlock.ConverterBlockEntity c) c.guiButton(sp, 2);
+        for (int i = 1; i <= 6; i++) {
+            level.setBlock(converterPos.east(i), net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+                    net.minecraft.resources.ResourceLocation.parse("mekanism:ultimate_universal_cable")).defaultBlockState(), 3);
+        }
+        sp.teleportTo(level, base.getX() + 1.5, base.getY() + 1.6, base.getZ() - 3.5, 0f, 20f);
     }
 
     private static void ponderScene(Minecraft mc) {

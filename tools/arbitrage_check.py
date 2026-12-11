@@ -132,6 +132,10 @@ def stack(obj, default_count=1.0):
         if "fluid" in obj:
             return [(f"fluid:{obj['fluid']}", amount * chance)]
         return [(f"#fluid:{obj['tag']}", amount * chance)]
+    if "chemical" in obj:  # Mekanism 化学品
+        return [(f"fluid:{obj['chemical']}", obj.get("amount", 1000) / FLUID_UNIT * chance)]
+    if "id" in obj and "amount" in obj and "count" not in obj:  # 只有 amount 的产物是流体 / 化学品
+        return [(f"fluid:{obj['id']}", obj["amount"] / FLUID_UNIT * chance)]
     count = obj.get("count", obj.get("amount", default_count))
     for key in ("item", "id"):
         if key in obj and isinstance(obj[key], str):
@@ -144,8 +148,10 @@ def stack(obj, default_count=1.0):
 
 
 IN_KEYS = ("ingredients", "ingredient", "item_inputs", "fluid_inputs", "input", "inputs", "itemInput", "fluidInput",
-           "chemicalInput", "base", "addition", "template", "input0", "input1")
+           "chemicalInput", "item_input", "fluid_input", "chemical_input", "main_input", "extra_input",
+           "left_chemical_input", "right_chemical_input", "base", "addition", "template", "input0", "input1")
 OUT_KEYS = ("result", "results", "item_outputs", "fluid_outputs", "output", "outputs", "itemOutput", "fluidOutput",
+            "item_output", "chemical_output", "fluid_output", "main_output", "secondary_output",
             "mainOutput", "secondaryOutput", "secondary", "slag")
 # 种植类：种子 / 树苗不消耗，相当于农场，本来就是可再生来源，不算循环
 SKIP_TYPES = ("immersiveengineering:cloche", "immersiveengineering:fertilizer", "minecraft:crafting_special", "minecraft:crafting_decorated_pot", "minecraft:smithing_trim")
@@ -229,8 +235,18 @@ def expand_tags(tags):
     return {t: members(t) for t in tags}
 
 
-def check(recipes, tags):
+# 适配器里的等价互换（双向 1:1）：Mekanism 化学品 ↔ 现代工业流体（同 MekanismCompat.CHEMICALS）
+EQUIV = {"mekanism": [("mekanism:hydrogen", "mi:hydrogen"), ("mekanism:chlorine", "mi:chlorine"),
+                      ("mekanism:sulfur_dioxide", "mi:sulfur_dioxide"), ("mekanism:sulfuric_acid", "mi:sulfuric_acid"),
+                      ("mekanism:ethene", "mi:ethylene"), ("mekanism:brine", "mi:brine"), ("mekanism:steam", "mi:low_pressure_steam")]}
+
+
+def check(recipes, tags, mods=()):
     rows = []
+    for mod in mods:
+        for a, b in EQUIV.get(mod, []):
+            rows.append((f"互换 {a} → {b}", {f"fluid:{a}": 1.0}, {f"fluid:{b}": 1.0}))
+            rows.append((f"互换 {b} → {a}", {f"fluid:{b}": 1.0}, {f"fluid:{a}": 1.0}))
     for rid, data in recipes.items():
         if not isinstance(data, dict):
             continue
@@ -279,7 +295,7 @@ def main():
     if args.tier == "balanced":
         sources += [Source(os.path.join(ROOT, "mi-neoforge/src/main/resources/compat", f"{mod}_balanced")) for mod in args.mods]
     recipes, tags = load(sources, loaded)
-    bad, count = check(recipes, tags)
+    bad, count = check(recipes, tags, args.mods)
     label = " + ".join(["原版", "现代工业", *args.mods])
     if bad == 2:
         sys.exit(2)

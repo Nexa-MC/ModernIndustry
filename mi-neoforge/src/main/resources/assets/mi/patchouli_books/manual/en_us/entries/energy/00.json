@@ -18,7 +18,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "the other sides connect to the other mod's cables or machines. Its screen sets the voltage (LV / MV / HV) and the direction (import: FE → Modern Industry grid; export: Modern Industry grid → FE). By default 1 FE = 2.5 J with 5%% loss per conversion (server config), so shuffling energy back and forth only loses it."
+      "text": "the other sides connect to the other mod's cables or machines. Its screen sets the voltage (LV / MV / HV) and the direction (import: FE → Modern Industry grid; export: Modern Industry grid → FE). Its rated power is the circuit capacity of the selected voltage (LV 32 kW, MV 1 MW, HV 20 MW). By default 1 FE = 2.5 J (the same joule as Mekanism) with 5%% loss per conversion (server config), "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "so shuffling energy back and forth only loses it."
     }
   ]
 }
