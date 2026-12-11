@@ -14,6 +14,51 @@
     {
       "type": "patchouli:text",
       "text": "$(li)模块槽 1 个：五氧化二钒催化床"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "铜锌冶炼厂",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:refractory_bricks",
+          "0": "mi:copper_zinc_plant_controller[facing=south]",
+          "B": "mi:catalyst_bed",
+          "C": "mi:machine_casing",
+          "D": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "CCCCC",
+            "CCCCC",
+            "CCCCC",
+            "CCCCC",
+            "CCCCC"
+          ],
+          [
+            "CCCCC",
+            "D   D",
+            "AABAA",
+            "A   A",
+            "AAAAA"
+          ],
+          [
+            "CCCCC",
+            "D   D",
+            "AAAAA",
+            "A   A",
+            "AA0AA"
+          ],
+          [
+            "CCCCC",
+            "CCCCC",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口；中间段画了 1 段，可加到 8 段。"
     }
   ]
 }

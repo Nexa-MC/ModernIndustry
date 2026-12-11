@@ -210,7 +210,7 @@ public final class PlcProgram {
                 p.next();
                 double v = p.number();
                 p.end();
-                if (v < 1 || v > 20) throw new IllegalArgumentException("扫描周期要在 1–20 tick");
+                if (v < 1 || v > 20) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.scan_range"));
                 scan = (int) v;
             } else if (t.is("VAR")) {
                 p.next();
@@ -234,7 +234,7 @@ public final class PlcProgram {
                     } while (p.accept(";"));
                 }
                 p.end();
-                for (Step s : steps) if (s.name().equals(name)) throw new IllegalArgumentException("步重名：" + name);
+                for (Step s : steps) if (s.name().equals(name)) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.duplicate_step", name));
                 steps.add(new Step(name, init, actions));
                 written.add(name);
                 cost += 2;
@@ -264,10 +264,10 @@ public final class PlcProgram {
 
         PlcProgram build() {
             for (Transition t : transitions) {
-                if (steps.stream().noneMatch(s -> s.name().equals(t.from()))) errors.add(new Error(0, "转移的源步不存在：" + t.from()));
-                if (steps.stream().noneMatch(s -> s.name().equals(t.to()))) errors.add(new Error(0, "转移的目标步不存在：" + t.to()));
+                if (steps.stream().noneMatch(s -> s.name().equals(t.from()))) errors.add(new Error(0, io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_from_step", t.from())));
+                if (steps.stream().noneMatch(s -> s.name().equals(t.to()))) errors.add(new Error(0, io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_to_step", t.to())));
             }
-            if (!steps.isEmpty() && steps.stream().noneMatch(Step::initial)) errors.add(new Error(0, "顺序功能图要有一个 INITIAL 初始步"));
+            if (!steps.isEmpty() && steps.stream().noneMatch(Step::initial)) errors.add(new Error(0, io.github.muxue1230.mi.core.gui.MiText.key("mi.error.need_initial")));
             return new PlcProgram(networks, steps, transitions, initial, written, errors, scan, cost);
         }
     }
@@ -305,22 +305,22 @@ public final class PlcProgram {
         }
 
         void expect(String sym) {
-            if (!accept(sym)) throw new IllegalArgumentException("这里要写 " + sym + "，实际是 " + peek());
+            if (!accept(sym)) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.expected_symbol", sym, peek()));
         }
 
         void end() {
-            if (peek().kind() != Kind.END) throw new IllegalArgumentException("多余的内容：" + peek());
+            if (peek().kind() != Kind.END) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.trailing", peek()));
         }
 
         String ident() {
             Token k = next();
-            if (k.kind() != Kind.ID) throw new IllegalArgumentException("这里要写名字，实际是 " + k);
+            if (k.kind() != Kind.ID) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.expected_name", k));
             return k.text();
         }
 
         double number() {
             Token k = next();
-            if (k.kind() != Kind.NUM) throw new IllegalArgumentException("这里要写数字，实际是 " + k);
+            if (k.kind() != Kind.NUM) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.expected_number", k));
             return k.num();
         }
 
@@ -357,7 +357,7 @@ public final class PlcProgram {
             expect(":=");
             // 目标 := 功能块(…) → 实例
             if (peek().kind() == Kind.ID && FB_TYPES.containsKey(peek().text().toUpperCase(Locale.ROOT)) && peek(1).sym("(")) {
-                if (target.field() != null) throw new IllegalArgumentException("功能块实例名不能带 .：" + target.key());
+                if (target.field() != null) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.fb_instance_dot", target.key()));
                 String type = next().text().toUpperCase(Locale.ROOT);
                 Map<String, Expr> args = callArgs(type);
                 b.written.add(target.name());
@@ -387,7 +387,7 @@ public final class PlcProgram {
                     yield new Act(verb, target, expr());
                 }
                 case "SIGNAL" -> new Act(verb, "", expr());
-                default -> throw new IllegalArgumentException("不认识的动作：" + verb);
+                default -> throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.unknown_action", verb));
             };
         }
 
@@ -405,13 +405,13 @@ public final class PlcProgram {
                     } else {
                         Expr e = expr();
                         if (type.equals("CALL") && pos == 0) args.put("CMD", e);
-                        else throw new IllegalArgumentException(type + " 的参数要写成 名字 := 值");
+                        else throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.fb_arg_syntax", type));
                     }
                     pos++;
                 } while (accept(","));
                 expect(")");
             }
-            if (type.equals("CALL") && !(args.get("CMD") instanceof Str)) throw new IllegalArgumentException("CALL 要写命令 id，如 CALL(\"mi:order_query\", …)");
+            if (type.equals("CALL") && !(args.get("CMD") instanceof Str)) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.call_syntax"));
             return args;
         }
 
@@ -422,7 +422,7 @@ public final class PlcProgram {
             expect("->");
             List<Out> outs = new ArrayList<>();
             while (peek().sym("(") || peek().sym("{")) outs.add(output());
-            if (outs.isEmpty()) throw new IllegalArgumentException("-> 后面要有线圈 (…) 或功能块 {…}");
+            if (outs.isEmpty()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.need_coil"));
             return new Rung(c, outs);
         }
 
@@ -441,7 +441,7 @@ public final class PlcProgram {
                     items.add(branches.size() == 1 ? branches.get(0) : new Parallel(branches));
                 }
             }
-            if (items.isEmpty()) throw new IllegalArgumentException("这里要有触点 [ … ]，实际是 " + peek());
+            if (items.isEmpty()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.expected_contact", peek()));
             return items.size() == 1 ? items.get(0) : new Series(items);
         }
 
@@ -463,11 +463,11 @@ public final class PlcProgram {
         Out output() {
             if (accept("{")) {
                 String type = ident().toUpperCase(Locale.ROOT);
-                if (!FB_TYPES.containsKey(type)) throw new IllegalArgumentException("不认识的功能块：" + type);
+                if (!FB_TYPES.containsKey(type)) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.unknown_fb", type));
                 String inst = ident();
                 Map<String, Expr> args = new LinkedHashMap<>();
                 while (!accept("}")) {
-                    if (peek().kind() == Kind.END) throw new IllegalArgumentException("功能块缺少 }");
+                    if (peek().kind() == Kind.END) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.fb_unclosed"));
                     if (type.equals("CALL") && peek().kind() == Kind.STR && !args.containsKey("CMD")) {
                         args.put("CMD", new Str(next().text()));
                     } else {
@@ -609,16 +609,16 @@ public final class PlcProgram {
                         expect(")");
                         return e;
                     }
-                    throw new IllegalArgumentException("这里要写数值或名字，实际是 " + k);
+                    throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.expected_value", k));
                 }
                 case ID -> {
                     String up = k.text().toUpperCase(Locale.ROOT);
                     if (up.equals("TRUE")) { next(); return new Num(1); }
                     if (up.equals("FALSE")) { next(); return new Num(0); }
                     if (peek(1).sym("(")) {
-                        if (FB_TYPES.containsKey(up)) throw new IllegalArgumentException("功能块 " + up + " 要单独一行写成：实例 := " + up + "(…)");
+                        if (FB_TYPES.containsKey(up)) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.fb_own_line", up));
                         Integer n = FUNCTIONS.get(up);
-                        if (n == null) throw new IllegalArgumentException("不认识的函数：" + k.text());
+                        if (n == null) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.unknown_function", k.text()));
                         next();
                         next();
                         List<Expr> args = new ArrayList<>();
@@ -626,12 +626,12 @@ public final class PlcProgram {
                             do args.add(expr()); while (accept(","));
                             expect(")");
                         }
-                        if (n >= 0 ? args.size() != n : args.isEmpty()) throw new IllegalArgumentException(up + " 的参数个数不对");
+                        if (n >= 0 ? args.size() != n : args.isEmpty()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.arg_count", up));
                         return new Fn(up, args);
                     }
                     return ref();
                 }
-                default -> throw new IllegalArgumentException("表达式不完整");
+                default -> throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.incomplete_expr"));
             }
         }
     }

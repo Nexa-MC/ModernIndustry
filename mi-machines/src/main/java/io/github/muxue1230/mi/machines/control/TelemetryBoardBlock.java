@@ -152,7 +152,7 @@ public class TelemetryBoardBlock extends Block implements EntityBlock {
                     continue;
                 }
                 if (out.size() >= MAX_SIGNALS) {
-                    errors.add(lineNo + ": 最多 " + MAX_SIGNALS + " 个信号");
+                    errors.add(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.telemetry_limit", lineNo, MAX_SIGNALS));
                     continue;
                 }
                 double high = Double.POSITIVE_INFINITY, low = Double.NEGATIVE_INFINITY;
@@ -169,7 +169,7 @@ public class TelemetryBoardBlock extends Block implements EntityBlock {
                 out.add(dot < 0 ? new Signal(t[0], null, high, low)
                         : new Signal(t[0].substring(0, dot), t[0].substring(dot + 1), high, low));
             } catch (RuntimeException e) {
-                errors.add(lineNo + ": 写成「设备.字段 > 上限 < 下限」");
+                errors.add(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.telemetry_syntax", lineNo));
             }
         }
         return out;
@@ -253,7 +253,7 @@ public class TelemetryBoardBlock extends Block implements EntityBlock {
         public void writeGui(GuiWriter out) {
             out.editor(0, config, true, Component.translatable("mi.telemetry.hint"));
             out.value(Component.translatable("mi.telemetry.sample"), String.format(Locale.ROOT, "%.2f s", sampleTicks / 20.0));
-            for (String e : errors) out.line(Component.literal(e).withStyle(ChatFormatting.RED));
+            for (String e : errors) out.line(io.github.muxue1230.mi.core.gui.MiText.of(e).withStyle(ChatFormatting.RED));
             for (Signal s : signals) out.trend(Component.literal(s.name()), s.history(), s.last, s.alarm(), s.high, s.low);
             out.editor(1, label, false, Component.translatable("mi.gui.label_hint"));
         }

@@ -12,6 +12,46 @@
       "text": "$(li)结构：3×3×5（宽×深×高）；控制器：小型燃煤锅炉控制器$(li)端口：物品 1–2，流体 2–4$(li)热工：目标 185 °C，最大加热 300 kW，燃料：煤炭、木炭、焦炭"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "小型燃煤锅炉",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:refractory_bricks",
+          "B": "mi:machine_casing",
+          "0": "mi:small_boiler_controller[facing=south]"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "BBB"
+          ],
+          [
+            "ABA",
+            "A A",
+            "B0B"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)高炉煤气 1000 mB + 水 400 mB → 低压蒸汽 400 mB @10 bar（3.35 s，≥170 °C）$(li)木炭 ×1 + 水 1600 mB → 灰渣 ×1（50%%） + 低压蒸汽 1600 mB @10 bar（13 s，≥170 °C）$(li)煤炭 ×1 + 水 1600 mB → 灰渣 ×1（50%%） + 低压蒸汽 1600 mB @10 bar（13 s，≥170 °C）$(li)焦炭 ×1 + 水 2000 mB → 灰渣 ×1（25%%）"
     },

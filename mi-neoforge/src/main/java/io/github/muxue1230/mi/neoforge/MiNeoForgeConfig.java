@@ -28,40 +28,42 @@ public final class MiNeoForgeConfig {
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        b.comment("多方块框架").push("multiblock");
-        SCHEDULER_BUDGET = b.comment("调度器每 tick 总预算（微秒）。超预算的结构顺延到下一 tick，产量不丢。")
+        b.comment("Multiblock framework", "多方块框架").push("multiblock");
+        SCHEDULER_BUDGET = b.comment("Scheduler budget per tick (microseconds). Structures over budget run on the next tick; no output is lost.", "调度器每 tick 总预算（微秒）。超预算的结构顺延到下一 tick，产量不丢。")
                 .defineInRange("schedulerBudgetMicros", 5_000, 500, 50_000);
-        SCAN_BLOCKS = b.comment("分帧扫描每 tick 最多检查的方块数（空间式结构、延迟一致性校验）。")
+        SCAN_BLOCKS = b.comment("Most blocks checked per tick by spread-out scans (spatial structures, deferred consistency checks).", "分帧扫描每 tick 最多检查的方块数（空间式结构、延迟一致性校验）。")
                 .defineInRange("scanBlocksPerTick", 2_048, 64, 65_536);
-        REVALIDATE_THRESHOLD = b.comment("单结构一 tick 内超过此数的方块变更改为完整重验。")
+        REVALIDATE_THRESHOLD = b.comment("More block changes than this in one structure in one tick trigger a full revalidation.", "单结构一 tick 内超过此数的方块变更改为完整重验。")
                 .defineInRange("revalidateFullThreshold", 64, 1, 4_096);
         b.pop();
-        b.comment("电力").push("electric");
-        OVERVOLTAGE_EXPLOSION = b.comment("接错电压且无保护装置时，设备损毁是否伴随爆炸。").define("overvoltageExplosion", true);
-        OVERVOLTAGE_POWER = b.comment("过压爆炸威力。").defineInRange("overvoltageExplosionPower", 2.0, 0.0, 10.0);
+        b.comment("Electricity", "电力").push("electric");
+        OVERVOLTAGE_EXPLOSION = b.comment("Whether a device destroyed by the wrong voltage without a protector also explodes.", "接错电压且无保护装置时，设备损毁是否伴随爆炸。").define("overvoltageExplosion", true);
+        OVERVOLTAGE_POWER = b.comment("Overvoltage explosion power.", "过压爆炸威力。").defineInRange("overvoltageExplosionPower", 2.0, 0.0, 10.0);
         b.pop();
-        b.comment("环境与污染").push("pollution");
-        POLLUTION = b.comment("污染是否扩散到世界。关闭后废气、废水仍作为副产物输出，但不影响世界。").define("enabled", true);
-        POLLUTION_EMISSION = b.comment("排放倍率。").defineInRange("emissionMultiplier", 1.0, 0.0, 100.0);
-        POLLUTION_DIFFUSION = b.comment("扩散速度倍率。").defineInRange("diffusionMultiplier", 1.0, 0.0, 100.0);
+        b.comment("Environment and pollution", "环境与污染").push("pollution");
+        POLLUTION = b.comment("Whether pollution spreads into the world. When off, flue gas and waste water are still output as byproducts but do not affect the world.", "污染是否扩散到世界。关闭后废气、废水仍作为副产物输出，但不影响世界。").define("enabled", true);
+        POLLUTION_EMISSION = b.comment("Emission multiplier.", "排放倍率。").defineInRange("emissionMultiplier", 1.0, 0.0, 100.0);
+        POLLUTION_DIFFUSION = b.comment("Diffusion speed multiplier.", "扩散速度倍率。").defineInRange("diffusionMultiplier", 1.0, 0.0, 100.0);
         b.pop();
-        b.comment("设备磨损").push("wear");
-        WEAR_MULTIPLIER = b.comment("磨损倍率：1 为默认，0 为不磨损。").defineInRange("multiplier", 1.0, 0.0, 100.0);
+        b.comment("Equipment wear", "设备磨损").push("wear");
+        WEAR_MULTIPLIER = b.comment("Wear multiplier: 1 is default, 0 disables wear.", "磨损倍率：1 为默认，0 为不磨损。").defineInRange("multiplier", 1.0, 0.0, 100.0);
         b.pop();
-        b.comment("世界生成").push("worldgen");
-        DEPOSIT_MULTIPLIER = b.comment("矿床储量倍率；0 表示无限储量。").defineInRange("depositReserveMultiplier", 1.0, 0.0, 1_000.0);
+        b.comment("World generation", "世界生成").push("worldgen");
+        DEPOSIT_MULTIPLIER = b.comment("Ore deposit reserve multiplier; 0 means infinite.", "矿床储量倍率；0 表示无限储量。").defineInRange("depositReserveMultiplier", 1.0, 0.0, 1_000.0);
         b.pop();
         b.comment("PLC").push("plc");
-        PLC_SCAN_PERIOD = b.comment("扫描周期（tick）。").defineInRange("scanPeriodTicks", 10, 1, 100);
-        PLC_BUDGET = b.comment("每台 PLC 每扫描周期的预算单位：普通指令 1 单位，库存查询按扫描槽位数 ÷ 64 向上取整；",
+        PLC_SCAN_PERIOD = b.comment("Scan period (ticks).", "扫描周期（tick）。").defineInRange("scanPeriodTicks", 10, 1, 100);
+        PLC_BUDGET = b.comment("Budget units per PLC per scan: ordinary instructions cost 1, inventory queries cost scanned slots ÷ 64 rounded up;",
+                "instructions past the budget return PENDING and continue next scan.",
+                "每台 PLC 每扫描周期的预算单位：普通指令 1 单位，库存查询按扫描槽位数 ÷ 64 向上取整；",
                 "预算耗尽的指令返回 PENDING，下一周期继续。").defineInRange("budgetPerScan", 1024, 16, 1_048_576);
         b.pop();
-        b.comment("端口").push("ports");
-        PORT_ITEMS = b.comment("物品口对外吞吐上限：每 tick 个数。").defineInRange("itemsPerTick", 64, 1, 4_096);
-        PORT_FLUID = b.comment("流体口对外吞吐上限：每 tick mB。").defineInRange("fluidPerTick", 1000, 1, 1_000_000);
+        b.comment("Ports", "端口").push("ports");
+        PORT_ITEMS = b.comment("Item port external throughput limit: items per tick.", "物品口对外吞吐上限：每 tick 个数。").defineInRange("itemsPerTick", 64, 1, 4_096);
+        PORT_FLUID = b.comment("Fluid port external throughput limit: mB per tick.", "流体口对外吞吐上限：每 tick mB。").defineInRange("fluidPerTick", 1000, 1, 1_000_000);
         b.pop();
-        b.comment("拆除").push("drops");
-        DROP_STACKS = b.comment("拆除结构时排队掉落的物品，每 tick 生成的堆数。").defineInRange("stacksPerTick", 8, 1, 256);
+        b.comment("Dismantling", "拆除").push("drops");
+        DROP_STACKS = b.comment("Stacks spawned per tick from the queued drops of a dismantled structure.", "拆除结构时排队掉落的物品，每 tick 生成的堆数。").defineInRange("stacksPerTick", 8, 1, 256);
         b.pop();
         SPEC = b.build();
     }

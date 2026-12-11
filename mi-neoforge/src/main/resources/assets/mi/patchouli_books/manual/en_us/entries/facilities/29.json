@@ -1,5 +1,5 @@
 {
-  "name": "单晶炉",
+  "name": "Crystal Puller",
   "icon": "mi:crystal_puller_controller",
   "category": "mi:facilities",
   "sortnum": 29,
@@ -7,13 +7,49 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:crystal_puller_controller",
-      "title": "单晶炉",
+      "title": "Crystal Puller",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：单晶炉控制器$(li)端口：物品 2–2，能源 1–1"
+      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Crystal Puller Controller$(li)Ports: Item 2–2, Energy 1–1"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Crystal Puller",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:crystal_puller_controller[facing=south]",
+          "B": "mi:insulation",
+          "C": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "CCC",
+            "C C",
+            "CCC"
+          ],
+          [
+            "AAA",
+            "B B",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)多晶硅 ×4 → 单晶硅棒 ×1（60 s，30 kW 电）"
+      "text": "$(l)Recipes$()$(li)Polysilicon ×4 → Monocrystalline Silicon Boule ×1 (60 s, 30 kW electric)"
     }
   ]
 }

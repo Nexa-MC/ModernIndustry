@@ -1,5 +1,5 @@
 {
-  "name": "液流电池站",
+  "name": "Flow Battery Station",
   "icon": "mi:flow_battery_controller",
   "category": "mi:facilities",
   "sortnum": 35,
@@ -7,9 +7,43 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:flow_battery_controller",
-      "title": "液流电池站",
+      "title": "Flow Battery Station",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + stack 1–16 段 + 尾部，截面 5×3；控制器：液流电池站控制器$(li)端口：能源 2–7，流体 1–2"
+      "text": "$(li)Structure: Modular: head + stack 1–16 + tail, cross-section 5×3; controller: Flow Battery Station Controller$(li)Ports: Energy 2–7, Fluid 1–2"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Flow Battery Station",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:flow_battery_controller[facing=south]",
+          "B": "mi:industrial_glass",
+          "C": "mi:cell_stack"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "BCCCB",
+            "AAAAA",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed; 1 middle section drawn, up to 16 allowed."
     }
   ]
 }

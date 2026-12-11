@@ -1,5 +1,5 @@
 {
-  "name": "焦炉",
+  "name": "Coke Oven",
   "icon": "mi:coke_oven_controller",
   "category": "mi:facilities",
   "sortnum": 1,
@@ -7,13 +7,61 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:coke_oven_controller",
-      "title": "焦炉",
+      "title": "Coke Oven",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + chamber 1–12 段 + 尾部，截面 3×5；控制器：焦炉控制器$(li)端口：物品 2–6，流体 2–4$(li)热工：目标 1050 °C，最大加热 200 kW，燃料：煤炭"
+      "text": "$(li)Structure: Modular: head + chamber 1–12 + tail, cross-section 3×5; controller: Coke Oven Controller$(li)Ports: Item 2–6, Fluid 2–4$(li)Thermal: target 1050 °C, max heating 200 kW, "
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)焦炭粉 ×4 + 煤焦油 100 mB → 预焙碳阳极 ×2（120 s，≥1000 °C）$(li)焦炭粉 ×4 + 煤焦油 100 mB → 碳电极 ×2（120 s，≥1000 °C）$(li)煤炭 ×8 → 焦炭 ×6 + 煤焦油 250 mB + 焦炉煤气 600 mB（60 s，≥1000 °C）$(li)#minecraft:logs_that_burn ×8 → 木炭 ×4 + 松油 400 mB + 焦炉煤气 200 mB（30 s，≥400 °C）"
+      "text": "fuel: Coal"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Coke Oven",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:coke_oven_bricks",
+          "0": "mi:coke_oven_controller[facing=south]"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "A A",
+            "A A",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "A A",
+            "A A",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "A A",
+            "A A",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed; 1 middle section drawn, up to 12 allowed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Recipes$()$(li)Coke Dust ×4 + Coal Tar 100 mB → Prebaked Carbon Anode ×2 (120 s, ≥1000 °C)$(li)Coke Dust ×4 + Coal Tar 100 mB → Carbon Electrode ×2 (120 s, ≥1000 °C)$(li)Coal ×8 → Coke ×6 + Coal Tar 250 mB + Coke Oven Gas 600 mB (60 s, ≥1000 °C)$(li)#minecraft:logs_that_burn ×8 → Charcoal ×4 + Pine Oil 400 mB + Coke Oven Gas 200 mB (30 s, ≥400 °C)"
     }
   ]
 }

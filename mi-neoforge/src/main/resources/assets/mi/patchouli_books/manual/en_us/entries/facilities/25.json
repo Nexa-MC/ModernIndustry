@@ -1,15 +1,52 @@
 {
-  "name": "基础石化装置",
-  "icon": "mi:petrochemical_plant_controller",
+  "name": "Petrochemical Plant",
+  "icon": "mi:wrench",
   "category": "mi:facilities",
   "sortnum": 25,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:petrochemical_plant_controller",
-      "title": "基础石化装置",
+      "item": "mi:wrench",
+      "title": "Petrochemical Plant",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + tray 1–16 段 + 尾部，截面 3×3；控制器：基础石化装置控制器$(li)端口：物品 0–4，流体 2–20"
+      "text": "$(li)Structure: Modular: head + tray 1–16 + tail, cross-section 3×3; controller: Petrochemical Plant Controller$(li)Ports: Item 0–4, Fluid 2–20"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Petrochemical Plant",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:refractory_bricks",
+          "0": "mi:petrochemical_plant_controller[facing=south]",
+          "B": "mi:steel_frame",
+          "C": "mi:insulation"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BBB",
+            "AAA",
+            "A A",
+            "AAA"
+          ],
+          [
+            "BBB",
+            "B C",
+            "AAA",
+            "A A",
+            "A0A"
+          ],
+          [
+            "BBB",
+            "BBB",
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed; 1 middle section drawn, up to 16 allowed."
     }
   ]
 }

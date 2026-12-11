@@ -16,6 +16,50 @@
       "text": "$(li)耗损件：高速钢刀具 ×1，寿命 500 批"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "机加工中心",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:machining_center_controller[facing=south]",
+          "B": "mi:lathe",
+          "C": "mi:steel_frame"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "CAAAC",
+            "A   A",
+            "A   A",
+            "A   A",
+            "CAAAC"
+          ],
+          [
+            "AAAAA",
+            "AB BA",
+            "A   A",
+            "AB BA",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)合金钢板 ×1 → 合金钢齿轮 ×2 + 废合金钢 ×1（20%%）（12 s，6 kW 电，铣床，磨床）$(li)钢管 ×1 + 钢珠 ×4 → 轴承 ×2 + 废钢 ×1（20%%）（12 s，6 kW 电，车床，磨床）$(li)钢棒 ×1 → 螺栓 ×8 + 废钢 ×1（20%%）（4 s，6 kW 电，车床，钻床）$(li)黄铜板 ×1 → 黄铜齿轮 ×2（8 s，6 kW 电，铣床）$(li)钢棒 ×1 → 精加工轴 ×1 + 废钢 ×1（20%%）（10 s，"
     },

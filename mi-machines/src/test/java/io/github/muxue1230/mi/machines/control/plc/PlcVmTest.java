@@ -185,7 +185,7 @@ class PlcVmTest {
         assertEquals(2, p.errors().size(), () -> p.errors().toString());
         assertEquals(5.0, p.initialValues().get("k"));
         assertFalse(p.networks().isEmpty());
-        assertTrue(PlcProgram.parse("STEP a : x := 1").errors().stream().anyMatch(e -> e.message().contains("INITIAL")));
+        assertTrue(PlcProgram.parse("STEP a : x := 1").errors().stream().anyMatch(e -> e.message().contains("need_initial")));
     }
 
     @Test

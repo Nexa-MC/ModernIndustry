@@ -1,5 +1,5 @@
 {
-  "name": "高压变电站",
+  "name": "HV Substation",
   "icon": "mi:hv_substation_controller",
   "category": "mi:facilities",
   "sortnum": 28,
@@ -7,9 +7,51 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:hv_substation_controller",
-      "title": "高压变电站",
+      "title": "HV Substation",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×5（宽×深×高）；控制器：高压变电站控制器$(li)端口：能源 2–17$(li)模块槽 2 个：电能计量表模块、变电站断路器模块"
+      "text": "$(li)Structure: 3×3×5 (W×D×H); controller: HV Substation Controller$(li)Ports: Energy 2–17$(li)2 module slot(s): Energy Meter Module, Substation Breaker Module"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "HV Substation",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:hv_substation_controller[facing=south]",
+          "B": "mi:copper_coil",
+          "C": "mi:insulation",
+          "D": "mi:substation_breaker"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "DAD"
+          ],
+          [
+            "ACA",
+            "CBC",
+            "ACA"
+          ],
+          [
+            "ACA",
+            "CBC",
+            "ACA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
     }
   ]
 }

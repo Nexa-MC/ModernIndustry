@@ -1,0 +1,80 @@
+{
+ "title": "Building the Fluid Tank",
+ "plate": 5,
+ "height": 4,
+ "controller": [
+  2,
+  2,
+  1
+ ],
+ "ports": [
+  [
+   1,
+   2,
+   1
+  ],
+  [
+   3,
+   2,
+   1
+  ],
+  [
+   2,
+   3,
+   1
+  ],
+  [
+   2,
+   2,
+   3
+  ],
+  [
+   2,
+   3,
+   3
+  ]
+ ],
+ "slots": [
+  [
+   2,
+   4,
+   3
+  ]
+ ],
+ "segment": [
+  [
+   1,
+   1,
+   2,
+   3,
+   4,
+   2
+  ]
+ ],
+ "texts": [
+  {
+   "en": "Build the Fluid Tank layer by layer, starting from the bottom",
+   "at": "center"
+  },
+  {
+   "en": "The controller sits in the middle of the front face, facing outwards",
+   "at": "controller"
+  },
+  {
+   "en": "Casing in the green frames may be swapped for ports: Fluid 2–6, Energy 0–1",
+   "at": "ports"
+  },
+  {
+   "en": "Blue frames are module slots: Heating Jacket",
+   "at": "slots"
+  },
+  {
+   "en": "The framed middle section repeats 1–16 times; more sections, more capacity",
+   "at": "segment"
+  },
+  {
+   "en": "Once every block is in place it forms by itself; right-click the controller to see what is missing",
+   "at": "controller"
+  }
+ ]
+}

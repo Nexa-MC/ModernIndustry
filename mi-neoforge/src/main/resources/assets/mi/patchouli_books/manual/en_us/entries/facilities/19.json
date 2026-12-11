@@ -1,5 +1,5 @@
 {
-  "name": "小型燃煤锅炉",
+  "name": "Small Coal Boiler",
   "icon": "mi:small_boiler_controller",
   "category": "mi:facilities",
   "sortnum": 19,
@@ -7,21 +7,61 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:small_boiler_controller",
-      "title": "小型燃煤锅炉",
+      "title": "Small Coal Boiler",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×5（宽×深×高）；控制器：小型燃煤锅炉控制器$(li)端口：物品 1–2，流体 2–4$(li)热工：目标 185 °C，最大加热 300 kW，燃料：煤炭、木炭、焦炭"
+      "text": "$(li)Structure: 3×3×5 (W×D×H); controller: Small Coal Boiler Controller$(li)Ports: Item 1–2, Fluid 2–4$(li)Thermal: target 185 °C, max heating 300 kW, fuel: Coal, Charcoal, Coke"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Small Coal Boiler",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:refractory_bricks",
+          "B": "mi:machine_casing",
+          "0": "mi:small_boiler_controller[facing=south]"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "BBB"
+          ],
+          [
+            "ABA",
+            "A A",
+            "B0B"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)高炉煤气 1000 mB + 水 400 mB → 低压蒸汽 400 mB @10 bar（3.35 s，≥170 °C）$(li)木炭 ×1 + 水 1600 mB → 灰渣 ×1（50%%） + 低压蒸汽 1600 mB @10 bar（13 s，≥170 °C）$(li)煤炭 ×1 + 水 1600 mB → 灰渣 ×1（50%%） + 低压蒸汽 1600 mB @10 bar（13 s，≥170 °C）$(li)焦炭 ×1 + 水 2000 mB → 灰渣 ×1（25%%）"
+      "text": "$(l)Recipes$()$(li)Blast Furnace Gas 1000 mB + Water 400 mB → Low-Pressure Steam 400 mB @10 bar (3.35 s, ≥170 °C)$(li)Charcoal ×1 + Water 1600 mB → Ash ×1 (50%%) + Low-Pressure Steam 1600 mB @10 bar (13 s, ≥170 °C)$(li)Coal ×1 + Water 1600 mB → Ash ×1 (50%%) + Low-Pressure Steam 1600 mB @10 bar (13 s, ≥170 °C)$(li)Coke ×1 + Water 2000 mB → Ash ×1 (25%%) "
     },
     {
       "type": "patchouli:text",
-      "text": " + 低压蒸汽 2000 mB @10 bar（16.65 s，≥170 °C）$(li)焦炉煤气 1000 mB + 水 800 mB → 低压蒸汽 800 mB @10 bar（6.65 s，≥170 °C）$(li)燃料气 500 mB + 水 800 mB → 低压蒸汽 800 mB @10 bar（6.65 s，≥170 °C）$(li)燃料油 50 mB + 水 800 mB → 低压蒸汽 800 mB @10 bar（6.65 s，≥170 °C）$(li)天然气 250 mB + 水 800 mB → 低压蒸汽 800 mB @10 bar（6.65 s，≥170 °C）"
+      "text": "+ Low-Pressure Steam 2000 mB @10 bar (16.65 s, ≥170 °C)$(li)Coke Oven Gas 1000 mB + Water 800 mB → Low-Pressure Steam 800 mB @10 bar (6.65 s, ≥170 °C)$(li)Fuel Gas 500 mB + Water 800 mB → Low-Pressure Steam 800 mB @10 bar (6.65 s, ≥170 °C)$(li)Fuel Oil 50 mB + Water 800 mB → Low-Pressure Steam 800 mB @10 bar (6.65 s, ≥170 °C)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)炼厂气 500 mB + 水 800 mB → 低压蒸汽 800 mB @10 bar（6.65 s，≥170 °C）"
+      "text": "$(li)Natural Gas 250 mB + Water 800 mB → Low-Pressure Steam 800 mB @10 bar (6.65 s, ≥170 °C)$(li)Refinery Gas 500 mB + Water 800 mB → Low-Pressure Steam 800 mB @10 bar (6.65 s, ≥170 °C)"
     }
   ]
 }

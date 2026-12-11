@@ -1,5 +1,5 @@
 {
-  "name": "燃气轮机",
+  "name": "Gas Turbine",
   "icon": "mi:gas_turbine_controller",
   "category": "mi:facilities",
   "sortnum": 32,
@@ -7,9 +7,47 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:gas_turbine_controller",
-      "title": "燃气轮机",
+      "title": "Gas Turbine",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + stage 1–6 段 + 尾部，截面 3×3；控制器：燃气轮机控制器$(li)端口：流体 1–3，能源 1–2"
+      "text": "$(li)Structure: Modular: head + stage 1–6 + tail, cross-section 3×3; controller: Gas Turbine Controller$(li)Ports: Fluid 1–3, Energy 1–2"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Gas Turbine",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:gas_turbine_controller[facing=south]",
+          "B": "mi:insulation",
+          "C": "mi:turbine_rotor",
+          "D": "mi:copper_coil"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "ADA",
+            "ADA",
+            "ABA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "DCD",
+            "DCD",
+            "BCB",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA",
+            "ABA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed; 1 middle section drawn, up to 6 allowed."
     }
   ]
 }

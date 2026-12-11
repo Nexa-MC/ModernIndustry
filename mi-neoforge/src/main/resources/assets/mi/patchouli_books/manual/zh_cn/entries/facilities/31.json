@@ -10,6 +10,39 @@
       "title": "储能站",
       "link_recipe": false,
       "text": "$(li)结构：模块化：头部 + rack 1–16 段 + 尾部，截面 5×3；控制器：储能站控制器$(li)端口：能源 2–7"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "储能站",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:battery_bank_controller[facing=south]",
+          "B": "mi:battery_module"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "BBBBB",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "BBBBB",
+            "AAAAA",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "BBBBB",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口；中间段画了 1 段，可加到 16 段。"
     }
   ]
 }

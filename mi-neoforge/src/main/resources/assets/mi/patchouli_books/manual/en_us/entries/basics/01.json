@@ -1,16 +1,20 @@
 {
-  "name": "开局（T0，不用电）",
+  "name": "Getting Started (T0)",
   "icon": "mi:wrench",
   "category": "mi:basics",
   "sortnum": 1,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)手摇破碎台$()：手持粗铁 / 粗铜 / 闪锌矿 / 铝土矿右键放进去，空手右键摇柄，摇 8 下出 1–2 份碎矿（平均 1.5 份），从顶上弹出。圆石摇成沙砾、沙砾摇成沙子。摇柄消耗饥饿值。$(li)$(l)砖砌熔炉$()：3×3×3 红砖小型多方块，前面两个物品口。烧煤或木炭升到 1100 °C 以上后，1 份碎矿炼 1 个锭，每份 10 s。"
+      "text": "$(li)$(l)Hand Crusher$(): right-click with raw iron / raw copper / sphalerite / bauxite to put it in, then right-click the crank with an empty hand. 8 cranks give 1–2 crushed ore (1.5 on average), popped out of the top. Cobblestone cranks into gravel and gravel into sand. Cranking costs hunger."
     },
     {
       "type": "patchouli:text",
-      "text": "所以 1 粗铁 ≈ 1.5 锭，比原版熔炉多一半。$(li)用原版材料做焦炉砖、耐火砖、机壳和端口，搭$(l)焦炉$()（炼焦、副产煤焦油和焦炉煤气，原木干馏得木炭和松油）、$(l)高炉$()和$(l)热风炉$()。"
+      "text": "$(li)$(l)Brick Furnace$(): a small 3×3×3 brick multiblock with two item ports at the front. Burn coal or charcoal to get above 1100 °C, then 1 crushed ore smelts into 1 ingot every 10 s. So 1 raw iron ≈ 1.5 ingots, half again what a vanilla furnace gives.$(li)Use vanilla materials to make coke oven bricks, fire bricks, casings and ports, and build a $(l)Coke Oven$() (coke with coal tar and coke oven gas as byproducts; "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "logs dry-distill into charcoal and pine oil), a $(l)Blast Furnace$() and a $(l)Hot Stove$()."
     }
   ]
 }

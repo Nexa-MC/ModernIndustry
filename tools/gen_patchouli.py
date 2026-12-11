@@ -5,21 +5,42 @@
 输出到 mi-neoforge/src/main/resources：
     data/mi/patchouli_books/manual/book.json
     assets/mi/patchouli_books/manual/<语言>/categories|entries/...
-手册改 docs/manual.md，不要直接改生成的 json。英文版暂时用中文正文（en_us 回退）。
+手册改 docs/manual.md（中文）与 docs/manual.en.md（英文），不要直接改生成的 json。
 """
 import json
 import math
 import os
 import re
 import shutil
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import structure_layout as SL  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "mi-neoforge", "src", "main", "resources")
 BOOK = os.path.join(OUT, "assets", "mi", "patchouli_books", "manual")
-MANUAL = open(os.path.join(ROOT, "docs", "manual.md"), encoding="utf-8").read()
-REFERENCE = open(os.path.join(ROOT, "docs", "manual-reference.md"), encoding="utf-8").read()
-LANG = json.load(open(os.path.join(ROOT, "mi-machines", "src", "main", "resources", "assets", "mi", "lang", "zh_cn.json"),
-                      encoding="utf-8"))
+LANG_DIR = os.path.join(ROOT, "mi-machines", "src", "main", "resources", "assets", "mi", "lang")
+
+# 每种语言的文字；ascii 是一个西文字符相对汉字的显示宽度（英文按词换行会浪费一些，取得宽一点）
+TEXT = {
+    "zh_cn": {"manual": "manual.md", "reference": "manual-reference.md", "ascii": 0.5,
+              "cats": ["入门", "科技路线", "能源与流体", "物流", "控制与信息网络", "世界生成"], "ref": "设施参考",
+              "ref_desc": "数值由结构与配方数据生成。", "recipes": "配方", "input": "输入", "ctrl": "控制器",
+              "paren": "（{}）", "sep": "，", "colon": "：", "semi": "；",
+              "ports": "端口位画成了外壳，按需换成端口", "segs": "中间段画了 {} 段，可加到 {} 段", "end": "。"},
+    "en_us": {"manual": "manual.en.md", "reference": "manual-reference.en.md", "ascii": 0.45,
+              "cats": ["Getting Started", "Tech Path", "Energy and Fluids", "Logistics", "Control & Networks", "World Generation"],
+              "ref": "Facility Reference", "ref_desc": "Numbers are generated from the structure and recipe data.",
+              "recipes": "Recipes", "input": "Input", "ctrl": " Controller", "paren": " ({})", "sep": ", ", "colon": ": ", "semi": "; ",
+              "ports": "Port cells are drawn as casing; swap in ports as needed", "segs": "{} middle section drawn, up to {} allowed",
+              "end": "."},
+}
+T = TEXT["zh_cn"]
+# 标题一行放不下（约 24 个西文字符）时用的短名
+SHORT = {"Grinding & Flotation Plant": "Flotation Plant", "Aluminum Reduction Potline": "Aluminum Potline",
+         "Basic Petrochemical Plant": "Petrochemical Plant", "Precision Casting Furnace": "Precision Casting",
+         "Hand Crusher (single block)": "Hand Crusher"}
 
 # 页面大小（按游戏内截图校准）：每行约 12 个汉字，正文页 16 行（留 1 行余量），带标题的首页 12 行，物品展示页 7 行
 LINE_UNITS = 12.0
@@ -29,21 +50,21 @@ SPOT_LINES = 7
 
 # 玩法正文：## 章节 → 分类；### 小节 → 单独的条目
 CATEGORIES = [
-    # (id, 名字, 图标, 章节号前缀, 排序)
-    ("basics", "入门", "mi:wrench", ["1", "2"]),
-    ("tech", "科技路线", "mi:blast_furnace_controller", ["3"]),
-    ("energy", "能源与流体", "mi:lv_cable", ["4", "5"]),
-    ("logistics", "物流", "mi:conveyor", ["6"]),
-    ("control", "控制与信息网络", "mi:programmable_controller", ["7"]),
-    ("world", "世界生成", "mi:sphalerite_ore", ["8", "9"]),
+    # (id, 图标, 章节号前缀)；名字见 TEXT[...]["cats"]
+    ("basics", "mi:wrench", ["1", "2"]),
+    ("tech", "mi:blast_furnace_controller", ["3"]),
+    ("energy", "mi:lv_cable", ["4", "5"]),
+    ("logistics", "mi:conveyor", ["6"]),
+    ("control", "mi:programmable_controller", ["7"]),
+    ("world", "mi:sphalerite_ore", ["8", "9"]),
 ]
-REF_CATEGORY = ("facilities", "设施参考", "mi:wrench")
+REF_CATEGORY = ("facilities", "mi:wrench")
 
 
 def width(text):
     """估算显示宽度（汉字 = 1）。"""
     plain = re.sub(r"\$\([^)]*\)", "", text)
-    return sum(1.0 if ord(c) > 0x2e80 else 0.5 for c in plain)
+    return sum(1.0 if ord(c) > 0x2e80 else T["ascii"] for c in plain)
 
 
 def lines(block):
@@ -100,10 +121,10 @@ def blocks(md):
                 header = cells
                 continue
             first, rest = cells[0], [c for c in cells[1:] if c and c != "—"]
-            if len(header) == 5 and header[0] == "输入":
-                text = f"{first} → {cells[1]}（{'，'.join(x for x in cells[2:] if x != '—')}）"
+            if len(header) == 5 and header[0] == T["input"]:
+                text = f"{first} → {cells[1]}" + T["paren"].format(T["sep"].join(x for x in cells[2:] if x != '—'))
             else:
-                text = f"$(l){first}$()：" + "；".join(rest)
+                text = f"$(l){first}$(){T['colon']}" + T["semi"].join(rest)
             out.append("$(li)" + inline(text))
             continue
         header = None
@@ -131,7 +152,7 @@ def split_long(block, budget):
     if m:
         prefix, block = m.group(1), block[len(m.group(1)):]
     pieces, cur = [], ""
-    for seg in re.split(r"(?<=[。；，])", block):
+    for seg in re.split(r"(?<=[。；，])|(?<=[.;,] )", block):
         if cur and lines(cur + seg) > budget:
             pieces.append(cur)
             cur = seg
@@ -151,7 +172,7 @@ def fit(block, room):
     if m:
         prefix, block = m.group(1), block[len(m.group(1)):]
     head = ""
-    segs = re.split(r"(?<=[。；，、）])", block)
+    segs = re.split(r"(?<=[。；，、）])|(?<=[.;,)] )", block)
     k = 0
     while k < len(segs) and lines(prefix + head + segs[k]) <= room:
         head += segs[k]
@@ -241,12 +262,42 @@ def sections(md, level):
     return out
 
 
+def multiblock_page(name, title):
+    """帕秋莉 3D 多方块页：示例布局（端口位画成外壳），可以投影到世界里对照着搭。"""
+    lay = SL.layout(name)
+    w, h, d = lay["size"]
+    letters = iter("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz123456789")
+    mapping, char = {}, {}
+    for pos, (block, props) in lay["blocks"].items():
+        # 帕秋莉从东南方看过来：控制器转到南面（行序倒过来），正面才对着读者
+        props = {k: ("south" if k == "facing" and v == "north" else v) for k, v in props.items()}
+        state = block + ("[" + ",".join(f"{k}={v}" for k, v in props.items()) + "]" if props else "")
+        if pos == lay["controller"]:
+            char[pos] = "0"
+            mapping["0"] = state
+            continue
+        if state not in mapping.values():
+            mapping[next(letters)] = state
+        char[pos] = next(k for k, v in mapping.items() if v == state)
+    pattern = []
+    for y in reversed(range(h)):
+        pattern.append(["".join(char.get((w - 1 - x, y, z), " ") for x in range(w)) for z in reversed(range(d))])
+    extra = []
+    if lay["ports"]:
+        extra.append(T["ports"])
+    if lay["segments"]:
+        seg = lay["info"]["segments"][0]
+        extra.append(T["segs"].format(max(1, seg.get('min', 1)), seg.get('max', 1)))
+    return {"type": "patchouli:multiblock", "name": title, "enable_visualize": True,
+            "multiblock": {"mapping": mapping, "pattern": pattern},
+            "text": T["semi"].join(extra) + (T["end"] if extra else "")}
+
+
 def slug(i, title):
     return f"{i:02d}"
 
 
 def main():
-    lang_dir = os.path.join(BOOK, "zh_cn")
     if os.path.exists(BOOK):
         shutil.rmtree(BOOK)
     write(os.path.join(OUT, "data", "mi", "patchouli_books", "manual", "book.json"), {
@@ -262,9 +313,21 @@ def main():
         "filler_texture": "patchouli:textures/gui/page_filler.png",
         "creative_tab": "mi:main",
     })
-    chapters = sections(MANUAL, 2)
+    for code in TEXT:
+        n = book(code)
+    print(f"已生成帕秋莉手册（中英）：{len(CATEGORIES) + 1} 个分类、{n} 个条目")
+
+
+def book(code):
+    global T
+    T = TEXT[code]
+    lang_dir = os.path.join(BOOK, code)
+    manual = open(os.path.join(ROOT, "docs", T["manual"]), encoding="utf-8").read()
+    reference = open(os.path.join(ROOT, "docs", T["reference"]), encoding="utf-8").read()
+    lang = json.load(open(os.path.join(LANG_DIR, code + ".json"), encoding="utf-8"))
+    chapters = sections(manual, 2)
     entries = 0
-    for sort, (cid, cname, icon, nums) in enumerate(CATEGORIES):
+    for sort, ((cid, icon, nums), cname) in enumerate(zip(CATEGORIES, T["cats"])):
         write(os.path.join(lang_dir, "categories", f"{cid}.json"),
               {"name": cname, "description": "", "icon": icon, "sortnum": sort})
         n = 0
@@ -286,30 +349,33 @@ def main():
                 n += 1
                 entries += 1
     # 设施参考：每座设施一条，首页是控制器物品展示 + 结构概要
-    rid, rname, ricon = REF_CATEGORY
+    rid, ricon = REF_CATEGORY
     write(os.path.join(lang_dir, "categories", f"{rid}.json"),
-          {"name": rname, "description": "数值由结构与配方数据生成。", "icon": ricon, "sortnum": len(CATEGORIES)})
-    by_name = {v: k for k, v in LANG.items() if k.startswith("block.mi.")}
-    for n, (title, body) in enumerate(sections(REFERENCE, 2)):
+          {"name": T["ref"], "description": T["ref_desc"], "icon": ricon, "sortnum": len(CATEGORIES)})
+    by_name = {v: k for k, v in lang.items() if k.startswith("block.mi.")}
+    for n, (title, body) in enumerate(sections(reference, 2)):
         bs = blocks(body)
         if not bs:
             continue
-        ctrl = by_name.get(title + "控制器") or by_name.get(re.sub(r"（.*）", "", title))
+        ctrl = by_name.get(title + T["ctrl"]) or by_name.get(re.sub(r"（.*）| \(.*\)", "", title))
         item = "mi:" + ctrl[len("block.mi."):] if ctrl else "mi:wrench"
         summary = [b for b in bs if not b.startswith("$(li)") or "→" not in b]
         recipes = [b for b in bs if b not in summary]
         pages = []
         spot_text = paginate(summary, SPOT_LINES) or [""]
-        pages.append({"type": "patchouli:spotlight", "item": item, "title": title, "link_recipe": False, "text": spot_text[0]})
+        short = SHORT.get(title, title)
+        pages.append({"type": "patchouli:spotlight", "item": item, "title": short, "link_recipe": False, "text": spot_text[0]})
         rest = spot_text[1:]
         pages += [{"type": "patchouli:text", "text": t} for t in rest]
+        fac = next((f for f in SL.FACILITIES if lang.get(f"mi.structure.mi.{f}") == title), None)
+        if fac:
+            pages.append(multiblock_page(fac, short))
         if recipes:
-            pages += text_pages(["$(l)配方$()"] + recipes, PAGE_LINES)
+            pages += text_pages([f"$(l){T['recipes']}$()"] + recipes, PAGE_LINES)
         write(os.path.join(lang_dir, "entries", rid, f"{n:02d}.json"), {
-            "name": title, "icon": item, "category": f"mi:{rid}", "sortnum": n, "pages": pages})
+            "name": short, "icon": item, "category": f"mi:{rid}", "sortnum": n, "pages": pages})
         entries += 1
-    shutil.copytree(lang_dir, os.path.join(BOOK, "en_us"))
-    print(f"已生成帕秋莉手册：{len(CATEGORIES) + 1} 个分类、{entries} 个条目")
+    return entries
 
 
 if __name__ == "__main__":

@@ -76,6 +76,12 @@ public final class DevGuiCheck {
         if (mc.player == null || mc.level == null) return;
         tick++;
         mc.options.pauseOnLostFocus = false;
+        String lang = System.getenv("MI_GUICHECK_LANG");  // 例如 en_us：截图前切换语言
+        if (lang != null && tick == 1 && !lang.equals(mc.options.languageCode)) {
+            mc.options.languageCode = lang;
+            mc.getLanguageManager().setSelected(lang);
+            mc.reloadResourcePacks();
+        }
         if ("transport".equals(System.getenv("MI_GUICHECK_SCENE"))) {
             transportScene(mc);
             return;
@@ -336,6 +342,12 @@ public final class DevGuiCheck {
         }
         net.minecraft.world.level.ItemLike[] items = {io.github.muxue1230.mi.machines.MiTransport.ROBOTIC_ARM.get(),
                 io.github.muxue1230.mi.machines.MiBlocks.FLUID_TANK_CONTROLLER.get(), MiPower.WATER_PUMP.get()};
+        String only = System.getenv("MI_GUICHECK_PONDER");  // 例如 mi:coke_oven_controller,mi:wafer_fab_controller
+        if (only != null) {
+            items = java.util.Arrays.stream(only.split(","))
+                    .map(id -> (net.minecraft.world.level.ItemLike) net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(id.trim())))
+                    .toArray(net.minecraft.world.level.ItemLike[]::new);
+        }
         int[] shots = {120, 300, 520};
         int span = 600;
         int start = 40;

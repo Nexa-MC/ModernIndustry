@@ -121,14 +121,14 @@ public final class ControlProgram {
 
     private static Rule parseRule(int line, String s) {
         List<String> t = List.of(s.split(" "));
-        if (t.isEmpty() || !t.get(0).equalsIgnoreCase("IF")) throw new IllegalArgumentException("规则要以 IF / 如果 开头");
+        if (t.isEmpty() || !t.get(0).equalsIgnoreCase("IF")) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.rule_if"));
         int then = indexOf(t, "THEN");
-        if (then < 0) throw new IllegalArgumentException("缺少 THEN / 则");
+        if (then < 0) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.missing_then"));
         int otherwise = indexOf(t, "ELSE");
         List<Clause> cond = parseCondition(t.subList(1, then));
         List<Action> a = parseActions(t.subList(then + 1, otherwise < 0 ? t.size() : otherwise));
         List<Action> b = otherwise < 0 ? List.of() : parseActions(t.subList(otherwise + 1, t.size()));
-        if (a.isEmpty()) throw new IllegalArgumentException("THEN 后面没有动作");
+        if (a.isEmpty()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_action"));
         return new Rule(line, cond, a, b);
     }
 
@@ -142,20 +142,20 @@ public final class ControlProgram {
         int i = 0;
         boolean and = true;
         while (i < t.size()) {
-            if (i + 3 > t.size()) throw new IllegalArgumentException("条件不完整：" + String.join(" ", t.subList(i, t.size())));
+            if (i + 3 > t.size()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.incomplete_condition", String.join(" ", t.subList(i, t.size()))));
             Op op = null;
             for (Op o : Op.values()) if (o.symbol.equals(t.get(i + 1))) op = o;
-            if (op == null) throw new IllegalArgumentException("不认识的比较符：" + t.get(i + 1));
+            if (op == null) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.unknown_operator", t.get(i + 1)));
             out.add(new Clause(and, new Term(t.get(i), op, number(t.get(i + 2)))));
             i += 3;
             if (i < t.size()) {
                 String c = t.get(i).toUpperCase(Locale.ROOT);
-                if (!c.equals("AND") && !c.equals("OR")) throw new IllegalArgumentException("条件之间要用 AND / OR：" + t.get(i));
+                if (!c.equals("AND") && !c.equals("OR")) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.need_and_or", t.get(i)));
                 and = c.equals("AND");
                 i++;
             }
         }
-        if (out.isEmpty()) throw new IllegalArgumentException("IF 后面没有条件");
+        if (out.isEmpty()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_condition"));
         return out;
     }
 
@@ -178,25 +178,25 @@ public final class ControlProgram {
         try {
             v = Verb.valueOf(t.get(0).toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("不认识的动作：" + t.get(0));
+            throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.unknown_action", t.get(0)));
         }
         return switch (v) {
             case START, STOP -> {
-                if (t.size() != 2) throw new IllegalArgumentException(v + " 后面要跟一个名字");
+                if (t.size() != 2) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.need_name_after", v));
                 yield new Action(v, t.get(1), 0);
             }
             case VALVE -> {
-                if (t.size() != 3) throw new IllegalArgumentException("VALVE 要写：VALVE 名字 开度");
+                if (t.size() != 3) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.valve_syntax"));
                 // AUTO（自动）：把开度交还设施自己调节（汽轮机调速阀）
                 String w = t.get(2);
                 int pct = w.equalsIgnoreCase("AUTO") || w.equals("自动") ? -1 : (int) number(w);
-                if (pct > 100 || pct < -1) throw new IllegalArgumentException("阀门开度要在 0–100，或写 AUTO");
+                if (pct > 100 || pct < -1) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.valve_range"));
                 yield new Action(v, t.get(1), pct);
             }
             case SIGNAL -> {
-                if (t.size() != 2) throw new IllegalArgumentException("SIGNAL 要写：SIGNAL 0–15");
+                if (t.size() != 2) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.signal_syntax"));
                 int n = (int) number(t.get(1));
-                if (n < 0 || n > 15) throw new IllegalArgumentException("红石信号要在 0–15");
+                if (n < 0 || n > 15) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.signal_range"));
                 yield new Action(v, "", n);
             }
         };
@@ -206,7 +206,7 @@ public final class ControlProgram {
         try {
             return Double.parseDouble(s);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("不是数字：" + s);
+            throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.not_number", s));
         }
     }
 

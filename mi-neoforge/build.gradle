@@ -65,6 +65,7 @@ repositories {
         url = 'https://maven.createmod.net'
         content {
             includeGroup 'net.createmod.ponder'
+            includeGroup 'com.simibubi.create'
             includeGroup 'dev.engine-room.flywheel'
             includeGroup 'dev.engine-room.vanillin'
         }
@@ -82,8 +83,14 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     implementation "maven.modrinth:jade:${jade_version}"
-    compileOnly "net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}"
-    runtimeOnly "net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}"
+    compileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}"
+    // 开发环境默认单独带 Ponder；-Pwith_create 换成只带 Create（Create 自带 Ponder，用来核对「只装 Create」也能 W 思考）
+    if (project.hasProperty('with_create')) {
+        // 发布版 Create 把 Ponder、Flywheel、Registrate 都打包在 jar 里（jar-in-jar），不拉传递依赖
+        runtimeOnly("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
+    } else {
+        runtimeOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}"
+    }
     // 帕秋莉手册：书页全是数据文件，不需要编译依赖
     runtimeOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
 }

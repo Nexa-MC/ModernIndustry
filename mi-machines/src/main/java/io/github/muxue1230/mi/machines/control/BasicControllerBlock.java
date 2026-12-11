@@ -132,7 +132,7 @@ public class BasicControllerBlock extends Block implements EntityBlock {
             int n = 0;
             for (ControlProgram.Error e : program.errors()) {
                 if (n++ >= 4) break;
-                out.line(Component.translatable("mi.basic_controller.error", e.line(), e.message()).withStyle(ChatFormatting.RED));
+                out.line(Component.translatable("mi.basic_controller.error", e.line(), io.github.muxue1230.mi.core.gui.MiText.of(e.message())).withStyle(ChatFormatting.RED));
             }
             if (overBudget) out.line(Component.translatable("mi.basic_controller.over_budget").withStyle(ChatFormatting.RED));
             if (!missing.isEmpty()) out.line(Component.translatable("mi.basic_controller.missing", String.join(", ", missing)).withStyle(ChatFormatting.GOLD));
@@ -261,7 +261,7 @@ public class BasicControllerBlock extends Block implements EntityBlock {
             player.displayClientMessage(Component.translatable("mi.basic_controller.status", program.rules().size(), program.cost(),
                     MiServerConfig.plcBudgetPerScan, signal), false);
             for (ControlProgram.Error e : program.errors()) {
-                player.displayClientMessage(Component.translatable("mi.basic_controller.error", e.line(), e.message()).withStyle(ChatFormatting.RED), false);
+                player.displayClientMessage(Component.translatable("mi.basic_controller.error", e.line(), io.github.muxue1230.mi.core.gui.MiText.of(e.message())).withStyle(ChatFormatting.RED), false);
             }
             if (overBudget) player.displayClientMessage(Component.translatable("mi.basic_controller.over_budget").withStyle(ChatFormatting.RED), false);
             if (!missing.isEmpty()) {

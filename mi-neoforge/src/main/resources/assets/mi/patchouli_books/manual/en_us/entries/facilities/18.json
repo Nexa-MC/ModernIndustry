@@ -1,5 +1,5 @@
 {
-  "name": "装配工位",
+  "name": "Assembly Station",
   "icon": "mi:assembly_station_controller",
   "category": "mi:facilities",
   "sortnum": 18,
@@ -7,13 +7,51 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:assembly_station_controller",
-      "title": "装配工位",
+      "title": "Assembly Station",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×3（宽×深×高）；控制器：装配工位控制器$(li)端口：产线连接 0–2，物品 0–4，能源 1–1$(li)模块槽 1 个：装配机器人、焊接单元、检测台"
+      "text": "$(li)Structure: 3×3×3 (W×D×H); controller: Assembly Station Controller$(li)Ports: Line link 0–2, Item 0–4, Energy 1–1$(li)1 module slot(s): Assembly Robot, Soldering Unit, "
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)控制板 ×1 + 集成电路 ×2 → 高级控制板 ×1（4 s，4 kW 电）$(li)覆铜板 ×1 + 电子元件 ×4 + 铜线 ×2 → 控制板 ×1（4 s，4 kW 电）$(li)电动机外壳 ×1 + 铜线圈 ×2 + 精加工轴 ×1 + 轴承 ×2 + 螺栓 ×4 → 电动机组件 ×1（4 s，4 kW 电）$(li)泵壳 ×1 + 钢齿轮 ×1 + 精加工轴 ×1 + 电动机组件 ×1 + 螺栓 ×4 → 离心泵组件 ×1（4 s，4 kW 电）"
+      "text": "Test Bench"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Assembly Station",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:assembly_station_controller[facing=south]",
+          "B": "mi:assembly_robot"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Recipes$()$(li)Control Board ×1 + Integrated Circuit ×2 → Advanced Control Board ×1 (4 s, 4 kW electric)$(li)Circuit Board ×1 + Electronic Component ×4 + Copper Wire ×2 → Control Board ×1 (4 s, 4 kW electric)$(li)Motor Housing ×1 + Copper Coil ×2 + Machined Shaft ×1 + Bearing ×2 + Bolt ×4 → Motor Assembly ×1 (4 s, 4 kW electric)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Pump Casing ×1 + Steel Gear ×1 + Machined Shaft ×1 + Motor Assembly ×1 + Bolt ×4 → Centrifugal Pump Assembly ×1 (4 s, 4 kW electric)"
     }
   ]
 }

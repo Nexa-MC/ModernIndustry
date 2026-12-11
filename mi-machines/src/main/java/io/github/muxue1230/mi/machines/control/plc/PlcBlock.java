@@ -405,7 +405,7 @@ public class PlcBlock extends Block implements EntityBlock {
             int n = 0;
             for (PlcProgram.Error e : program.errors()) {
                 if (n++ >= 4) break;
-                out.line(Component.translatable("mi.basic_controller.error", e.line(), e.message()).withStyle(ChatFormatting.RED));
+                out.line(Component.translatable("mi.basic_controller.error", e.line(), io.github.muxue1230.mi.core.gui.MiText.of(e.message())).withStyle(ChatFormatting.RED));
             }
             if (!missing.isEmpty()) out.line(Component.translatable("mi.basic_controller.missing", String.join(", ", missing)).withStyle(ChatFormatting.GOLD));
             int shown = 0;
@@ -440,7 +440,7 @@ public class PlcBlock extends Block implements EntityBlock {
                 out.line(Component.literal("#" + o.id + " ").append(OrderBook.item(o).getDescription())
                         .append(" " + o.delivered + "/" + o.quantity + " P" + o.priority + due));
             }
-            if (!orderError.isEmpty()) out.line(Component.literal(orderError).withStyle(ChatFormatting.RED));
+            if (!orderError.isEmpty()) out.line(io.github.muxue1230.mi.core.gui.MiText.of(orderError).withStyle(ChatFormatting.RED));
             out.editor(3, "", false, Component.translatable("mi.factory.order_hint"));
             out.button(4, Component.translatable("mi.factory.purge"));
         }
@@ -463,12 +463,12 @@ public class PlcBlock extends Block implements EntityBlock {
             orderError = "";
             try {
                 if (t.startsWith("-")) {
-                    if (!orders.remove(Integer.parseInt(t.substring(1).trim()))) orderError = "没有这张订单";
+                    if (!orders.remove(Integer.parseInt(t.substring(1).trim()))) orderError = io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_order");
                 } else {
                     orders.add(t, level == null ? 0 : level.getGameTime());
                 }
             } catch (NumberFormatException e) {
-                orderError = "删除订单写「-编号」";
+                orderError = io.github.muxue1230.mi.core.gui.MiText.key("mi.error.order_delete");
             } catch (IllegalArgumentException e) {
                 orderError = e.getMessage();
             }

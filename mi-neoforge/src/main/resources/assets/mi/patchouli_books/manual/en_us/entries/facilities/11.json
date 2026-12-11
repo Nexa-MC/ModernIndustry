@@ -1,5 +1,5 @@
 {
-  "name": "氧化铝精炼厂",
+  "name": "Alumina Refinery",
   "icon": "mi:alumina_refinery_controller",
   "category": "mi:facilities",
   "sortnum": 11,
@@ -7,13 +7,47 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:alumina_refinery_controller",
-      "title": "氧化铝精炼厂",
+      "title": "Alumina Refinery",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + digester 1–4 段 + 尾部，截面 5×3；控制器：氧化铝精炼厂控制器$(li)端口：物品 2–4，流体 3–4，能源 1–1"
+      "text": "$(li)Structure: Modular: head + digester 1–4 + tail, cross-section 5×3; controller: Alumina Refinery Controller$(li)Ports: Item 2–4, Fluid 3–4, Energy 1–1"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Alumina Refinery",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:alumina_refinery_controller[facing=south]",
+          "B": "mi:steel_frame",
+          "C": "mi:insulation"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "BBBBB",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "C   C",
+            "AAAAA",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "BBBBB",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed; 1 middle section drawn, up to 4 allowed."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)铝土精矿 ×4 + 烧碱液 250 mB + 低压蒸汽 1000 mB → 氧化铝 ×2 + 赤泥 ×1 + 烧碱液 200 mB（20 s，16 kW 电，≥10 bar）$(li)萤石 ×2 + 氧化铝 ×1 + 硫酸 250 mB + 烧碱液 250 mB → 冰晶石 ×2（20 s，8 kW 电）"
+      "text": "$(l)Recipes$()$(li)Bauxite Concentrate ×4 + Caustic Soda Solution 250 mB + Low-Pressure Steam 1000 mB → Alumina ×2 + Red Mud ×1 + Caustic Soda Solution 200 mB (20 s, 16 kW electric, ≥10 bar)$(li)Fluorite ×2 + Alumina ×1 + Sulfuric Acid 250 mB + Caustic Soda Solution 250 mB → Cryolite ×2 (20 s, 8 kW electric)"
     }
   ]
 }

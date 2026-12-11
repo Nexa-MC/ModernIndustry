@@ -1,20 +1,28 @@
 {
-  "name": "T3 补全",
+  "name": "T3",
   "icon": "mi:blast_furnace_controller",
   "category": "mi:tech",
   "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)天然气$()：抽油机多接一个流体出料口就能收伴生天然气（原油的 40%%，没地方放就放空，不卡原油）；大小锅炉都能烧$(li)$(l)直接还原竖炉$()：3×3×6 耐火砖竖炉，LV 30 kW 电加热；4 铁精矿 + 500 mB 天然气（或 1000 mB 氢气）→ 3 海绵铁，电弧炉 9 海绵铁 → 1296 mB 钢水，不用焦炭和高炉"
+      "text": "$(li)$(l)Natural gas$(): add a second fluid output port to the oil pump to collect associated natural gas (40%% of the crude; if there is nowhere for it to go it is flared, and crude is not held up). Both boilers can burn it.$(li)$(l)Direct Reduction Furnace$(): a 3×3×6 fire-brick shaft furnace with 30 kW LV electric heating; "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)铬与镍$()：新矿床铬铁矿（深层）、镍黄铁矿（中深层）。铬铁矿破碎后进电弧炉加焦炭还原成高碳铬铁；镍矿浮选（副产铜精矿）后在电解车间电积成高纯镍锭$(li)$(l)不锈钢与合金钢$()：电弧炉：6 钢锭 + 2 铬铁 + 1 镍锭 → 不锈钢水；8 钢锭 + 1 铬铁 → 合金钢水。两种钢水都能上连铸轧制线出锭、板、棒、管，废料可回炉；机加工中心能铣不锈钢和合金钢齿轮$(li)$(l)不锈钢管$()：≤ 800 °C、100 bar、1500 mB/s，"
+      "text": "4 iron concentrate + 500 mB natural gas (or 1000 mB hydrogen) → 3 sponge iron. The electric arc furnace turns 9 sponge iron into 1296 mB molten steel, without coke or a blast furnace.$(li)$(l)Chromium and nickel$(): new deposits of chromite (deep) and pentlandite (mid-deep). Crushed chromite goes into the electric arc furnace with coke to make high-carbon ferrochrome; nickel ore is floated (copper concentrate as a byproduct) "
     },
     {
       "type": "patchouli:text",
-      "text": "耐酸碱腐蚀$(li)$(l)合成橡胶$()：反应釜（加热套）把石脑油 + 低压蒸汽裂解成丁二烯；丁二烯在反应釜（搅拌 + 冷却）里聚合成合成橡胶$(li)$(l)高压电网$()：HV 钢芯铝绞线（每格 0.2 mΩ）、HV 电能口、HV 断路器；高压变电站 3×3×5，HV ↔ MV，20 MW，效率 98.5%%，模块槽和普通变电站一样能装断路器和计量表"
+      "text": "and electrowon into high-purity nickel ingots in the electrolysis plant.$(li)$(l)Stainless and alloy steel$(): electric arc furnace: 6 steel ingots + 2 ferrochrome + 1 nickel ingot → molten stainless steel; 8 steel ingots + 1 ferrochrome → molten alloy steel. Both go through the casting and rolling line into ingots, plates, rods and pipes, and scrap can be remelted; "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "the machining center can mill stainless and alloy steel gears.$(li)$(l)Stainless steel pipe$(): ≤ 800 °C, 100 bar, 1500 mB/s, resists acid and alkali corrosion.$(li)$(l)Synthetic rubber$(): the chemical reactor (heating jacket) cracks naphtha + low-pressure steam into butadiene; butadiene polymerizes into synthetic rubber in the chemical reactor (agitator + cooling)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)HV grid$(): HV ACSR cable (0.2 mΩ per block), HV energy port, HV circuit breaker; the HV substation is 3×3×5, HV ↔ MV, 20 MW, 98.5%% efficient, and its module slots take breakers and meters like the ordinary substation."
     }
   ]
 }

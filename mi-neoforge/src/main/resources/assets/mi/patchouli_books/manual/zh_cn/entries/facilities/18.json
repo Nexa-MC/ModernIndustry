@@ -12,6 +12,36 @@
       "text": "$(li)结构：3×3×3（宽×深×高）；控制器：装配工位控制器$(li)端口：产线连接 0–2，物品 0–4，能源 1–1$(li)模块槽 1 个：装配机器人、焊接单元、检测台"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "装配工位",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:assembly_station_controller[facing=south]",
+          "B": "mi:assembly_robot"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)控制板 ×1 + 集成电路 ×2 → 高级控制板 ×1（4 s，4 kW 电）$(li)覆铜板 ×1 + 电子元件 ×4 + 铜线 ×2 → 控制板 ×1（4 s，4 kW 电）$(li)电动机外壳 ×1 + 铜线圈 ×2 + 精加工轴 ×1 + 轴承 ×2 + 螺栓 ×4 → 电动机组件 ×1（4 s，4 kW 电）$(li)泵壳 ×1 + 钢齿轮 ×1 + 精加工轴 ×1 + 电动机组件 ×1 + 螺栓 ×4 → 离心泵组件 ×1（4 s，4 kW 电）"
     }

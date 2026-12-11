@@ -1,19 +1,55 @@
 {
-  "name": "精密铸造炉",
-  "icon": "mi:precision_casting_controller",
+  "name": "Precision Casting",
+  "icon": "mi:wrench",
   "category": "mi:facilities",
   "sortnum": 34,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:precision_casting_controller",
-      "title": "精密铸造炉",
+      "item": "mi:wrench",
+      "title": "Precision Casting",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：精密铸造炉控制器$(li)端口：物品 2–2，流体 1–1，能源 1–1"
+      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Precision Casting Controller$(li)Ports: Item 2–2, Fluid 1–1, Energy 1–1"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Precision Casting",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:precision_casting_controller[facing=south]",
+          "B": "mi:refractory_bricks",
+          "C": "mi:insulation"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "C C",
+            "ACA"
+          ],
+          [
+            "AAA",
+            "B B",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)熔融高温合金 144 mB（≥1350 °C） → 高温合金锭 ×1（10 s，8 kW 电）$(li)陶瓷型壳 ×1 + 熔融高温合金 288 mB（≥1350 °C） → 高温合金透平叶片 ×2（20 s，20 kW 电）"
+      "text": "$(l)Recipes$()$(li)Molten Superalloy 144 mB (≥1350 °C) → Superalloy Ingot ×1 (10 s, 8 kW electric)$(li)Ceramic Shell Mould ×1 + Molten Superalloy 288 mB (≥1350 °C) → Superalloy Turbine Blade ×2 (20 s, 20 kW electric)"
     }
   ]
 }

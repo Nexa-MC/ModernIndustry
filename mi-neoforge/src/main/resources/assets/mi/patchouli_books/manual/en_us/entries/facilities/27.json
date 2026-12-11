@@ -1,5 +1,5 @@
 {
-  "name": "直接还原竖炉",
+  "name": "Direct Reduction Furnace",
   "icon": "mi:direct_reduction_furnace_controller",
   "category": "mi:facilities",
   "sortnum": 27,
@@ -7,13 +7,58 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:direct_reduction_furnace_controller",
-      "title": "直接还原竖炉",
+      "title": "Direct Reduction Furnace",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×6（宽×深×高）；控制器：直接还原竖炉控制器$(li)端口：物品 2–3，流体 1–3，能源 1–1"
+      "text": "$(li)Structure: 3×3×6 (W×D×H); controller: Direct Reduction Furnace Controller$(li)Ports: Item 2–3, Fluid 1–3, Energy 1–1"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Direct Reduction Furnace",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:refractory_bricks",
+          "0": "mi:direct_reduction_furnace_controller[facing=south]"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "B0B"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)铁精矿 ×4 + 氢气 1000 mB → 海绵铁 ×3（15 s，40 kW 电）$(li)铁精矿 ×4 + 天然气 500 mB → 海绵铁 ×3 + 电解烟气 250 mB（15 s，30 kW 电）"
+      "text": "$(l)Recipes$()$(li)Iron Concentrate ×4 + Hydrogen 1000 mB → Sponge Iron (DRI) ×3 (15 s, 40 kW electric)$(li)Iron Concentrate ×4 + Natural Gas 500 mB → Sponge Iron (DRI) ×3 + Electrolysis Flue Gas 250 mB (15 s, 30 kW electric)"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "name": "变电站",
+  "name": "Substation",
   "icon": "mi:substation_controller",
   "category": "mi:facilities",
   "sortnum": 22,
@@ -7,9 +7,46 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:substation_controller",
-      "title": "变电站",
+      "title": "Substation",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：变电站控制器$(li)端口：能源 2–17$(li)模块槽 2 个：电能计量表模块、变电站断路器模块"
+      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Substation Controller$(li)Ports: Energy 2–17$(li)2 module slot(s): Energy Meter Module, Substation Breaker Module"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Substation",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:substation_controller[facing=south]",
+          "B": "mi:copper_coil",
+          "C": "minecraft:iron_block",
+          "D": "mi:substation_breaker"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "ABA",
+            "DAD"
+          ],
+          [
+            "AAA",
+            "ACA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
     }
   ]
 }

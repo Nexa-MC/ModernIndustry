@@ -1,0 +1,234 @@
+# Modern Industry (MI Core) Player Manual
+
+This manual explains how to play, from a bare-handed start up to plastics. Every facility's size, ports and full recipe numbers are in the [Facility Reference](manual-reference.en.md) (generated from the data); production-line ratios are checked in [balance.md](balance.md).
+
+MI facilities are all multiblock structures: throughput, energy use and purity come from the structure itself, not from a progress bar inside one block. Facilities only provide capabilities and rules; how lines are laid out, how materials move and when machines start and stop is up to you.
+
+## 1 Building Multiblocks
+
+1. Lay out the casing to the size given in the [Facility Reference](manual-reference.en.md) and put the controller in the middle of the front face (facing outwards).
+2. Replace casing cells with the ports you need: item input / output, fluid input / output, LV / MV energy, shaft. Ports only go where the structure allows them, and each type has a minimum and maximum count.
+3. Once every block is in place the structure forms by itself (right-clicking the controller with a wrench re-checks it). While it is not formed, the controller lists the first wrong cell and why.
+4. Ports open only after forming. Output ports push products into an adjacent container, pipe, conveyor or another facility's input port automatically.
+
+Modular structures (coke oven, flotation, electrolysis plant, alumina refinery, aluminum smelter, distillation column, assembly line, fluid tank, steam turbine) are made of "head + some sections + tail". The number of sections sets the throughput; the maximum is in the reference.
+
+**Module slots**: some structures leave gaps that only work with a matching module block. The acid plant needs a catalyst bed; the machining center's 4 stations take a lathe / milling machine / drill press / grinder, and a recipe needs every machine for the operations it lists; the chemical reactor's 2 slots take an agitator / heating jacket / cooling coil / catalyst bed, and what you install decides which reactions it can run.
+
+**Screen**: right-click any block of a formed structure with an empty hand to open the facility screen (sneak-right-click a port to open the port screen). The two 3×3 grids on the left and right are the items in the input and output ports; you can take and place items directly, and Shift-click sends items to the input port. With several input / output ports, use the arrows under the grid to switch. The middle shows the progress arrow and the on / off button; the right sidebar shows each fluid port's level (hover for temperature and pressure), energy port storage and speed, and the facility's data points. An unformed structure lists the wrong cells. Sneak-right-clicking the controller still reports the status in chat. Ports, valves, electric motors, gearboxes, assembly benches, robotic arms, sorters, sensors and basic controllers also open a screen with an empty-hand right-click: valves can be opened or closed and relabeled, robotic arms and sorters set their filter from a button while you hold the item, and basic controllers are programmed and saved right in the screen.
+
+**Jade and JEI** (optional): with Jade, looking at a facility or device shows its status, progress, levels and energy. With JEI, every process has a recipe page (time, energy, temperature and required modules), and the "Multiblock Structure" page shows the build layout layer by layer with the material counts; look up the uses of the wrench to find them.
+
+**Ponder and Patchouli** (optional): with Ponder (or Create, which includes it), hold W over a facility controller to watch it being built layer by layer. With Patchouli, this manual is in the game, and each facility entry has a 3D page you can project into the world to build against.
+
+**Status**: the indicator light and text at the top of the screen show the status and reason code (no input, output full, no power, too cold, low pressure, missing module, worn out…). Facilities with no work go to sleep and wake up when material arrives at a port, so idle facilities cost almost no server time.
+
+**Wear parts**: jaw plates, blast furnace lining, electric arc furnace carbon electrodes and machining tools wear out with use and stop the facility when worn through. Right-click the controller holding the replacement to swap it in place, even while running.
+
+## 2 Getting Started (T0)
+
+1. **Hand Crusher**: right-click with raw iron / raw copper / sphalerite / bauxite to put it in, then right-click the crank with an empty hand. 8 cranks give 1–2 crushed ore (1.5 on average), popped out of the top. Cobblestone cranks into gravel and gravel into sand. Cranking costs hunger.
+2. **Brick Furnace**: a small 3×3×3 brick multiblock with two item ports at the front. Burn coal or charcoal to get above 1100 °C, then 1 crushed ore smelts into 1 ingot every 10 s. So 1 raw iron ≈ 1.5 ingots, half again what a vanilla furnace gives.
+3. Use vanilla materials to make coke oven bricks, fire bricks, casings and ports, and build a **Coke Oven** (coke with coal tar and coke oven gas as byproducts; logs dry-distill into charcoal and pine oil), a **Blast Furnace** and a **Hot Stove**.
+
+## 3 Tech Path
+
+| Stage | Main facilities | Products |
+|---|---|---|
+| T0 | Hand crusher, brick furnace, coke oven | Ingots, coke |
+| T1 iron & copper | Blast furnace, hot stove, small boiler, steam turbine generator, substation, jaw crusher, flotation plant | Pig iron, power, concentrate |
+| T2 steel | Converter, electric arc furnace, casting and rolling line | Steel ingot / plate / rod / wire / pipe |
+| Non-ferrous | Copper-zinc plant, acid plant, electrolysis plant, alumina refinery, aluminum smelter | Copper anodes, sulfuric acid, high-purity copper / zinc, chlor-alkali, alumina, aluminum |
+| Machining & assembly | Machining center, assembly bench, assembly stations (modular assembly line) | Gears, shafts, bearings, blades, bolts, motor assemblies, pump assemblies, control boards |
+| Petrochemicals | Oil pump, petrochemical plant, chemical reactor | Fuel oil, ethylene, polyethylene, flotation reagent, titanium tetrachloride |
+| T3 | Direct reduction furnace, HV substation | Sponge iron, stainless steel, alloy steel, synthetic rubber, natural gas |
+| T4 electronics & storage | Crystal puller, wafer fab, battery bank | Electronic-grade silicon, integrated circuits, advanced control boards |
+| T5 advanced manufacturing | Gas turbine, heat recovery boiler, precision casting furnace, flow battery, EHV substation | Superalloy blades, superconducting wire, combined-cycle power |
+| T6 factory information | Programmable controller, factory controller, telemetry board | Orders, scheduling programs (written by you) |
+
+Industrial facilities are not just faster: 1 raw ore through crushing, flotation and the blast furnace gives about 2.5 iron ingots; copper and zinc through "smelting + electrolysis" give 1.25 ingots of high purity; recycled aluminum (scrap into the electric arc furnace) takes only 5.5% of the energy of primary aluminum.
+
+### Non-ferrous Metallurgy
+
+- **Copper-Zinc Plant** (modular; the head is a 5×3×4 coal-fired smelter and each section is an electrolytic cell, 1–8 sections): one plant takes concentrate straight to high-purity copper / zinc.
+  - Smelter: copper concentrate + quartz sand + coal → blister copper anode + slag + sulfur dioxide; zinc concentrate roasts into calcine; pyrite concentrate roasts into sulfur dioxide.
+  - Anodes and calcine stay in the plant's internal bins (64 of each); slag goes to the output.
+  - A **catalyst bed** in the slot on the head's back wall makes it an acid plant: sulfur dioxide + compressed air from the input port → sulfuric acid, into the internal acid tank; past 1000 mB the excess is output. Without the catalyst bed, sulfur dioxide leaves through the fluid output port.
+  - Each cell runs its own batch: anode → high-purity copper ingot; zinc calcine + sulfuric acid → high-purity zinc ingot. Internal stock is used first, then the input ports.
+  - When a bin or the gas holder is full the smelter stops and reports "internal bin or gas holder full".
+- **Acid Plant** (3×3×5, catalyst bed in the middle) and **Electrolysis Plant** (modular, 1–8 cells): standalone facilities for outside sulfur dioxide and anodes, and for chlor-alkali electrolysis (brine → caustic soda + chlorine + hydrogen).
+- **Alumina Refinery** (modular, 1–4 digesters): bauxite concentrate + caustic soda + steam **above 10 bar** → alumina + red mud.
+- **Aluminum Smelter** (modular, 2–16 pots): electrically heated to about 960 °C; alumina + carbon anode + molten cryolite → liquid aluminum. 8 pots need 480 kW and take exactly the output of a 4-section alumina refinery.
+
+### Machining and Assembly
+
+- **Machining Center** (5×5×4, 4 station slots): mills gears from steel plate, turns and grinds steel rod into finished shafts or steel balls, turns and grinds steel pipe + steel balls into bearings, mills and grinds steel plate into turbine blades, and turns and drills steel rod into bolts.
+  - Each machine tool is a station that holds one part at a time. Parts move between machines in operation order: after turning they go to the grinder, and if the grinder is busy they wait on the transfer rack.
+  - So the lathe and grinder work on different parts at once; adding one more machine at the bottleneck operation nearly doubles throughput.
+  - Each machine at work draws 6 kW, and machining yields 20% chips (steel scrap, back to the electric arc furnace). Tools are replaced with a high-speed steel tool every 500 parts.
+- **Assembly Bench**: no power; 9 part slots + 1 product slot. It starts by itself once the base part and all parts are in, 20 s per operation. Right-click holding an item to insert it, right-click with an empty hand to take the product, and sneak-right-click with an empty hand to get the parts back. Funnels, robotic arms and conveyors can feed it and take from it.
+- An **assembly line** is built from individual **assembly stations** (3×3×3); you decide how many and in what order:
+  - The slot in the middle of a station takes one tool: assembly robot (fastening), welding unit (welding) or inspection bench (inspection).
+  - Stations pass work pieces through link ports: one station's output link touches the next station's input link. A station without an input link is the head of the line and takes base parts from its own input port.
+  - When a work piece reaches a station whose tool matches its next operation, the station takes that operation's parts from its own input port, does it (4 s) and passes it on. Each station does one operation per piece; a full line outputs one piece every 4 s.
+  - A finished work piece leaves at a station with an item output port; if it reaches the end of the line unfinished it stops there and reports "assembly line is missing a station". Each working station draws 4 kW.
+- Assembly recipes:
+  - Electric motor assembly = motor housing → copper coil ×2 → finished shaft → bearing ×2 → bolt ×4 (all fastening).
+  - Centrifugal pump assembly = pump casing → steel gear → finished shaft → electric motor assembly → bolt ×4 (all fastening).
+  - Control board = copper-clad board → weld electronic component ×4 → weld copper wire ×2 → inspection. Copper-clad board is made in the chemical reactor (polyethylene + copper plate + sulfuric acid etch); electronic components are crafted at a crafting table. Control boards go into energy meters.
+  - All-fastening recipes can also be made at the assembly bench; recipes with welding or inspection need the assembly line.
+
+### Petrochemicals
+
+- **Finding oil**: right-click with the prospector to see the nearest underground oil reservoir within 8 chunks and its remaining amount. Reservoirs are only in the Overworld; about half of all 4×4-chunk areas have one, holding 0.5–5 million mB.
+- **Oil Pump** (3×3×5): build it in the reservoir's chunk; 8 kW (mechanical or LV) → 50 mB/s crude oil. After 90% is extracted output drops to 10%; it never runs dry.
+- **Petrochemical Plant** (modular; the 3×3×3 fire-brick head is the atmospheric furnace and cracking furnace, each section is one tray, and each tray can open one side-draw outlet):
+  - Distillation: with the atmospheric furnace above 350 °C, every 10 s 1000 mB crude → naphtha 300 + diesel 250 + fuel oil 200 + heavy oil 150 + refinery gas 100. **With fewer than 5 trays** it can only split light mixed oil and heavy oil. 2 oil pumps keep one plant fully fed.
+  - Naphtha and light mixed oil go into the internal feed tank (4000 mB, output once full); once a batch is ready it is cracked: feed + steam from the input port → ethylene at 12 bar + propylene + fuel gas. Diesel, fuel oil and heavy oil are output.
+  - Refinery gas and fuel gas go into the internal fuel gas tank; both furnaces burn their own gas first, then fuel oil and coal from the input ports.
+  - **Cracking yield depends on the tube temperature** (the average furnace temperature over each batch): no cracking below 780 °C; recipes list the yield at 850 °C; ethylene peaks around 875 °C (about ×1.06); colder means less ethylene and more propylene; above 900 °C it over-cracks and both ethylene and propylene turn into fuel gas.
+  - The cracking furnace holds 865 °C by itself. A basic controller can take over the fuel valve with `VALVE`; the opening sets the furnace temperature (16% ≈ 820 °C), and reading this facility's value gives the tube temperature.
+- **Chemical Reactor** (3×3×4, 2 module slots). Its relief valve is set to 20 bar: if feed pressure goes above that it vents the over-pressure fluid at 200 mB/s, takes no feed and reports "feed over pressure, relief valve venting".
+  - Agitator + cooling coil, ethylene at ≥ 10 bar: ethylene + polymerization catalyst → 8 polyethylene pellets (90% of the catalyst recovered).
+  - Heating jacket: vanadium-titanium slag + chlorine → titanium tetrachloride + vanadium pentoxide.
+  - Agitator: titanium tetrachloride + aluminum powder → polymerization catalyst; diesel + sulfuric acid → flotation reagent; polyethylene + copper plate + sulfuric acid → copper-clad board.
+
+### T3
+
+- **Natural gas**: add a second fluid output port to the oil pump to collect associated natural gas (40% of the crude; if there is nowhere for it to go it is flared, and crude is not held up). Both boilers can burn it.
+- **Direct Reduction Furnace**: a 3×3×6 fire-brick shaft furnace with 30 kW LV electric heating; 4 iron concentrate + 500 mB natural gas (or 1000 mB hydrogen) → 3 sponge iron. The electric arc furnace turns 9 sponge iron into 1296 mB molten steel, without coke or a blast furnace.
+- **Chromium and nickel**: new deposits of chromite (deep) and pentlandite (mid-deep). Crushed chromite goes into the electric arc furnace with coke to make high-carbon ferrochrome; nickel ore is floated (copper concentrate as a byproduct) and electrowon into high-purity nickel ingots in the electrolysis plant.
+- **Stainless and alloy steel**: electric arc furnace: 6 steel ingots + 2 ferrochrome + 1 nickel ingot → molten stainless steel; 8 steel ingots + 1 ferrochrome → molten alloy steel. Both go through the casting and rolling line into ingots, plates, rods and pipes, and scrap can be remelted; the machining center can mill stainless and alloy steel gears.
+- **Stainless steel pipe**: ≤ 800 °C, 100 bar, 1500 mB/s, resists acid and alkali corrosion.
+- **Synthetic rubber**: the chemical reactor (heating jacket) cracks naphtha + low-pressure steam into butadiene; butadiene polymerizes into synthetic rubber in the chemical reactor (agitator + cooling).
+- **HV grid**: HV ACSR cable (0.2 mΩ per block), HV energy port, HV circuit breaker; the HV substation is 3×3×5, HV ↔ MV, 20 MW, 98.5% efficient, and its module slots take breakers and meters like the ordinary substation.
+
+### T4 Electronics & Storage
+
+- **Silicon**: electric arc furnace: 4 quartz sand + 2 coke → 2 metallurgical silicon; chemical reactor (heating jacket): metallurgical silicon + chlorine + hydrogen → trichlorosilane, trichlorosilane + hydrogen → electronic-grade polysilicon (Siemens process, some chlorine recovered).
+- **Crystal Puller**: 3×3×4, 30 kW LV; 4 electronic-grade polysilicon → 1 electronic-grade monocrystalline silicon boule, 60 s. If the input is not pure enough it reports "input purity too low".
+- **Wafer Fab**: a modular clean room; each section has a HEPA filter slot, cleanliness = number of filter units, and each section runs a batch in parallel. Slicing needs cleanliness 2 (1 boule → 8 wafers); integrated circuits need cleanliness 4 (wafer + electronic-grade copper + photoresist + sulfuric acid → 4 integrated circuits).
+- **Electronic-grade copper**: electrolyze high-purity copper ingots once more in the electrolysis plant.
+- **Photoresist**: chemical reactor (agitator): naphtha + sulfuric acid.
+- **Advanced control board**: assembly line: control board + 2 integrated circuits welded → inspection; used by PLCs and the factory controller.
+- **Battery Bank**: modular, each section is a layer of battery modules (100 MJ, 250 kW), 1–16 sections. It charges whenever the energy input port has power and discharges whenever the output port has room, 95% each way; a basic controller reads the state of charge in %.
+
+The wafer fab's cleanliness = the number of HEPA filter units; if a recipe's input purity is not met the facility reports "input purity too low".
+
+### T5 Manufacturing
+
+- **Gas Turbine**: modular; each turbine stage burns at most 800 kW of fuel heat per second (natural gas, fuel gas, refinery gas, hydrogen, diesel, fuel oil), heat → power at 35%, with fuel matched to what the energy output port can take. 550 °C exhaust leaves through the fluid output port. Turbine blades last 400 hours; when worn, right-click the controller holding superalloy blades (4 per stage) to replace them.
+- **Heat Recovery Boiler**: 3×3×4; 1000 mB hot exhaust + 120 mB water → 120 mB high-pressure steam at 40 bar, burning no fuel. Feed it to a steam turbine for combined cycle, about 50% overall efficiency.
+- **Superalloy**: electric arc furnace: 6 nickel ingots + 2 ferrochrome + 1 aluminum ingot → molten superalloy.
+- **Precision Casting Furnace**: 3×3×4; molten superalloy (≥ 1350 °C) poured into a ceramic shell mold → 2 superalloy turbine blades; without a mold it casts ingots. Ceramic shell molds are crafted from quartz sand, clay and alumina.
+- **Superconductors**: electric arc furnace: titanium tetrachloride + aluminum powder → titanium sponge; titanium sponge + tin + copper → titanium-tin superconducting wire; superconducting cable has zero resistance (EHV tier).
+- **Flow Battery**: modular; each section is a layer of flow stack (1 MW) and a 16 m³ electrolyte tank; capacity = vanadium electrolyte filled × 50 kJ/mB (at most 800 MJ per section), 90% each way. Vanadium electrolyte is made in the chemical reactor from vanadium pentoxide + sulfuric acid.
+- **EHV grid**: EHV bundled conductor (0.05 mΩ per block), EHV energy port, EHV circuit breaker; the EHV substation is 5×3×5, EHV ↔ HV, 200 MW, 99% efficient.
+
+## 4 Energy
+
+- **Mechanical power**: electric motor or steam turbine → shafts → shaft port. A shaft network shares one speed; if the load exceeds the source's maximum torque it stalls, and if power falls short it slows down. Gearboxes change speed (×2, ×4, ×1/2, ×1/4), with at most 2000 N·m output.
+- **Electricity**: boiler → steam turbine generator → MV cable → substation steps down → LV cable → facilities. An LV circuit carries at most 32 kW, MV 1 MW.
+- **Circuit breaker**: one block in series with the cable. It trips open when the network's average power over about 1 second exceeds its setting; right-click with an empty hand to close it, and right-click with a wrench to cycle the setting (25% / 50% / 75% / 100% of circuit capacity).
+- **Overvoltage protector**: placed next to an energy port. A low-voltage port connected to MV cable then simply receives no power instead of being destroyed.
+
+## 5 Fluids
+
+Pipes have temperature and pressure limits (copper 16 bar, steel 64 bar, fire-brick lined 6 bar); going over burns through or bursts the pipe. High-pressure steam (40 bar) needs steel pipe. Valves separate two pipe networks: the wrench changes the opening, redstone shuts them, and a basic controller can set any opening. A fluid tank holds 16 m³ per section and withstands 16 bar. Steam condenses and is lost along long pipes.
+
+## 6 Logistics
+
+- **Conveyor**: each block carries one stack (up to 16 items) at 2.5 blocks/s. It passes items forward into the next conveyor, a correctly facing logistics funnel or an MI facility's item input port; if the block ahead is air the items drop on the ground. An empty conveyor picks up dropped items that land on it.
+- **Sorter**: right-click holding an item to set the filter; matching items go to its left, everything else straight on. Sneak-right-click with an empty hand to clear it.
+- **Robotic Arm**: runs on LV power (500 J per move, about 1 kW) and moves one stack from behind it to the front. It can take straight from a chest (the lid opens), but can only place onto a conveyor, a logistics funnel or a facility's item input port. It can be filtered and is paused by a redstone signal.
+- **Logistics Funnel**: attach it to a container (the face you click when placing it is the container behind it). Every 8 ticks it takes up to 16 items from behind and sends them out the front: onto a conveyor, into another container or onto the ground. Items that conveyors and robotic arms deliver into the funnel go into the container behind it.
+- **Rule: goods going into a container must pass through a funnel; goods coming out can use a funnel or a robotic arm.** Conveyors and robotic arms cannot push straight into chests; facility output ports still push straight into adjacent containers.
+
+## 7 Control
+
+The basic controller (MVP) controls devices on the data network with a rule table; the T4 programmable controller and the T6 factory controller are covered in the second half of this section.
+
+1. Connect the basic controller to the devices you want with **data cable** (a device touching the cable or the controller is enough): sensors, facility controllers, valves.
+2. Right-click a device with a renamed **name tag** to give it a name. Without a name it uses its default: sensors use their type (temperature, pressure, level, inventory, power), facilities their structure name (for example small_boiler) and valves "valve".
+3. Attach **sensors** to what they measure (the face you click when placing one is the measured object):
+
+| Sensor | Reads |
+|---|---|
+| Temperature | A facility's furnace / bath temperature, or the temperature of the fluid in a fluid port (°C) |
+| Pressure | The pressure of the fluid in a fluid port (bar) |
+| Level | The fluid amount in a fluid port or tank (mB) |
+| Inventory | Total item count in a container |
+| Power | Actual power through a cable / shaft network (W), or an energy port's buffered energy (J) |
+| Flow | The pipe network's flow from the last solve (mB/s) |
+| RPM | The shaft network's speed (rpm) |
+| Counter | Items moved so far by a conveyor, robotic arm or funnel |
+| Structure | 0 unformed, 1 stopped, 2 idle, 3 running, 4 blocked, 5 fault |
+
+4. Write rules in a book and quill and right-click the basic controller with it to load them (the book is not used up). Right-click the controller with an empty hand to see the rule count, error lines, names it cannot find and the devices on the network.
+
+```
+# Boiler overheat protection
+IF temperature > 300 THEN STOP small_boiler; SIGNAL 15 ELSE START small_boiler; SIGNAL 0
+# Close the inlet valve when the tank is nearly full
+IF level >= 15000 THEN VALVE inlet 0 ELSE VALVE inlet 100
+# Chinese keywords work too
+如果 液位 < 1000 并且 redstone = 0 则 启动 水泵站 否则 停止 水泵站
+```
+
+- Conditions: `name operator number`, operators `> < >= <= = !=`, several conditions joined with `AND` / `OR` (evaluated left to right). `redstone` is the redstone signal the controller itself receives.
+- Actions: `START name`, `STOP name`, `VALVE name opening(0–100)`, `SIGNAL 0–15` (the controller's own redstone output); separate several actions with semicolons.
+- The controller scans every 10 ticks; if the rules exceed the per-scan instruction budget (1024 by default) execution stops. Both are in the server config.
+
+### Programmable Logic (T4)
+
+Above the basic controller's rule table is the **programmable controller** (crafted from integrated circuits + control board + basic controller). Programs are written right in its screen (or loaded by right-clicking with a book and quill), one network per line, and ladder diagram, function block diagram and sequential function chart can be mixed:
+
+```
+SCAN 4                                         # scan period 1–20 ticks
+([start] | [running]) [/stop] [/fault.Q] -> (running) (pump.run)   # ladder: seal-in
+[tank.level < 1000] -> {TON refill_delay PT := 5s}             # power flow into a timer
+[refill_delay.Q] -> (S refill) (inlet_valve.open := 100)
+temp_ctl := PID(PV := boiler, SP := 300, KP := 2, KI := 0.1)  # function block diagram
+fuel_valve.open := temp_ctl.OUT
+fault := ALARM(IN := boiler > 450, ACK := reset)
+STEP feed INITIAL : inlet_valve.open := 100                  # sequential function chart
+STEP heat : heater.run := 1
+TRANS feed -> heat : tank.level >= 8000
+TRANS heat -> feed : heat.T >= 30s
+```
+
+- **Ladder**: normally open `[a]`, normally closed `[/a]`, rising edge `[P a]`, falling edge `[N a]`, comparison contact `[x > 5]`; series is written in a row, parallel as `( … \| … )`; coils `(c)` `(/c)` `(S c)` `(R c)`, assignment `(x := expression)`, actions `(START name)` `(STOP name)` `(VALVE name opening)` `(SIGNAL n)` `(RECIPE name n)`, and function blocks `{type instance param := value}` driven by power flow.
+- **Function blocks**: TON / TOF / TP timers, CTU / CTD / CTUD counters, R_TRIG / F_TRIG, SR / RS latches, PID (with integral clamping), ALARM (alarm latch and acknowledge), RAMP, AVG filter, CALL (calls extension instructions registered through `MiApi.plc()`, running across scan cycles).
+- **Functions and operators**: + − × ÷ %, comparisons, AND / OR / XOR / NOT, MIN, MAX, LIMIT, ABS, SQRT, ROUND, SEL, MUX (recipe switching), IF, SCALE.
+- **Sequential function chart**: `STEP name [INITIAL] : action; action`, `TRANS source -> target : condition`; `step.X` is whether it is active and `step.T` the seconds it has been active; non-stored actions reset when the step is left (`S` / `R` are stored).
+- **Devices**: addressed by label on the data network: read sensors, facility readings and any data point (`blast_furnace.temperature`), write `.run`, `.open` (valves, -1 = automatic) and `.recipe` (recipe index, 0 = automatic); read another PLC's variables with `PLC_name.variable`.
+- **Running**: at most 256 instructions per scan; time literals `500ms` `5s` `2m`; variables are saved with the block. The screen shows status, instruction count and the variable table, and the "Diagram" button opens a full-screen ladder / function block / sequential function chart view where energized contacts, coils and active steps turn green live.
+
+### Factory Network (T6)
+
+Devices joined by data cable form a data domain, and every variable is addressed as "label.field" (named with a name tag or in the screen). Core only provides data and instructions: splitting orders, sorting them and assigning devices are written in your own PLC programs, and there is no built-in production scheduling.
+
+- **Sensors**: the original temperature, pressure, level, inventory and power, plus new **flow** (pipe network mB/s), **RPM** (shaft rpm), **counter** (items moved by a conveyor / robotic arm / funnel) and **structure** (0 unformed, 1 stopped, 2 idle, 3 running, 4 blocked, 5 fault).
+- **Actuators**: conveyors, sorters, robotic arms, logistics funnels and water pumps can be controlled by a PLC once on data cable: `.run` starts and stops, sorter `.divert` (0 by filter, 1 all straight, 2 all diverted), water pump `.speed` (0–100 %), `.count` reads items moved; facilities gain `.quota` (stop after this many more batches, -1 unlimited) and `.batches`. Third-party devices join by implementing the `ControlPoint` interface.
+- **Factory Controller**: a large PLC (1024-instruction limit, 4× call budget) with a built-in **order book**: enter "item quantity [priority] [deadline minutes]" in its screen, and `-id` deletes an order.
+- **Data interface instructions**: called as `result := CALL("mi:…", param := value)`: `order_count` / `order_read` (sorted by priority and deadline) / `order_deliver`, `recipe_query` / `recipe_input` (expanding them level by level gives the recipe tree), `inventory_count` / `inventory_reserve` / `inventory_commit` / `inventory_release` (stock and reservations, located through an inventory sensor or funnel), `device_status`, `dispatch` (send a recipe and batch count to a facility), `energy_status` (stored energy), `item_id`; queries count the slots they scan against the instruction budget.
+- **Telemetry Board**: a wall screen with one signal per line, `device.field [> high] [< low]`, and `SAMPLE 1s` to set the sample interval. It draws history curves, turns red when a limit is crossed and outputs a level-15 redstone signal; it only shows data and gives no advice.
+
+```
+SCAN 4
+ord := CALL("mi:order_read", INDEX := 0)               # the most urgent order
+rec := CALL("mi:recipe_query", ITEM := ord.ITEM, RECIPE := 0)
+stk := CALL("mi:inventory_count", DEVICE := "raw_bin", ITEM := "minecraft:raw_iron")
+[P go] [stk.AVAILABLE >= 8] -> {CALL send CMD := "mi:dispatch" DEVICE := "crusher" RECIPE := 0 QTY := 4}
+```
+
+## 8 World Generation
+
+- **Ore deposits**: sphalerite, bauxite (shallow), fluorite (deep, rare), rock salt (dry biomes only), limestone, chromite (deep) and pentlandite (mid-deep). Deposits gather into large bodies in rare chunks, suited to a concentrator mining at scale rather than scattered hand mining. Vanilla iron and copper ore remain as low-grade early sources.
+- **Oil reservoirs**: see the petrochemicals section; find them with the prospector.
+
+## 9 Known Limitations
+
+- The chemical reactor is still a separate facility and has not been merged into the petrochemical plant (it also makes titanium, catalysts, reagents, copper-clad boards and other chemicals).
+- PLCs do not yet support Structured Text (ST).
+- No built-in production planning, scheduling or ready-made control programs: the factory controller only provides data and instructions.

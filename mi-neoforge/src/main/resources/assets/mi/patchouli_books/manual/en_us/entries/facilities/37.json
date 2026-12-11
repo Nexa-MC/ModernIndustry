@@ -1,5 +1,5 @@
 {
-  "name": "手摇破碎台（单方块）",
+  "name": "Hand Crusher",
   "icon": "mi:hand_crusher",
   "category": "mi:facilities",
   "sortnum": 37,
@@ -7,13 +7,13 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:hand_crusher",
-      "title": "手摇破碎台（单方块）",
+      "title": "Hand Crusher",
       "link_recipe": false,
       "text": ""
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)铝土矿 ×1 → 碎铝土矿 ×1 + 碎铝土矿 ×1（50%%）（8）$(li)圆石 ×1 → 沙砾 ×1（4）$(li)沙砾 ×1 → 沙子 ×1（4）$(li)粗铜 ×1 → 碎铜矿 ×1 + 碎铜矿 ×1（50%%）（8）$(li)粗铁 ×1 → 碎铁矿 ×1 + 碎铁矿 ×1（50%%）（8）$(li)闪锌矿 ×1 → 碎锌矿 ×1 + 碎锌矿 ×1（50%%）（8）"
+      "text": "$(l)Recipes$()$(li)Bauxite ×1 → Crushed Bauxite ×1 + Crushed Bauxite ×1 (50%%) (8)$(li)Cobblestone ×1 → Gravel ×1 (4)$(li)Gravel ×1 → Sand ×1 (4)$(li)Raw Copper ×1 → Crushed Copper Ore ×1 + Crushed Copper Ore ×1 (50%%) (8)$(li)Raw Iron ×1 → Crushed Iron Ore ×1 + Crushed Iron Ore ×1 (50%%) (8)$(li)Sphalerite ×1 → Crushed Zinc Ore ×1 + Crushed Zinc Ore ×1 (50%%) (8)"
     }
   ]
 }

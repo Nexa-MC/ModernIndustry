@@ -12,6 +12,41 @@
       "text": "$(li)结构：3×3×4（宽×深×高）；控制器：反应釜控制器$(li)端口：物品 1–4，流体 1–6，能源 1–1$(li)模块槽 2 个：搅拌器、五氧化二钒催化床、冷却盘管、加热套"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "反应釜",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:chemical_reactor_controller[facing=south]",
+          "B": "mi:agitator"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)石脑油 1000 mB + 低压蒸汽 500 mB → 丁二烯 300 mB @12 bar + 燃料气 400 mB（15 s，12 kW 电，加热套）$(li)聚乙烯粒 ×2 + 铜板 ×1 + 硫酸 50 mB → 覆铜板 ×2（10 s，4 kW 电，搅拌器）$(li)柴油 100 mB + 硫酸 50 mB → 浮选药剂 200 mB（5 s，4 kW 电，搅拌器）$(li)石脑油 500 mB + 硫酸 50 mB → 光刻胶 250 mB（10 s，6 kW 电，搅拌器）"
     },

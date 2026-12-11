@@ -12,6 +12,46 @@
       "text": "$(li)结构：3×3×5（宽×深×高）；控制器：制酸塔控制器$(li)端口：流体 3–4，能源 1–1$(li)模块槽 1 个：五氧化二钒催化床"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "制酸塔",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:acid_plant_controller[facing=south]",
+          "B": "mi:catalyst_bed"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "A A",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "A A",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)二氧化硫 500 mB + 压缩空气 250 mB → 硫酸 250 mB（10 s，2 kW 电，催化床）"
     }

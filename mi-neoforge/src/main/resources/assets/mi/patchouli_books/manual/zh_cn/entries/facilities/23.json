@@ -10,6 +10,42 @@
       "title": "流体储罐",
       "link_recipe": false,
       "text": "$(li)结构：模块化：头部 + section 1–16 段 + 尾部，截面 3×4；控制器：流体储罐控制器$(li)端口：流体 2–6，能源 0–1$(li)模块槽 1 个：加热套"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "流体储罐",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:fluid_tank_controller[facing=south]",
+          "B": "mi:industrial_glass",
+          "C": "mi:heating_jacket"
+        },
+        "pattern": [
+          [
+            "ACA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "B B",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "B B",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口；中间段画了 1 段，可加到 16 段。"
     }
   ]
 }

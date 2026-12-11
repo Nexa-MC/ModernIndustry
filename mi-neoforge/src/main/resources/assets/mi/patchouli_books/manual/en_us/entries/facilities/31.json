@@ -1,5 +1,5 @@
 {
-  "name": "储能站",
+  "name": "Battery Storage Station",
   "icon": "mi:battery_bank_controller",
   "category": "mi:facilities",
   "sortnum": 31,
@@ -7,9 +7,42 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:battery_bank_controller",
-      "title": "储能站",
+      "title": "Battery Storage Station",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + rack 1–16 段 + 尾部，截面 5×3；控制器：储能站控制器$(li)端口：能源 2–7"
+      "text": "$(li)Structure: Modular: head + rack 1–16 + tail, cross-section 5×3; controller: Battery Storage Station Controller$(li)Ports: Energy 2–7"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Battery Storage Station",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:battery_bank_controller[facing=south]",
+          "B": "mi:battery_module"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "BBBBB",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "BBBBB",
+            "AAAAA",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "BBBBB",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed; 1 middle section drawn, up to 16 allowed."
     }
   ]
 }

@@ -1,0 +1,80 @@
+{
+ "title": "Building the Battery Storage Station",
+ "plate": 7,
+ "height": 3,
+ "controller": [
+  3,
+  2,
+  1
+ ],
+ "ports": [
+  [
+   1,
+   2,
+   1
+  ],
+  [
+   2,
+   2,
+   1
+  ],
+  [
+   4,
+   2,
+   1
+  ],
+  [
+   5,
+   2,
+   1
+  ],
+  [
+   2,
+   2,
+   4
+  ],
+  [
+   3,
+   2,
+   4
+  ],
+  [
+   4,
+   2,
+   4
+  ]
+ ],
+ "slots": [],
+ "segment": [
+  [
+   1,
+   1,
+   3,
+   5,
+   3,
+   3
+  ]
+ ],
+ "texts": [
+  {
+   "en": "Build the Battery Storage Station layer by layer, starting from the bottom",
+   "at": "center"
+  },
+  {
+   "en": "The controller sits in the middle of the front face, facing outwards",
+   "at": "controller"
+  },
+  {
+   "en": "Casing in the green frames may be swapped for ports: Energy 2–7",
+   "at": "ports"
+  },
+  {
+   "en": "The framed middle section repeats 1–16 times; more sections, more capacity",
+   "at": "segment"
+  },
+  {
+   "en": "Once every block is in place it forms by itself; right-click the controller to see what is missing",
+   "at": "controller"
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 {
-  "name": "铜锌冶炼厂",
+  "name": "Copper-Zinc Plant",
   "icon": "mi:copper_zinc_plant_controller",
   "category": "mi:facilities",
   "sortnum": 8,
@@ -7,13 +7,58 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:copper_zinc_plant_controller",
-      "title": "铜锌冶炼厂",
+      "title": "Copper-Zinc Plant",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + cell 1–8 段 + 尾部，截面 5×4；控制器：铜锌冶炼厂控制器$(li)端口：物品 2–6，流体 1–6，能源 1–2"
+      "text": "$(li)Structure: Modular: head + cell 1–8 + tail, cross-section 5×4; controller: Copper-Zinc Plant Controller$(li)Ports: Item 2–6, Fluid 1–6, Energy 1–2"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)模块槽 1 个：五氧化二钒催化床"
+      "text": "$(li)1 module slot(s): Vanadium Pentoxide Catalyst Bed"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Copper-Zinc Plant",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:refractory_bricks",
+          "0": "mi:copper_zinc_plant_controller[facing=south]",
+          "B": "mi:catalyst_bed",
+          "C": "mi:machine_casing",
+          "D": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "CCCCC",
+            "CCCCC",
+            "CCCCC",
+            "CCCCC",
+            "CCCCC"
+          ],
+          [
+            "CCCCC",
+            "D   D",
+            "AABAA",
+            "A   A",
+            "AAAAA"
+          ],
+          [
+            "CCCCC",
+            "D   D",
+            "AAAAA",
+            "A   A",
+            "AA0AA"
+          ],
+          [
+            "CCCCC",
+            "CCCCC",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed; 1 middle section drawn, up to 8 allowed."
     }
   ]
 }

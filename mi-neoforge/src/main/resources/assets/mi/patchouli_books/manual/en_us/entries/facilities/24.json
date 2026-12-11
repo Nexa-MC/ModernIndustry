@@ -1,5 +1,5 @@
 {
-  "name": "抽油机",
+  "name": "Oil Pump",
   "icon": "mi:oil_pump_controller",
   "category": "mi:facilities",
   "sortnum": 24,
@@ -7,9 +7,49 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:oil_pump_controller",
-      "title": "抽油机",
+      "title": "Oil Pump",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×5（宽×深×高）；控制器：抽油机控制器$(li)端口：流体 1–2，能源 1–2"
+      "text": "$(li)Structure: 3×3×5 (W×D×H); controller: Oil Pump Controller$(li)Ports: Fluid 1–2, Energy 1–2"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Oil Pump",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:oil_pump_controller[facing=south]",
+          "B": "mi:steel_frame"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BAB",
+            "BBB"
+          ],
+          [
+            "B B",
+            "   ",
+            "B B"
+          ],
+          [
+            "B B",
+            "   ",
+            "B B"
+          ],
+          [
+            "AAA",
+            "A A",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
     }
   ]
 }

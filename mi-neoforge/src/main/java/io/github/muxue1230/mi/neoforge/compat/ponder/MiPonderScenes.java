@@ -189,4 +189,78 @@ final class MiPonderScenes {
                 .pointAt(util.vector().topOf(bare)).placeNearTarget();
         scene.idle(70);
     }
+
+    /**
+     * 设施搭建演示（通用）：结构与说明在 assets/mi/ponder/build_&lt;设施&gt;.nbt / .json（tools/gen_ponder.py 由结构定义生成），
+     * 逐层显示，再框出控制器、端口位、模块槽和可重复的中间段。文字的中文在语言文件里。
+     */
+    static void build(String name, SceneBuilder scene, SceneBuildingUtil util) {
+        com.google.gson.JsonObject meta = buildMeta(name);
+        String sid = "build_" + name;
+        int plate = meta.get("plate").getAsInt();
+        int height = meta.get("height").getAsInt();
+        com.google.gson.JsonArray texts = meta.getAsJsonArray("texts");
+        scene.title(sid, meta.get("title").getAsString());
+        scene.configureBasePlate(0, 0, plate);
+        float scale = Math.min(1f, 6f / Math.max(plate, height + 2));
+        if (scale < 1f) scene.scaleSceneView(scale);
+        scene.showBasePlate();
+        scene.idle(10);
+        BlockPos ctrl = pos(meta.getAsJsonArray("controller"));
+        int t = 0;
+        for (int y = 1; y <= height; y++) {
+            scene.world().showSection(util.select().layer(y), Direction.DOWN);
+            scene.idle(y == 1 ? 5 : 12);
+            if (y == 1) {
+                text(scene, texts, t++, 60, util.vector().topOf(ctrl.atY(1)));
+            }
+        }
+        scene.idle(20);
+        for (; t < texts.size(); t++) {
+            String at = texts.get(t).getAsJsonObject().get("at").getAsString();
+            net.minecraft.world.phys.Vec3 target = util.vector().blockSurface(ctrl, Direction.NORTH);
+            switch (at) {
+                case "controller" -> scene.overlay().showOutline(PonderPalette.WHITE, "ctrl" + t, util.select().position(ctrl), 80);
+                case "ports", "slots" -> {
+                    var list = meta.getAsJsonArray(at);
+                    if (list.isEmpty()) break;
+                    var sel = util.select().position(pos(list.get(0).getAsJsonArray()));
+                    for (var e : list) sel = sel.add(util.select().position(pos(e.getAsJsonArray())));
+                    scene.overlay().showOutline(at.equals("ports") ? PonderPalette.GREEN : PonderPalette.BLUE, at, sel, 80);
+                    target = util.vector().centerOf(pos(list.get(0).getAsJsonArray()));
+                }
+                case "segment" -> {
+                    var b = meta.getAsJsonArray("segment").get(0).getAsJsonArray();
+                    scene.overlay().showOutline(PonderPalette.OUTPUT, "seg",
+                            util.select().fromTo(b.get(0).getAsInt(), b.get(1).getAsInt(), b.get(2).getAsInt(),
+                                    b.get(3).getAsInt(), b.get(4).getAsInt(), b.get(5).getAsInt()), 80);
+                    target = util.vector().centerOf(b.get(3).getAsInt(), b.get(4).getAsInt(), b.get(5).getAsInt());
+                }
+                default -> target = util.vector().topOf(ctrl);
+            }
+            text(scene, texts, t, 80, target);
+            scene.idle(90);
+        }
+    }
+
+    private static void text(SceneBuilder scene, com.google.gson.JsonArray texts, int i, int ticks, net.minecraft.world.phys.Vec3 at) {
+        if (i >= texts.size()) return;
+        scene.overlay().showText(ticks).text(texts.get(i).getAsJsonObject().get("en").getAsString())
+                .pointAt(at).placeNearTarget().attachKeyFrame();
+    }
+
+    private static BlockPos pos(com.google.gson.JsonArray a) {
+        return new BlockPos(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt());
+    }
+
+    private static com.google.gson.JsonObject buildMeta(String name) {
+        var rl = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("mi", "ponder/build_" + name + ".json");
+        var res = net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(rl);
+        if (res.isEmpty()) throw new IllegalStateException("缺少 " + rl);
+        try (var r = res.get().openAsReader()) {
+            return com.google.gson.JsonParser.parseReader(r).getAsJsonObject();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
 }

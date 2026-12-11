@@ -1,5 +1,5 @@
 {
-  "name": "高炉",
+  "name": "Blast Furnace",
   "icon": "mi:blast_furnace_controller",
   "category": "mi:facilities",
   "sortnum": 2,
@@ -7,13 +7,77 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:blast_furnace_controller",
-      "title": "高炉",
+      "title": "Blast Furnace",
       "link_recipe": false,
-      "text": "$(li)结构：5×5×6（宽×深×高）；控制器：高炉控制器$(li)端口：物品 2–4，流体 2–4$(li)热工：目标 1500 °C，最大加热 2000 kW，燃料：焦炭$(li)耗损件：耐火砖 ×32，寿命 运行 100 小时"
+      "text": "$(li)Structure: 5×5×6 (W×D×H); controller: Blast Furnace Controller$(li)Ports: Item 2–4, Fluid 2–4$(li)Thermal: target 1500 °C, max heating 2000 kW, fuel: Coke"
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)铁精矿 ×8 + 焦炭 ×3 + 石灰石 ×2 + 热风 1600 mB（≥800 °C） → 炉渣 ×2 + 熔融生铁 1152 mB + 高炉煤气 2000 mB（6.7 s，≥1200 °C）$(li)铁精矿 ×8 + 焦炭 ×4 + 石灰石 ×2 → 炉渣 ×2 + 熔融生铁 1152 mB + 高炉煤气 2000 mB（10 s，≥1200 °C）$(li)粗铁 ×8 + 焦炭 ×4 + 石灰石 ×2 → 炉渣 ×2 + 熔融生铁 1152 mB + 高炉煤气 2000 mB（10 s，≥1200 °C）"
+      "text": "$(li)Wear part: Refractory Bricks ×32, lasts 100 hours of running"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Blast Furnace",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:refractory_bricks",
+          "0": "mi:blast_furnace_controller[facing=south]"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Recipes$()$(li)Iron Concentrate ×8 + Coke ×3 + Limestone ×2 + Hot Blast 1600 mB (≥800 °C) → Slag ×2 + Molten Pig Iron 1152 mB + Blast Furnace Gas 2000 mB (6.7 s, ≥1200 °C)$(li)Iron Concentrate ×8 + Coke ×4 + Limestone ×2 → Slag ×2 + Molten Pig Iron 1152 mB + Blast Furnace Gas 2000 mB (10 s, ≥1200 °C)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Raw Iron ×8 + Coke ×4 + Limestone ×2 → Slag ×2 + Molten Pig Iron 1152 mB + Blast Furnace Gas 2000 mB (10 s, ≥1200 °C)"
     }
   ]
 }

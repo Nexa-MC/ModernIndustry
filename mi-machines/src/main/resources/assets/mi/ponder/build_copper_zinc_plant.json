@@ -1,0 +1,115 @@
+{
+ "title": "Building the Copper-Zinc Plant",
+ "plate": 7,
+ "height": 4,
+ "controller": [
+  3,
+  2,
+  1
+ ],
+ "ports": [
+  [
+   1,
+   2,
+   1
+  ],
+  [
+   2,
+   2,
+   1
+  ],
+  [
+   4,
+   2,
+   1
+  ],
+  [
+   5,
+   2,
+   1
+  ],
+  [
+   2,
+   4,
+   1
+  ],
+  [
+   4,
+   4,
+   1
+  ],
+  [
+   2,
+   2,
+   5
+  ],
+  [
+   3,
+   2,
+   5
+  ],
+  [
+   4,
+   2,
+   5
+  ],
+  [
+   2,
+   3,
+   5
+  ],
+  [
+   3,
+   3,
+   5
+  ],
+  [
+   4,
+   3,
+   5
+  ]
+ ],
+ "slots": [
+  [
+   3,
+   3,
+   3
+  ]
+ ],
+ "segment": [
+  [
+   1,
+   1,
+   4,
+   5,
+   4,
+   4
+  ]
+ ],
+ "texts": [
+  {
+   "en": "Build the Copper-Zinc Plant layer by layer, starting from the bottom",
+   "at": "center"
+  },
+  {
+   "en": "The controller sits in the middle of the front face, facing outwards",
+   "at": "controller"
+  },
+  {
+   "en": "Casing in the green frames may be swapped for ports: Item 2–6, Fluid 1–6, Energy 1–2",
+   "at": "ports"
+  },
+  {
+   "en": "Blue frames are module slots: Vanadium Pentoxide Catalyst Bed",
+   "at": "slots"
+  },
+  {
+   "en": "The framed middle section repeats 1–8 times; more sections, more capacity",
+   "at": "segment"
+  },
+  {
+   "en": "Once every block is in place it forms by itself; right-click the controller to see what is missing",
+   "at": "controller"
+  }
+ ]
+}

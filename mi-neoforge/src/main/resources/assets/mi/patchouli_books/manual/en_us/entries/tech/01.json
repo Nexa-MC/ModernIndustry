@@ -1,20 +1,28 @@
 {
-  "name": "有色冶金",
+  "name": "Non-ferrous Metallurgy",
   "icon": "mi:blast_furnace_controller",
   "category": "mi:tech",
   "sortnum": 1,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)铜锌冶炼厂$()（模块化，头部 5×3×4 燃煤冶炼炉，每段一个电解槽，1–8 段）：一座厂从精矿直接出高纯铜 / 锌。$(li2)冶炼炉：铜精矿 + 石英砂 + 煤 → 粗铜阳极板 + 炉渣 + 二氧化硫；锌精矿焙烧成焙砂；硫精矿焙烧成二氧化硫。$(li2)阳极板、焙砂留在厂内料仓（每种 64 个），"
+      "text": "$(li)$(l)Copper-Zinc Plant$() (modular; the head is a 5×3×4 coal-fired smelter and each section is an electrolytic cell, 1–8 sections): one plant takes concentrate straight to high-purity copper / zinc.$(li2)Smelter: copper concentrate + quartz sand + coal → blister copper anode + slag + sulfur dioxide; "
     },
     {
       "type": "patchouli:text",
-      "text": "炉渣出料。$(li2)头部后墙的槽里装$(l)催化床$()就是制酸塔：二氧化硫 + 进料口的压缩空气 → 硫酸，进厂内酸罐，满 1000 mB 后多的出料。不装催化床时二氧化硫从流体出料口排出。$(li2)每个电解槽各做一批：阳极板 → 高纯铜锭；锌焙砂 + 硫酸 → 高纯锌锭。原料先用厂内的，不够再从进料口取。$(li2)料仓或气柜满了冶炼炉就停下，报「厂内料仓或气柜已满」。"
+      "text": "zinc concentrate roasts into calcine; pyrite concentrate roasts into sulfur dioxide.$(li2)Anodes and calcine stay in the plant's internal bins (64 of each); slag goes to the output.$(li2)A $(l)catalyst bed$() in the slot on the head's back wall makes it an acid plant: sulfur dioxide + compressed air from the input port → sulfuric acid, into the internal acid tank; past 1000 mB the excess is output. "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)制酸塔$()（3×3×5，中间放催化床）、$(l)电解车间$()（模块化 1–8 槽）：单独的设施，处理外来的二氧化硫、阳极板，以及氯碱电解（盐水 → 烧碱 + 氯气 + 氢气）。$(li)$(l)氧化铝精炼厂$()（模块化 1–4 个溶出釜）：铝土矿精矿 + 烧碱 + $(l)10 bar 以上$()蒸汽 → 氧化铝 + 赤泥。$(li)$(l)铝电解槽系列$()（模块化 2–16 槽）：电加热到 960 °C 左右，氧化铝 + 碳阳极 + 熔融冰晶石 → 铝液。8 槽要 480 kW，正好吃一座 4 段氧化铝厂的产量。"
+      "text": "Without the catalyst bed, sulfur dioxide leaves through the fluid output port.$(li2)Each cell runs its own batch: anode → high-purity copper ingot; zinc calcine + sulfuric acid → high-purity zinc ingot. Internal stock is used first, then the input ports.$(li2)When a bin or the gas holder is full the smelter stops and reports \"internal bin or gas holder full\".$(li)$(l)Acid Plant$() (3×3×5, catalyst bed in the middle) "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "and $(l)Electrolysis Plant$() (modular, 1–8 cells): standalone facilities for outside sulfur dioxide and anodes, and for chlor-alkali electrolysis (brine → caustic soda + chlorine + hydrogen).$(li)$(l)Alumina Refinery$() (modular, 1–4 digesters): bauxite concentrate + caustic soda + steam $(l)above 10 bar$() → alumina + red mud.$(li)$(l)Aluminum Smelter$() (modular, 2–16 pots): electrically heated to about 960 °C; "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "alumina + carbon anode + molten cryolite → liquid aluminum. 8 pots need 480 kW and take exactly the output of a 4-section alumina refinery."
     }
   ]
 }

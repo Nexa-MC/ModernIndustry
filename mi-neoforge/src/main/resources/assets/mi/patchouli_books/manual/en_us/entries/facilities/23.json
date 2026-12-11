@@ -1,5 +1,5 @@
 {
-  "name": "流体储罐",
+  "name": "Fluid Tank",
   "icon": "mi:fluid_tank_controller",
   "category": "mi:facilities",
   "sortnum": 23,
@@ -7,9 +7,49 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:fluid_tank_controller",
-      "title": "流体储罐",
+      "title": "Fluid Tank",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + section 1–16 段 + 尾部，截面 3×4；控制器：流体储罐控制器$(li)端口：流体 2–6，能源 0–1$(li)模块槽 1 个：加热套"
+      "text": "$(li)Structure: Modular: head + section 1–16 + tail, cross-section 3×4; controller: Fluid Tank Controller$(li)Ports: Fluid 2–6, Energy 0–1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)1 module slot(s): Heating Jacket"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Fluid Tank",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:fluid_tank_controller[facing=south]",
+          "B": "mi:industrial_glass",
+          "C": "mi:heating_jacket"
+        },
+        "pattern": [
+          [
+            "ACA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "B B",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "B B",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed; 1 middle section drawn, up to 16 allowed."
     }
   ]
 }

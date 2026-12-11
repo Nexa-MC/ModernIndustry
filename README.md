@@ -4,7 +4,7 @@ Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · Mojmap + Parchment 2024.11.1
 
 当前是通往 v1.0.0 的第一个内部里程碑（MVP），MVP 的设施已全部实现：从徒手开局（手摇破碎台、砖砌熔炉）到钢铁、发电、有色冶金、机加工与自动装配、石化塑料，外加基础控制、物流和矿床世界生成。
 
-玩法见 [玩家手册](docs/manual.md)；每台设施的尺寸、端口和配方见 [设施参考](docs/manual-reference.md)（自动生成）；产线配比核对见 [平衡核对](docs/balance.md)。
+玩法见 [玩家手册](docs/manual.md)（[English](docs/manual.en.md)）；每台设施的尺寸、端口和配方见 [设施参考](docs/manual-reference.md)（自动生成）；产线配比核对见 [平衡核对](docs/balance.md)。
 
 ## 构建与运行
 
@@ -245,7 +245,9 @@ SCAN 4
 - **动画**：传送带上的物品沿带面平滑移动（分拣器分出的物品在中间拐弯），带面人字纹按传送速度滚动；机械臂每次搬运都转身到背后取件、俯身夹取、带着物品转回正面放下；伸进箱子、木桶、潜影盒时容器会开盖，搬完合上。
 
   ![传送带与机械臂](docs/img/transport.png)
-- **Ponder 演示**（可选前置，装了 Ponder 才有）：对物品按住 W 看 3D 演示，目前有「机械臂与传送带」「搭建多方块：流体储罐」「水泵与管道」三个场景，中英文都有。场景结构由 `tools/gen_ponder.py` 生成，脚本在 `mi-neoforge/.../compat/ponder/MiPonderScenes.java`，改了文字要重跑脚本更新语言文件。
+- **Ponder 演示**（可选前置；单独装 Ponder 或只装 Create 都行，Create 自带 Ponder）：对物品按住 W 看 3D 演示。有「机械臂与传送带」「水泵与管道」，以及**全部 37 座设施的搭建演示**：对着控制器按 W，逐层搭起来，再框出控制器、可换端口的位置、模块槽和可重复的中间段，中英文都有。设施场景由 `tools/gen_ponder.py` 按结构定义生成（`assets/mi/ponder/build_*.nbt/.json`），结构改了重跑脚本即可；脚本在 `mi-neoforge/.../compat/ponder/MiPonderScenes.java`。开发时 `-Pwith_create` 把运行环境换成只带 Create，用来核对兼容；`MI_GUICHECK_PONDER=mi:xxx_controller` 指定截图的场景。
+
+  ![设施搭建演示](docs/img/ponder_build.png)
 
   ![Ponder 演示](docs/img/ponder.png)
 - **界面尺寸跟着内容走**：没有物品槽的设备、没有物品端口的设施（储罐、锅炉、汽轮机……）把流体、能量和数据点直接排进主面板，不再留一大块空白。
@@ -269,7 +271,9 @@ S0 提供端口契约与限速、带压力和纯度的流体状态、统一库�
 
 ## 游戏内手册（帕秋莉）
 
-装了帕秋莉（Patchouli，可选前置）后，书 + 铜线合成《现代工业手册》。书页由 `tools/gen_patchouli.py` 从 `docs/manual.md`（玩法正文）和 `docs/manual-reference.md`（每座设施的结构、端口、配方，由 `gen_manual.py` 生成）生成：7 个分类、55 个条目。改手册改 markdown 再跑脚本，不要手改生成的 json。英文版暂时沿用中文正文。截图核对：`MI_GUICHECK_SCENE=manual ./gradlew :mi-neoforge:runGuiCheck`。
+装了帕秋莉（Patchouli，可选前置）后，书 + 铜线合成《现代工业手册》。书页由 `tools/gen_patchouli.py` 从 `docs/manual.md`（玩法正文）和 `docs/manual-reference.md`（每座设施的结构、端口、配方，由 `gen_manual.py` 生成）生成：7 个分类、55 个条目，中英文两套（英文正文在 `docs/manual.en.md`，设施参考 `docs/manual-reference.en.md` 也由 `gen_manual.py` 生成）。每座设施的条目里有一页 **3D 搭建图**，可以转着看、点「投影」把轮廓放到世界里对照着搭（端口位画成外壳，模块化结构画最少段数）。改手册改 markdown 再跑脚本，不要手改生成的 json。截图核对：`MI_GUICHECK_SCENE=manual ./gradlew :mi-neoforge:runGuiCheck`，加 `MI_GUICHECK_LANG=en_us` 看英文版。
+
+![3D 搭建页](docs/img/manual_multiblock.png)
 
 ![手册](docs/img/manual.png)
 

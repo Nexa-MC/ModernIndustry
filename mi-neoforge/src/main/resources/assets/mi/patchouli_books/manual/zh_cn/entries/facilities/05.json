@@ -12,6 +12,56 @@
       "text": "$(li)结构：5×5×5（宽×深×高）；控制器：电弧炉控制器$(li)端口：物品 2–4，流体 1–2，能源 1–1$(li)耗损件：碳电极 ×3，寿命 60 批"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "电弧炉",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:refractory_bricks",
+          "0": "mi:electric_arc_furnace_controller[facing=south]",
+          "B": "mi:machine_casing"
+        },
+        "pattern": [
+          [
+            "BBBBB",
+            "BBBBB",
+            "BB BB",
+            "BBBBB",
+            "BBBBB"
+          ],
+          [
+            "BBBBB",
+            "B   B",
+            "B   B",
+            "B   B",
+            "BBBBB"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)钢锭 ×8 + 高碳铬铁 ×1 → 炉渣 ×1 + 熔融合金钢 1152 mB（40 s，600 kW 电）$(li)废合金钢 ×9 → 炉渣 ×1 + 熔融合金钢 1296 mB（40 s，600 kW 电）$(li)废铝 ×9 → 熔融铝 1296 mB（12 s，100 kW 电）$(li)铜锭 ×6 + 锌锭 ×3 → 熔融黄铜 1296 mB（20 s，300 kW 电）$(li)铜锭 ×8 + 锡锭 ×1 → 熔融青铜 1296 mB（20 s，300 kW 电）"
     },

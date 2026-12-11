@@ -1,5 +1,5 @@
 {
-  "name": "大型燃煤锅炉",
+  "name": "Large Coal Boiler",
   "icon": "mi:large_boiler_controller",
   "category": "mi:facilities",
   "sortnum": 20,
@@ -7,21 +7,86 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:large_boiler_controller",
-      "title": "大型燃煤锅炉",
+      "title": "Large Coal Boiler",
       "link_recipe": false,
-      "text": "$(li)结构：5×5×7（宽×深×高）；控制器：大型燃煤锅炉控制器$(li)端口：物品 1–3，流体 2–6$(li)热工：目标 410 °C，最大加热 3000 kW，燃料：煤炭、木炭、焦炭"
+      "text": "$(li)Structure: 5×5×7 (W×D×H); controller: Large Coal Boiler Controller$(li)Ports: Item 1–3, Fluid 2–6$(li)Thermal: target 410 °C, max heating 3000 kW, fuel: Coal, Charcoal, Coke"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Large Coal Boiler",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:refractory_bricks",
+          "0": "mi:large_boiler_controller[facing=south]",
+          "B": "mi:machine_casing",
+          "C": "mi:steel_frame"
+        },
+        "pattern": [
+          [
+            "BBBBB",
+            "BBBBB",
+            "BBBBB",
+            "BBBBB",
+            "BBBBB"
+          ],
+          [
+            "BBBBB",
+            "B   B",
+            "B   B",
+            "B   B",
+            "BBBBB"
+          ],
+          [
+            "BBBBB",
+            "BCCCB",
+            "BCCCB",
+            "BCCCB",
+            "BBBBB"
+          ],
+          [
+            "BBBBB",
+            "B   B",
+            "B   B",
+            "B   B",
+            "BBBBB"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)高炉煤气 3000 mB + 水 800 mB → 高压过热蒸汽 800 mB @40 bar（1 s，≥390 °C）$(li)木炭 ×1 + 水 1067 mB → 灰渣 ×1（50%%） + 高压过热蒸汽 1067 mB @40 bar（1.3 s，≥390 °C）$(li)煤炭 ×1 + 水 1067 mB → 灰渣 ×1（50%%） + 高压过热蒸汽 1067 mB @40 bar（1.3 s，≥390 °C）$(li)焦炭 ×1 + 水 1333 mB → 灰渣 ×1（25%%）"
+      "text": "$(l)Recipes$()$(li)Blast Furnace Gas 3000 mB + Water 800 mB → High-Pressure Superheated Steam 800 mB @40 bar (1 s, ≥390 °C)$(li)Charcoal ×1 + Water 1067 mB → Ash ×1 (50%%) + High-Pressure Superheated Steam 1067 mB @40 bar (1.3 s, ≥390 °C)$(li)Coal ×1 + Water 1067 mB → Ash ×1 (50%%) + High-Pressure Superheated Steam 1067 mB @40 bar (1.3 s, ≥390 °C)$(li)Coke ×1 + Water 1333 mB → Ash ×1 (25%%) "
     },
     {
       "type": "patchouli:text",
-      "text": " + 高压过热蒸汽 1333 mB @40 bar（1.65 s，≥390 °C）$(li)焦炉煤气 1500 mB + 水 800 mB → 高压过热蒸汽 800 mB @40 bar（1 s，≥390 °C）$(li)燃料气 750 mB + 水 800 mB → 高压过热蒸汽 800 mB @40 bar（1 s，≥390 °C）$(li)燃料油 75 mB + 水 800 mB → 高压过热蒸汽 800 mB @40 bar（1 s，≥390 °C）$(li)天然气 375 mB + 水 800 mB → 高压过热蒸汽 800 mB @40 bar（1 s，≥390 °C）"
+      "text": "+ High-Pressure Superheated Steam 1333 mB @40 bar (1.65 s, ≥390 °C)$(li)Coke Oven Gas 1500 mB + Water 800 mB → High-Pressure Superheated Steam 800 mB @40 bar (1 s, ≥390 °C)$(li)Fuel Gas 750 mB + Water 800 mB → High-Pressure Superheated Steam 800 mB @40 bar (1 s, ≥390 °C)$(li)Fuel Oil 75 mB + Water 800 mB → High-Pressure Superheated Steam 800 mB @40 bar (1 s, ≥390 °C)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)炼厂气 750 mB + 水 800 mB → 高压过热蒸汽 800 mB @40 bar（1 s，≥390 °C）"
+      "text": "$(li)Natural Gas 375 mB + Water 800 mB → High-Pressure Superheated Steam 800 mB @40 bar (1 s, ≥390 °C)$(li)Refinery Gas 750 mB + Water 800 mB → High-Pressure Superheated Steam 800 mB @40 bar (1 s, ≥390 °C)"
     }
   ]
 }

@@ -12,6 +12,40 @@
       "text": "$(li)结构：模块化：头部 + digester 1–4 段 + 尾部，截面 5×3；控制器：氧化铝精炼厂控制器$(li)端口：物品 2–4，流体 3–4，能源 1–1"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "氧化铝精炼厂",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:alumina_refinery_controller[facing=south]",
+          "B": "mi:steel_frame",
+          "C": "mi:insulation"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "BBBBB",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "C   C",
+            "AAAAA",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "BBBBB",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口；中间段画了 1 段，可加到 4 段。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)铝土精矿 ×4 + 烧碱液 250 mB + 低压蒸汽 1000 mB → 氧化铝 ×2 + 赤泥 ×1 + 烧碱液 200 mB（20 s，16 kW 电，≥10 bar）$(li)萤石 ×2 + 氧化铝 ×1 + 硫酸 250 mB + 烧碱液 250 mB → 冰晶石 ×2（20 s，8 kW 电）"
     }

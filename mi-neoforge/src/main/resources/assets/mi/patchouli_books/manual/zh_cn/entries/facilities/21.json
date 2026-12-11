@@ -10,6 +10,43 @@
       "title": "汽轮发电机组",
       "link_recipe": false,
       "text": "$(li)结构：模块化：头部 + stage 1–8 段 + 尾部，截面 3×3；控制器：汽轮发电机组控制器$(li)端口：流体 2–3，能源 0–1，机械轴 0–1"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "汽轮发电机组",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:steam_turbine_controller[facing=south]",
+          "B": "mi:turbine_rotor",
+          "C": "mi:copper_coil"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "ACA",
+            "ACA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "CBC",
+            "CBC",
+            "ABA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口；中间段画了 1 段，可加到 8 段。"
     }
   ]
 }

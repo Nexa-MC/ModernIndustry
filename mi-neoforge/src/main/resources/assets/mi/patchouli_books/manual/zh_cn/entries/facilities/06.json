@@ -12,6 +12,41 @@
       "text": "$(li)结构：3×3×4（宽×深×高）；控制器：颚式破碎机控制器$(li)端口：物品 2–2，机械轴 1–1$(li)耗损件：耐磨钢颚板 ×2，寿命 5000 批"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "颚式破碎机",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:jaw_crusher_controller[facing=south]",
+          "B": "mi:jaw_plate"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)铝土矿 ×1 → 碎铝土矿 ×2（2 s，2.5 kW 机械）$(li)铬铁矿石 ×1 → 碎铬铁矿 ×2（2 s，3 kW 机械）$(li)#c:ores/copper ×1 → 碎铜矿 ×4 + 沙砾 ×1（10%%）（3 s，2.5 kW 机械）$(li)#c:ores/iron ×1 → 碎铁矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)镍黄铁矿石 ×1 → 碎镍矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)粗铜 ×1 → 碎铜矿 ×2 + 沙砾 ×1（10%%）（2 s，"
     },

@@ -12,6 +12,40 @@
       "text": "$(li)结构：模块化：头部 + bay 1–8 段 + 尾部，截面 5×3；控制器：晶圆线控制器$(li)端口：物品 2–4，流体 0–3，能源 1–2$(li)模块槽 1 个：洁净过滤单元"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "晶圆线",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:wafer_fab_controller[facing=south]",
+          "B": "mi:industrial_glass",
+          "C": "mi:hepa_filter"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "AACAA",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "B   B",
+            "AAAAA",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口；中间段画了 1 段，可加到 8 段。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)硅晶圆 ×1 + 铜锭 ×1 + 光刻胶 50 mB + 硫酸 50 mB → 集成电路 ×4（30 s，20 kW 电）$(li)单晶硅棒 ×1 → 硅晶圆 ×8（20 s，8 kW 电）"
     }

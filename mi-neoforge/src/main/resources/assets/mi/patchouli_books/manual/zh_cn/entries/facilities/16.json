@@ -10,6 +10,41 @@
       "title": "卷取机",
       "link_recipe": false,
       "text": "$(li)结构：3×3×4（宽×深×高）；控制器：卷取机控制器$(li)端口：产线连接 1–1，物品 1–2"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "卷取机",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:coiler_controller[facing=south]",
+          "B": "mi:steel_frame"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
     }
   ]
 }

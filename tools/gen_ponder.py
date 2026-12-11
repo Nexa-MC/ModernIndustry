@@ -149,6 +149,59 @@ def pipes():
 
 SCENES = {"transport": transport, "fluid_tank": fluid_tank, "pipes": pipes}
 
+
+# ---------------------------------------------------------------- 每座设施的搭建演示（场景脚本是通用的 MiPonderScenes.build）
+import structure_layout as SL  # noqa: E402
+
+BUILD_TEXTS = {}  # 场景 id → [(英文, 中文)]，顺序与 MiPonderScenes.build 里 say 的顺序一致
+
+
+def build_scene(name):
+    lay = SL.layout(name)
+    w, h, d = lay["size"]
+    plate = max(w, d) + 2
+    ox, oz = (plate - w) // 2, 1
+    s = Scene(plate, h + 1, max(plate, d + 2))
+    for (x, y, z), (block, props) in lay["blocks"].items():
+        s.set(x + ox, y + 1, z + oz, block, **props)
+    sid = "build_" + name
+    s.save(sid)
+    en, zh = SL.names(name)
+    info = lay["info"]
+    texts = [(f"Build the {en} layer by layer, starting from the bottom", f"从最底层开始，逐层搭建{zh}"),
+             ("The controller sits in the middle of the front face, facing outwards", "控制器放在正面中间，朝外")]
+    anchors = ["center", "controller"]
+    if lay["ports"]:
+        pe, pz = SL.port_summary(info)
+        texts.append((f"Casing in the green frames may be swapped for ports: {pe}", f"绿框里的外壳可以换成端口：{pz}"))
+        anchors.append("ports")
+    if lay["slots"]:
+        mods = []
+        for spec in info.get("slots", {}).values():
+            for m in spec.get("modules", []):
+                if m not in mods:
+                    mods.append(m)
+        me = ", ".join(SL.block_name(m)[0] for m in mods)
+        mz = "、".join(SL.block_name(m)[1] for m in mods)
+        texts.append((f"Blue frames are module slots: {me}", f"蓝框是模块槽，放{mz}"))
+        anchors.append("slots")
+    if lay["segments"]:
+        seg = info["segments"][0]
+        texts.append((f"The framed middle section repeats {seg.get('min', 1)}–{seg.get('max', 1)} times; more sections, more capacity",
+                      f"框出的中间段可以重复 {seg.get('min', 1)}–{seg.get('max', 1)} 段，段数越多产能越大"))
+        anchors.append("segment")
+    texts.append(("Once every block is in place it forms by itself; right-click the controller to see what is missing",
+                  "摆齐后自动成型；没成型时右键控制器，看哪一格不对"))
+    anchors.append("controller")
+    BUILD_TEXTS[sid] = (f"Building the {en}", f"搭建{zh}", texts)
+    off = lambda p: [p[0] + ox, p[1] + 1, p[2] + oz]  # noqa: E731
+    meta = {"title": f"Building the {en}", "plate": plate, "height": h, "controller": off(lay["controller"]),
+            "ports": [off(p) for p in lay["ports"]], "slots": [off(p) for p in lay["slots"]],
+            "segment": [[ox, 1, a + oz, ox + w - 1, h, b + oz] for a, b in lay["segments"][:1]],
+            "texts": [{"en": t[0], "at": a} for t, a in zip(texts, anchors)]}
+    with open(os.path.join(OUT, sid + ".json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+
 SCENE_JAVA = os.path.join(ROOT, "mi-neoforge", "src", "main", "java", "io", "github", "muxue1230", "mi", "neoforge",
                           "compat", "ponder", "MiPonderScenes.java")
 ZH_LANG = os.path.join(ROOT, "mi-machines", "src", "main", "resources", "assets", "mi", "lang", "zh_cn.json")
@@ -185,6 +238,12 @@ def lang():
             n += 1
             en[f"mi.ponder.{scene}.text_{n}"] = m.group(3)
             zh[f"mi.ponder.{scene}.text_{n}"] = m.group(4)
+    for sid, (title_en, title_zh, texts) in BUILD_TEXTS.items():
+        en[f"mi.ponder.{sid}.header"] = title_en
+        zh[f"mi.ponder.{sid}.header"] = title_zh
+        for i, (te, tz) in enumerate(texts, 1):
+            en[f"mi.ponder.{sid}.text_{i}"] = te
+            zh[f"mi.ponder.{sid}.text_{i}"] = tz
     _write_lang(EN_LANG, en)
     _write_lang(ZH_LANG, zh)
     return len(zh)
@@ -192,4 +251,6 @@ def lang():
 if __name__ == "__main__":
     for name, fn in SCENES.items():
         fn().save(name)
-    print(f"已生成 Ponder 场景 {len(SCENES)} 个 → {os.path.relpath(OUT, ROOT)}；文字 {lang()} 条（中英）")
+    for name in SL.FACILITIES:
+        build_scene(name)
+    print(f"已生成 Ponder 场景 {len(SCENES)} 个 + 设施搭建 {len(SL.FACILITIES)} 个 → {os.path.relpath(OUT, ROOT)}；文字 {lang()} 条（中英）")

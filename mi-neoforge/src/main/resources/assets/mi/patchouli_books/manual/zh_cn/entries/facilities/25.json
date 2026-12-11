@@ -10,6 +10,43 @@
       "title": "基础石化装置",
       "link_recipe": false,
       "text": "$(li)结构：模块化：头部 + tray 1–16 段 + 尾部，截面 3×3；控制器：基础石化装置控制器$(li)端口：物品 0–4，流体 2–20"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "基础石化装置",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:refractory_bricks",
+          "0": "mi:petrochemical_plant_controller[facing=south]",
+          "B": "mi:steel_frame",
+          "C": "mi:insulation"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BBB",
+            "AAA",
+            "A A",
+            "AAA"
+          ],
+          [
+            "BBB",
+            "B C",
+            "AAA",
+            "A A",
+            "A0A"
+          ],
+          [
+            "BBB",
+            "BBB",
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口；中间段画了 1 段，可加到 16 段。"
     }
   ]
 }

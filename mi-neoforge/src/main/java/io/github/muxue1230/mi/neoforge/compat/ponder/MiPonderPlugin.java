@@ -42,5 +42,13 @@ public final class MiPonderPlugin implements PonderPlugin {
         h.forComponents(MiPower.WATER_PUMP.get(), MiLogistics.STEEL_FLUID_PIPE.get(), MiLogistics.COPPER_FLUID_PIPE.get(),
                         MiLogistics.LINED_FLUID_PIPE.get(), MiLogistics.INSULATED_STEEL_FLUID_PIPE.get(), MiPower.HEAT_TRACED_FLUID_PIPE.get())
                 .addStoryBoard("pipes", MiPonderScenes::pipes);
+        // 每座设施：对着控制器按 W 看逐层搭建（场景数据由 tools/gen_ponder.py 从结构定义生成）
+        for (ResourceLocation key : BuiltInRegistries.BLOCK.keySet()) {
+            if (!key.getNamespace().equals(MiConstants.MOD_ID) || !key.getPath().endsWith("_controller")) continue;
+            String name = key.getPath().substring(0, key.getPath().length() - "_controller".length());
+            if (MiPonderPlugin.class.getResource("/assets/mi/ponder/build_" + name + ".nbt") == null) continue;
+            h.forComponents(BuiltInRegistries.BLOCK.get(key))
+                    .addStoryBoard("build_" + name, (scene, util) -> MiPonderScenes.build(name, scene, util));
+        }
     }
 }

@@ -12,6 +12,62 @@
       "text": "$(li)结构：5×5×6（宽×深×高）；控制器：高炉控制器$(li)端口：物品 2–4，流体 2–4$(li)热工：目标 1500 °C，最大加热 2000 kW，燃料：焦炭$(li)耗损件：耐火砖 ×32，寿命 运行 100 小时"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "高炉",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:refractory_bricks",
+          "0": "mi:blast_furnace_controller[facing=south]"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)铁精矿 ×8 + 焦炭 ×3 + 石灰石 ×2 + 热风 1600 mB（≥800 °C） → 炉渣 ×2 + 熔融生铁 1152 mB + 高炉煤气 2000 mB（6.7 s，≥1200 °C）$(li)铁精矿 ×8 + 焦炭 ×4 + 石灰石 ×2 → 炉渣 ×2 + 熔融生铁 1152 mB + 高炉煤气 2000 mB（10 s，≥1200 °C）$(li)粗铁 ×8 + 焦炭 ×4 + 石灰石 ×2 → 炉渣 ×2 + 熔融生铁 1152 mB + 高炉煤气 2000 mB（10 s，≥1200 °C）"
     }

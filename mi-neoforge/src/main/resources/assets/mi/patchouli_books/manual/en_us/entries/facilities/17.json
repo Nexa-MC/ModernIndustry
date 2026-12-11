@@ -1,5 +1,5 @@
 {
-  "name": "机加工中心",
+  "name": "Machining Center",
   "icon": "mi:machining_center_controller",
   "category": "mi:facilities",
   "sortnum": 17,
@@ -7,21 +7,69 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:machining_center_controller",
-      "title": "机加工中心",
+      "title": "Machining Center",
       "link_recipe": false,
-      "text": "$(li)结构：5×5×4（宽×深×高）；控制器：机加工中心控制器$(li)端口：物品 2–4，流体 0–1，能源 1–1$(li)模块槽 4 个：钻床、磨床、车床、铣床"
+      "text": "$(li)Structure: 5×5×4 (W×D×H); controller: Machining Center Controller$(li)Ports: Item 2–4, Fluid 0–1, Energy 1–1$(li)4 module slot(s): Drill Press, Grinder, Lathe, "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)耗损件：高速钢刀具 ×1，寿命 500 批"
+      "text": "Milling Machine$(li)Wear part: High-Speed Steel Tool ×1, lasts 500 batches"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Machining Center",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:machining_center_controller[facing=south]",
+          "B": "mi:lathe",
+          "C": "mi:steel_frame"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "CAAAC",
+            "A   A",
+            "A   A",
+            "A   A",
+            "CAAAC"
+          ],
+          [
+            "AAAAA",
+            "AB BA",
+            "A   A",
+            "AB BA",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)合金钢板 ×1 → 合金钢齿轮 ×2 + 废合金钢 ×1（20%%）（12 s，6 kW 电，铣床，磨床）$(li)钢管 ×1 + 钢珠 ×4 → 轴承 ×2 + 废钢 ×1（20%%）（12 s，6 kW 电，车床，磨床）$(li)钢棒 ×1 → 螺栓 ×8 + 废钢 ×1（20%%）（4 s，6 kW 电，车床，钻床）$(li)黄铜板 ×1 → 黄铜齿轮 ×2（8 s，6 kW 电，铣床）$(li)钢棒 ×1 → 精加工轴 ×1 + 废钢 ×1（20%%）（10 s，"
+      "text": "$(l)Recipes$()$(li)Alloy Steel Plate ×1 → Alloy Steel Gear ×2 + Alloy Steel Scrap ×1 (20%%) (12 s, 6 kW electric, milling machine, grinder)$(li)Steel Pipe ×1 + Steel Ball ×4 → Bearing ×2 + Steel Scrap ×1 (20%%) (12 s, 6 kW electric, lathe, grinder)$(li)Steel Rod ×1 → Bolt ×8 + Steel Scrap ×1 (20%%) (4 s, 6 kW electric, lathe, drill press)$(li)Brass Plate ×1 → Brass Gear ×2 (8 s, 6 kW electric, "
     },
     {
       "type": "patchouli:text",
-      "text": "6 kW 电，车床，磨床）$(li)不锈钢板 ×1 → 不锈钢齿轮 ×2 + 废不锈钢 ×1（20%%）（8 s，6 kW 电，铣床）$(li)钢棒 ×1 → 钢珠 ×8 + 废钢 ×1（20%%）（4 s，6 kW 电，车床，磨床）$(li)钢板 ×1 → 钢齿轮 ×2 + 废钢 ×1（20%%）（8 s，6 kW 电，铣床）$(li)钢板 ×1 → 汽轮机叶片 ×2 + 废钢 ×1（20%%）（16 s，6 kW 电，铣床，磨床）"
+      "text": "milling machine)$(li)Steel Rod ×1 → Machined Shaft ×1 + Steel Scrap ×1 (20%%) (10 s, 6 kW electric, lathe, grinder)$(li)Stainless Steel Plate ×1 → Stainless Steel Gear ×2 + Stainless Steel Scrap ×1 (20%%) (8 s, 6 kW electric, milling machine)$(li)Steel Rod ×1 → Steel Ball ×8 + Steel Scrap ×1 (20%%) (4 s, 6 kW electric, lathe, grinder)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Steel Plate ×1 → Steel Gear ×2 + Steel Scrap ×1 (20%%) (8 s, 6 kW electric, milling machine)$(li)Steel Plate ×1 → Turbine Blade ×2 + Steel Scrap ×1 (20%%) (16 s, 6 kW electric, milling machine, grinder)"
     }
   ]
 }

@@ -105,16 +105,16 @@ public final class MiDataCommands {
 
     private static DataLabeled device(PlcContext ctx, CompoundTag args) {
         String name = args.getString("DEVICE");
-        if (name.isEmpty()) throw new IllegalArgumentException("要给 DEVICE := \"设备名\"");
+        if (name.isEmpty()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.need_device"));
         for (DataLabeled d : network(ctx)) if (d.label().equals(name)) return d;
-        throw new IllegalArgumentException("数据网络上没有 " + name);
+        throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_device", name));
     }
 
     private static OrderBook orders(PlcContext ctx) {
         for (DataLabeled d : network(ctx)) {
             if (d instanceof PlcBlock.PlcBlockEntity p && p.orders() != null) return p.orders();
         }
-        throw new IllegalArgumentException("数据网络上没有工厂中控");
+        throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_factory"));
     }
 
     /** ITEM 参数：字符串 "mi:steel_ingot" 或数字 ID。 */
@@ -122,11 +122,11 @@ public final class MiDataCommands {
         if (args.contains("ITEM", net.minecraft.nbt.Tag.TAG_STRING)) {
             ResourceLocation id = ResourceLocation.tryParse(args.getString("ITEM"));
             Item it = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
-            if (it == Items.AIR) throw new IllegalArgumentException("没有这个物品：" + args.getString("ITEM"));
+            if (it == Items.AIR) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_item", args.getString("ITEM")));
             return it;
         }
         Item it = BuiltInRegistries.ITEM.byId((int) args.getDouble("ITEM"));
-        if (it == Items.AIR) throw new IllegalArgumentException("物品 ID 无效");
+        if (it == Items.AIR) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.bad_item_id"));
         return it;
     }
 
@@ -153,7 +153,7 @@ public final class MiDataCommands {
     private static CompoundTag orderRead(PlcContext ctx, CompoundTag args) {
         List<OrderBook.Order> open = orders(ctx).open();
         int i = (int) args.getDouble("INDEX");
-        if (i < 0 || i >= open.size()) throw new IllegalArgumentException("没有第 " + i + " 张订单");
+        if (i < 0 || i >= open.size()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_order_index", i));
         OrderBook.Order ord = open.get(i);
         CompoundTag o = out();
         o.putDouble("id", ord.id);
@@ -169,7 +169,7 @@ public final class MiDataCommands {
     /** ID、QTY → 登记交付；→ REMAIN、FINISHED。（DONE 是 CALL 自己的完成位，结果字段不用这个名字） */
     private static CompoundTag orderDeliver(PlcContext ctx, CompoundTag args) {
         OrderBook.Order ord = orders(ctx).byId((int) args.getDouble("ID"));
-        if (ord == null) throw new IllegalArgumentException("没有这张订单");
+        if (ord == null) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_order"));
         ord.delivered = (int) Math.min(ord.quantity, ord.delivered + Math.max(0, args.getDouble("QTY")));
         if (ctx.level().getBlockEntity(ctx.plcPos()) instanceof BlockEntity be) be.setChanged();
         CompoundTag o = out();
@@ -213,7 +213,7 @@ public final class MiDataCommands {
         o.putDouble("count", rs.size());
         if (args.contains("RECIPE")) {
             int i = (int) args.getDouble("RECIPE");
-            if (i < 0 || i >= rs.size()) throw new IllegalArgumentException("没有第 " + i + " 条配方");
+            if (i < 0 || i >= rs.size()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_recipe_index", i));
             ProcessRecipe r = rs.get(i).value();
             o.putDouble("inputs", r.itemInputs().size());
             o.putDouble("fluids", r.fluidInputs().size());
@@ -230,9 +230,9 @@ public final class MiDataCommands {
     private static CompoundTag recipeInput(PlcContext ctx, CompoundTag args) {
         List<RecipeHolder<ProcessRecipe>> rs = producing(ctx.level(), item(args));
         int i = (int) args.getDouble("RECIPE"), k = (int) args.getDouble("INPUT");
-        if (i < 0 || i >= rs.size()) throw new IllegalArgumentException("没有第 " + i + " 条配方");
+        if (i < 0 || i >= rs.size()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_recipe_index", i));
         var inputs = rs.get(i).value().itemInputs();
-        if (k < 0 || k >= inputs.size()) throw new IllegalArgumentException("没有第 " + k + " 种输入");
+        if (k < 0 || k >= inputs.size()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_input_index", k));
         ItemStack[] options = inputs.get(k).ingredient().getItems();
         CompoundTag o = out();
         o.putDouble("item", options.length == 0 ? 0 : itemNumber(options[0].getItem()));
@@ -252,7 +252,7 @@ public final class MiDataCommands {
             return new Spot(s.getBlockPos().relative(f), f.getOpposite());
         }
         if (d instanceof FunnelBlock.FunnelBlockEntity fu) return new Spot(fu.getBlockPos().relative(fu.facing()), fu.facing().getOpposite());
-        throw new IllegalArgumentException(d.label() + " 不是库存传感器或漏斗");
+        throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.not_inventory", d.label()));
     }
 
     /** DEVICE、ITEM → COUNT、AVAILABLE（扣掉预留）、SLOTS。按扫描的槽位计费。 */
@@ -273,7 +273,7 @@ public final class MiDataCommands {
         Spot sp = spot(ctx, args);
         int ttl = (int) Math.round((args.contains("TTL") ? args.getDouble("TTL") : 60) * 20);
         var r = MiApi.inventory().reserve(ctx.level(), sp.pos(), new ItemStack(item(args)), (int) args.getDouble("QTY"), Math.max(20, ttl));
-        if (r.isEmpty()) throw new IllegalArgumentException("库存不够预留");
+        if (r.isEmpty()) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.not_enough_stock"));
         int h = nextHandle++;
         RESERVATIONS.put(h, r.get().id());
         CompoundTag o = out();
@@ -284,7 +284,7 @@ public final class MiDataCommands {
     /** DEVICE、ID → 按预留取出物品，掉在容器上方（交给漏斗或机械臂接走）（全有或全无）；→ STATUS（0 成功，1 短缺，2 预留无效）。 */
     private static CompoundTag inventoryCommit(PlcContext ctx, CompoundTag args) {
         UUID id = RESERVATIONS.get((int) args.getDouble("ID"));
-        if (id == null) throw new IllegalArgumentException("预留句柄无效");
+        if (id == null) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.bad_reservation"));
         Spot sp = spot(ctx, args);
         CommitResult c = MiApi.inventory().commit(ctx.level(), id, null);
         CompoundTag o = out();
@@ -319,7 +319,7 @@ public final class MiDataCommands {
      */
     private static CompoundTag deviceStatus(PlcContext ctx, CompoundTag args) {
         DataLabeled d = device(ctx, args);
-        if (!(d instanceof ControllerBlockEntity c)) throw new IllegalArgumentException(d.label() + " 不是设施");
+        if (!(d instanceof ControllerBlockEntity c)) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.not_facility", d.label()));
         CompoundTag o = out();
         int st = c.state() != StructureState.FORMED ? 0 : switch (c.machine().status()) {
             case OFF -> 1;
@@ -343,7 +343,7 @@ public final class MiDataCommands {
     private static CompoundTag dispatch(PlcContext ctx, CompoundTag args) {
         DataLabeled d = device(ctx, args);
         if (!(d instanceof ControllerBlockEntity c) || !(c.logic() instanceof RecipeSelectable rs)) {
-            throw new IllegalArgumentException(d.label() + " 不能指定配方");
+            throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_recipe_select", d.label()));
         }
         rs.selectRecipe((int) Math.max(0, args.getDouble("RECIPE")));
         rs.setQuota(args.contains("QTY") ? (int) args.getDouble("QTY") : -1);

@@ -16,28 +16,81 @@
       "text": "$(li)模块槽 1 个：浮选槽模块、磁选机模块"
     },
     {
-      "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)碎铝土矿 ×1 + 水 250 mB → 铝土精矿 ×1 + 尾矿 ×1（30%%） + 镓渣 ×1（3%%） + 水 200 mB（5 s，2.5 kW 机械 + 4 kW 电）$(li)碎铜矿 ×1 + 水 250 mB + 浮选药剂 10 mB → 铜精矿 ×1 + 铜精矿 ×1（25%%） + 尾矿 ×1 + 硫精矿 ×1（8%%） + 水 200 mB（5 s，2.5 kW 机械 + 4 kW 电，mi:separation/flotation）$(li)碎铜矿 ×1 + 水 250 mB + 松油 20 mB → 铜精矿 ×1 + 铜精矿 ×1（10%%）"
+      "type": "patchouli:multiblock",
+      "name": "磨矿浮选机组",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:flotation_plant_controller[facing=south]",
+          "B": "mi:steel_frame",
+          "C": "mi:flotation_cell",
+          "D": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AAAAA",
+            "ABBBA",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "D   D",
+            "D   D",
+            "AAAAA",
+            "ABBBA",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AACAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口；中间段画了 1 段，可加到 8 段。"
     },
     {
       "type": "patchouli:text",
-      "text": " + 尾矿 ×1 + 硫精矿 ×1（8%%） + 水 200 mB（5 s，2.5 kW 机械 + 4 kW 电，mi:separation/flotation）$(li)碎铁矿 ×1 + 水 250 mB + 浮选药剂 10 mB → 铁精矿 ×1 + 铁精矿 ×1（25%%） + 尾矿 ×1 + 石英砂 ×1（5%%） + 钒钛渣 ×1（2%%） + 水 200 mB（5 s，1.5 kW 机械 + 4 kW 电，mi:separation/flotation）$(li)碎铁矿 ×1 → 未分选铁矿浆 ×1（5 s，1.5 kW 机械 + 4 kW 电）"
+      "text": "$(l)配方$()$(li)碎铝土矿 ×1 + 水 250 mB → 铝土精矿 ×1 + 尾矿 ×1（30%%） + 镓渣 ×1（3%%） + 水 200 mB（5 s，2.5 kW 机械 + 4 kW 电）$(li)碎铜矿 ×1 + 水 250 mB + 浮选药剂 10 mB → 铜精矿 ×1 + 铜精矿 ×1（25%%） + 尾矿 ×1 + 硫精矿 ×1（8%%） + 水 200 mB（5 s，2.5 kW 机械 + 4 kW 电，浮选槽）$(li)碎铜矿 ×1 + 水 250 mB + 松油 20 mB → 铜精矿 ×1 + 铜精矿 ×1（10%%）"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)碎铁矿 ×1 + 水 250 mB → 铁精矿 ×1 + 铁精矿 ×1（25%%） + 尾矿 ×1 + 石英砂 ×1（5%%） + 钒钛渣 ×1（2%%） + 水 200 mB（5 s，1.5 kW 机械 + 6 kW 电，mi:separation/magnetic）$(li)碎铁矿 ×1 + 水 250 mB + 松油 40 mB → 铁精矿 ×1 + 铁精矿 ×1（10%%） + 尾矿 ×1 + 石英砂 ×1（5%%） + 水 200 mB（5 s，1.5 kW 机械 + 4 kW 电，mi:separation/flotation）"
+      "text": " + 尾矿 ×1 + 硫精矿 ×1（8%%） + 水 200 mB（5 s，2.5 kW 机械 + 4 kW 电，浮选槽）$(li)碎铁矿 ×1 + 水 250 mB + 浮选药剂 10 mB → 铁精矿 ×1 + 铁精矿 ×1（25%%） + 尾矿 ×1 + 石英砂 ×1（5%%） + 钒钛渣 ×1（2%%） + 水 200 mB（5 s，1.5 kW 机械 + 4 kW 电，浮选槽）$(li)碎铁矿 ×1 → 未分选铁矿浆 ×1（5 s，1.5 kW 机械 + 4 kW 电）"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)未分选铁矿浆 ×1 + 水 250 mB + 浮选药剂 10 mB → 铁精矿 ×1 + 铁精矿 ×1（25%%） + 尾矿 ×1 + 石英砂 ×1（5%%） + 钒钛渣 ×1（2%%） + 水 200 mB（5 s，1.5 kW 机械 + 4 kW 电，mi:separation/flotation）$(li)未分选铁矿浆 ×1 + 水 250 mB → 铁精矿 ×1 + 铁精矿 ×1（25%%） + 尾矿 ×1 + 石英砂 ×1（5%%） + 钒钛渣 ×1（2%%） + 水 200 mB（5 s，1.5 kW 机械 + 6 kW 电，mi:separation/magnetic）"
+      "text": "$(li)碎铁矿 ×1 + 水 250 mB → 铁精矿 ×1 + 铁精矿 ×1（25%%） + 尾矿 ×1 + 石英砂 ×1（5%%） + 钒钛渣 ×1（2%%） + 水 200 mB（5 s，1.5 kW 机械 + 6 kW 电，磁选机）$(li)碎铁矿 ×1 + 水 250 mB + 松油 40 mB → 铁精矿 ×1 + 铁精矿 ×1（10%%） + 尾矿 ×1 + 石英砂 ×1（5%%） + 水 200 mB（5 s，1.5 kW 机械 + 4 kW 电，浮选槽）"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)未分选铁矿浆 ×1 + 水 250 mB + 松油 40 mB → 铁精矿 ×1 + 铁精矿 ×1（10%%） + 尾矿 ×1 + 石英砂 ×1（5%%） + 水 200 mB（5 s，1.5 kW 机械 + 4 kW 电，mi:separation/flotation）$(li)碎镍矿 ×1 + 水 250 mB + 浮选药剂 10 mB → 镍精矿 ×1 + 镍精矿 ×1（25%%） + 尾矿 ×1 + 铜精矿 ×1（10%%） + 水 200 mB（5 s，2.5 kW 机械 + 4 kW 电，mi:separation/flotation）"
+      "text": "$(li)未分选铁矿浆 ×1 + 水 250 mB + 浮选药剂 10 mB → 铁精矿 ×1 + 铁精矿 ×1（25%%） + 尾矿 ×1 + 石英砂 ×1（5%%） + 钒钛渣 ×1（2%%） + 水 200 mB（5 s，1.5 kW 机械 + 4 kW 电，浮选槽）$(li)未分选铁矿浆 ×1 + 水 250 mB → 铁精矿 ×1 + 铁精矿 ×1（25%%） + 尾矿 ×1 + 石英砂 ×1（5%%） + 钒钛渣 ×1（2%%） + 水 200 mB（5 s，1.5 kW 机械 + 6 kW 电，磁选机）"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)碎锌矿 ×1 + 水 250 mB + 浮选药剂 10 mB → 锌精矿 ×1 + 锌精矿 ×1（25%%） + 尾矿 ×1 + 方铅精矿 ×1（5%%） + 水 200 mB（5 s，2.5 kW 机械 + 4 kW 电，mi:separation/flotation）$(li)碎锌矿 ×1 + 水 250 mB + 松油 20 mB → 锌精矿 ×1 + 锌精矿 ×1（10%%） + 尾矿 ×1 + 方铅精矿 ×1（5%%） + 水 200 mB（5 s，2.5 kW 机械 + 4 kW 电，mi:separation/flotation）"
+      "text": "$(li)未分选铁矿浆 ×1 + 水 250 mB + 松油 40 mB → 铁精矿 ×1 + 铁精矿 ×1（10%%） + 尾矿 ×1 + 石英砂 ×1（5%%） + 水 200 mB（5 s，1.5 kW 机械 + 4 kW 电，浮选槽）$(li)碎镍矿 ×1 + 水 250 mB + 浮选药剂 10 mB → 镍精矿 ×1 + 镍精矿 ×1（25%%） + 尾矿 ×1 + 铜精矿 ×1（10%%） + 水 200 mB（5 s，2.5 kW 机械 + 4 kW 电，浮选槽）"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)碎锌矿 ×1 + 水 250 mB + 浮选药剂 10 mB → 锌精矿 ×1 + 锌精矿 ×1（25%%） + 尾矿 ×1 + 方铅精矿 ×1（5%%） + 水 200 mB（5 s，2.5 kW 机械 + 4 kW 电，浮选槽）$(li)碎锌矿 ×1 + 水 250 mB + 松油 20 mB → 锌精矿 ×1 + 锌精矿 ×1（10%%） + 尾矿 ×1 + 方铅精矿 ×1（5%%） + 水 200 mB（5 s，2.5 kW 机械 + 4 kW 电，浮选槽）"
     }
   ]
 }

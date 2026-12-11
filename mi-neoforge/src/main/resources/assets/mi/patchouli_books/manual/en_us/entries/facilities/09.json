@@ -1,5 +1,5 @@
 {
-  "name": "制酸塔",
+  "name": "Sulfuric Acid Plant",
   "icon": "mi:acid_plant_controller",
   "category": "mi:facilities",
   "sortnum": 9,
@@ -7,13 +7,53 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:acid_plant_controller",
-      "title": "制酸塔",
+      "title": "Sulfuric Acid Plant",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×5（宽×深×高）；控制器：制酸塔控制器$(li)端口：流体 3–4，能源 1–1$(li)模块槽 1 个：五氧化二钒催化床"
+      "text": "$(li)Structure: 3×3×5 (W×D×H); controller: Sulfuric Acid Plant Controller$(li)Ports: Fluid 3–4, Energy 1–1$(li)1 module slot(s): Vanadium Pentoxide Catalyst Bed"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Sulfuric Acid Plant",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:acid_plant_controller[facing=south]",
+          "B": "mi:catalyst_bed"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "A A",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "A A",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)二氧化硫 500 mB + 压缩空气 250 mB → 硫酸 250 mB（10 s，2 kW 电，催化床）"
+      "text": "$(l)Recipes$()$(li)Sulfur Dioxide 500 mB + Compressed Air 250 mB → Sulfuric Acid 250 mB (10 s, 2 kW electric, catalyst bed)"
     }
   ]
 }

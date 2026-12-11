@@ -1,5 +1,5 @@
 {
-  "name": "铝电解槽系列",
+  "name": "Aluminum Potline",
   "icon": "mi:aluminum_smelter_controller",
   "category": "mi:facilities",
   "sortnum": 12,
@@ -7,17 +7,53 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:aluminum_smelter_controller",
-      "title": "铝电解槽系列",
+      "title": "Aluminum Potline",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + pot 2–16 段 + 尾部，截面 5×3；控制器：铝电解槽系列控制器$(li)端口：物品 1–2，流体 2–4，能源 1–2"
+      "text": "$(li)Structure: Modular: head + pot 2–16 + tail, cross-section 5×3; controller: Aluminum Reduction Potline Controller$(li)Ports: Item 1–2, Fluid 2–4, Energy 1–2"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)热工：目标 960 °C，最大加热 120 kW，电加热"
+      "text": "$(li)Thermal: target 960 °C, max heating 120 kW, electric heating"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Aluminum Potline",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:aluminum_smelter_controller[facing=south]",
+          "B": "mi:refractory_bricks"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "B   B",
+            "B   B",
+            "AAAAA",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "BBBBB",
+            "BBBBB",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed; 2 middle section drawn, up to 16 allowed."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)氧化铝 ×8 + 预焙碳阳极 ×1 + 冰晶石熔体 40 mB → 熔融铝 576 mB + 电解烟气 400 mB（160 s，60 kW 电，≥920 °C）"
+      "text": "$(l)Recipes$()$(li)Alumina ×8 + Prebaked Carbon Anode ×1 + Molten Cryolite 40 mB → Molten Aluminum 576 mB + Electrolysis Flue Gas 400 mB (160 s, 60 kW electric, ≥920 °C)"
     }
   ]
 }

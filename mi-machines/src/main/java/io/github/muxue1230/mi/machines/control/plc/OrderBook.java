@@ -74,10 +74,10 @@ public final class OrderBook {
      */
     public Order add(String line, long now) {
         String[] t = line.trim().split("\\s+");
-        if (t.length < 2) throw new IllegalArgumentException("格式：物品 数量 [优先级] [期限分钟]");
-        if (orders.size() >= MAX_ORDERS) throw new IllegalArgumentException("订单最多 " + MAX_ORDERS + " 张");
+        if (t.length < 2) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.order_format"));
+        if (orders.size() >= MAX_ORDERS) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.order_limit", MAX_ORDERS));
         ResourceLocation id = ResourceLocation.tryParse(t[0].contains(":") ? t[0].toLowerCase(Locale.ROOT) : "minecraft:" + t[0].toLowerCase(Locale.ROOT));
-        if (id == null || BuiltInRegistries.ITEM.get(id) == Items.AIR) throw new IllegalArgumentException("没有这个物品：" + t[0]);
+        if (id == null || BuiltInRegistries.ITEM.get(id) == Items.AIR) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_item", t[0]));
         int qty, prio = 0;
         long deadline = 0;
         try {
@@ -85,9 +85,9 @@ public final class OrderBook {
             if (t.length > 2) prio = Integer.parseInt(t[2]);
             if (t.length > 3) deadline = now + Math.round(Double.parseDouble(t[3]) * 60 * 20);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("数量、优先级、期限要写数字");
+            throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.order_numbers"));
         }
-        if (qty <= 0) throw new IllegalArgumentException("数量要大于 0");
+        if (qty <= 0) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.order_quantity"));
         Order o = new Order(nextId++, id, qty, prio, deadline, 0);
         orders.add(o);
         return o;

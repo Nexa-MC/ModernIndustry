@@ -12,6 +12,71 @@
       "text": "$(li)结构：5×5×7（宽×深×高）；控制器：大型燃煤锅炉控制器$(li)端口：物品 1–3，流体 2–6$(li)热工：目标 410 °C，最大加热 3000 kW，燃料：煤炭、木炭、焦炭"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "大型燃煤锅炉",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:refractory_bricks",
+          "0": "mi:large_boiler_controller[facing=south]",
+          "B": "mi:machine_casing",
+          "C": "mi:steel_frame"
+        },
+        "pattern": [
+          [
+            "BBBBB",
+            "BBBBB",
+            "BBBBB",
+            "BBBBB",
+            "BBBBB"
+          ],
+          [
+            "BBBBB",
+            "B   B",
+            "B   B",
+            "B   B",
+            "BBBBB"
+          ],
+          [
+            "BBBBB",
+            "BCCCB",
+            "BCCCB",
+            "BCCCB",
+            "BBBBB"
+          ],
+          [
+            "BBBBB",
+            "B   B",
+            "B   B",
+            "B   B",
+            "BBBBB"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "A   A",
+            "A   A",
+            "A   A",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)高炉煤气 3000 mB + 水 800 mB → 高压过热蒸汽 800 mB @40 bar（1 s，≥390 °C）$(li)木炭 ×1 + 水 1067 mB → 灰渣 ×1（50%%） + 高压过热蒸汽 1067 mB @40 bar（1.3 s，≥390 °C）$(li)煤炭 ×1 + 水 1067 mB → 灰渣 ×1（50%%） + 高压过热蒸汽 1067 mB @40 bar（1.3 s，≥390 °C）$(li)焦炭 ×1 + 水 1333 mB → 灰渣 ×1（25%%）"
     },

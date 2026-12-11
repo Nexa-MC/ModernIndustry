@@ -16,6 +16,42 @@
       "text": "$(li)热工：目标 960 °C，最大加热 120 kW，电加热"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "铝电解槽系列",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:aluminum_smelter_controller[facing=south]",
+          "B": "mi:refractory_bricks"
+        },
+        "pattern": [
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ],
+          [
+            "AAAAA",
+            "B   B",
+            "B   B",
+            "AAAAA",
+            "AA0AA"
+          ],
+          [
+            "AAAAA",
+            "BBBBB",
+            "BBBBB",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口；中间段画了 2 段，可加到 16 段。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)氧化铝 ×8 + 预焙碳阳极 ×1 + 冰晶石熔体 40 mB → 熔融铝 576 mB + 电解烟气 400 mB（160 s，60 kW 电，≥920 °C）"
     }

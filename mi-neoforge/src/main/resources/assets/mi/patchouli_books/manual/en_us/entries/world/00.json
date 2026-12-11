@@ -1,12 +1,16 @@
 {
-  "name": "世界生成",
+  "name": "World Generation",
   "icon": "mi:sphalerite_ore",
   "category": "mi:world",
   "sortnum": 0,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)矿床$()：闪锌矿、铝土矿（地表浅层）、萤石（深层，稀有）、岩盐（只在干旱群系）、石灰岩、铬铁矿（深层）、镍黄铁矿（中深层）。矿床在稀有区块里集中成大团，适合建选矿厂成规模开采，不适合零散手挖。原版铁矿、铜矿保留，作为开局的低品位来源。$(li)$(l)油藏$()：见石化一节，用勘探仪找。"
+      "text": "$(li)$(l)Ore deposits$(): sphalerite, bauxite (shallow), fluorite (deep, rare), rock salt (dry biomes only), limestone, chromite (deep) and pentlandite (mid-deep). Deposits gather into large bodies in rare chunks, suited to a concentrator mining at scale rather than scattered hand mining. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Vanilla iron and copper ore remain as low-grade early sources.$(li)$(l)Oil reservoirs$(): see the petrochemicals section; find them with the prospector."
     }
   ]
 }

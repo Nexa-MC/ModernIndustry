@@ -12,6 +12,42 @@
       "text": "$(li)结构：3×3×4（宽×深×高）；控制器：精密铸造炉控制器$(li)端口：物品 2–2，流体 1–1，能源 1–1"
     },
     {
+      "type": "patchouli:multiblock",
+      "name": "精密铸造炉",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:precision_casting_controller[facing=south]",
+          "B": "mi:refractory_bricks",
+          "C": "mi:insulation"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "C C",
+            "ACA"
+          ],
+          [
+            "AAA",
+            "B B",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(l)配方$()$(li)熔融高温合金 144 mB（≥1350 °C） → 高温合金锭 ×1（10 s，8 kW 电）$(li)陶瓷型壳 ×1 + 熔融高温合金 288 mB（≥1350 °C） → 高温合金透平叶片 ×2（20 s，20 kW 电）"
     }

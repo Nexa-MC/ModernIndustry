@@ -1,5 +1,5 @@
 {
-  "name": "飞剪",
+  "name": "Flying Shear",
   "icon": "mi:flying_shear_controller",
   "category": "mi:facilities",
   "sortnum": 15,
@@ -7,9 +7,44 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:flying_shear_controller",
-      "title": "飞剪",
+      "title": "Flying Shear",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：飞剪控制器$(li)端口：产线连接 1–1，物品 1–2"
+      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Flying Shear Controller$(li)Ports: Line link 1–1, Item 1–2"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Flying Shear",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:flying_shear_controller[facing=south]",
+          "B": "mi:jaw_plate"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
     }
   ]
 }

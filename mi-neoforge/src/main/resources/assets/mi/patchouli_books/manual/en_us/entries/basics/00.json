@@ -1,32 +1,48 @@
 {
-  "name": "搭建多方块",
+  "name": "Building Multiblocks",
   "icon": "mi:wrench",
   "category": "mi:basics",
   "sortnum": 0,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)按设施参考里的尺寸摆好外壳，正面中间放控制器（控制器朝外）。$(li)把需要的端口替换掉外壳上的格子：物品进料口 / 出料口、流体进料口 / 出料口、LV / MV 电能口、机械轴口。端口只能放在结构允许的位置，数量有上下限。$(li)手持扳手右键控制器成型。没成型时控制器会列出第一处不对的格子和原因。"
+      "text": "$(li)Lay out the casing to the size given in the Facility Reference and put the controller in the middle of the front face (facing outwards).$(li)Replace casing cells with the ports you need: item input / output, fluid input / output, LV / MV energy, shaft. Ports only go where the structure allows them, "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)成型后端口才开放。出料口会把产物自动推给贴着的容器、管道、传送带或另一台设施的进料口。$(br2)模块化结构（焦炉、浮选、电解车间、氧化铝厂、铝电解槽、蒸馏塔、装配线、储罐、汽轮机）由「头部 + 若干段 + 尾部」组成，段数决定产能，最多段数见参考表。$(br2)$(l)模块槽$()：有些结构里留了空位，放对应的模块方块才有某种能力。"
+      "text": "and each type has a minimum and maximum count.$(li)Once every block is in place the structure forms by itself (right-clicking the controller with a wrench re-checks it). While it is not formed, the controller lists the first wrong cell and why.$(li)Ports open only after forming. Output ports push products into an adjacent container, pipe, conveyor or another facility's input port automatically."
     },
     {
       "type": "patchouli:text",
-      "text": "制酸塔要催化床；机加工中心的 4 个工位放车床 / 铣床 / 钻床 / 磨床，配方要哪些工序就要有哪些机床；反应釜的 2 个槽放搅拌器 / 加热套 / 冷却盘管 / 催化床，装什么决定能做什么反应。$(br2)$(l)界面$()：空手右键已成型结构的任意方块打开设施界面（潜行右键端口打开端口界面）。左右两块 3×3 槽就是进料口和出料口里的物品，可以直接放取，Shift 点击自动放进进料口；"
+      "text": "Modular structures (coke oven, flotation, electrolysis plant, alumina refinery, aluminum smelter, distillation column, assembly line, fluid tank, steam turbine) are made of \"head + some sections + tail\". The number of sections sets the throughput; the maximum is in the reference.$(br2)$(l)Module slots$(): some structures leave gaps that only work with a matching module block. "
     },
     {
       "type": "patchouli:text",
-      "text": "有多个进料口 / 出料口时用槽下面的箭头切换。中间是进度箭头和开停机按钮，右边侧栏是各流体口的液位（悬停看温度、压力）、能源口储能和转速、设施数据点。没成型时界面列出哪些格子不对。潜行右键控制器仍在聊天栏报状态。端口、阀门、电动机、齿轮箱、装配台、机械臂、分拣器、传感器、基础控制器也是空手右键开界面：阀门可以开大关小、改数据标签，机械臂和分拣器拿着物品点按钮设过滤，"
+      "text": "The acid plant needs a catalyst bed; the machining center's 4 stations take a lathe / milling machine / drill press / grinder, and a recipe needs every machine for the operations it lists; the chemical reactor's 2 slots take an agitator / heating jacket / cooling coil / catalyst bed, and what you install decides which reactions it can run."
     },
     {
       "type": "patchouli:text",
-      "text": "基础控制器直接在界面里写程序并保存。$(br2)$(l)Jade 与 JEI$()（可选）：装了 Jade，准星对着设施或设备就能看到状态、进度、液位和能量；装了 JEI，每种工艺都有配方页（写明时长、能耗、温度、所需模块），「多方块结构」页逐层显示搭建布局和材料数量，拿扳手查用途就能找到。$(br2)$(l)状态$()：界面顶部的指示灯和文字就是状态和原因码（缺料、出料满、缺能、"
+      "text": "$(l)Screen$(): right-click any block of a formed structure with an empty hand to open the facility screen (sneak-right-click a port to open the port screen). The two 3×3 grids on the left and right are the items in the input and output ports; you can take and place items directly, and Shift-click sends items to the input port. With several input / output ports, use the arrows under the grid to switch. "
     },
     {
       "type": "patchouli:text",
-      "text": "温度不足、压力不足、缺模块、磨尽……）。没有活干的设施会休眠，端口来料时自动唤醒，所以闲置的设施几乎不占服务器性能。$(br2)$(l)耗损件$()：颚板、高炉内衬、电弧炉碳电极、机加工刀具会随使用磨损，磨尽后停机。手持替换件右键控制器就地更换，运行中也可以换。"
+      "text": "The middle shows the progress arrow and the on / off button; the right sidebar shows each fluid port's level (hover for temperature and pressure), energy port storage and speed, and the facility's data points. An unformed structure lists the wrong cells. Sneak-right-clicking the controller still reports the status in chat. Ports, valves, electric motors, gearboxes, assembly benches, robotic arms, sorters, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "sensors and basic controllers also open a screen with an empty-hand right-click: valves can be opened or closed and relabeled, robotic arms and sorters set their filter from a button while you hold the item, and basic controllers are programmed and saved right in the screen.$(br2)$(l)Jade and JEI$() (optional): with Jade, looking at a facility or device shows its status, progress, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "levels and energy. With JEI, every process has a recipe page (time, energy, temperature and required modules), and the \"Multiblock Structure\" page shows the build layout layer by layer with the material counts; look up the uses of the wrench to find them.$(br2)$(l)Ponder and Patchouli$() (optional): with Ponder (or Create, which includes it), "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "hold W over a facility controller to watch it being built layer by layer. With Patchouli, this manual is in the game, and each facility entry has a 3D page you can project into the world to build against.$(br2)$(l)Status$(): the indicator light and text at the top of the screen show the status and reason code (no input, output full, no power, too cold, low pressure, missing module, worn out…). "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Facilities with no work go to sleep and wake up when material arrives at a port, so idle facilities cost almost no server time.$(br2)$(l)Wear parts$(): jaw plates, blast furnace lining, electric arc furnace carbon electrodes and machining tools wear out with use and stop the facility when worn through. Right-click the controller holding the replacement to swap it in place, even while running."
     }
   ]
 }

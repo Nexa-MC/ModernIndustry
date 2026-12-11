@@ -19,7 +19,7 @@ final class PlcLexer {
 
         @Override
         public String toString() {
-            return kind == Kind.END ? "行尾" : text;
+            return kind == Kind.END ? "⏎" : text;
         }
     }
 
@@ -49,7 +49,7 @@ final class PlcLexer {
                     case "h" -> { v *= 3600; i = j; }
                     case "t", "tick", "ticks" -> { v /= 20; i = j; }
                     case "" -> {}
-                    default -> throw new IllegalArgumentException("不认识的数值单位：" + line.substring(start, j));
+                    default -> throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.unknown_unit", line.substring(start, j)));
                 }
                 out.add(new Token(Kind.NUM, line.substring(start, i), v, start));
                 continue;
@@ -61,7 +61,7 @@ final class PlcLexer {
             }
             if (c == '"' || c == '\'') {
                 int j = line.indexOf(c, i + 1);
-                if (j < 0) throw new IllegalArgumentException("字符串缺少结尾的引号");
+                if (j < 0) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.unclosed_string"));
                 out.add(new Token(Kind.STR, line.substring(i + 1, j), 0, start));
                 i = j + 1;
                 continue;
@@ -102,7 +102,7 @@ final class PlcLexer {
                 i++;
                 continue;
             }
-            throw new IllegalArgumentException("不认识的字符：" + c);
+            throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.unknown_char", c));
         }
         out.add(new Token(Kind.END, "", 0, n));
         return out;

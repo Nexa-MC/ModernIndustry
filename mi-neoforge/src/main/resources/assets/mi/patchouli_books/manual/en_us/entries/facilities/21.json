@@ -1,5 +1,5 @@
 {
-  "name": "汽轮发电机组",
+  "name": "Steam Turbine Generator",
   "icon": "mi:steam_turbine_controller",
   "category": "mi:facilities",
   "sortnum": 21,
@@ -7,9 +7,46 @@
     {
       "type": "patchouli:spotlight",
       "item": "mi:steam_turbine_controller",
-      "title": "汽轮发电机组",
+      "title": "Steam Turbine Generator",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + stage 1–8 段 + 尾部，截面 3×3；控制器：汽轮发电机组控制器$(li)端口：流体 2–3，能源 0–1，机械轴 0–1"
+      "text": "$(li)Structure: Modular: head + stage 1–8 + tail, cross-section 3×3; controller: Steam Turbine Generator Controller$(li)Ports: Fluid 2–3, Energy 0–1, Shaft 0–1"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Steam Turbine Generator",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:steam_turbine_controller[facing=south]",
+          "B": "mi:turbine_rotor",
+          "C": "mi:copper_coil"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "ACA",
+            "ACA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "CBC",
+            "CBC",
+            "ABA",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed; 1 middle section drawn, up to 8 allowed."
     }
   ]
 }

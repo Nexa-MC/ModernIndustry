@@ -1,28 +1,36 @@
 {
-  "name": "石化",
+  "name": "Petrochemicals",
   "icon": "mi:blast_furnace_controller",
   "category": "mi:tech",
   "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)找油$()：拿勘探仪右键，显示脚下或周围 8 个区块内最近的地下油藏和剩余储量。油藏只在主世界，每 4×4 区块大约一半有一个，储量 50 万–500 万 mB。$(li)$(l)抽油机$()（3×3×5）：建在油藏所在区块，8 kW（机械或 LV）→ 50 mB/s 原油。采出 90%% 后产量降到 10%%，不会彻底枯竭。"
+      "text": "$(li)$(l)Finding oil$(): right-click with the prospector to see the nearest underground oil reservoir within 8 chunks and its remaining amount. Reservoirs are only in the Overworld; about half of all 4×4-chunk areas have one, holding 0.5–5 million mB.$(li)$(l)Oil Pump$() (3×3×5): build it in the reservoir's chunk; 8 kW (mechanical or LV) "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)基础石化装置$()（模块化，头部 3×3×3 耐火砖是常压炉和裂解炉，每段一层塔板，每层可开一个侧线出口）：$(li2)蒸馏：常压炉烧到 350 °C 以上，每 10 s 1000 mB 原油 → 石脑油 300 + 柴油 250 + 燃料油 200 + 重油 150 + 炼厂气 100。$(l)不足 5 层$()只能分出轻质混合油和重油。2 台抽油机正好喂饱一座。$(li2)石脑油、轻质混合油进厂内原料罐（4000 mB，满了再出料），"
+      "text": "→ 50 mB/s crude oil. After 90%% is extracted output drops to 10%%; it never runs dry.$(li)$(l)Petrochemical Plant$() (modular; the 3×3×3 fire-brick head is the atmospheric furnace and cracking furnace, each section is one tray, and each tray can open one side-draw outlet):$(li2)Distillation: with the atmospheric furnace above 350 °C, "
     },
     {
       "type": "patchouli:text",
-      "text": "攒够一批就裂解：原料 + 进料口的蒸汽 → 12 bar 的乙烯 + 丙烯 + 燃料气。柴油、燃料油、重油出料。$(li2)炼厂气、燃料气进厂内燃料气罐，两座炉子先烧自产的，不够再烧进料口的燃料油和煤。$(li2)$(l)裂解收率随炉管温度变化$()（按每批的平均炉温算）：780 °C 以下不裂解；配方写的是 850 °C 的收率；乙烯在 875 °C 左右最高（约 ×1.06）；温度低时乙烯少、丙烯多；超过 900 °C 过度裂解，乙烯、"
+      "text": "every 10 s 1000 mB crude → naphtha 300 + diesel 250 + fuel oil 200 + heavy oil 150 + refinery gas 100. $(l)With fewer than 5 trays$() it can only split light mixed oil and heavy oil. 2 oil pumps keep one plant fully fed.$(li2)Naphtha and light mixed oil go into the internal feed tank (4000 mB, output once full); once a batch is ready it is cracked: feed + steam from the input port → ethylene at 12 bar + propylene + fuel gas. Diesel, "
     },
     {
       "type": "patchouli:text",
-      "text": "丙烯都变成燃料气。$(li2)裂解炉自动保持 865 °C。基础控制器可以用 $(2)VALVE$() 接管燃料阀，开度决定炉温（16%% 约 820 °C）；读这座设施的值就是炉管温度。$(li)$(l)反应釜$()（3×3×4，2 个模块槽）。安全阀整定 20 bar：进料压力超过就按 200 mB/s 泄放超压的流体，不投料，报「进料超压，安全阀泄放中」。$(li2)搅拌器 + 冷却盘管，乙烯压力 ≥ 10 bar：乙烯 + 聚合催化剂 → 8 聚乙烯粒（催化剂 90%% 回收）。"
+      "text": "fuel oil and heavy oil are output.$(li2)Refinery gas and fuel gas go into the internal fuel gas tank; both furnaces burn their own gas first, then fuel oil and coal from the input ports.$(li2)$(l)Cracking yield depends on the tube temperature$() (the average furnace temperature over each batch): no cracking below 780 °C; recipes list the yield at 850 °C; ethylene peaks around 875 °C (about ×1.06); "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li2)加热套：钒钛渣 + 氯气 → 四氯化钛 + 五氧化二钒。$(li2)搅拌器：四氯化钛 + 铝粉 → 聚合催化剂；柴油 + 硫酸 → 浮选药剂；聚乙烯 + 铜板 + 硫酸 → 覆铜板。"
+      "text": "colder means less ethylene and more propylene; above 900 °C it over-cracks and both ethylene and propylene turn into fuel gas.$(li2)The cracking furnace holds 865 °C by itself. A basic controller can take over the fuel valve with $(2)VALVE$(); the opening sets the furnace temperature (16%% ≈ 820 °C), and reading this facility's value gives the tube temperature.$(li)$(l)Chemical Reactor$() (3×3×4, 2 module slots). "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Its relief valve is set to 20 bar: if feed pressure goes above that it vents the over-pressure fluid at 200 mB/s, takes no feed and reports \"feed over pressure, relief valve venting\".$(li2)Agitator + cooling coil, ethylene at ≥ 10 bar: ethylene + polymerization catalyst → 8 polyethylene pellets (90%% of the catalyst recovered)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li2)Heating jacket: vanadium-titanium slag + chlorine → titanium tetrachloride + vanadium pentoxide.$(li2)Agitator: titanium tetrachloride + aluminum powder → polymerization catalyst; diesel + sulfuric acid → flotation reagent; polyethylene + copper plate + sulfuric acid → copper-clad board."
     }
   ]
 }
