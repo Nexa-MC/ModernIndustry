@@ -41,21 +41,27 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
     public FacilityScreen(FacilityMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         imageWidth = 176;
-        imageHeight = 186;
-        inventoryLabelY = 94;
+        imageHeight = menu.layout().imageHeight();
+        inventoryLabelY = menu.layout().invY() - 11;
+    }
+
+    /** 没有物品端口的设施：流体、能量、数据点排进主面板，不开侧栏。 */
+    private boolean compact() {
+        return menu.layout().inMain();
     }
 
     @Override
     protected void init() {
         super.init();
         // 主面板和侧栏一起居中
-        leftPos = (width - imageWidth - SIDE_W - 2) / 2;
+        if (!compact()) leftPos = (width - imageWidth - SIDE_W - 2) / 2;
         prevIn = addRenderableWidget(small("<", leftPos + 8, FacilityMenu.BTN_PREV_IN));
         nextIn = addRenderableWidget(small(">", leftPos + 52, FacilityMenu.BTN_NEXT_IN));
         prevOut = addRenderableWidget(small("<", leftPos + 116, FacilityMenu.BTN_PREV_OUT));
         nextOut = addRenderableWidget(small(">", leftPos + 160, FacilityMenu.BTN_NEXT_OUT));
         power = addRenderableWidget(Button.builder(Component.empty(), b -> click(FacilityMenu.BTN_POWER))
-                .bounds(leftPos + 75, topPos + 70, 26, 14).build());
+                .bounds(compact() ? leftPos + imageWidth - 46 : leftPos + 75, compact() ? topPos + 4 : topPos + 70,
+                        compact() ? 30 : 26, compact() ? 12 : 14).build());
     }
 
     private Button small(String label, int x, int id) {
@@ -106,6 +112,12 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
             if (s.isActive()) GuiDraw.slot(g, x + s.x, y + s.y);
         }
         for (int i = 18; i < menu.slots.size(); i++) GuiDraw.slot(g, x + menu.slots.get(i).x, y + menu.slots.get(i).y);
+        if (formed() && compact()) {
+            double p = d.contains("progress") ? d.getDouble("progress") : -1;
+            if (p >= 0) GuiDraw.hbar(g, x + 8, y + 27, imageWidth - 16, 2, p, 0xFFFFFFFF);
+            renderSide(g, x, y + 24, imageWidth, io.github.muxue1230.mi.machines.gui.GuiLayout.MAIN_GAUGES, menu.layout().rows(), false);
+            return;
+        }
         if (formed()) {
             double p = d.contains("progress") ? d.getDouble("progress") : -1;
             GuiDraw.arrow(g, x + 77, y + 46, Math.max(0, p), 0xFFFFFFFF);
@@ -116,12 +128,12 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
                 g.drawCenteredString(font, (d.getInt("sel_out") + 1) + "/" + d.getInt("out"), x + 143, y + 86, 0xFFFFFFFF);
             }
         }
-        renderSide(g, x + imageWidth + 2, y);
+        renderSide(g, x + imageWidth + 2, y, SIDE_W, io.github.muxue1230.mi.machines.gui.GuiLayout.SIDE_GAUGES, 14, true);
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, font.plainSubstrByWidth(title.getString(), 150), 8, 6, GuiDraw.TEXT, false);
+        g.drawString(font, font.plainSubstrByWidth(title.getString(), compact() ? 116 : 150), 8, 6, GuiDraw.TEXT, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, GuiDraw.TEXT, false);
         CompoundTag d = data();
         if (!d.contains("state")) return;
@@ -161,30 +173,29 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
 
     // ---------------- 侧栏 ----------------
 
-    private void renderSide(GuiGraphics g, int x, int y) {
+    /** 流体、能量、数据点；panel 为真时画成右侧信息栏，否则直接画在主面板里。 */
+    private void renderSide(GuiGraphics g, int x, int y, int SIDE_W, int perRow, int maxDp, boolean panel) {
         hovers.clear();
         CompoundTag d = data();
         ListTag fluids = d.getList("fluids", Tag.TAG_COMPOUND);
         ListTag energy = d.getList("energy", Tag.TAG_COMPOUND);
         ListTag dp = d.getList("dp", Tag.TAG_COMPOUND);
-        int fluidRows = (fluids.size() + 5) / 6;
-        int h = 8;
-        if (!fluids.isEmpty()) h += 12 + fluidRows * 46;
-        if (!energy.isEmpty()) h += 12 + energy.size() * 10;
-        if (!dp.isEmpty()) h += 12 + Math.min(dp.size(), 14) * 10;
-        if (h <= 8) {
-            side = new net.minecraft.client.renderer.Rect2i(0, 0, 0, 0);
-            return;
+        int fluidRows = (fluids.size() + perRow - 1) / perRow;
+        int h = 8 + io.github.muxue1230.mi.machines.gui.GuiLayout.facilityContentHeight(d, perRow, maxDp,
+                !panel && io.github.muxue1230.mi.machines.gui.GuiLayout.sideBySide(d));
+        side = new net.minecraft.client.renderer.Rect2i(0, 0, 0, 0);
+        if (h <= 8) return;
+        if (panel) {
+            side = new net.minecraft.client.renderer.Rect2i(x, y, SIDE_W, Math.max(h + 2, 40));
+            GuiDraw.panel(g, x, y, SIDE_W, Math.max(h + 2, 40));
         }
-        side = new net.minecraft.client.renderer.Rect2i(x, y, SIDE_W, Math.max(h + 2, 40));
-        GuiDraw.panel(g, x, y, SIDE_W, Math.max(h + 2, 40));
         int cy = y + 6;
         if (!fluids.isEmpty()) {
             g.drawString(font, Component.translatable("mi.gui.fluids"), x + 7, cy, GuiDraw.TEXT, false);
             cy += 12;
             for (int i = 0; i < fluids.size(); i++) {
                 CompoundTag f = fluids.getCompound(i);
-                int gx = x + 8 + (i % 6) * 17, gy = cy + (i / 6) * 46;
+                int gx = x + 8 + (i % perRow) * 17, gy = cy + (i / perRow) * 46;
                 Fluid fluid = f.contains("fluid") ? BuiltInRegistries.FLUID.get(ResourceLocation.parse(f.getString("fluid"))) : null;
                 double frac = f.getLong("cap") > 0 ? (double) f.getLong("amount") / f.getLong("cap") : 0;
                 GuiDraw.fluidGauge(g, gx, gy, 14, 38, fluid, frac);
@@ -203,6 +214,13 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
                 hovers.add(new Hover(gx, gy, 14, 41, tip));
             }
             cy += fluidRows * 46;
+        }
+        if (!panel && io.github.muxue1230.mi.machines.gui.GuiLayout.sideBySide(d)) {
+            // 主面板：流体计占左列，能量和数据点排到右边
+            int off = Math.max(48, 8 + fluids.size() * 17 + 6);
+            x += off;
+            SIDE_W -= off;
+            cy = y + 6;
         }
         if (!energy.isEmpty()) {
             g.drawString(font, Component.translatable("mi.gui.energy"), x + 7, cy, GuiDraw.TEXT, false);
@@ -223,7 +241,7 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
         if (!dp.isEmpty()) {
             g.drawString(font, Component.translatable("mi.gui.data"), x + 7, cy, GuiDraw.TEXT, false);
             cy += 12;
-            for (int i = 0; i < Math.min(dp.size(), 14); i++) {
+            for (int i = 0; i < Math.min(dp.size(), maxDp); i++) {
                 CompoundTag t = dp.getCompound(i);
                 Component name = Component.translatableWithFallback("mi.datapoint." + t.getString("k"), t.getString("k"));
                 String value = font.plainSubstrByWidth(t.getString("v"), SIDE_W / 2);
@@ -252,7 +270,7 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
                 break;
             }
         }
-        if (formed() && mouseX >= leftPos + 77 && mouseX < leftPos + 99 && mouseY >= topPos + 46 && mouseY < topPos + 61) {
+        if (formed() && !compact() && mouseX >= leftPos + 77 && mouseX < leftPos + 99 && mouseY >= topPos + 46 && mouseY < topPos + 61) {
             double p = data().contains("progress") ? data().getDouble("progress") : -1;
             if (p >= 0) g.renderTooltip(font, Component.literal(Math.round(p * 100) + "%"), mouseX, mouseY);
         }

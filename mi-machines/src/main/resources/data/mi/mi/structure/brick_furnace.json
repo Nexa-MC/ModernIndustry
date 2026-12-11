@@ -36,7 +36,11 @@
   "ports": {
     "item": {
       "min": 2,
-      "max": 3
+      "max": 3,
+      "min_roles": {
+        "input": 1,
+        "output": 1
+      }
     }
   },
   "logic": "mi:process_machine",

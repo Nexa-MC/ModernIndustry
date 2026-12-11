@@ -148,6 +148,33 @@ public final class MultiblockGameTests {
         });
     }
 
+    /** 先放控制器、后补其他方块：最后一块放下后自动成型，不用扳手也不用重放控制器。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void controllerFirstThenBlocksAutoForms(GameTestHelper helper) {
+        StructureDefinition def = StructureRegistry.INSTANCE.get(MiConstants.id("brick_furnace")).orElseThrow();
+        ServerLevel level = helper.getLevel();
+        BlockPos controller = helper.absolutePos(new BlockPos(2, 2, 2));
+        Direction facing = Direction.NORTH;
+        Transform t = new Transform(facing, false);
+        java.util.List<Cell> rest = new java.util.ArrayList<>();
+        for (Cell c : def.layout(def.defaultSegmentCounts())) {
+            if (c.matcher() instanceof BlockMatcher.Controller) level.setBlock(t.apply(controller, c.x(), c.y(), c.z()), stateFor(c.matcher(), facing), 3);
+            else rest.add(c);
+        }
+        ControllerBlockEntity be = (ControllerBlockEntity) level.getBlockEntity(controller);
+        check(helper, !be.tryForm(null, false), "只有控制器时不应成型");
+        int[] ports = {0};
+        for (Cell c : rest) {
+            BlockState st = stateFor(c.matcher(), facing);
+            if (c.matcher() instanceof BlockMatcher.Port && ports[0] < 2) {
+                st = (ports[0]++ == 0 ? io.github.muxue1230.mi.logistics.MiLogistics.ITEM_INPUT_PORT : io.github.muxue1230.mi.logistics.MiLogistics.ITEM_OUTPUT_PORT)
+                        .get().defaultBlockState();
+            }
+            level.setBlock(t.apply(controller, c.x(), c.y(), c.z()), st, 3);
+        }
+        helper.succeedWhen(() -> check(helper, be.state() == StructureState.FORMED, "补齐方块后应自动成型，实际 " + be.state() + " " + be.lastErrors()));
+    }
+
     /**
      * 路线 #5：跨区块结构的挂起与恢复。
      * 1) 成员区块卸载 → 挂起；漏掉区块加载事件时，低频巡检也要把它恢复。

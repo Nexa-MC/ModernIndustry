@@ -206,6 +206,36 @@ def ore_overlay(seed, spot, grade):
 
 
 # ---------------------------------------------------------------- 结构方块
+
+def ctm_tiles(interior, outer, inner):
+    """成型后的连接纹理（客户端按四个象限拼）：all 四边框、none 无框、h 上下框（左右相连）、v 左右框、corner 只有四角。
+    interior 是无框的内部图案，outer/inner 是两像素宽边框的外圈与内圈颜色。"""
+    def band(img, edges):
+        px = img.load()
+        for y in range(16):
+            for x in range(16):
+                d = 99
+                if "t" in edges: d = min(d, y)
+                if "b" in edges: d = min(d, 15 - y)
+                if "l" in edges: d = min(d, x)
+                if "r" in edges: d = min(d, 15 - x)
+                if d == 0:
+                    px[x, y] = c4(outer)
+                elif d == 1:
+                    px[x, y] = c4(inner)
+        return img
+
+    def corners(img):
+        px = img.load()
+        for cx, cy in ((0, 0), (14, 0), (0, 14), (14, 14)):
+            for y in range(cy, cy + 2):
+                for x in range(cx, cx + 2):
+                    px[x, y] = c4(outer if (x in (0, 15) or y in (0, 15)) else inner)
+        return img
+
+    return {"all": band(interior.copy(), "tblr"), "none": interior.copy(), "h": band(interior.copy(), "tb"),
+            "v": band(interior.copy(), "lr"), "corner": corners(interior.copy())}
+
 def t_casing():
     return panel()
 
@@ -960,6 +990,17 @@ def apply(assets, controllers, ores):
                       "insulation": t_insulation(), "limestone": t_limestone(), "jaw_plate": t_jaw_plate(),
                       "turbine_rotor": t_turbine_rotor(), "copper_coil": t_copper_coil()}.items():
         w.block(name, {"all": tex}, cube(all=1))
+    # 成型后外壳的连接纹理：整座结构外表面合成一块，只在外轮廓留边框
+    casing_inner = new()
+    brushed(casing_inner, (0, 0, 15, 15), STEEL, 2)
+    ctm = {"machine_casing": ctm_tiles(casing_inner, tint(STEEL_DK, -24), STEEL_DK),
+           "refractory_bricks": ctm_tiles(Image.open(os.path.join(w.assets, "textures", "block", "refractory_bricks.png")).convert("RGBA"),
+                                          (92, 80, 68), (150, 128, 102)),
+           "coke_oven_bricks": ctm_tiles(Image.open(os.path.join(w.assets, "textures", "block", "coke_oven_bricks.png")).convert("RGBA"),
+                                         (42, 32, 30), (88, 50, 40))}
+    for name, tiles in ctm.items():
+        for k, img in tiles.items():
+            w.tex(f"{name}_ctm_{k}", img)
     w.block("steel_frame", {"beam": w.tex("steel_frame", t_beam())}, beam_frame(), render_type="minecraft:cutout")
     w.block("industrial_glass", {"all": t_glass()}, cube(all=1), render_type="minecraft:translucent")
 

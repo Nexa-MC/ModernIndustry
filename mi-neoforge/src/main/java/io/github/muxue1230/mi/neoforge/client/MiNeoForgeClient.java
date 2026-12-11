@@ -50,6 +50,12 @@ public final class MiNeoForgeClient {
         });
     }
 
+    /** 成型外壳换成连接纹理模型。 */
+    @SubscribeEvent
+    public static void connectedCasings(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) {
+        ConnectedCasingModel.wrap(event.getModels(), event.getTextureGetter());
+    }
+
     @SubscribeEvent
     public static void itemColors(RegisterColorHandlersEvent.Item event) {
         Item[] items = MiMaterials.items().values().stream()

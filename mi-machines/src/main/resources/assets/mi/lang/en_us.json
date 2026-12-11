@@ -491,6 +491,8 @@
   "mi.jei.heat": "Releases %s",
   "mi.jei.structure": "Multiblock Structures",
   "mi.jei.layer": "Layer %s / %s",
+  "mi.jei.layer_all": "All %s layers",
+  "mi.jei.drag_hint": "Drag to rotate · scroll to zoom",
   "mi.jei.segments": "Repeatable: %s",
   "mi.jei.port_ok": "Can be a port: %s",
   "mi.jei.module_ok": "Module slot: %s",

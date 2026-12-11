@@ -51,6 +51,15 @@ public record StructureDefinition(ResourceLocation id, StructureKind kind, Block
         return out;
     }
 
+    /** 所有段取最大次数时，成员离控制器最远的切比雪夫距离（未成型控制器据此监听周围方块变化）。 */
+    public int reach() {
+        int[] counts = new int[segments.size()];
+        for (int i = 0; i < counts.length; i++) counts[i] = Math.min(32, segments.get(i).max());
+        int r = 0;
+        for (Cell c : layout(counts)) r = Math.max(r, Math.max(Math.abs(c.x()), Math.max(Math.abs(c.y()), Math.abs(c.z()))));
+        return r;
+    }
+
     /** head 起点相对控制器的 Z 偏移为 -originZ；段与 tail 的格子坐标已包含这一偏移。 */
     public int[] defaultSegmentCounts() {
         int[] counts = new int[segments.size()];

@@ -27,6 +27,7 @@ public class DeviceMenu extends AbstractContainerMenu implements SyncedMenu {
     private final @Nullable ServerPlayer player;
     private final List<GuiDevice.SlotSpec> specs;
     private final int deviceSlots;
+    private final GuiLayout layout;
     private CompoundTag data = new CompoundTag();
     private int tick;
 
@@ -36,10 +37,18 @@ public class DeviceMenu extends AbstractContainerMenu implements SyncedMenu {
         int n = buf.readVarInt();
         List<GuiDevice.SlotSpec> specs = new ArrayList<>();
         for (int i = 0; i < n; i++) specs.add(new GuiDevice.SlotSpec(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean()));
-        return new DeviceMenu(id, inv, pos, null, specs);
+        return new DeviceMenu(id, inv, pos, null, specs, GuiLayout.read(buf));
     }
 
-    public static void writeOpen(RegistryFriendlyByteBuf buf, BlockEntity be) {
+    /** 服务端按设备当前的界面内容算布局。 */
+    public static GuiLayout layoutOf(BlockEntity be) {
+        GuiDevice d = (GuiDevice) be;
+        GuiWriter w = new GuiWriter(be.getLevel().registryAccess());
+        d.writeGui(w);
+        return GuiLayout.device(d.guiSlots(), w.build().getList("widgets", net.minecraft.nbt.Tag.TAG_COMPOUND));
+    }
+
+    public static void writeOpen(RegistryFriendlyByteBuf buf, BlockEntity be, GuiLayout layout) {
         buf.writeBlockPos(be.getBlockPos());
         List<GuiDevice.SlotSpec> specs = ((GuiDevice) be).guiSlots();
         buf.writeVarInt(specs.size());
@@ -49,10 +58,12 @@ public class DeviceMenu extends AbstractContainerMenu implements SyncedMenu {
             buf.writeVarInt(s.y());
             buf.writeBoolean(s.insert());
         }
+        layout.write(buf);
     }
 
-    public DeviceMenu(int id, Inventory inv, BlockPos pos, @Nullable BlockEntity be, List<GuiDevice.SlotSpec> specs) {
+    public DeviceMenu(int id, Inventory inv, BlockPos pos, @Nullable BlockEntity be, List<GuiDevice.SlotSpec> specs, GuiLayout layout) {
         super(MiMenus.DEVICE.get(), id);
+        this.layout = layout;
         this.pos = pos;
         this.be = be;
         this.player = inv.player instanceof ServerPlayer sp ? sp : null;
@@ -76,9 +87,13 @@ public class DeviceMenu extends AbstractContainerMenu implements SyncedMenu {
         }
         deviceSlots = specs.size();
         for (int r = 0; r < 3; r++) {
-            for (int col = 0; col < 9; col++) addSlot(new Slot(inv, col + r * 9 + 9, 8 + col * 18, 104 + r * 18));
+            for (int col = 0; col < 9; col++) addSlot(new Slot(inv, col + r * 9 + 9, 8 + col * 18, layout.invY() + r * 18));
         }
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inv, col, 8 + col * 18, 162));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inv, col, 8 + col * 18, layout.invY() + 58));
+    }
+
+    public GuiLayout layout() {
+        return layout;
     }
 
     public BlockPos pos() {

@@ -75,6 +75,7 @@ public final class DevGuiCheck {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         tick++;
+        mc.options.pauseOnLostFocus = false;
         switch (tick) {
             case 40 -> server((level, sp) -> {
                 sp.setGameMode(GameType.CREATIVE);
@@ -105,18 +106,49 @@ public final class DevGuiCheck {
                 GuiDevices.open(sp, level.getBlockEntity(c));
             });
             case 300 -> { shot("controller"); mc.player.closeContainer(); }
+            case 302 -> server((level, sp) -> sp.teleportTo(level, base.getX() - 4.5, base.getY() + 3, base.getZ() - 5.5, -35f, 25f));
+            case 316 -> shot("formed_world");
             case 320 -> server((level, sp) -> {
                 // 看向控制器，让 Jade 显示
                 sp.teleportTo(level, base.getX() + 0.5, base.getY(), base.getZ() - 3.5, 0f, 20f);
             });
             case 380 -> shot("jade");
-            case 400 -> showJei(MiConstants.id("electrolysis"));
-            case 440 -> shot("jei_process");
-            case 450 -> showJei(MiConstants.id("machining_center"));
-            case 490 -> shot("jei_machining");
-            case 500 -> showJei(null);
-            case 540 -> shot("jei_structure");
-            case 560 -> mc.stop();
+            case 390 -> server((level, sp) -> {
+                // 没有物品端口的设施：储罐，界面应把流体与数据排进主面板
+                BlockPos t = base.offset(10, 0, 0);
+                var def = StructureRegistry.INSTANCE.get(MiConstants.id("fluid_tank")).orElseThrow();
+                Transform tf = new Transform(Direction.NORTH, false);
+                int ports = 0;
+                for (Cell c : def.layout(new int[]{1})) {
+                    BlockState st = stateFor(c.matcher(), Direction.NORTH);
+                    if (c.matcher() instanceof BlockMatcher.Port && ports++ < 2) {
+                        st = (ports == 1 ? MiLogistics.FLUID_INPUT_PORT : MiLogistics.FLUID_OUTPUT_PORT).get().defaultBlockState();
+                    }
+                    level.setBlock(tf.apply(t, c.x(), c.y(), c.z()), st, 3);
+                }
+                sp.teleportTo(level, t.getX() + 0.5, t.getY(), t.getZ() - 3.5, 0f, 20f);
+                if (level.getBlockEntity(t) instanceof ControllerBlockEntity be) {
+                    be.tryForm(null, true);
+                    ControllerBlockEntity.menuOpener.accept(sp, be);
+                }
+            });
+            case 440 -> { shot("facility_compact"); mc.player.closeContainer(); }
+            case 445 -> shot("tank_world");
+            case 450 -> server((level, sp) -> {
+                BlockPos p = base.offset(-8, 0, 0);
+                sp.teleportTo(level, p.getX() + 0.5, p.getY(), p.getZ() - 3.5, 0f, 20f);
+                level.setBlock(p, MiPower.WATER_PUMP.get().defaultBlockState(), 3);
+                GuiDevices.open(sp, level.getBlockEntity(p));
+            });
+            case 490 -> { shot("pump"); mc.player.closeContainer(); }
+            case 500 -> showJei(MiConstants.id("electrolysis"));
+            case 540 -> shot("jei_process");
+            case 550 -> showJei(MiConstants.id("machining_center"));
+            case 590 -> shot("jei_machining");
+            case 600 -> showJei(null);
+            case 640 -> shot("jei_structure");
+            case 700 -> shot("jei_structure2");
+            case 720 -> mc.stop();
             default -> {}
         }
     }

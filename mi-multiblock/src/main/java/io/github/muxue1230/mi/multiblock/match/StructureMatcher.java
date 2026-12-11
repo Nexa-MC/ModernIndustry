@@ -196,6 +196,7 @@ public final class StructureMatcher {
         List<MatchResult.ModuleEntry> modules = new ArrayList<>();
         List<MatchError> errors = new ArrayList<>();
         Map<PortType, Integer> portCounts = new HashMap<>();
+        Map<PortType, Map<PortRole, Integer>> roleCounts = new HashMap<>();
         Set<String> filledSlots = new HashSet<>();
         CapabilitySet caps = def.capabilities();
         for (var e : members.long2ObjectEntrySet()) {
@@ -210,6 +211,7 @@ public final class StructureMatcher {
                     PortRole role = pb.fixedRole(state).orElse(constraint != null ? constraint.defaultRole() : PortRole.NONE);
                     ports.add(new PortInfo(pos, type, role));
                     portCounts.merge(type, 1, Integer::sum);
+                    roleCounts.computeIfAbsent(type, k -> new HashMap<>()).merge(role, 1, Integer::sum);
                 }
             } else if (m instanceof BlockMatcher.Slot slot) {
                 BlockPos pos = BlockPos.of(e.getLongKey());
@@ -230,6 +232,13 @@ public final class StructureMatcher {
                 errors.add(new MatchError(null, MatchError.Kind.PORT_COUNT,
                         e.getKey().shortName() + " ×" + c.min() + (c.max() == Integer.MAX_VALUE ? "+" : "–" + c.max()),
                         String.valueOf(n)));
+            }
+            for (var r : c.minByRole().entrySet()) {
+                int have = roleCounts.getOrDefault(e.getKey(), Map.of()).getOrDefault(r.getKey(), 0);
+                if (have < r.getValue()) {
+                    errors.add(new MatchError(null, MatchError.Kind.PORT_COUNT,
+                            e.getKey().shortName() + " " + r.getKey().getSerializedName() + " ×" + r.getValue() + "+", String.valueOf(have)));
+                }
             }
         }
         for (SlotDefinition slot : def.slots().values()) {

@@ -182,7 +182,21 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
         }
         lastErrors = best.errors();
         if (player != null && explicit) reportErrors(player, best);
+        watchSurroundings(world, candidates);
         return false;
+    }
+
+    /** 没成型：监听周围方块，玩家补齐结构后自动成型。 */
+    private void watchSurroundings(StructureWorld world, List<StructureDefinition> candidates) {
+        int r = 0;
+        for (StructureDefinition d : candidates) r = Math.max(r, d.reach());
+        if (r > 0) world.watch(worldPosition, r);
+    }
+
+    private void watchIfUnformed() {
+        StructureWorld world = world();
+        if (world == null || (state != StructureState.UNFORMED && state != StructureState.INVALIDATED)) return;
+        watchSurroundings(world, StructureRegistry.INSTANCE.forController(getBlockState().getBlock()));
     }
 
     private void form(StructureWorld world, MatchResult r) {
@@ -198,6 +212,7 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
             logic = StructureApiImpl.INSTANCE.createLogic(def);
             pendingLogicTag = null;
         }
+        world.unwatch(worldPosition);
         world.index().setMembers(instanceId, r.members().keySet());
         instance = new StructureInstance(instanceId, this, r, level.getGameTime());
         state = StructureState.FORMED;
@@ -218,6 +233,7 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
         world.index().removeStructure(inst.id());
         state = StructureState.INVALIDATED;
         lastErrors = List.copyOf(errors);
+        watchIfUnformed();
         if (logic != null) logic.onSuspended(context, SuspendReason.STRUCTURE_BROKEN);
         instance = null;
         StructureApiImpl.INSTANCE.fireInvalidated((ServerLevel) level, worldPosition, inst.definition().id());
@@ -254,6 +270,8 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
         if (level instanceof ServerLevel sl && (state.holdsIndex() || state == StructureState.ORPHANED)) {
             // 区块正在加载，世界还不可访问：放到本 tick 末尾激活
             StructureWorlds.get(sl).queueActivation(this);
+        } else if (level instanceof ServerLevel sl && state == StructureState.UNFORMED) {
+            StructureWorlds.get(sl).defer(this::watchIfUnformed);
         }
     }
 
@@ -335,6 +353,10 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
 
     @Override
     public void setRemoved() {
+        if (level instanceof ServerLevel sl) {
+            StructureWorld w = StructureWorlds.getIfPresent(sl);
+            if (w != null) w.unwatch(worldPosition);
+        }
         // 方块被破坏时 onRemove 已经拆除；这里处理控制器区块卸载：只移出运行时，索引保留在存档中
         if (instance != null && level instanceof ServerLevel sl) {
             StructureWorld world = StructureWorlds.getIfPresent(sl);

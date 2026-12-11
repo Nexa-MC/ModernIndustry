@@ -491,6 +491,8 @@
   "mi.jei.heat": "放热 %s",
   "mi.jei.structure": "多方块结构",
   "mi.jei.layer": "第 %s / %s 层",
+  "mi.jei.layer_all": "全部 %s 层",
+  "mi.jei.drag_hint": "拖动旋转 · 滚轮缩放",
   "mi.jei.segments": "可重复段：%s",
   "mi.jei.port_ok": "可换成端口：%s",
   "mi.jei.module_ok": "模块槽：%s",

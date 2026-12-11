@@ -97,7 +97,13 @@ public final class StructureDefinitionParser {
             int min = GsonHelper.getAsInt(p, "min", 0);
             int max = GsonHelper.getAsInt(p, "max", Integer.MAX_VALUE);
             PortRole role = enumValue(PortRole.CODEC, GsonHelper.getAsString(p, "default_role", "none"), "ports." + e.getKey() + ".default_role");
-            ports.put(PortType.parse(e.getKey()), new PortConstraint(min, max, role));
+            Map<PortRole, Integer> byRole = new LinkedHashMap<>();
+            JsonObject roles = GsonHelper.getAsJsonObject(p, "min_roles", new JsonObject());
+            for (var r : roles.entrySet()) {
+                byRole.put(enumValue(PortRole.CODEC, r.getKey(), "ports." + e.getKey() + ".min_roles"),
+                        GsonHelper.convertToInt(r.getValue(), "ports." + e.getKey() + ".min_roles." + r.getKey()));
+            }
+            ports.put(PortType.parse(e.getKey()), new PortConstraint(min, max, role, byRole));
         }
 
         JsonObject symmetry = GsonHelper.getAsJsonObject(json, "symmetry", new JsonObject());

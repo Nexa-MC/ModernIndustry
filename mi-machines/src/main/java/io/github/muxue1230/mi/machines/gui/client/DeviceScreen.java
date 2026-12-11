@@ -37,14 +37,47 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
     public DeviceScreen(DeviceMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         imageWidth = 176;
-        imageHeight = 186;
-        inventoryLabelY = 94;
+        imageHeight = menu.layout().imageHeight();
+        inventoryLabelY = menu.layout().invY() - 11;
+    }
+
+    /** 信息内容排在主面板里（没有物品槽的设备）还是右侧信息栏。 */
+    private boolean inMain() {
+        return menu.layout().inMain();
+    }
+
+    private int areaX() {
+        return inMain() ? leftPos : leftPos + imageWidth + 2;
+    }
+
+    private int areaY() {
+        return inMain() ? topPos + 11 : topPos;
+    }
+
+    private int areaW() {
+        return inMain() ? imageWidth : SIDE_W;
+    }
+
+    private int gaugeCount() {
+        int n = 0;
+        for (Tag t : widgets()) if (((CompoundTag) t).getString("w").equals("fluid")) n++;
+        return n;
+    }
+
+    /** 主面板里流体计占左列，其余内容向右让开。 */
+    private int contentOffset() {
+        int g = gaugeCount();
+        return inMain() && g > 0 ? g * 20 + 2 : 0;
+    }
+
+    private int contentW() {
+        return areaW() - contentOffset();
     }
 
     @Override
     protected void init() {
         super.init();
-        leftPos = (width - imageWidth - SIDE_W - 2) / 2;
+        if (!inMain()) leftPos = (width - imageWidth - SIDE_W - 2) / 2;
         buttonKey = "";
         buttons.clear();
         editors.clear();
@@ -72,7 +105,7 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
             addRenderableWidget(Button.builder(Component.translatable("mi.gui.save"), b -> sendText(id, box.getValue()))
                     .bounds(leftPos + 7, topPos + 77, 80, 14).build());
         } else {
-            var box = new net.minecraft.client.gui.components.EditBox(font, sideX + 7, cy, SIDE_W - 14, 14, hint) {
+            var box = new net.minecraft.client.gui.components.EditBox(font, sideX + 7, cy, contentW() - 14, 14, hint) {
                 @Override
                 public boolean keyPressed(int key, int scan, int mods) {
                     if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || key == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) {
@@ -131,12 +164,11 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
 
     /** 计算信息栏布局；build 为真时同时创建按钮。返回信息栏高度。 */
     private int layout(boolean build) {
-        int x = leftPos + imageWidth + 2, y = topPos;
+        int y = areaY(), x = areaX() + contentOffset();
         int cy = y + 7;
         ListTag ws = widgets();
-        int gauges = 0;
-        for (Tag t : ws) if (((CompoundTag) t).getString("w").equals("fluid")) gauges++;
-        if (gauges > 0) cy += 52;
+        int gauges = gaugeCount();
+        if (gauges > 0 && !inMain()) cy += 52;
         for (Tag t : ws) {
             CompoundTag w = (CompoundTag) t;
             switch (w.getString("w")) {
@@ -150,7 +182,7 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
                     if (build) {
                         int id = w.getInt("id");
                         Button b = Button.builder(parse(w.getString("label")), btn -> click(id))
-                                .bounds(x + 7, cy, SIDE_W - 14, 16).build();
+                                .bounds(x + 7, cy, contentW() - 14, 16).build();
                         buttons.add(addRenderableWidget(b));
                     }
                     cy += 18;
@@ -158,6 +190,7 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
                 default -> {}
             }
         }
+        if (gauges > 0 && inMain()) cy = Math.max(cy, y + 7 + 48);
         return cy - y + 4;
     }
 
@@ -172,15 +205,18 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
         for (var s : menu.slots) GuiDraw.slot(g, x + s.x, y + s.y);
         double p = menu.data().contains("progress") ? menu.data().getDouble("progress") : -1;
         if (p >= 0) GuiDraw.arrow(g, x + 77, y + 44, p, 0xFFFFFFFF);
-        renderSide(g, x + imageWidth + 2, y);
+        renderSide(g, areaX(), areaY());
     }
 
     private void renderSide(GuiGraphics g, int x, int y) {
         hovers.clear();
         ListTag ws = widgets();
         if (ws.isEmpty()) return;
-        side = new net.minecraft.client.renderer.Rect2i(x, y, SIDE_W, Math.max(layout(false), 30));
-        GuiDraw.panel(g, x, y, SIDE_W, Math.max(layout(false), 30));
+        final int aw = areaW();
+        if (!inMain()) {
+            side = new net.minecraft.client.renderer.Rect2i(x, y, aw, Math.max(layout(false), 30));
+            GuiDraw.panel(g, x, y, aw, Math.max(layout(false), 30));
+        }
         int cy = y + 7;
         int gi = 0;
         boolean anyGauge = false;
@@ -204,26 +240,29 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
             }
             hovers.add(new FacilityScreen.Hover(gx, cy, 16, 44, tip));
         }
-        if (anyGauge) cy += 52;
+        if (anyGauge && !inMain()) cy += 52;
+        final int off = contentOffset();
+        x += off;
+        final int aw2 = aw - off;
         for (Tag t : ws) {
             CompoundTag w = (CompoundTag) t;
             switch (w.getString("w")) {
                 case "value" -> {
-                    String v = font.plainSubstrByWidth(parse(w.getString("value")).getString(), SIDE_W / 2);
+                    String v = font.plainSubstrByWidth(parse(w.getString("value")).getString(), aw2 / 2);
                     int vw = font.width(v);
-                    String n = font.plainSubstrByWidth(parse(w.getString("name")).getString(), SIDE_W - 20 - vw);
+                    String n = font.plainSubstrByWidth(parse(w.getString("name")).getString(), aw2 - 20 - vw);
                     g.drawString(font, n, x + 8, cy, 0xFF5A5A5A, false);
-                    g.drawString(font, v, x + SIDE_W - 8 - vw, cy, GuiDraw.TEXT, false);
+                    g.drawString(font, v, x + aw2 - 8 - vw, cy, GuiDraw.TEXT, false);
                     cy += 10;
                 }
                 case "line" -> {
-                    g.drawString(font, font.plainSubstrByWidth(parse(w.getString("text")).getString(), SIDE_W - 14), x + 8, cy, GuiDraw.TEXT, false);
+                    g.drawString(font, font.plainSubstrByWidth(parse(w.getString("text")).getString(), aw2 - 14), x + 8, cy, GuiDraw.TEXT, false);
                     cy += 10;
                 }
                 case "bar" -> {
                     g.drawString(font, parse(w.getString("name")), x + 8, cy, 0xFF5A5A5A, false);
-                    GuiDraw.hbar(g, x + 8, cy + 10, SIDE_W - 16, 5, w.getDouble("frac"), w.getInt("color"));
-                    hovers.add(new FacilityScreen.Hover(x + 8, cy, SIDE_W - 16, 16, List.of(parse(w.getString("tip")))));
+                    GuiDraw.hbar(g, x + 8, cy + 10, aw2 - 16, 5, w.getDouble("frac"), w.getInt("color"));
+                    hovers.add(new FacilityScreen.Hover(x + 8, cy, aw2 - 16, 16, List.of(parse(w.getString("tip")))));
                     cy += 18;
                 }
                 case "button" -> cy += 18;

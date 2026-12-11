@@ -71,7 +71,11 @@
   "ports": {
     "item": {
       "min": 2,
-      "max": 4
+      "max": 4,
+      "min_roles": {
+        "input": 1,
+        "output": 1
+      }
     },
     "fluid": {
       "min": 2,

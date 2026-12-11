@@ -40,15 +40,34 @@ public class FacilityMenu extends AbstractContainerMenu implements SyncedMenu {
     private int selIn, selOut;
     private CompoundTag data = new CompoundTag();
     private int tick;
+    private final GuiLayout layout;
 
     /** 客户端。 */
-    public FacilityMenu(int id, Inventory inv, BlockPos pos) {
-        this(id, inv, pos, null);
+    public FacilityMenu(int id, Inventory inv, BlockPos pos, GuiLayout layout) {
+        this(id, inv, pos, null, layout);
+    }
+
+    /** 服务端按设施当前的端口与数据算布局。 */
+    public static GuiLayout layoutOf(ControllerBlockEntity be) {
+        int in = 0, out = 0;
+        if (be.state() == StructureState.FORMED && be.getLevel() != null) {
+            for (PortInfo p : be.context().ports()) {
+                if (!(be.getLevel().getBlockEntity(p.pos()) instanceof ItemPortBlockEntity)) continue;
+                if (p.role() == PortRole.INPUT || p.role() == PortRole.CATALYST) in++;
+                else if (p.role() == PortRole.OUTPUT || p.role() == PortRole.BYPRODUCT) out++;
+            }
+        }
+        return GuiLayout.facility(FacilitySync.build(be), in, out);
+    }
+
+    public GuiLayout layout() {
+        return layout;
     }
 
     /** 服务端。 */
-    public FacilityMenu(int id, Inventory inv, BlockPos pos, @Nullable ControllerBlockEntity be) {
+    public FacilityMenu(int id, Inventory inv, BlockPos pos, @Nullable ControllerBlockEntity be, GuiLayout layout) {
         super(MiMenus.FACILITY.get(), id);
+        this.layout = layout;
         this.pos = pos;
         this.be = be;
         this.player = inv.player instanceof ServerPlayer sp ? sp : null;
@@ -66,9 +85,9 @@ public class FacilityMenu extends AbstractContainerMenu implements SyncedMenu {
             }
         }
         for (int r = 0; r < 3; r++) {
-            for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 104 + r * 18));
+            for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, layout.invY() + r * 18));
         }
-        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 162));
+        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, layout.invY() + 58));
     }
 
     public BlockPos pos() {

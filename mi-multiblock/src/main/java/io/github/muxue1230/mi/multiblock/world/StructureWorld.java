@@ -54,6 +54,11 @@ public final class StructureWorld {
     private boolean tickListDirty = true;
     private int tickCursor;
     private int suppress;
+    /** 未成型的控制器 → 监听半径：半径内有方块变化就在下次 tick 末尾自动尝试成型（不用最后放控制器）。 */
+    private final it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap watched = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+    private final it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet watchDirty = new it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet();
+    /** 连续摆放时攒一下再试：最多每 WATCH_DEBOUNCE tick 处理一次。 */
+    static final int WATCH_DEBOUNCE = 5;
     private int seenGeneration;
 
     StructureWorld(ServerLevel level) {
@@ -95,6 +100,14 @@ public final class StructureWorld {
     /** 来自 LevelChunk#setBlockState 注入：只做 O(1) 查找并入队，绝不在这里复验。 */
     public void onBlockChanged(BlockPos pos, BlockState oldState, BlockState newState) {
         if (suppress > 0) return;
+        if (!watched.isEmpty()) {
+            for (var e : watched.long2IntEntrySet()) {
+                long c = e.getLongKey();
+                int r = e.getIntValue();
+                if (Math.abs(BlockPos.getX(c) - pos.getX()) <= r && Math.abs(BlockPos.getY(c) - pos.getY()) <= r
+                        && Math.abs(BlockPos.getZ(c) - pos.getZ()) <= r && c != pos.asLong()) watchDirty.add(c);
+            }
+        }
         long key = pos.asLong();
         int id = index.get(key);
         if (id == 0) return;
@@ -137,6 +150,35 @@ public final class StructureWorld {
     private record QueuedDrop(BlockPos pos, ItemStack stack) {}
 
     private final java.util.ArrayDeque<QueuedDrop> dropQueue = new java.util.ArrayDeque<>();
+
+    /** 未成型的控制器登记监听；成型、拆除或卸载时取消。 */
+    public void watch(BlockPos controller, int radius) {
+        watched.put(controller.asLong(), radius);
+    }
+
+    public void unwatch(BlockPos controller) {
+        watched.remove(controller.asLong());
+        watchDirty.remove(controller.asLong());
+    }
+
+    /** 正在监听的未成型控制器数（测试与调试）。 */
+    public int watchedCount() {
+        return watched.size();
+    }
+
+    private void processWatched() {
+        if (watchDirty.isEmpty() || level.getGameTime() % WATCH_DEBOUNCE != 0) return;
+        long[] todo = watchDirty.toLongArray();
+        watchDirty.clear();
+        for (long c : todo) {
+            BlockPos pos = BlockPos.of(c);
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof ControllerBlockEntity be)) {
+                watched.remove(c);
+                continue;
+            }
+            if (be.state() == StructureState.UNFORMED || be.state() == StructureState.INVALIDATED) be.tryForm(null, false);
+        }
+    }
 
     public void defer(Runnable r) {
         deferred.add(r);
@@ -195,6 +237,7 @@ public final class StructureWorld {
     // ---------------- 每 tick 末尾 ----------------
 
     public void tickEnd() {
+        processWatched();
         // 0. 数据包重载后：定义被删除的结构变为孤儿，定义有变化的做一次完整重验
         int gen = StructureRegistry.INSTANCE.generation();
         if (gen != seenGeneration) {

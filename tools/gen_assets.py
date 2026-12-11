@@ -531,7 +531,7 @@ def main():
                         used.add(v[len("mi:block/"):])
     removed = 0
     for fn in os.listdir(tex):
-        if fn.endswith(".png") and fn[:-4] not in used:
+        if fn.endswith(".png") and fn[:-4] not in used and "_ctm_" not in fn:  # 连接纹理由客户端代码引用
             os.remove(os.path.join(tex, fn))
             removed += 1
     print(f"现代风格外观：{styled} 个方块，删除旧贴图 {removed} 张")
