@@ -1,0 +1,86 @@
+{
+  "kind": "fixed",
+  "controller": "mi:hv_substation_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "K": "mi:copper_coil",
+    "I": "mi:insulation",
+    "P": {
+      "port": "energy",
+      "else": "mi:machine_casing"
+    },
+    "1": {
+      "slot": "module_1"
+    },
+    "2": {
+      "slot": "module_2"
+    }
+  },
+  "slots": {
+    "module_1": {
+      "modules": [
+        "mi:substation_breaker",
+        "mi:energy_meter"
+      ],
+      "required": false
+    },
+    "module_2": {
+      "modules": [
+        "mi:substation_breaker",
+        "mi:energy_meter"
+      ],
+      "required": false
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "CCC",
+        "CCC",
+        "CCC"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "PKP",
+        "PPP"
+      ]
+    },
+    {
+      "rows": [
+        "PIP",
+        "IKI",
+        "PIP"
+      ]
+    },
+    {
+      "rows": [
+        "PIP",
+        "IKI",
+        "PIP"
+      ]
+    },
+    {
+      "rows": [
+        "1P2",
+        "PCP",
+        "CPC"
+      ]
+    }
+  ],
+  "ports": {
+    "energy": {
+      "min": 2,
+      "max": 17
+    }
+  },
+  "logic": "mi:substation",
+  "parameters": {
+    "capacity": 20000000,
+    "efficiency": 0.985,
+    "idle_loss": 20000,
+    "high_tier": "hv",
+    "low_tier": "mv"
+  }
+}

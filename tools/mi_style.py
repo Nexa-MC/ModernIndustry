@@ -25,6 +25,7 @@ ITEM_C = (232, 128, 44)
 FLUID_C = (52, 136, 222)
 LV_C = (240, 200, 50)
 MV_C = (214, 70, 56)
+HV_C = (70, 130, 230)
 SHAFT_C = (176, 120, 70)
 LINK_IN = (90, 200, 110)
 LINK_OUT = (200, 90, 200)
@@ -1031,6 +1032,7 @@ def apply(assets, controllers, ores):
         "fluid_input_port": (FLUID_C, False, port_fluid, "flange"), "fluid_output_port": (FLUID_C, True, port_fluid, "flange"),
         "lv_energy_port": (LV_C, False, port_energy, "term"), "lv_energy_output_port": (LV_C, True, port_energy, "term"),
         "mv_energy_port": (MV_C, False, port_energy, "term"), "mv_energy_output_port": (MV_C, True, port_energy, "term"),
+        "hv_energy_port": (HV_C, False, port_energy, "term"), "hv_energy_output_port": (HV_C, True, port_energy, "term"),
         "shaft_port": (SHAFT_C, False, port_shaft, "shaft"), "shaft_output_port": (SHAFT_C, True, port_shaft, "shaft"),
         "link_input_port": (LINK_IN, False, port_link, "link"), "link_output_port": (LINK_OUT, True, port_link, "link"),
     }
@@ -1067,7 +1069,8 @@ def apply(assets, controllers, ores):
     for name, (base_c, band) in {"copper_fluid_pipe": (COPPER, (240, 180, 120)), "steel_fluid_pipe": (STEEL, FLUID_C),
                                  "lined_fluid_pipe": ((120, 84, 64), (232, 128, 44)),
                                  "insulated_steel_fluid_pipe": ((196, 200, 204), (120, 126, 134)),
-                                 "heat_traced_fluid_pipe": ((196, 200, 204), (226, 92, 40))}.items():
+                                 "heat_traced_fluid_pipe": ((196, 200, 204), (226, 92, 40)),
+                                 "stainless_steel_fluid_pipe": ((214, 218, 224), (90, 170, 160))}.items():
         tm = {"pipe": w.tex(name, t_pipe(base_c, band)), "flange": flange}
         w.part(name, tm, pipe_core())
         w.part(name + "_arm", tm, pipe_arm())
@@ -1078,7 +1081,8 @@ def apply(assets, controllers, ores):
 
     # 电缆：LV 细（4 像素）黄带，MV 粗（6 像素）红带；传动轴按轴向旋转
     cables = {"lv_cable": (2, w.tex("lv_cable", t_cable((40, 42, 46), LV_C))),
-              "mv_cable": (3, w.tex("mv_cable", t_cable((40, 42, 46), MV_C)))}
+              "mv_cable": (3, w.tex("mv_cable", t_cable((40, 42, 46), MV_C))),
+              "hv_cable": (3, w.tex("hv_cable", t_cable((150, 156, 164), HV_C)))}
     for name, (r, t) in cables.items():
         tm = {"pipe": t}
         w.part(name, tm, pipe_core(r))
@@ -1093,8 +1097,8 @@ def apply(assets, controllers, ores):
     w.json("models/item/shaft.json", {"parent": "mi:block/shaft"})
 
     # 断路器：外壳 + 手柄（合闸朝上、跳闸朝下）+ 电缆接线
-    for name, tier in {"lv_breaker": "lv_cable", "mv_breaker": "mv_cable"}.items():
-        color = LV_C if tier == "lv_cable" else MV_C
+    for name, tier in {"lv_breaker": "lv_cable", "mv_breaker": "mv_cable", "hv_breaker": "hv_cable"}.items():
+        color = {"lv_cable": LV_C, "mv_cable": MV_C, "hv_cable": HV_C}[tier]
         face = new()
         brushed(face, (0, 0, 15, 15), (70, 76, 84), 35)
         bevel(face, (0, 0, 15, 15))
@@ -1145,7 +1149,7 @@ def apply(assets, controllers, ores):
 
     # 矿石：原版石头 + 矿簇覆盖层（同原版草方块侧面的两层画法），资源包换石头贴图时矿石跟着变
     ore_colors = {"sphalerite_ore": (176, 128, 56), "bauxite_ore": (184, 96, 58), "fluorite_ore": (150, 96, 206),
-                  "rock_salt_ore": (236, 222, 222)}
+                  "rock_salt_ore": (236, 222, 222), "chromite_ore": (40, 36, 40), "pentlandite_ore": (196, 176, 96)}
     for i, (name, spot) in enumerate(ores.items()):
         color = ore_colors.get(name, spot)
         for g in (1, 2, 3):

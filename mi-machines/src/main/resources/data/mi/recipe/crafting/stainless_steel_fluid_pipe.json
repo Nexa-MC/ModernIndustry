@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "mi:stainless_steel_plate"
+    }
+  },
+  "result": {
+    "id": "mi:stainless_steel_fluid_pipe",
+    "count": 4
+  }
+}

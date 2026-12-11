@@ -49,6 +49,8 @@ public final class MiLogistics {
     public static final RegistryRef<PipeBlock> LINED_FLUID_PIPE = pipe("lined_fluid_pipe", 1800, 500, 0.2, 6, true);
     /** 保温钢管：钢管外包保温层，散热只有钢管的十分之一。 */
     public static final RegistryRef<PipeBlock> INSULATED_STEEL_FLUID_PIPE = pipe("insulated_steel_fluid_pipe", 600, 1000, 0.2, 64, false);
+    /** 不锈钢管：≤ 800 °C、100 bar，1500 mB/s，耐酸碱腐蚀（T3）。 */
+    public static final RegistryRef<PipeBlock> STAINLESS_STEEL_FLUID_PIPE = pipe("stainless_steel_fluid_pipe", 800, 1500, 2.0, 100, true);
     /** 阀门：背面进、正面出，扳手调开度，红石信号关闭。 */
     public static final RegistryRef<ValveBlock> VALVE = valve();
 

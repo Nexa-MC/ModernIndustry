@@ -81,6 +81,13 @@ public final class MiFluids {
     public static final FluidHandle FLUE_GAS = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
             FluidSpec.gas("flue_gas", 0x8A8070, Temperature.ofCelsius(150)));
 
+    /** 天然气：抽油机伴生，直接还原竖炉的还原剂，也是锅炉燃料。 */
+    public static final FluidHandle NATURAL_GAS = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("natural_gas", 0xD8E4EC, Temperature.ofCelsius(25)));
+    /** 丁二烯：石脑油在反应釜里蒸汽裂解得到，聚合成合成橡胶。 */
+    public static final FluidHandle BUTADIENE = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("butadiene", 0xE8E0C0, Temperature.ofCelsius(40)));
+
     private MiFluids() {}
 
     public static void init() {

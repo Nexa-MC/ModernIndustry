@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "ASA",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "mi:synthetic_rubber"
+    },
+    "A": {
+      "item": "mi:aluminum_wire"
+    },
+    "S": {
+      "item": "mi:steel_rod"
+    }
+  },
+  "result": {
+    "id": "mi:hv_cable",
+    "count": 8
+  }
+}

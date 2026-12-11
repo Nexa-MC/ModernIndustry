@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I",
+    "I"
+  ],
+  "key": {
+    "I": {
+      "item": "mi:stainless_steel_ingot"
+    }
+  },
+  "result": {
+    "id": "mi:stainless_steel_plate",
+    "count": 2
+  }
+}

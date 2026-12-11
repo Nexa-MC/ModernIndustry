@@ -1,0 +1,6 @@
+{
+  "type": "mi:deposit",
+  "config": {
+    "deposit": "pentlandite"
+  }
+}

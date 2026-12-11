@@ -46,6 +46,8 @@ public final class OreDeposits {
     public static final Type BAUXITE = add(new Type("bauxite", MiBlocks.BAUXITE_ORE, 12, 6, 0.6, 40, 80, 12, 26, 0.6, true));
     public static final Type FLUORITE = add(new Type("fluorite", MiBlocks.FLUORITE_ORE, 13, 8, 0.4, -48, 8, 6, 12, 0.5, true));
     public static final Type ROCK_SALT = add(new Type("rock_salt", MiBlocks.ROCK_SALT_ORE, 14, 6, 0.6, 20, 60, 12, 24, 0.7, true));
+    public static final Type CHROMITE = add(new Type("chromite", MiBlocks.CHROMITE_ORE, 16, 9, 0.4, -56, 0, 8, 16, 0.5, true));
+    public static final Type PENTLANDITE = add(new Type("pentlandite", MiBlocks.PENTLANDITE_ORE, 17, 8, 0.45, -40, 16, 8, 18, 0.5, true));
     public static final Type LIMESTONE = add(new Type("limestone", MiBlocks.LIMESTONE, 15, 5, 0.7, 40, 90, 14, 30, 0.85, false));
 
     private static Type add(Type t) {

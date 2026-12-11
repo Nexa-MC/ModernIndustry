@@ -96,6 +96,19 @@ public final class MiItems {
             () -> new io.github.muxue1230.mi.machines.world.ProspectorItem(new Item.Properties().stacksTo(1)));
     public static final RegistryRef<Item> POLYETHYLENE = simple("polyethylene");
     public static final RegistryRef<Item> POLYMERIZATION_CATALYST = simple("polymerization_catalyst");
+    /** 合成橡胶：丁二烯在反应釜里聚合。 */
+    public static final RegistryRef<Item> SYNTHETIC_RUBBER = simple("synthetic_rubber");
+
+    // ---- T3 冶金：不锈钢与合金钢、直接还原 ----
+    public static final RegistryRef<Item> CHROMITE = simple("chromite");
+    public static final RegistryRef<Item> CRUSHED_CHROMITE = simple("crushed_chromite");
+    /** 高碳铬铁：电弧炉里铬铁矿 + 焦炭还原，不锈钢与合金钢的铬源。 */
+    public static final RegistryRef<Item> FERROCHROME = simple("ferrochrome");
+    public static final RegistryRef<Item> PENTLANDITE = simple("pentlandite");
+    public static final RegistryRef<Item> CRUSHED_NICKEL_ORE = simple("crushed_nickel_ore");
+    public static final RegistryRef<Item> NICKEL_CONCENTRATE = simple("nickel_concentrate");
+    /** 海绵铁（直接还原铁）：直接还原竖炉用天然气还原铁精矿，送电弧炉炼钢。 */
+    public static final RegistryRef<Item> SPONGE_IRON = simple("sponge_iron");
 
     private MiItems() {}
 

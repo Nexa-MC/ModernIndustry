@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 变电站 {@code mi:substation}（设施规格 5.3）：MV ↔ LV。
+ * 变电站 {@code mi:substation}（设施规格 5.3）：MV ↔ LV；高压变电站用同一逻辑做 HV ↔ MV（参数 high_tier / low_tier）。
  * <ul>
  *   <li>方向自动：MV 进线口有电就降压送到 LV 出线口，LV 进线口有电就升压送到 MV 出线口，两个方向共用 500 kW 容量；</li>
  *   <li>效率 98%，有电时空载损耗 1 kW；</li>
@@ -41,6 +41,9 @@ public final class SubstationLogic implements StructureLogic, io.github.muxue123
     private final double efficiency;
     private final long idleLoss;
     private final int tickInterval;
+    /** 高压侧与低压侧电压等级；参数 high_tier / low_tier，默认 MV / LV（高压变电站是 HV / MV）。 */
+    private final VoltageTier high;
+    private final VoltageTier low;
     private double power;
     private double demand;
     private int overloadTicks;
@@ -55,6 +58,22 @@ public final class SubstationLogic implements StructureLogic, io.github.muxue123
         this.efficiency = p.contains("efficiency") ? p.getDouble("efficiency") : 0.98;
         this.idleLoss = p.contains("idle_loss") ? p.getLong("idle_loss") : 1_000;
         this.tickInterval = p.contains("tick_interval") ? p.getInt("tick_interval") : 2;
+        this.high = tier(p, "high_tier", VoltageTier.MV);
+        this.low = tier(p, "low_tier", VoltageTier.LV);
+    }
+
+    private static VoltageTier tier(CompoundTag p, String key, VoltageTier fallback) {
+        if (!p.contains(key)) return fallback;
+        for (VoltageTier t : VoltageTier.values()) if (t.getSerializedName().equals(p.getString(key))) return t;
+        return fallback;
+    }
+
+    public VoltageTier highTier() {
+        return high;
+    }
+
+    public VoltageTier lowTier() {
+        return low;
     }
 
     @Override
@@ -88,8 +107,8 @@ public final class SubstationLogic implements StructureLogic, io.github.muxue123
         List<EnergyPortBlockEntity> lvIn = new ArrayList<>(), lvOut = new ArrayList<>();
         for (PortInfo p : ctx.ports()) {
             if (!(ctx.level().getBlockEntity(p.pos()) instanceof EnergyPortBlockEntity ep)) continue;
-            if (ep.tier() == VoltageTier.MV) (ep.isProducer() ? mvOut : mvIn).add(ep);
-            else if (ep.tier() == VoltageTier.LV) (ep.isProducer() ? lvOut : lvIn).add(ep);
+            if (ep.tier() == high) (ep.isProducer() ? mvOut : mvIn).add(ep);
+            else if (ep.tier() == low) (ep.isProducer() ? lvOut : lvIn).add(ep);
         }
         int step = Math.min(dt, 20);
         long budget = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(capacity, step, 20);

@@ -49,7 +49,7 @@ shaped("carbon_electrode", ["K", "K", "K"], {"K": "coke"})
 
 # 端口：机壳 + 介质件 + 漏斗（进料）/ 投掷器（出料）
 for port, medium in (("item", "minecraft:chest"), ("fluid", "minecraft:bucket"), ("lv_energy", "lv_cable"),
-                     ("mv_energy", "mv_cable"), ("shaft", "shaft"), ("link", "minecraft:piston")):
+                     ("mv_energy", "mv_cable"), ("hv_energy", "hv_cable"), ("shaft", "shaft"), ("link", "minecraft:piston")):
     in_name = f"{port}_input_port" if port in ("item", "fluid", "link") else f"{port}_port"
     out_name = f"{port}_output_port"
     shapeless(in_name, ["machine_casing", medium, "minecraft:hopper"])
@@ -177,6 +177,15 @@ shaped("cooling_coil", ["CPC", "P P", "CPC"], {"C": "machine_casing", "P": "mi:c
 shaped("hand_crusher", [" S ", "CFC", "CCC"], {"S": "minecraft:stick", "C": "minecraft:cobblestone", "F": "minecraft:flint"})
 shaped("brick_furnace_controller", ["BFB", "B B", "BBB"], {"B": "minecraft:bricks", "F": "minecraft:furnace"})
 
+# ---------- T3：高压电网、不锈钢、直接还原 ----------
+# HV 钢芯铝绞线：铝线包钢芯，合成橡胶护套
+shaped("hv_cable", ["RRR", "ASA", "RRR"], {"R": "synthetic_rubber", "A": "mi:aluminum_wire", "S": "mi:steel_rod"}, count=8)
+shaped("hv_breaker", ["CLC"], {"C": "hv_cable", "L": "minecraft:lever"})
+shaped("hv_substation_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing", "K": "substation_controller", "R": "mi:control_board"})
+shaped("direct_reduction_furnace_controller", ["FKF", "FRF", "FFF"], {"F": "refractory_bricks", "K": "pump_assembly", "R": "minecraft:redstone"})
+shaped("stainless_steel_fluid_pipe", ["PPP"], {"P": "mi:stainless_steel_plate"}, count=4)
+shapeless("stainless_steel_fluid_pipe_from_pipe", ["mi:stainless_steel_pipe"], result="stainless_steel_fluid_pipe", count=2)
+
 # ---------- 手工金属板：2 锭 → 2 板 ----------
 for f in sorted(os.listdir(MAT)):
     m = json.load(open(os.path.join(MAT, f), encoding="utf-8"))
@@ -193,4 +202,6 @@ os.makedirs(OUT)
 for n, r in recipes.items():
     with open(os.path.join(OUT, n + ".json"), "w", encoding="utf-8", newline="\n") as fp:
         fp.write(json.dumps(r, ensure_ascii=False, indent=2) + "\n")
+
+
 print(f"已生成合成配方 {len(recipes)} 个")

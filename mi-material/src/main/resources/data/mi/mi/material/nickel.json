@@ -1,0 +1,6 @@
+{
+  "color": "#C8C4A8",
+  "max_purity": "high",
+  "forms": ["mi:dust", "mi:ingot", "mi:plate", "mi:scrap"],
+  "properties": {"density": 8900, "melting_point": 1455, "conductivity": 14300, "hardness": 4, "specific_heat": 440}
+}

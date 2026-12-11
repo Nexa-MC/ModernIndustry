@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mi:stainless_steel_pipe"
+    }
+  ],
+  "result": {
+    "id": "mi:stainless_steel_fluid_pipe",
+    "count": 2
+  }
+}

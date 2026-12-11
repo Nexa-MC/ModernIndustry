@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I",
+    "I"
+  ],
+  "key": {
+    "I": {
+      "item": "mi:nickel_ingot"
+    }
+  },
+  "result": {
+    "id": "mi:nickel_plate",
+    "count": 2
+  }
+}

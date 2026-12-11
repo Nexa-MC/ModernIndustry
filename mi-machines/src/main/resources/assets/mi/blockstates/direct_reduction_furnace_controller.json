@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/direct_reduction_furnace_controller"
+    },
+    "facing=east": {
+      "model": "mi:block/direct_reduction_furnace_controller",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/direct_reduction_furnace_controller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/direct_reduction_furnace_controller",
+      "y": 270
+    }
+  }
+}

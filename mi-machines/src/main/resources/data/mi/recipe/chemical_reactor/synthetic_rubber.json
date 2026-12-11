@@ -1,0 +1,46 @@
+{
+  "type": "mi:process",
+  "process": "mi:chemical_reactor",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:polymerization_catalyst"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:butadiene",
+      "amount": 500
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:synthetic_rubber",
+        "count": 6
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:polymerization_catalyst",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.9
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:stirring": 1,
+      "mi:cooling": 1
+    }
+  },
+  "duration": 400,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 12000
+  }
+}

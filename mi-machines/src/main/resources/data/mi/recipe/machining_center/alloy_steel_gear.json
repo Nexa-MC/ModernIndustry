@@ -1,0 +1,50 @@
+{
+  "type": "mi:process",
+  "process": "mi:machining_center",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:alloy_steel_plate"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:alloy_steel_gear",
+        "count": 2
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:alloy_steel_scrap",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.2
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:operation/milling": 1,
+      "mi:operation/grinding": 1
+    }
+  },
+  "duration": 240,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 6000
+  },
+  "operations": [
+    {
+      "operation": "mi:milling",
+      "duration": 160
+    },
+    {
+      "operation": "mi:grinding",
+      "duration": 80
+    }
+  ]
+}

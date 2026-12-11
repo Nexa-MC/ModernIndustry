@@ -26,11 +26,15 @@ public final class OilPumpLogic implements StructureLogic {
     public static final ReasonCode NO_RESERVOIR = ReasonCode.of("no_reservoir");
 
     private final long rate;
+    private final double gasRatio;
+    private double gasCarry;
+    private long gasProduced;
     private final long power;
     private long pumped;
 
     public OilPumpLogic(CompoundTag p) {
         rate = p.contains("rate") ? p.getLong("rate") : 50;
+        gasRatio = p.contains("gas_ratio") ? p.getDouble("gas_ratio") : 0.4;
         power = p.contains("power") ? p.getLong("power") : 8000;
     }
 
@@ -65,6 +69,17 @@ public final class OilPumpLogic implements StructureLogic {
         long got = OilReservoirs.extract(ctx.level(), cp, want);
         PortSet.insertFluid(ports.fluidOut, new TemperedFluid(MiFluids.CRUDE_OIL.get(), got, Temperature.AMBIENT));
         pumped += got;
+        // 伴生天然气：每 1000 mB 原油带出 gas_ratio × 1000 mB；出口装不下就放空，不卡原油
+        gasCarry += got * gasRatio;
+        long gas = (long) gasCarry;
+        if (gas > 0) {
+            TemperedFluid g = new TemperedFluid(MiFluids.NATURAL_GAS.get(), gas, Temperature.AMBIENT);
+            if (PortSet.fluidsFit(ports.fluidOut, List.of(g))) {
+                PortSet.insertFluid(ports.fluidOut, g);
+                gasProduced += gas;
+            }
+            gasCarry -= gas;
+        }
         ports.autoPush();
         ctx.running();
         ctx.markDirty();
@@ -73,15 +88,18 @@ public final class OilPumpLogic implements StructureLogic {
     @Override
     public void writeDataPoints(DataPointSink sink) {
         sink.put("produced", pumped);
+        sink.put("gas_produced", gasProduced);
     }
 
     @Override
     public void save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putLong("pumped", pumped);
+        tag.putLong("gas_produced", gasProduced);
     }
 
     @Override
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
         pumped = tag.getLong("pumped");
+        gasProduced = tag.getLong("gas_produced");
     }
 }

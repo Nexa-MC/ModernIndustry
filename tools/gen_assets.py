@@ -199,6 +199,8 @@ CONTROLLERS["oil_pump_controller"] = (60, 50, 40)
 CONTROLLERS["petrochemical_plant_controller"] = (230, 140, 60)
 CONTROLLERS["chemical_reactor_controller"] = (130, 200, 130)
 CONTROLLERS["brick_furnace_controller"] = (180, 90, 60)
+CONTROLLERS["direct_reduction_furnace_controller"] = (200, 110, 90)
+CONTROLLERS["hv_substation_controller"] = (90, 140, 240)
 PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "fluid_input_port": (60, 200, 210), "fluid_output_port": (220, 70, 160),
          "lv_energy_port": (240, 220, 60), "shaft_port": (150, 110, 70),
@@ -207,12 +209,13 @@ PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "mv_energy_output_port": (250, 200, 90), "shaft_output_port": (190, 140, 90),
          "electric_motor": (90, 170, 240), "air_blower": (170, 220, 240),
          "link_input_port": (120, 240, 120), "link_output_port": (240, 120, 240),
-         "water_pump": (60, 120, 230)}
+         "water_pump": (60, 120, 230), "hv_energy_port": (80, 130, 230), "hv_energy_output_port": (130, 170, 250)}
 # 流体管道：名字 → 贴图底色
 PIPES = {"copper_fluid_pipe": (196, 112, 64), "steel_fluid_pipe": (130, 136, 146), "lined_fluid_pipe": (190, 90, 60),
-         "insulated_steel_fluid_pipe": (196, 200, 204), "heat_traced_fluid_pipe": (200, 150, 120)}
+         "insulated_steel_fluid_pipe": (196, 200, 204), "heat_traced_fluid_pipe": (200, 150, 120),
+         "stainless_steel_fluid_pipe": (214, 218, 224)}
 # 线路方块：名字 → (贴图底色, 是否传动轴)
-LINES = {"lv_cable": ((200, 110, 60), False), "mv_cable": ((150, 70, 40), False), "shaft": ((150, 154, 160), True)}
+LINES = {"lv_cable": ((200, 110, 60), False), "mv_cable": ((150, 70, 40), False), "hv_cable": ((70, 130, 230), False), "shaft": ((150, 154, 160), True)}
 ITEMS = {"coke": ((70, 72, 78), 14, "lump"), "coke_dust": ((60, 62, 66), 12, "dust"),
          "iron_concentrate": ((120, 70, 60), 16, "dust"), "slag": ((150, 140, 120), 18, "lump"),
          "carbon_electrode": ((50, 50, 54), 8, "rod"),
@@ -244,14 +247,15 @@ ITEMS["gallium_slag"] = ((150, 160, 170), 16, "lump")
 ITEMS["vanadium_pentoxide"] = ((220, 150, 40), 12, "dust")
 # 矿石：名字 → (斑点颜色, 掉落物)
 ORES = {"sphalerite_ore": ((90, 80, 60), "mi:sphalerite"), "bauxite_ore": ((190, 100, 60), "mi:bauxite"),
-        "fluorite_ore": ((150, 90, 200), "mi:fluorite"), "rock_salt_ore": ((235, 225, 225), "mi:rock_salt")}
+        "fluorite_ore": ((150, 90, 200), "mi:fluorite"), "rock_salt_ore": ((235, 225, 225), "mi:rock_salt"),
+        "chromite_ore": ((40, 36, 40), "mi:chromite"), "pentlandite_ore": ((196, 176, 96), "mi:pentlandite")}
 
 # 后加的单方块：名字 → (底色, "facing" | "small" | "cube")
 SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "data_cable": ((80, 160, 220), "small"),
                  "temperature_sensor": ((220, 90, 60), "facing"), "pressure_sensor": ((90, 160, 220), "facing"),
                  "level_sensor": ((60, 200, 200), "facing"), "inventory_sensor": ((200, 160, 60), "facing"),
                  "power_sensor": ((230, 220, 70), "facing"), "lv_breaker": ((200, 110, 60), "small"),
-                 "mv_breaker": ((150, 70, 40), "small"), "overvoltage_protector": ((230, 200, 60), "cube"),
+                 "mv_breaker": ((150, 70, 40), "small"), "hv_breaker": ((70, 130, 230), "small"), "overvoltage_protector": ((230, 200, 60), "cube"),
                  "conveyor": ((60, 60, 66), "belt"), "sorter": ((90, 80, 120), "hfacing"), "robotic_arm": ((220, 150, 40), "hfacing"),
                  "hand_assembly_bench": ((150, 110, 70), "cube"), "hand_crusher": ((120, 120, 120), "cube")}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60),
@@ -273,6 +277,14 @@ ITEMS["control_board"] = ((40, 150, 90), 10, "lump")
 ITEMS["prospector"] = ((200, 180, 60), 6, "rod")
 ITEMS["polyethylene"] = ((235, 240, 245), 6, "dust")
 ITEMS["polymerization_catalyst"] = ((160, 90, 160), 10, "dust")
+ITEMS["synthetic_rubber"] = ((40, 40, 42), 6, "lump")
+ITEMS["chromite"] = ((50, 46, 50), 20, "lump")
+ITEMS["crushed_chromite"] = ((70, 64, 66), 18, "lump")
+ITEMS["ferrochrome"] = ((150, 150, 160), 12, "lump")
+ITEMS["pentlandite"] = ((180, 160, 90), 20, "lump")
+ITEMS["crushed_nickel_ore"] = ((170, 160, 110), 18, "lump")
+ITEMS["nickel_concentrate"] = ((190, 180, 130), 14, "dust")
+ITEMS["sponge_iron"] = ((110, 100, 96), 20, "lump")
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["crude_oil", "naphtha", "diesel", "fuel_oil", "heavy_oil", "light_oil_mix", "titanium_tetrachloride"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]  # 气体（蒸汽、煤气）没有方块和桶

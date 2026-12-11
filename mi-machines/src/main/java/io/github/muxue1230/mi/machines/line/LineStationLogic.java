@@ -55,7 +55,7 @@ public final class LineStationLogic implements StructureLogic {
     public static final ReasonCode NO_ROLL = ReasonCode.of("no_roll");
     public static final ReasonCode LINE_BLOCKED = ReasonCode.of("line_blocked");
     /** 可以连铸的金属。 */
-    private static final Set<String> CASTABLE = Set.of("steel", "aluminum", "copper", "brass");
+    private static final Set<String> CASTABLE = Set.of("steel", "aluminum", "copper", "brass", "stainless_steel", "alloy_steel");
 
     enum Kind { CASTER, STAND, SHEAR, COILER }
 

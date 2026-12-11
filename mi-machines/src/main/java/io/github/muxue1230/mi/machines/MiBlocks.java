@@ -45,6 +45,8 @@ public final class MiBlocks {
     public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> BAUXITE_ORE = ore("bauxite_ore", 2.5f);
     public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> FLUORITE_ORE = ore("fluorite_ore", 3f);
     public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> ROCK_SALT_ORE = ore("rock_salt_ore", 2f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> CHROMITE_ORE = ore("chromite_ore", 3.5f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> PENTLANDITE_ORE = ore("pentlandite_ore", 3f);
 
     /** 耐磨钢颚板：颚式破碎机中心两层。 */
     public static final RegistryRef<CasingBlock> JAW_PLATE = casing("jaw_plate", MapColor.COLOR_GRAY, SoundType.METAL, 6f);
@@ -84,6 +86,9 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> OIL_PUMP_CONTROLLER = controller("oil_pump_controller");
     public static final RegistryRef<ControllerBlock> PETROCHEMICAL_PLANT_CONTROLLER = controller("petrochemical_plant_controller");
     public static final RegistryRef<ControllerBlock> CHEMICAL_REACTOR_CONTROLLER = controller("chemical_reactor_controller");
+    /** T3：直接还原竖炉、高压变电站。 */
+    public static final RegistryRef<ControllerBlock> DIRECT_REDUCTION_FURNACE_CONTROLLER = controller("direct_reduction_furnace_controller");
+    public static final RegistryRef<ControllerBlock> HV_SUBSTATION_CONTROLLER = controller("hv_substation_controller");
     /** 反应釜模块：搅拌器、加热套、冷却盘管。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> AGITATOR =
             module("agitator", Map.of(StructureCapability.STIRRING, 4000L));

@@ -1,0 +1,33 @@
+{
+  "type": "mi:process",
+  "process": "mi:direct_reduction",
+  "priority": -1,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:iron_concentrate"
+      },
+      "count": 4
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:hydrogen",
+      "amount": 1000
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:sponge_iron",
+        "count": 3
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 300,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 40000
+  }
+}

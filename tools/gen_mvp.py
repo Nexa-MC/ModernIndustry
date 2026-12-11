@@ -71,7 +71,13 @@ def recipe(process, name, items_in=(), fluids_in=(), items_out=(), fluids_out=()
     write(f"recipe/{process}/{name}.json", r)
 
 
+# 手动校过的物品口角色要求（缺了会在成型提示里写明）
+ITEM_ROLES = {"alumina_refinery", "brick_furnace", "machining_center", "direct_reduction_furnace"}
+
+
 def structure(name, data):
+    if name in ITEM_ROLES and "item" in data.get("ports", {}):
+        data["ports"]["item"]["min_roles"] = {"input": 1, "output": 1}
     write(f"mi/structure/{name}.json", data)
 
 
@@ -460,6 +466,90 @@ def deposit(name, biomes="#minecraft:is_overworld"):
 for n in ("sphalerite", "bauxite", "fluorite", "limestone"):
     deposit(n)
 deposit("rock_salt", biomes="#c:is_dry/overworld")
+
+
+# ======================== T3 补全（阶段 4a） ========================
+# 天然气：抽油机伴生（gas_ratio），锅炉燃料 + 直接还原竖炉的还原剂
+for fuel, j in (("natural_gas", 8000),):
+    recipe("small_boiler", fuel, [], [(f"mi:{fuel}", 2_000_000 // j), ("minecraft:water", 800)], [],
+           [("mi:low_pressure_steam", 800, 180, False, 10)], duration=133, conditions={"min_temperature": 170}, heat=213000)
+    recipe("large_boiler", fuel, [], [(f"mi:{fuel}", 3_000_000 // j), ("minecraft:water", 800)], [],
+           [("mi:high_pressure_steam", 800, 400, False, 40)], duration=20, conditions={"min_temperature": 390}, heat=192500)
+
+# 直接还原竖炉：3×3×6 耐火砖竖炉，电加热；铁精矿 + 天然气（或氢气）→ 海绵铁，送电弧炉。不需要焦炭和高炉。
+structure("direct_reduction_furnace", {
+    "kind": "fixed", "controller": "mi:direct_reduction_furnace_controller",
+    "keys": {"R": "mi:refractory_bricks", "S": "mi:steel_frame", "P": port(["item", "fluid", "energy"], "mi:refractory_bricks")},
+    "layers": [{"rows": ["SSS", "SRS", "SSS"]},
+               {"rows": ["P@P", "R.R", "RPR"]},
+               {"rows": ["RRR", "R.R", "RRR"]},
+               {"rows": ["RRR", "R.R", "RRR"]},
+               {"rows": ["RPR", "R.R", "RRR"]},
+               {"rows": ["RRR", "RPR", "RRR"]}],
+    "ports": {"item": {"min": 2, "max": 3}, "fluid": {"min": 1, "max": 3}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:direct_reduction", "tick_interval": 10}})
+recipe("direct_reduction", "natural_gas", [("mi:iron_concentrate", 4)], [("mi:natural_gas", 500)],
+       [("mi:sponge_iron", 3)], [("mi:flue_gas", 250, 300, True)], duration=300, energy=("electric", 30000))
+recipe("direct_reduction", "hydrogen", [("mi:iron_concentrate", 4)], [("mi:hydrogen", 1000)],
+       [("mi:sponge_iron", 3)], [], duration=300, energy=("electric", 40000), priority=-1)
+recipe("electric_arc_furnace", "sponge_iron", [("mi:sponge_iron", 9)], [], [("mi:slag", 1, 1, True)],
+       [("mi:molten_steel", 1296, 1600)], duration=800, energy=("electric", 500000))
+
+# 铬与镍：铬铁矿在电弧炉里用焦炭还原成高碳铬铁；镍黄铁矿浮选后电积成镍锭
+recipe("jaw_crusher", "chromite", [("mi:chromite", 1)], [], [("mi:crushed_chromite", 2)], duration=40, energy=("mechanical", 3000))
+recipe("jaw_crusher", "pentlandite", [("mi:pentlandite", 1)], [], [("mi:crushed_nickel_ore", 2), ("minecraft:gravel", 1, 0.1, True)],
+       duration=40, energy=("mechanical", 2500))
+recipe("flotation", "nickel", [("mi:crushed_nickel_ore", 1)], [("minecraft:water", 250), ("mi:flotation_reagent", 10)],
+       [("mi:nickel_concentrate", 1), ("mi:nickel_concentrate", 1, 0.25), ("mi:tailings", 1, 1, True),
+        ("mi:copper_concentrate", 1, 0.1, True)], WATER_BACK, duration=100,
+       energy=[("mechanical", 2500), ("electric", 4000)], priority=10, conditions={"capabilities": FLOT})
+recipe("electrolysis", "nickel_electrowinning", [("mi:nickel_concentrate", 2)], [("mi:sulfuric_acid", 100)],
+       [("mi:nickel_ingot", 1)], [], duration=400, energy=("electric", 18000), purity="high")
+recipe("electric_arc_furnace", "ferrochrome", [("mi:crushed_chromite", 2), ("mi:coke", 1)], [],
+       [("mi:ferrochrome", 1), ("mi:slag", 1, 1, True)], [], duration=400, energy=("electric", 400000))
+
+# 不锈钢（18-8）：钢 + 铬铁 + 镍；合金钢（铬钼）：钢 + 少量铬铁。都出熔体，走连铸轧制线。
+recipe("electric_arc_furnace", "stainless_steel", [("mi:steel_ingot", 6), ("mi:ferrochrome", 2), ("mi:nickel_ingot", 1)], [],
+       [("mi:slag", 1, 1, True)], [("mi:molten_stainless_steel", 1296, 1550)], duration=800, energy=("electric", 600000))
+recipe("electric_arc_furnace", "alloy_steel", [("mi:steel_ingot", 8), ("mi:ferrochrome", 1)], [],
+       [("mi:slag", 1, 1, True)], [("mi:molten_alloy_steel", 1152, 1580)], duration=800, energy=("electric", 600000), priority=-1)
+for m in ("stainless_steel", "alloy_steel"):
+    recipe("electric_arc_furnace", f"{m}_scrap", [(f"mi:{m}_scrap", 9)], [], [("mi:slag", 1, 1, True)],
+           [(f"mi:molten_{m}", 1296, 1550)], duration=800, energy=("electric", 600000), priority=-2)
+machining("alloy_steel_gear", [("mi:alloy_steel_plate", 1)], [("mi:alloy_steel_gear", 2)], [("milling", 8), ("grinding", 4)],
+          scrap="mi:alloy_steel_scrap")
+machining("stainless_steel_gear", [("mi:stainless_steel_plate", 1)], [("mi:stainless_steel_gear", 2)], [("milling", 8)],
+          scrap="mi:stainless_steel_scrap")
+
+# 合成橡胶：石脑油蒸汽裂解得丁二烯，丁二烯在反应釜里聚合
+recipe("chemical_reactor", "butadiene", [], [("mi:naphtha", 1000), ("mi:low_pressure_steam", 500)], [],
+       [("mi:butadiene", 300, 40, False, 12), ("mi:fuel_gas", 400, 60, True)], duration=300, energy=("electric", 12000),
+       conditions={"capabilities": {"mi:operation/heating": 1}})
+recipe("chemical_reactor", "synthetic_rubber", [("mi:polymerization_catalyst", 1)], [("mi:butadiene", 500)],
+       [("mi:synthetic_rubber", 6), ("mi:polymerization_catalyst", 1, 0.9, True)], duration=400, energy=("electric", 12000),
+       conditions={"capabilities": {"mi:stirring": 1, "mi:cooling": 1}})
+
+# 高压变电站：HV ↔ MV，20 MW，3×3×5（中间两层线圈，套保温层当绝缘油箱）
+structure("hv_substation", {
+    "kind": "fixed", "controller": "mi:hv_substation_controller",
+    "keys": {"C": "mi:machine_casing", "K": "mi:copper_coil", "I": "mi:insulation", "P": {"port": "energy", "else": "mi:machine_casing"},
+             "1": {"slot": "module_1"}, "2": {"slot": "module_2"}},
+    "slots": {"module_1": {"modules": ["mi:substation_breaker", "mi:energy_meter"], "required": False},
+              "module_2": {"modules": ["mi:substation_breaker", "mi:energy_meter"], "required": False}},
+    "layers": [{"rows": ["CCC", "CCC", "CCC"]},
+               {"rows": ["P@P", "PKP", "PPP"]},
+               {"rows": ["PIP", "IKI", "PIP"]},
+               {"rows": ["PIP", "IKI", "PIP"]},
+               {"rows": ["1P2", "PCP", "CPC"]}],
+    "ports": {"energy": {"min": 2, "max": 17}},
+    "logic": "mi:substation",
+    "parameters": {"capacity": 20000000, "efficiency": 0.985, "idle_loss": 20000, "high_tier": "hv", "low_tier": "mv"}})
+
+for g in ("natural_gas", "butadiene"):
+    write(f"mi/fluid/{g}.json", {"specific_heat": 2200, "density": 5, "gaseous": True, "hazardous": True})
+deposit("chromite")
+deposit("pentlandite")
 
 if __name__ == "__main__":
     print(f"wrote {len(written)} files")
