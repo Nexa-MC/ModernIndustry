@@ -32,6 +32,13 @@ public interface InventoryApi {
      */
     Optional<Reservation> reserve(ServerLevel level, BlockPos pos, ItemStack template, int count, int ttlTicks);
 
+    /**
+     * 两阶段事务的第二阶段：按预留取出物品（第一阶段是 {@link #reserve}，放弃用 {@link #release}）。
+     * 全有或全无：先按快照核对「库存 − 比它早的同种预留 ≥ 本预留数量」（先到先得，外部取走造成的短缺由后到的预留承担），再逐个取出；
+     * 实际取出不足时把已取出的放回并返回 {@link CommitResult.Status#SHORTAGE}。成功后预留作废。
+     */
+    CommitResult commit(ServerLevel level, UUID reservation, @Nullable Direction side);
+
     /** 提前释放。@return 是否真的释放了一条仍有效的预留 */
     boolean release(ServerLevel level, UUID reservation);
 

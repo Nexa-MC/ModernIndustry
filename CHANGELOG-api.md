@@ -11,6 +11,7 @@
 - `StorageEnvironment.traits` 变为不可变副本。
 
 **新增**
+- 库存预留两阶段事务：`InventoryApi.commit(level, reservation, side)` 按预留全有或全无地取货，返回 `CommitResult`（`COMMITTED` / `NOT_FOUND` / `SHORTAGE` / `UNSUPPORTED`）；先到的预留优先，外部取走造成的短缺由后到的预留承担。库存来源可实现 `InventoryProvider.handle` 返回 `InventoryHandle` 以支持取货（默认只读）。
 - `FixedMath`（`api.unit`）：饱和加减乘与不受 long 范围限制的 `mulDiv`；`Units.energyFor` 与 `TemperedFluid.mix` 改用它，越界时饱和而不是回绕。
 - `StructureCapability.byId` 对未注册的 ID 按前缀推断合并规则（`catalyst/` → any，`operation/` → sum，其余 → max），并记为隐式条目；`StructureCapability.implicitIds()` 列出仍是隐式的 ID。
 

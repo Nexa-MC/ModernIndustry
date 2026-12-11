@@ -11,4 +11,12 @@ import org.jetbrains.annotations.Nullable;
 @FunctionalInterface
 public interface InventoryProvider {
     @Nullable InventoryView view(ServerLevel level, BlockPos pos, @Nullable Direction side);
+
+    /**
+     * 可写句柄，供两阶段预留的第二阶段取货。返回 null 表示这个来源只读（预留仍可用，只是不能经 commit 取货）。
+     * 只有 {@link #view} 对该位置返回非 null 的来源才会被问到。
+     */
+    default @Nullable InventoryHandle handle(ServerLevel level, BlockPos pos, @Nullable Direction side) {
+        return null;
+    }
 }

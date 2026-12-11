@@ -25,7 +25,7 @@ public final class MiBlocks {
     public static final RegistryRef<CasingBlock> REFRACTORY_BRICKS = casing("refractory_bricks", MapColor.TERRACOTTA_ORANGE, SoundType.STONE, 4f);
     /** 钢结构框架：空心型钢梁模型，不遮挡相邻方块的面（issue #2）。 */
     public static final RegistryRef<CasingBlock> STEEL_FRAME = register("steel_frame",
-            () -> new CasingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5f, 6f).sound(SoundType.METAL)
+            () -> new io.github.muxue1230.mi.machines.module.FrameCasingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5f, 6f).sound(SoundType.METAL)
                     .requiresCorrectToolForDrops().noOcclusion().isViewBlocking((s, l, p) -> false)
                     .isSuffocating((s, l, p) -> false)));
     public static final RegistryRef<CasingBlock> INSULATION = casing("insulation", MapColor.WOOL, SoundType.WOOL, 1.5f);

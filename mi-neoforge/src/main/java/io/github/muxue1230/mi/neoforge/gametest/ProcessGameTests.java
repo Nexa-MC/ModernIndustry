@@ -928,6 +928,62 @@ public final class ProcessGameTests {
         });
     }
 
+    /** 路线 #7：库存预留两阶段事务。预留 → 提交取货（全有或全无）；外部取走后提交失败且不动库存；不能侵占他人预留。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void inventoryReservationTwoPhaseCommit(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos chestPos = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlock(chestPos, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(chestPos);
+        chest.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
+        chest.setItem(5, new ItemStack(Items.IRON_INGOT, 36));
+        var inv = io.github.muxue1230.mi.api.MiApi.inventory();
+        ItemStack iron = new ItemStack(Items.IRON_INGOT);
+        java.util.function.Supplier<Long> count = () -> inv.view(level, chestPos, null).count(st -> st.is(Items.IRON_INGOT));
+        var OK = CS.COMMITTED;
+
+        // 1) 跨两格的预留一次取齐
+        var a = inv.reserve(level, chestPos, iron, 70, 100).orElseThrow();
+        var ra = inv.commit(level, a.id(), null);
+        check(helper, ra.status() == OK && ra.total() == 70, "提交应取出 70，实际 " + ra.status() + " " + ra.total());
+        check(helper, count.get() == 30, "箱里应剩 30，实际 " + count.get());
+        check(helper, inv.commit(level, a.id(), null).status() == CS.NOT_FOUND, "已提交的预留不能再提交");
+
+        // 2) 预留后被外部取走：提交失败，不动库存，预留仍在
+        var b = inv.reserve(level, chestPos, iron, 20, 100).orElseThrow();
+        chest.setItem(5, ItemStack.EMPTY);
+        chest.setItem(0, new ItemStack(Items.IRON_INGOT, 10));
+        var rb = inv.commit(level, b.id(), null);
+        check(helper, rb.status() == CS.SHORTAGE && rb.items().isEmpty(), "库存不足时应 SHORTAGE，实际 " + rb.status());
+        check(helper, count.get() == 10, "失败的提交不能动库存");
+        check(helper, inv.reservations(level, chestPos).size() == 1, "失败后预留应保留");
+        check(helper, inv.release(level, b.id()), "可以放弃（释放）预留");
+
+        // 3) 不能侵占别人的预留：库存 30，C 预留 20，D 预留 10 后外部再拿走 5 → D 提交失败，C 仍能提交
+        chest.setItem(0, new ItemStack(Items.IRON_INGOT, 30));
+        var c = inv.reserve(level, chestPos, iron, 20, 100).orElseThrow();
+        var d = inv.reserve(level, chestPos, iron, 10, 100).orElseThrow();
+        chest.setItem(0, new ItemStack(Items.IRON_INGOT, 25));
+        check(helper, inv.commit(level, d.id(), null).status() == CS.SHORTAGE, "D 提交会侵占 C 的份额，应失败");
+        check(helper, inv.commit(level, c.id(), null).status() == OK && count.get() == 5, "C 应能提交，剩 5");
+
+        check(helper, inv.release(level, d.id()), "D 可以放弃");
+
+        // 4) 到期的预留不能提交
+        var e = inv.reserve(level, chestPos, iron, 5, 1).orElseThrow();
+        helper.runAfterDelay(3, () -> {
+            check(helper, inv.commit(level, e.id(), null).status() == CS.NOT_FOUND, "到期的预留应 NOT_FOUND");
+            check(helper, count.get() == 5, "到期预留不取货");
+            helper.succeed();
+        });
+    }
+
+    private static final class CS {
+        static final io.github.muxue1230.mi.api.inventory.CommitResult.Status COMMITTED = io.github.muxue1230.mi.api.inventory.CommitResult.Status.COMMITTED;
+        static final io.github.muxue1230.mi.api.inventory.CommitResult.Status SHORTAGE = io.github.muxue1230.mi.api.inventory.CommitResult.Status.SHORTAGE;
+        static final io.github.muxue1230.mi.api.inventory.CommitResult.Status NOT_FOUND = io.github.muxue1230.mi.api.inventory.CommitResult.Status.NOT_FOUND;
+    }
+
     /** 库存读取、预留与到期释放；PLC 指令按预算跨扫描周期执行；存储条件注册；排队掉落合并满堆。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void s0InventoryPlcStorageAndQueuedDrops(GameTestHelper helper) {

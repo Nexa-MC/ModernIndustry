@@ -1,6 +1,8 @@
 package io.github.muxue1230.mi.core.api;
 
+import io.github.muxue1230.mi.api.inventory.CommitResult;
 import io.github.muxue1230.mi.api.inventory.InventoryApi;
+import io.github.muxue1230.mi.api.inventory.InventoryHandle;
 import io.github.muxue1230.mi.api.inventory.InventoryProvider;
 import io.github.muxue1230.mi.api.inventory.InventoryView;
 import io.github.muxue1230.mi.api.inventory.Reservation;
@@ -36,9 +38,28 @@ public final class InventoryApiImpl implements InventoryApi {
     private final Map<UUID, Reservation> reservations = new LinkedHashMap<>();
 
     private InventoryApiImpl() {
-        registerProvider(0, (level, pos, side) -> {
-            List<ItemStack> items = MiPlatform.get().transfer().snapshotItems(level, pos, side);
-            return items == null ? null : new ListView(items);
+        registerProvider(0, new InventoryProvider() {
+            @Override
+            public @Nullable InventoryView view(ServerLevel level, BlockPos pos, @Nullable Direction side) {
+                List<ItemStack> items = MiPlatform.get().transfer().snapshotItems(level, pos, side);
+                return items == null ? null : new ListView(items);
+            }
+
+            @Override
+            public InventoryHandle handle(ServerLevel level, BlockPos pos, @Nullable Direction side) {
+                var t = MiPlatform.get().transfer();
+                return new InventoryHandle() {
+                    @Override
+                    public ItemStack extract(java.util.function.Predicate<ItemStack> filter, int max, boolean simulate) {
+                        return t.extractItem(level, pos, side, filter, max, simulate);
+                    }
+
+                    @Override
+                    public ItemStack insert(ItemStack stack, boolean simulate) {
+                        return t.insertItem(level, pos, side, stack, simulate);
+                    }
+                };
+            }
         });
     }
 
@@ -81,6 +102,57 @@ public final class InventoryApiImpl implements InventoryApi {
                 count, level.getGameTime() + ttlTicks);
         reservations.put(r.id(), r);
         return Optional.of(r);
+    }
+
+    @Override
+    public synchronized CommitResult commit(ServerLevel level, UUID id, @Nullable Direction side) {
+        expire(level);
+        Reservation r = reservations.get(id);
+        if (r == null || !r.dimension().equals(level.dimension())) return CommitResult.of(CommitResult.Status.NOT_FOUND);
+        // 找到负责这个位置的来源（与 view 同样的顺序）
+        InventoryView view = null;
+        InventoryHandle handle = null;
+        for (Entry e : providers) {
+            InventoryView v = e.provider.view(level, r.pos(), side);
+            if (v != null) {
+                view = v;
+                handle = e.provider.handle(level, r.pos(), side);
+                break;
+            }
+        }
+        if (view == null) return CommitResult.of(CommitResult.Status.SHORTAGE);
+        if (handle == null) return CommitResult.of(CommitResult.Status.UNSUPPORTED);
+        java.util.function.Predicate<ItemStack> same = s -> ItemStack.isSameItemSameComponents(s, r.template());
+        // 第一步：核对。先到的预留优先：比本预留早的同种预留占的份额不能被本次取走
+        // （库存被外部拿走一部分时，由后到的预留承担短缺，不会所有人一起卡到到期）
+        long have = view.count(same);
+        long others = 0;
+        for (Reservation o : reservations.values()) {
+            if (o == r) break;
+            if (o.dimension().equals(r.dimension()) && o.pos().equals(r.pos()) && same.test(o.template())) {
+                others = io.github.muxue1230.mi.api.unit.FixedMath.add(others, o.count());
+            }
+        }
+        if (have - others < r.count()) return CommitResult.of(CommitResult.Status.SHORTAGE);
+        // 第二步：取货；不足则回滚
+        List<ItemStack> taken = new ArrayList<>();
+        int left = r.count();
+        while (left > 0) {
+            ItemStack got = handle.extract(same, left, false);
+            if (got.isEmpty()) break;
+            taken.add(got);
+            left -= got.getCount();
+        }
+        if (left > 0) {
+            List<ItemStack> stranded = new ArrayList<>();
+            for (ItemStack s : taken) {
+                ItemStack rest = handle.insert(s, false);
+                if (!rest.isEmpty()) stranded.add(rest);
+            }
+            return new CommitResult(CommitResult.Status.SHORTAGE, stranded);
+        }
+        reservations.remove(id);
+        return new CommitResult(CommitResult.Status.COMMITTED, taken);
     }
 
     @Override

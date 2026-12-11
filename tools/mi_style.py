@@ -718,9 +718,10 @@ def beam_frame():
     e, s = [], 2
     for a in (0, 16 - s):
         for b in (0, 16 - s):
-            e.append(el((a, 0, b), (a + s, 16, b + s), "beam", cull=False))
-            e.append(el((0, a, b), (16, a + s, b + s), "beam", cull=False))
-            e.append(el((a, b, 0), (a + s, b + s, 16), "beam", cull=False))
+            # 贴着方块边界的面带 cullface：靠着不透明方块时被剔除；相邻钢框架之间由 FrameCasingBlock.skipRendering 剔除
+            e.append(el((a, 0, b), (a + s, 16, b + s), "beam"))
+            e.append(el((0, a, b), (16, a + s, b + s), "beam"))
+            e.append(el((a, b, 0), (a + s, b + s, 16), "beam"))
     return e
 
 
