@@ -131,6 +131,7 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
         for (Direction d : Direction.values()) {
             if (sl.getBlockState(pos.relative(d)).is(io.github.muxue1230.mi.machines.MiControl.OVERVOLTAGE_PROTECTOR.get())) return;
         }
+        io.github.muxue1230.mi.machines.effect.MachineEffects.burst(sl, pos, true);
         sl.destroyBlock(pos, false);
         if (io.github.muxue1230.mi.core.config.MiServerConfig.overvoltageExplosion) {
             sl.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
@@ -205,6 +206,7 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
     @Override
     public void burnOut() {
         if (!(level instanceof ServerLevel sl)) return;
+        io.github.muxue1230.mi.machines.effect.MachineEffects.burst(sl, worldPosition, true);
         sl.destroyBlock(worldPosition, false);
         if (io.github.muxue1230.mi.core.config.MiServerConfig.overvoltageExplosion) {
             sl.explode(null, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,

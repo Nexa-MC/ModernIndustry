@@ -98,6 +98,10 @@ public final class DevGuiCheck {
             compatScene(mc);
             return;
         }
+        if ("effects".equals(System.getenv("MI_GUICHECK_SCENE"))) {
+            effectsScene(mc);
+            return;
+        }
         if ("acdc".equals(System.getenv("MI_GUICHECK_SCENE"))) {
             acdcScene(mc);
             return;
@@ -409,6 +413,55 @@ public final class DevGuiCheck {
     }
 
     private static BlockPos acdcBase = BlockPos.ZERO;
+
+    /** 运行中设施的装饰效果（环境变量 MI_GUICHECK_SCENE=effects）：夜里一排运行中的控制器，各类各一台。 */
+    private static void effectsScene(Minecraft mc) {
+        switch (tick) {
+            case 40 -> server((level, sp) -> {
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                level.setDayTime(18000);
+                BlockPos p = sp.blockPosition().offset(300, 0, 0);
+                sp.teleportTo(level, p.getX() + 0.5, p.getY() + 2, p.getZ() + 0.5, 0f, 12f);
+            });
+            case 80 -> server((level, sp) -> {
+                BlockPos b0 = sp.blockPosition().offset(-9, 0, 6);
+                BlockPos base = new BlockPos(b0.getX(), level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, b0.getX(), b0.getZ()), b0.getZ());
+                acdcBase = base;
+                for (int x = -3; x < 22; x++) for (int z = -3; z < 6; z++) for (int y = 0; y < 5; y++) {
+                    level.setBlock(base.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                }
+                net.minecraft.world.level.block.Block[] row = {
+                        io.github.muxue1230.mi.machines.MiBlocks.BLAST_FURNACE_CONTROLLER.get(),
+                        io.github.muxue1230.mi.machines.MiBlocks.ELECTRIC_ARC_FURNACE_CONTROLLER.get(),
+                        io.github.muxue1230.mi.machines.MiBlocks.SMALL_BOILER_CONTROLLER.get(),
+                        io.github.muxue1230.mi.machines.MiBlocks.STEAM_TURBINE_CONTROLLER.get(),
+                        io.github.muxue1230.mi.machines.MiBlocks.GAS_TURBINE_CONTROLLER.get(),
+                        io.github.muxue1230.mi.machines.MiBlocks.SUBSTATION_CONTROLLER.get(),
+                        io.github.muxue1230.mi.machines.MiBlocks.ELECTROLYSIS_PLANT_CONTROLLER.get(),
+                        io.github.muxue1230.mi.machines.MiBlocks.PETROCHEMICAL_PLANT_CONTROLLER.get(),
+                        io.github.muxue1230.mi.machines.MiBlocks.JAW_CRUSHER_CONTROLLER.get(),
+                        io.github.muxue1230.mi.machines.MiBlocks.CRYSTAL_PULLER_CONTROLLER.get()};
+                for (int i = 0; i < row.length; i++) {
+                    level.setBlock(base.offset(i * 2, 0, 0), row[i].defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.NORTH)
+                            .setValue(io.github.muxue1230.mi.multiblock.block.MiBlockStateProperties.ACTIVE, true), 3);
+                }
+                System.out.println("[mi-effects] " + level.getBlockState(base) + " light " + level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, base.north()));
+                sp.teleportTo(level, base.getX() + 9.5, base.getY() + 3.2, base.getZ() - 6.5, 0f, 20f);
+            });
+            case 150 -> server((level, sp) -> System.out.println("[mi-effects] player " + sp.position() + " base " + acdcBase
+                    + " light " + level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, acdcBase.north())
+                    + " client " + (mc.level == null ? -1 : mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, acdcBase.north()))
+                    + " cam " + mc.gameRenderer.getMainCamera().getPosition()));
+            case 160 -> mc.options.hideGui = true;
+            case 180 -> shot("effects_night");
+            case 190 -> mc.stop();
+            default -> {
+            }
+        }
+    }
 
     /** 交直流电网（环境变量 MI_GUICHECK_SCENE=acdc）：新方块一排、整流柜界面、电流类型不匹配提示。 */
     private static void acdcScene(Minecraft mc) {

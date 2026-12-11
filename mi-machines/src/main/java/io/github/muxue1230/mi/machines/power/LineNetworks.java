@@ -506,6 +506,7 @@ public final class LineNetworks {
                 ((BreakerBlock) level.getBlockState(breaker).getBlock()).trip(level, breaker);
                 return;
             }
+            io.github.muxue1230.mi.machines.effect.MachineEffects.burst(level, meet, true);
             level.destroyBlock(meet, false);
             net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.parse("mi:copper_scrap"))
                     .ifPresent(item -> net.minecraft.world.level.block.Block.popResource(level, meet, new net.minecraft.world.item.ItemStack(item)));

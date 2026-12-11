@@ -161,8 +161,9 @@ public final class MiBlocks {
     private MiBlocks() {}
 
     private static RegistryRef<ControllerBlock> controller(String name) {
-        RegistryRef<ControllerBlock> ref = register(name, () -> new ControllerBlock(BlockBehaviour.Properties.of()
-                .mapColor(MapColor.METAL).strength(5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+        RegistryRef<ControllerBlock> ref = register(name, () -> new io.github.muxue1230.mi.machines.effect.MachineControllerBlock(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL).strength(5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops(),
+                io.github.muxue1230.mi.machines.effect.MachineEffects.of(name)));
         ControllerBlock.track(ref);
         return ref;
     }

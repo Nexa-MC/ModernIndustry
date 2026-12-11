@@ -87,6 +87,7 @@ public class BreakerBlock extends LineBlock {
         }
         if (c != null && !c.ok()) {
             GridSync.close(level, pos);
+            io.github.muxue1230.mi.machines.effect.MachineEffects.burst(level, pos, true);
             level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.8f, 0.7f);
             if (player != null) player.displayClientMessage(Component.translatable("mi.sync.unsynchronized",
                     String.format(java.util.Locale.ROOT, "%.0f", Math.abs(c.phase()))), true);
@@ -103,6 +104,7 @@ public class BreakerBlock extends LineBlock {
         if (!(s.getBlock() instanceof BreakerBlock) || s.getValue(OPEN)) return;
         level.setBlock(pos, s.setValue(OPEN, true), 3);
         level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1f, 0.6f);
+        io.github.muxue1230.mi.machines.effect.MachineEffects.burst(level, pos, false);
         LineNetworks.get(level).invalidate(pos);
     }
 

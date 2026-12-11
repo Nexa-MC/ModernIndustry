@@ -113,7 +113,8 @@ public final class MiPower {
 
     /** 同步表（主规格 4.6）：贴在断路器旁。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.power.SynchroscopeBlock> SYNCHROSCOPE = register("synchroscope",
-            () -> new io.github.muxue1230.mi.machines.power.SynchroscopeBlock(props().noOcclusion()), Rarity.COMMON);
+            () -> new io.github.muxue1230.mi.machines.power.SynchroscopeBlock(props().noOcclusion()
+                    .lightLevel(st -> st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? 6 : 0)), Rarity.COMMON);
 
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
             () -> new CreativeSourceBlock(props().noOcclusion(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);

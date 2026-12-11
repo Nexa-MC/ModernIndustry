@@ -126,6 +126,7 @@ public class LineBlock extends Block {
             // 电缆直接接通两个带电的交流系统：非同期合闸（主规格 4.6）
             if (tier != null && medium.equals(io.github.muxue1230.mi.api.energy.EnergyMedium.ELECTRIC) && !(this instanceof BreakerBlock && state.getValue(BreakerBlock.OPEN))) {
                 GridSync.Check c = GridSync.close(sl, pos);
+                if (c != null && !c.ok()) io.github.muxue1230.mi.machines.effect.MachineEffects.burst(sl, pos, true);
                 if (c != null && !c.ok()) sl.playSound(null, pos, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
                         net.minecraft.sounds.SoundSource.BLOCKS, 0.8f, 0.7f);
             }
