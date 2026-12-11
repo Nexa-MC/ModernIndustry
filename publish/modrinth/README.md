@@ -1,0 +1,48 @@
+# Modrinth 发布材料 · 现代工业 0.1.0
+
+| 文件 | 用途 |
+|---|---|
+| `icon.png` | 项目图标（512×512） |
+| `summary.txt` | 简介（Summary，Modrinth 限 256 字符；英文版和中文版各一行，填一个） |
+| `description.en.md` | 正文（Description），英文；建议用这个 |
+| `description.zh.md` | 正文中文版；想中英双语就把它接在英文版后面 |
+| `version-changelog.md` | 版本页的 Changelog |
+| `gallery/` | 画廊截图，标题和说明见下表 |
+| jar | GitHub Release v0.1.0 的 `modern-industry-neoforge-0.1.0.jar` |
+
+## 项目设置
+
+- **名称**：Modern Industry（现代工业）
+- **URL slug**：`modern-industry`（被占用时用 `modernindustry`）
+- **项目类型**：Mod
+- **分类（Categories）**：Technology、Utility；附加：Storage、Transportation
+- **环境**：Client 必需、Server 必需
+- **许可证**：All Rights Reserved（和 `gradle.properties` 的 `mod_license` 一致；想开源要先改那里）
+- **链接**：Source `https://github.com/Nexa-MC/ModernIndustry`，Issues `https://github.com/Nexa-MC/ModernIndustry/issues`
+
+## 版本设置
+
+- **版本号**：`0.1.0`，名称 `0.1.0`，渠道 **Release**（想先小范围试玩可以选 Beta）
+- **加载器**：NeoForge
+- **游戏版本**：1.21.1
+- **依赖**（全部 Optional）：JEI、Jade、Patchouli、Ponder、Create、Mekanism、Immersive Engineering、Applied Energistics 2
+- **文件**：`modern-industry-neoforge-0.1.0.jar`（主文件）
+
+## 画廊
+
+| 文件 | 标题 | 说明 |
+|---|---|---|
+| 01_blocks.png | Blocks | All blocks and controllers |
+| 02_formed_structure.png | Formed structure | Casings change look once a structure forms |
+| 03_facility_screen.png | Facility screen | Status, reason codes, energy, ports |
+| 04_jei_structure.png | Structures in JEI | Rotatable 3D build preview with layer view and material list |
+| 05_manual_3d.png | In-game manual | 3D build page with world projection |
+| 06_plc_diagram.png | PLC | Ladder, function block and SFC views, live power flow |
+| 07_telemetry.png | Telemetry board | History curves and limit alarms |
+| 08_acdc_blocks.png | AC/DC grid | Rectifier, inverter, DC generator and converter stations |
+| 09_synchroscope.png | Synchroscope | Frequency, voltage and phase difference before closing a breaker |
+| 10_ponder.png | Ponder | 3D walkthroughs (with Ponder installed) |
+| 11_transport.png | Logistics | Belts, sorters, robot arms and logistics hoppers |
+| 12_compat_blocks.png | Compatibility | Grid-tie converter and power coupler |
+
+截图里的界面是简体中文；模组本身中英文完整。

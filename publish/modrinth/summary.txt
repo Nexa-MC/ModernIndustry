@@ -1,0 +1,2 @@
+Industry the real way: multiblock plants, metallurgy from ore to alloy, AC/DC power grids with synchronization, chemistry, electronics and PLC automation.
+真实工艺的基础工业模组：多方块设施、从矿石到合金的冶金、交直流电网与同期并网、化工、电子和 PLC 自动化。
