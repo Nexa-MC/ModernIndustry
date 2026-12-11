@@ -80,6 +80,10 @@ public final class DevGuiCheck {
             transportScene(mc);
             return;
         }
+        if ("plc".equals(System.getenv("MI_GUICHECK_SCENE"))) {
+            plcScene(mc);
+            return;
+        }
         if ("ponder".equals(System.getenv("MI_GUICHECK_SCENE"))) {
             ponderScene(mc);
             return;
@@ -182,7 +186,9 @@ public final class DevGuiCheck {
                 }
                 level.setBlock(arm.below(), MiPower.LV_CABLE.get().defaultBlockState(), 3);
                 level.setBlock(arm.below(2), MiPower.CREATIVE_GENERATOR.get().defaultBlockState(), 3);
-                level.setBlock(base.offset(6, 0, 0), Blocks.CHEST.defaultBlockState(), 3);
+                level.setBlock(base.offset(6, 0, 0), io.github.muxue1230.mi.machines.MiTransport.FUNNEL.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.EAST), 3);
+                level.setBlock(base.offset(7, 0, 0), Blocks.CHEST.defaultBlockState(), 3);
                 sp.teleportTo(level, base.getX() + 2.5, base.getY() + 2.2, base.getZ() + 4.5, 180f, 35f);
             });
             case 120 -> shot("transport_1");
@@ -190,6 +196,48 @@ public final class DevGuiCheck {
             case 128 -> shot("transport_3");
             case 131 -> shot("transport_4");
             case 160 -> mc.stop();
+            default -> {}
+        }
+    }
+
+    /** PLC 界面与程序图（环境变量 MI_GUICHECK_SCENE=plc）。 */
+    private static void plcScene(Minecraft mc) {
+        switch (tick) {
+            case 40 -> server((level, sp) -> {
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                base = sp.blockPosition().offset(0, 0, -4);
+                level.setBlock(base, MiControl.PLC.get().defaultBlockState(), 3);
+                level.setBlock(base.east(), MiControl.DATA_CABLE.get().defaultBlockState(), 3);
+                level.setBlock(base.west(), io.github.muxue1230.mi.machines.MiTransport.FUNNEL.get().defaultBlockState(), 3);
+                if (level.getBlockEntity(base) instanceof io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity p) {
+                    p.setProgram("""
+                            # 补水泵自锁 + 延时
+                            ([启动] | [运行]) [/停止] [/故障.Q] -> (运行) (泵.run)
+                            [罐.level < 1000] [运行] -> {TON 补水延时 PT := 5s}
+                            [补水延时.Q] -> (S 补水) (进水阀.open := 100)
+                            [P 满罐] -> (R 补水)
+                            温控 := PID(PV := 锅炉, SP := 300, KP := 2, KI := 0.1)
+                            故障 := ALARM(IN := 锅炉 > 450, ACK := 复位)
+                            STEP 进料 INITIAL : 进料阀.open := 100
+                            STEP 加热 : 加热器.run := 1
+                            TRANS 进料 -> 加热 : 罐.level >= 8000
+                            TRANS 加热 -> 进料 : 加热.T >= 30s
+                            """);
+                }
+                GuiDevices.open(sp, level.getBlockEntity(base));
+            });
+            case 100 -> shot("plc");
+            case 105 -> {
+                if (mc.screen instanceof io.github.muxue1230.mi.machines.gui.client.DeviceScreen ds) {
+                    mc.setScreen(new io.github.muxue1230.mi.machines.gui.client.PlcDiagramScreen(ds));
+                }
+            }
+            case 130 -> { shot("plc_diagram"); mc.player.closeContainer(); }
+            case 140 -> server((level, sp) -> sp.teleportTo(level, base.getX() + 0.5, base.getY() + 1.2, base.getZ() + 2.8, 180f, 25f));
+            case 170 -> shot("plc_world");
+            case 180 -> mc.stop();
             default -> {}
         }
     }

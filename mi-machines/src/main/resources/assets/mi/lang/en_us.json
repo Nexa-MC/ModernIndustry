@@ -660,5 +660,21 @@
   "mi.ponder.pipes.text_3": "Insulated Steel Pipe loses only a tenth of the heat of bare steel",
   "mi.ponder.pipes.text_4": "Heat-Traced Pipe takes LV power, up to 100 W per block, to stop steam condensing and liquids freezing",
   "mi.ponder.pipes.text_5": "Corrosive fluids such as sulfuric acid eat through pipes stage by stage, and leak after stage 3",
-  "mi.ponder.pipes.text_6": "Refractory-lined pipe resists corrosion. Jade shows each pipe's ratings and corrosion"
+  "mi.ponder.pipes.text_6": "Refractory-lined pipe resists corrosion. Jade shows each pipe's ratings and corrosion",
+  "block.mi.programmable_controller": "Programmable Logic Controller",
+  "mi.plc.loaded": "Program loaded: %s networks, %s errors",
+  "mi.plc.hint": "Ladder: [a] [/b] -> (c)   FBD: t := TON(IN := x, PT := 5s)   SFC: STEP / TRANS",
+  "mi.plc.state.run": "Running",
+  "mi.plc.state.stop": "Stopped",
+  "mi.plc.state.fault": "Fault",
+  "mi.plc.fault.errors": "The program has errors; fix them to run",
+  "mi.plc.fault.budget": "Over 256 instructions per scan",
+  "mi.plc.scan": "Scan period",
+  "mi.plc.run": "Run",
+  "mi.plc.stop": "Stop",
+  "mi.plc.reset": "Clear variables",
+  "mi.plc.diagram": "Program diagram (scroll)",
+  "mi.plc.diagram_empty": "No program yet",
+  "mi.gui.state": "State",
+  "mi.plc.diagram_button": "Diagram"
 }

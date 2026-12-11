@@ -660,5 +660,21 @@
   "mi.ponder.pipes.text_3": "保温钢管的散热只有普通钢管的十分之一",
   "mi.ponder.pipes.text_4": "电伴热钢管接低压电，每格最多 100 W，防止蒸汽冷凝、液体冻结",
   "mi.ponder.pipes.text_5": "硫酸、氯气等腐蚀性流体会逐级腐蚀管道，第 3 级之后泄漏",
-  "mi.ponder.pipes.text_6": "耐火内衬管耐腐蚀。Jade 会显示管道的耐温、耐压和腐蚀等级"
+  "mi.ponder.pipes.text_6": "耐火内衬管耐腐蚀。Jade 会显示管道的耐温、耐压和腐蚀等级",
+  "block.mi.programmable_controller": "可编程控制器",
+  "mi.plc.loaded": "程序已写入：%s 个网络，%s 处错误",
+  "mi.plc.hint": "梯形图：[a] [/b] -> (c)　功能块：t := TON(IN := x, PT := 5s)　顺序图：STEP / TRANS",
+  "mi.plc.state.run": "运行",
+  "mi.plc.state.stop": "停止",
+  "mi.plc.state.fault": "故障",
+  "mi.plc.fault.errors": "程序有错误，改好才能运行",
+  "mi.plc.fault.budget": "每次扫描超过 256 条指令",
+  "mi.plc.scan": "扫描周期",
+  "mi.plc.run": "运行",
+  "mi.plc.stop": "停止",
+  "mi.plc.reset": "清空变量",
+  "mi.plc.diagram": "程序图（滚轮翻看）",
+  "mi.plc.diagram_empty": "还没有程序",
+  "mi.gui.state": "状态",
+  "mi.plc.diagram_button": "程序图"
 }

@@ -59,7 +59,8 @@ import java.util.List;
  * 配方的 {@code energy} 从能源口取用：电或机械能不足时按比例减速（欠压），完全没有时停在「缺能源」。
  * 投料在一批开始时扣除；产物在完成时放入输出口，放不下则停在「出料满」等待（不丢产物、不再进料）。
  */
-public final class ProcessMachineLogic implements StructureLogic, io.github.muxue1230.mi.api.machine.WearView.Provider, io.github.muxue1230.mi.machines.gui.GuiProgress {
+public final class ProcessMachineLogic implements StructureLogic, io.github.muxue1230.mi.api.machine.WearView.Provider, io.github.muxue1230.mi.machines.gui.GuiProgress,
+        io.github.muxue1230.mi.machines.control.RecipeSelectable {
     /** 结构的段数（模块化结构），供配方条件使用。 */
     public static final io.github.muxue1230.mi.api.capability.StructureCapability SEGMENTS =
             io.github.muxue1230.mi.api.capability.StructureCapability.register(MiConstants.id("segments"),
@@ -347,7 +348,21 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             if (h.value().process().equals(process)) out.add(h);
         }
         out.sort(Comparator.comparingInt((RecipeHolder<ProcessRecipe> h) -> -h.value().priority()).thenComparing(h -> h.id().toString()));
+        if (pinnedRecipe > 0) return pinnedRecipe <= out.size() ? List.of(out.get(pinnedRecipe - 1)) : List.of();
         return out;
+    }
+
+    /** 控制器指定的配方序号（0 = 自动）。 */
+    private int pinnedRecipe;
+
+    @Override
+    public int selectedRecipe() {
+        return pinnedRecipe;
+    }
+
+    @Override
+    public void selectRecipe(int index) {
+        pinnedRecipe = Math.max(0, index);
     }
 
     // ---------------- 投料 ----------------
@@ -537,6 +552,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     public void writeDataPoints(DataPointSink sink) {
         sink.put("recipe", progress.recipeId() == null ? "" : progress.recipeId().toString());
         sink.put("batches", batches);
+        sink.put("recipe_select", pinnedRecipe);
         if (thermal != null) sink.put("temperature", Temperature.toCelsius(temperature()));
         if (lastRpm > 0) sink.put("rpm", Math.round(lastRpm));
         if (reliefPressure > 0) sink.put("vented", vented);
@@ -557,6 +573,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         tag.putDouble("kelvin", kelvin);
         tag.putDouble("heat_buffer", heatBuffer);
         tag.putLong("batch_pressure", batchPressure);
+        if (pinnedRecipe > 0) tag.putInt("pinned_recipe", pinnedRecipe);
         CompoundTag w = new CompoundTag();
         for (WearPart part : wear) part.state().save(w);
         tag.put("wear", w);
@@ -570,6 +587,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         kelvin = tag.contains("kelvin") ? tag.getDouble("kelvin") : ThermalModel.AMBIENT_K;
         heatBuffer = tag.getDouble("heat_buffer");
         batchPressure = tag.getLong("batch_pressure");
+        pinnedRecipe = tag.getInt("pinned_recipe");
         CompoundTag w = tag.contains("wear") ? tag.getCompound("wear") : tag.getCompound("lining");
         for (WearPart part : wear) part.state().load(w);
     }

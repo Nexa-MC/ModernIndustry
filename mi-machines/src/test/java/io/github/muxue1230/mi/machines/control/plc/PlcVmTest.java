@@ -1,0 +1,190 @@
+package io.github.muxue1230.mi.machines.control.plc;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class PlcVmTest {
+    /** 假设备：读数表 + 写入记录。 */
+    static final class FakeIo implements PlcVm.Io {
+        final Map<String, Double> values = new HashMap<>();
+        final Map<String, Double> writes = new HashMap<>();
+        int pendingLeft;
+
+        @Override
+        public double read(String device, String field) {
+            return values.getOrDefault(field == null ? device : device + "." + field, Double.NaN);
+        }
+
+        @Override
+        public boolean write(String device, String field, double value) {
+            writes.put(device + "." + field, value);
+            return device.isEmpty() || values.containsKey(device);
+        }
+
+        @Override
+        public PlcVm.CallStatus call(String command, Map<String, Object> args, Map<String, Object> state, Map<String, Double> out) {
+            if (!command.equals("test:double")) return PlcVm.CallStatus.FAILED;
+            if (pendingLeft-- > 0) return PlcVm.CallStatus.PENDING;
+            out.put("RESULT", ((Double) args.get("x")) * 2);
+            return PlcVm.CallStatus.DONE;
+        }
+    }
+
+    static PlcVm vm(String src) {
+        PlcProgram p = PlcProgram.parse(src);
+        assertTrue(p.errors().isEmpty(), () -> "解析错误：" + p.errors());
+        PlcVm vm = new PlcVm();
+        vm.load(p);
+        return vm;
+    }
+
+    @Test
+    void sealInRungLatchesUntilStop() {
+        PlcVm vm = vm("([启动] | [运行]) [/停止] -> (运行) (泵.run)");
+        FakeIo io = new FakeIo();
+        io.values.put("启动", 1.0);
+        io.values.put("停止", 0.0);
+        io.values.put("泵", 0.0);
+        vm.scan(io, 0.2);
+        assertEquals(1.0, vm.memory().get("运行"));
+        assertEquals(1.0, io.writes.get("泵.RUN"));
+        io.values.put("启动", 0.0);
+        vm.scan(io, 0.2);
+        assertEquals(1.0, vm.memory().get("运行"), "自锁");
+        io.values.put("停止", 1.0);
+        vm.scan(io, 0.2);
+        assertEquals(0.0, vm.memory().get("运行"));
+        assertEquals(0.0, io.writes.get("泵.RUN"));
+    }
+
+    @Test
+    void tonDelaysAndResets() {
+        PlcVm vm = vm("[罐.level < 1000] -> {TON 延时 PT := 1s}\n[延时.Q] -> (补水)");
+        FakeIo io = new FakeIo();
+        io.values.put("罐.LEVEL", 500.0);
+        for (int i = 0; i < 4; i++) vm.scan(io, 0.2);
+        assertEquals(0.0, vm.memory().get("补水"));
+        vm.scan(io, 0.2);
+        assertEquals(1.0, vm.memory().get("补水"), "满 1 秒后输出");
+        io.values.put("罐.LEVEL", 2000.0);
+        vm.scan(io, 0.2);
+        assertEquals(0.0, vm.memory().get("补水"));
+        assertEquals(0.0, vm.memory().get("延时.ET"));
+    }
+
+    @Test
+    void counterAndEdges() {
+        PlcVm vm = vm("计数 := CTU(CU := 按钮, R := 复位, PV := 3)\n满 := 计数.Q");
+        FakeIo io = new FakeIo();
+        io.values.put("复位", 0.0);
+        for (int i = 0; i < 3; i++) {
+            io.values.put("按钮", 1.0);
+            vm.scan(io, 0.2);
+            vm.scan(io, 0.2); // 按住不算第二次
+            io.values.put("按钮", 0.0);
+            vm.scan(io, 0.2);
+        }
+        assertEquals(3.0, vm.memory().get("计数.CV"));
+        assertEquals(1.0, vm.memory().get("满"));
+        io.values.put("复位", 1.0);
+        vm.scan(io, 0.2);
+        assertEquals(0.0, vm.memory().get("计数.CV"));
+    }
+
+    @Test
+    void pidDrivesFirstOrderPlantToSetpoint() {
+        PlcVm vm = vm("温控 := PID(PV := 炉温, SP := 300, KP := 0.5, KI := 0.2)\n燃料.open := 温控.OUT");
+        FakeIo io = new FakeIo();
+        io.values.put("燃料", 0.0);
+        double temp = 20;
+        for (int i = 0; i < 4000; i++) {
+            io.values.put("炉温", temp);
+            vm.scan(io, 0.2);
+            double u = io.writes.getOrDefault("燃料.OPEN", 0.0);
+            temp += (20 + u * 5 - temp) * 0.02; // 开度 100% 时稳态 520 °C
+        }
+        assertEquals(300, temp, 2.0);
+    }
+
+    @Test
+    void sfcStepsThroughSequenceAndResetsActions() {
+        PlcVm vm = vm("""
+                STEP 进料 INITIAL : 进料阀.open := 100
+                STEP 加热 : 加热器.run := 1
+                TRANS 进料 -> 加热 : 罐 >= 8000
+                TRANS 加热 -> 进料 : 加热.T >= 1s
+                """);
+        FakeIo io = new FakeIo();
+        io.values.put("罐", 0.0);
+        io.values.put("进料阀", 0.0);
+        io.values.put("加热器", 0.0);
+        vm.scan(io, 0.2);
+        assertEquals(100.0, io.writes.get("进料阀.OPEN"));
+        io.values.put("罐", 9000.0);
+        vm.scan(io, 0.2);
+        assertEquals(0.0, io.writes.get("进料阀.OPEN"), "离开步时非保持动作复位");
+        assertEquals(1.0, io.writes.get("加热器.RUN"));
+        assertEquals(1.0, vm.memory().get("加热.X"));
+        io.values.put("罐", 0.0);
+        for (int i = 0; i < 6; i++) vm.scan(io, 0.2);
+        assertEquals(1.0, vm.memory().get("进料.X"));
+        assertEquals(0.0, io.writes.get("加热器.RUN"));
+    }
+
+    @Test
+    void alarmLatchesUntilAcknowledgedAndCleared() {
+        PlcVm vm = vm("故障 := ALARM(IN := 温度 > 450, ACK := 确认)");
+        FakeIo io = new FakeIo();
+        io.values.put("确认", 0.0);
+        io.values.put("温度", 500.0);
+        vm.scan(io, 0.2);
+        io.values.put("温度", 300.0);
+        vm.scan(io, 0.2);
+        assertEquals(1.0, vm.memory().get("故障.Q"), "条件消失后仍保持");
+        assertEquals(1.0, vm.memory().get("故障.UNACK"));
+        io.values.put("确认", 1.0);
+        vm.scan(io, 0.2);
+        assertEquals(0.0, vm.memory().get("故障.Q"));
+    }
+
+    @Test
+    void callRunsAcrossScans() {
+        PlcVm vm = vm("查询 := CALL(\"test:double\", x := 21)");
+        FakeIo io = new FakeIo();
+        io.pendingLeft = 2;
+        vm.scan(io, 0.2);
+        assertEquals(1.0, vm.memory().get("查询.BUSY"));
+        vm.scan(io, 0.2);
+        vm.scan(io, 0.2);
+        assertEquals(1.0, vm.memory().get("查询.DONE"));
+        assertEquals(42.0, vm.memory().get("查询.RESULT"));
+    }
+
+    @Test
+    void functionsAndMissingDevices() {
+        PlcVm vm = vm("x := LIMIT(0, a * 2 + 1, 10)\ny := MUX(2, 5, 6, 7)\nz := SCALE(50, 0, 100, 4, 20)\nw := 不存在");
+        FakeIo io = new FakeIo();
+        io.values.put("a", 7.0);
+        vm.scan(io, 0.2);
+        assertEquals(10.0, vm.memory().get("x"));
+        assertEquals(7.0, vm.memory().get("y"));
+        assertEquals(12.0, vm.memory().get("z"));
+        assertTrue(vm.missing().contains("不存在"));
+    }
+
+    @Test
+    void parseErrorsAndDirectives() {
+        PlcProgram p = PlcProgram.parse("SCAN 2\n[a] -> \nx := TON(IN := 1)\ny := FOO(1)\n# 注释\nVAR k := 5");
+        assertEquals(2, p.scanTicks());
+        assertEquals(2, p.errors().size(), () -> p.errors().toString());
+        assertEquals(5.0, p.initialValues().get("k"));
+        assertFalse(p.networks().isEmpty());
+        assertTrue(PlcProgram.parse("STEP a : x := 1").errors().stream().anyMatch(e -> e.message().contains("INITIAL")));
+    }
+}

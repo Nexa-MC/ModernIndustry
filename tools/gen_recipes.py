@@ -121,6 +121,7 @@ shapeless("brine_bucket", ["minecraft:water_bucket", "rock_salt", "rock_salt", "
 
 
 # ---------- 基础控制与保护 ----------
+shaped("programmable_controller", ["CIC", "BQB", "CRC"], {"C": "machine_casing", "I": "mi:integrated_circuit", "B": "mi:control_board", "Q": "basic_controller", "R": "minecraft:redstone"})
 shaped("basic_controller", ["CRC", "RQR", "CRC"], {"C": "machine_casing", "R": "minecraft:redstone", "Q": "minecraft:comparator"})
 shaped("data_cable", ["WRW"], {"W": "mi:copper_wire", "R": "minecraft:redstone"}, count=8)
 for n, k in [("temperature_sensor", "minecraft:copper_ingot"), ("pressure_sensor", "minecraft:piston"),

@@ -260,7 +260,7 @@ ORES = {"sphalerite_ore": ((90, 80, 60), "mi:sphalerite"), "bauxite_ore": ((190,
         "chromite_ore": ((40, 36, 40), "mi:chromite"), "pentlandite_ore": ((196, 176, 96), "mi:pentlandite")}
 
 # 后加的单方块：名字 → (底色, "facing" | "small" | "cube")
-SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "data_cable": ((80, 160, 220), "small"),
+SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "programmable_controller": ((50, 70, 120), "cube"), "data_cable": ((80, 160, 220), "small"),
                  "temperature_sensor": ((220, 90, 60), "facing"), "pressure_sensor": ((90, 160, 220), "facing"),
                  "level_sensor": ((60, 200, 200), "facing"), "inventory_sensor": ((200, 160, 60), "facing"),
                  "power_sensor": ((230, 220, 70), "facing"), "lv_breaker": ((200, 110, 60), "small"),

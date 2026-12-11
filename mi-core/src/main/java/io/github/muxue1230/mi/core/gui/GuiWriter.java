@@ -90,6 +90,12 @@ public final class GuiWriter {
         return this;
     }
 
+    /** 程序图（PLC 的梯形图 / 功能块图 / 顺序功能图），画在主面板左侧的单独面板里。 */
+    public GuiWriter diagram(CompoundTag data) {
+        add("diagram").put("data", data);
+        return this;
+    }
+
     /** 主面板上的进度箭头（0–1；负数不画）。 */
     public GuiWriter progress(double p) {
         progress = p;

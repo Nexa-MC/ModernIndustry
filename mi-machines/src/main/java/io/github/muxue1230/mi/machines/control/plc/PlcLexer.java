@@ -1,0 +1,110 @@
+package io.github.muxue1230.mi.machines.control.plc;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** PLC 程序的词法分析：一行一行切成记号。 */
+final class PlcLexer {
+    enum Kind { NUM, ID, STR, SYM, END }
+
+    record Token(Kind kind, String text, double num, int col) {
+        boolean is(String s) {
+            return (kind == Kind.SYM || kind == Kind.ID) && text.equalsIgnoreCase(s);
+        }
+
+        boolean sym(String s) {
+            return kind == Kind.SYM && text.equals(s);
+        }
+
+        @Override
+        public String toString() {
+            return kind == Kind.END ? "行尾" : text;
+        }
+    }
+
+    private PlcLexer() {}
+
+    static List<Token> lex(String line) {
+        List<Token> out = new ArrayList<>();
+        int i = 0, n = line.length();
+        while (i < n) {
+            char c = line.charAt(i);
+            if (Character.isWhitespace(c)) {
+                i++;
+                continue;
+            }
+            int start = i;
+            if (Character.isDigit(c) || (c == '.' && i + 1 < n && Character.isDigit(line.charAt(i + 1)))) {
+                while (i < n && (Character.isDigit(line.charAt(i)) || line.charAt(i) == '.' || line.charAt(i) == '_')) i++;
+                double v = Double.parseDouble(line.substring(start, i).replace("_", ""));
+                // 时间字面量：500ms、5s、2m、1h → 秒
+                int j = i;
+                while (j < n && Character.isLetter(line.charAt(j))) j++;
+                String unit = line.substring(i, j).toLowerCase(Locale.ROOT);
+                switch (unit) {
+                    case "ms" -> { v /= 1000; i = j; }
+                    case "s" -> i = j;
+                    case "m", "min" -> { v *= 60; i = j; }
+                    case "h" -> { v *= 3600; i = j; }
+                    case "t", "tick", "ticks" -> { v /= 20; i = j; }
+                    case "" -> {}
+                    default -> throw new IllegalArgumentException("不认识的数值单位：" + line.substring(start, j));
+                }
+                out.add(new Token(Kind.NUM, line.substring(start, i), v, start));
+                continue;
+            }
+            if (Character.isLetter(c) || c == '_') {
+                while (i < n && (Character.isLetterOrDigit(line.charAt(i)) || line.charAt(i) == '_')) i++;
+                out.add(new Token(Kind.ID, line.substring(start, i), 0, start));
+                continue;
+            }
+            if (c == '"' || c == '\'') {
+                int j = line.indexOf(c, i + 1);
+                if (j < 0) throw new IllegalArgumentException("字符串缺少结尾的引号");
+                out.add(new Token(Kind.STR, line.substring(i + 1, j), 0, start));
+                i = j + 1;
+                continue;
+            }
+            if (c == '-') {
+                int j = i;
+                while (j < n && line.charAt(j) == '-') j++;
+                if (j < n && line.charAt(j) == '>') {
+                    out.add(new Token(Kind.SYM, "->", 0, start));
+                    i = j + 1;
+                    continue;
+                }
+                if (j - i >= 2) { // 梯形图里的连线 ----
+                    i = j;
+                    continue;
+                }
+            }
+            String two = i + 1 < n ? line.substring(i, i + 2) : "";
+            if (two.equals(":=") || two.equals("<>") || two.equals("<=") || two.equals(">=") || two.equals("!=") || two.equals("==")) {
+                out.add(new Token(Kind.SYM, two.equals("!=") ? "<>" : two.equals("==") ? "=" : two, 0, start));
+                i += 2;
+                continue;
+            }
+            if ("[](){}|,;+-*/%<>=.：；（）".indexOf(c) >= 0) {
+                String s = switch (c) {
+                    case '：' -> ":";
+                    case '；' -> ";";
+                    case '（' -> "(";
+                    case '）' -> ")";
+                    default -> String.valueOf(c);
+                };
+                out.add(new Token(Kind.SYM, s, 0, start));
+                i++;
+                continue;
+            }
+            if (c == ':') {
+                out.add(new Token(Kind.SYM, ":", 0, start));
+                i++;
+                continue;
+            }
+            throw new IllegalArgumentException("不认识的字符：" + c);
+        }
+        out.add(new Token(Kind.END, "", 0, n));
+        return out;
+    }
+}

@@ -45,6 +45,13 @@ public final class MiControl {
     /** 过压保护器：贴在能源口旁，接错电压等级时端口拒收而不是损毁。 */
     public static final RegistryRef<Block> OVERVOLTAGE_PROTECTOR = register("overvoltage_protector", () -> new Block(props()));
 
+    /** 可编程控制器（梯形图 / 功能块图 / 顺序功能图）。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.control.plc.PlcBlock> PLC = register("programmable_controller",
+            () -> new io.github.muxue1230.mi.machines.control.plc.PlcBlock(props().noOcclusion()));
+    public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity>> PLC_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("programmable_controller", () -> MiPlatform.get().createBlockEntityType(
+                    io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity::new, PLC.get()));
+
     public static final RegistryRef<BlockEntityType<BasicControllerBlock.ControllerBE>> BASIC_CONTROLLER_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("basic_controller", () -> MiPlatform.get().createBlockEntityType(
                     BasicControllerBlock.ControllerBE::new, BASIC_CONTROLLER.get()));

@@ -104,7 +104,7 @@ public class BasicControllerBlock extends Block implements EntityBlock {
     }
 
     /** 书与笔、成书的全文（每页之间换行）。 */
-    static @Nullable String bookText(ItemStack stack) {
+    public static @Nullable String bookText(ItemStack stack) {
         if (stack.is(Items.WRITABLE_BOOK)) {
             var c = stack.get(DataComponents.WRITABLE_BOOK_CONTENT);
             if (c == null) return "";

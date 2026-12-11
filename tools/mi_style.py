@@ -662,6 +662,22 @@ def t_wood_top():
     return img
 
 
+def t_plc_rack():
+    """PLC 机架：电源、CPU、四块 I/O 模块竖排，每块一排指示灯。"""
+    img = panel((50, 62, 96), GRAPHITE, 29)
+    fill(img, (2, 3, 13, 13), (34, 38, 46))
+    mods = [(200, 200, 205), (60, 90, 150), (90, 96, 104), (90, 96, 104), (90, 96, 104), (90, 96, 104)]
+    for i, col in enumerate(mods):
+        x = 2 + i * 2
+        fill(img, (x, 3, x, 13), col)
+        if i >= 2:
+            plot(img, [(x, 4 + (i % 3))], (90, 230, 140))
+            plot(img, [(x, 8)], (240, 190, 50) if i % 2 else (90, 230, 140))
+    plot(img, [(4, 4)], (90, 230, 140))
+    plot(img, [(4, 6)], (240, 190, 50))
+    return img
+
+
 def t_plc():
     img = panel((80, 90, 100), GRAPHITE, 28)
     fill(img, (4, 4, 11, 7), (16, 30, 30))
@@ -1183,6 +1199,7 @@ def apply(assets, controllers, ores):
     w.block("hand_crusher", {"side": panel((130, 130, 126), STEEL_DK, 37), "top": t_hopper(), "hopper": t_hopper(),
                              "crank": t_valve_wheel()}, hand_crusher())
     w.block("basic_controller", {"panel": t_plc(), "top": plain_steel(GRAPHITE, 38)}, plc())
+    w.block("programmable_controller", {"panel": t_plc_rack(), "top": plain_steel(GRAPHITE, 39)}, plc())
     w.block("data_cable", {"data": t_data()}, data_cable())
     w.block("overvoltage_protector", {"base": base, "porcelain": t_porcelain(), "cap": t_plain(MV_C)}, arrester())
 

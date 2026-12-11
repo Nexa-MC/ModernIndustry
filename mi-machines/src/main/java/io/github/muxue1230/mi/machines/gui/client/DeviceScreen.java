@@ -23,6 +23,7 @@ import java.util.Locale;
 /** 单方块设备界面（见 {@link DeviceMenu}）。主面板放物品槽和进度，右侧信息栏按设备写入的顺序排版。 */
 public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<DeviceMenu> {
     static final int SIDE_W = 132;
+    private boolean diagramShown;
     private final List<Button> buttons = new ArrayList<>();
     private String buttonKey = "";
     private final List<FacilityScreen.Hover> hovers = new ArrayList<>();
@@ -78,6 +79,12 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
     protected void init() {
         super.init();
         if (!inMain()) leftPos = (width - imageWidth - SIDE_W - 2) / 2;
+        diagramShown = diagram() != null;
+        // 有程序图的设备（PLC）：保存按钮旁边放一个「程序图」按钮，打开全屏的图
+        if (diagramShown) {
+            addRenderableWidget(Button.builder(Component.translatable("mi.plc.diagram_button"),
+                    b -> minecraft.setScreen(new PlcDiagramScreen(this))).bounds(leftPos + 64, topPos + 77, 55, 14).build());
+        }
         buttonKey = "";
         buttons.clear();
         editors.clear();
@@ -103,7 +110,7 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
             box.setValue(w.getString("text"));
             editors.put(id, addRenderableWidget(box));
             addRenderableWidget(Button.builder(Component.translatable("mi.gui.save"), b -> sendText(id, box.getValue()))
-                    .bounds(leftPos + 7, topPos + 77, 80, 14).build());
+                    .bounds(leftPos + 7, topPos + 77, diagram() != null ? 55 : 80, 14).build());
         } else {
             var box = new net.minecraft.client.gui.components.EditBox(font, sideX + 7, cy, contentW() - 14, 14, hint) {
                 @Override
@@ -149,6 +156,10 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
     @Override
     protected void containerTick() {
         super.containerTick();
+        if ((diagram() != null) != diagramShown) {
+            rebuildWidgets();
+            return;
+        }
         StringBuilder key = new StringBuilder();
         for (Tag t : widgets()) {
             CompoundTag w = (CompoundTag) t;
@@ -206,6 +217,14 @@ public class DeviceScreen extends net.minecraft.client.gui.screens.inventory.Abs
         double p = menu.data().contains("progress") ? menu.data().getDouble("progress") : -1;
         if (p >= 0) GuiDraw.arrow(g, x + 77, y + 44, p, 0xFFFFFFFF);
         renderSide(g, areaX(), areaY());
+    }
+
+    @org.jetbrains.annotations.Nullable CompoundTag diagram() {
+        for (Tag t : widgets()) {
+            CompoundTag w = (CompoundTag) t;
+            if (w.getString("w").equals("diagram")) return w.getCompound("data");
+        }
+        return null;
     }
 
     private void renderSide(GuiGraphics g, int x, int y) {

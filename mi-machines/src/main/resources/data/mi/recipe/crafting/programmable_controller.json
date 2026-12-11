@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CIC",
+    "BQB",
+    "CRC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "I": {
+      "item": "mi:integrated_circuit"
+    },
+    "B": {
+      "item": "mi:control_board"
+    },
+    "Q": {
+      "item": "mi:basic_controller"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "mi:programmable_controller",
+    "count": 1
+  }
+}

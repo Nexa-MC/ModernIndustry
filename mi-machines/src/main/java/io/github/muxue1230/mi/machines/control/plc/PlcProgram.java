@@ -1,0 +1,636 @@
+package io.github.muxue1230.mi.machines.control.plc;
+
+import io.github.muxue1230.mi.machines.control.plc.PlcLexer.Kind;
+import io.github.muxue1230.mi.machines.control.plc.PlcLexer.Token;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * 可编程控制器的程序（主规格 5.4）：同一份文本里可以混写梯形图（LD）、功能块图（FBD）和顺序功能图（SFC），一行一个网络。
+ * <pre>
+ * SCAN 4                                  # 扫描周期（tick，1–20），默认 4
+ * VAR 设定温度 := 300                      # 变量初值（可选）
+ *
+ * # 梯形图：触点串联直接写，并联用 ( … | … )；-> 后面是线圈和功能块
+ * ([启动] | [运行]) [/停止] [/故障.Q] -> (运行) (泵.run)
+ * [罐.level &lt; 1000] -> {TON 补水延时 PT := 5s}
+ * [补水延时.Q] -> (S 补水) (进水阀.open := 100)
+ *
+ * # 功能块图：目标 := 表达式 / 功能块
+ * 温控 := PID(PV := 锅炉, SP := 设定温度, KP := 2, KI := 0.1)
+ * 燃料阀.open := 温控.OUT
+ * 故障 := ALARM(IN := 锅炉 > 450, ACK := 复位按钮)
+ *
+ * # 顺序功能图：STEP 名字 [INITIAL] : 动作; 动作      TRANS 源 -> 目标 : 条件
+ * STEP 进料 INITIAL : 进料阀.open := 100
+ * STEP 加热 : 加热器.run := 1
+ * TRANS 进料 -> 加热 : 罐.level >= 8000
+ * TRANS 加热 -> 进料 : 加热.T >= 30s
+ * </pre>
+ * 名字是数据网络上设备的标签（读设备读数、写 .run / .open / .recipe），或者 PLC 自己的变量；功能块实例的输出用「实例.输出」读。
+ */
+public final class PlcProgram {
+    public static final int MAX_INSTRUCTIONS = 256;
+    public static final int DEFAULT_SCAN = 4;
+
+    // ---------------- 表达式 ----------------
+
+    public sealed interface Expr permits Num, Str, Ref, Unary, Binary, Fn {}
+
+    public record Num(double value) implements Expr {}
+
+    public record Str(String value) implements Expr {}
+
+    /** 名字引用；field 为空表示读主值。 */
+    public record Ref(String name, @Nullable String field) implements Expr {
+        public String key() {
+            return field == null ? name : name + "." + field;
+        }
+
+        @Override
+        public String toString() {
+            return key();
+        }
+    }
+
+    public record Unary(String op, Expr e) implements Expr {}
+
+    public record Binary(String op, Expr a, Expr b) implements Expr {}
+
+    /** 内建函数（MIN、MAX、LIMIT……）。 */
+    public record Fn(String name, List<Expr> args) implements Expr {}
+
+    public record Arg(@Nullable String name, Expr value) {}
+
+    // ---------------- 语句 ----------------
+
+    public sealed interface Stmt permits Assign, Act, FbCall, Rung {}
+
+    public enum AssignKind { NORMAL, SET, RESET }
+
+    public record Assign(Ref target, Expr value, AssignKind kind) implements Stmt {}
+
+    /** 设备动作：START / STOP / VALVE / SIGNAL / RECIPE。 */
+    public record Act(String verb, String target, @Nullable Expr value) implements Stmt {}
+
+    /** 功能块调用：实例名、类型、参数（按名字）。 */
+    public record FbCall(String instance, String type, Map<String, Expr> args) implements Stmt {}
+
+    /** 梯形图的一级（rung）：条件 + 输出。 */
+    public record Rung(Contact condition, List<Out> outputs) implements Stmt {}
+
+    public sealed interface Contact permits Series, Parallel, Element {}
+
+    public record Series(List<Contact> items) implements Contact {}
+
+    public record Parallel(List<Contact> branches) implements Contact {}
+
+    /**
+     * 一个触点。kind：NO 常开、NC 常闭、P 上升沿、N 下降沿；edgeKey 是沿触点记住上次状态的内部变量名。
+     */
+    public record Element(String kind, Expr expr, String label, @Nullable String edgeKey) implements Contact {}
+
+    /** 梯形图输出。kind：COIL、NCOIL、SET、RESET、MOVE（条件成立时赋值）、ACT（动作）、FB（功能块，能流接主输入）。 */
+    public record Out(String kind, @Nullable Ref target, @Nullable Expr value, @Nullable Act act, @Nullable FbCall fb) {}
+
+    // ---------------- 顺序功能图 ----------------
+
+    public record Step(String name, boolean initial, List<Stmt> actions) {}
+
+    public record Transition(String from, String to, Expr condition) {}
+
+    public record Error(int line, String message) {}
+
+    /** 一个网络：一条语句（含它在源码里的行号，图形显示用）。 */
+    public record Network(int line, Stmt stmt) {}
+
+    private final List<Network> networks;
+    private final List<Step> steps;
+    private final List<Transition> transitions;
+    private final Map<String, Double> initial;
+    private final Set<String> written;
+    private final List<Error> errors;
+    private final int scanTicks;
+    private final int cost;
+
+    private PlcProgram(List<Network> networks, List<Step> steps, List<Transition> transitions, Map<String, Double> initial,
+                       Set<String> written, List<Error> errors, int scanTicks, int cost) {
+        this.networks = List.copyOf(networks);
+        this.steps = List.copyOf(steps);
+        this.transitions = List.copyOf(transitions);
+        this.initial = Map.copyOf(initial);
+        this.written = Set.copyOf(written);
+        this.errors = List.copyOf(errors);
+        this.scanTicks = scanTicks;
+        this.cost = cost;
+    }
+
+    public static final PlcProgram EMPTY = new PlcProgram(List.of(), List.of(), List.of(), Map.of(), Set.of(), List.of(), DEFAULT_SCAN, 0);
+
+    public List<Network> networks() { return networks; }
+    public List<Step> steps() { return steps; }
+    public List<Transition> transitions() { return transitions; }
+    public Map<String, Double> initialValues() { return initial; }
+    /** 程序里写过的名字（PLC 自己的变量、功能块实例、步）：读它们不去找设备。 */
+    public Set<String> written() { return written; }
+    public List<Error> errors() { return errors; }
+    public int scanTicks() { return scanTicks; }
+    /** 每次扫描的指令数（静态估计：每个表达式节点、每条语句、每个功能块各 1–2 条）。 */
+    public int cost() { return cost; }
+    public boolean isEmpty() { return networks.isEmpty() && steps.isEmpty(); }
+
+    // ---------------- 功能块与函数表 ----------------
+
+    /** 功能块类型 → 能流接的主输入（梯形图里写成 {类型 实例 …} 时）。 */
+    public static final Map<String, String> FB_TYPES = Map.ofEntries(
+            Map.entry("TON", "IN"), Map.entry("TOF", "IN"), Map.entry("TP", "IN"),
+            Map.entry("CTU", "CU"), Map.entry("CTD", "CD"), Map.entry("CTUD", "CU"),
+            Map.entry("R_TRIG", "CLK"), Map.entry("F_TRIG", "CLK"), Map.entry("SR", "S1"), Map.entry("RS", "S"),
+            Map.entry("PID", "EN"), Map.entry("ALARM", "IN"), Map.entry("RAMP", "EN"), Map.entry("AVG", "EN"),
+            Map.entry("CALL", "EN"));
+
+    /** 内建函数 → 参数个数（-1 不限，至少 1）。 */
+    public static final Map<String, Integer> FUNCTIONS = Map.ofEntries(
+            Map.entry("MIN", -1), Map.entry("MAX", -1), Map.entry("LIMIT", 3), Map.entry("ABS", 1), Map.entry("SQRT", 1),
+            Map.entry("SEL", 3), Map.entry("MUX", -1), Map.entry("ROUND", 1), Map.entry("FLOOR", 1), Map.entry("CEIL", 1),
+            Map.entry("IF", 3), Map.entry("SCALE", 5));
+
+    // ---------------- 解析 ----------------
+
+    public static PlcProgram parse(String source) {
+        Builder b = new Builder();
+        String[] lines = source.replace("\r", "").split("\n");
+        for (int i = 0; i < lines.length; i++) {
+            String line = stripComment(lines[i]).strip();
+            if (line.isEmpty()) continue;
+            try {
+                b.line(i + 1, line);
+            } catch (IllegalArgumentException e) {
+                b.errors.add(new Error(i + 1, e.getMessage()));
+            }
+        }
+        return b.build();
+    }
+
+    static String stripComment(String line) {
+        boolean quote = false;
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (c == '"' || c == '\'') quote = !quote;
+            if (quote) continue;
+            if (c == '#' || (c == '/' && i + 1 < line.length() && line.charAt(i + 1) == '/')) return line.substring(0, i);
+        }
+        return line;
+    }
+
+    private static final class Builder {
+        final List<Network> networks = new ArrayList<>();
+        final List<Step> steps = new ArrayList<>();
+        final List<Transition> transitions = new ArrayList<>();
+        final Map<String, Double> initial = new LinkedHashMap<>();
+        final Set<String> written = new LinkedHashSet<>();
+        final List<Error> errors = new ArrayList<>();
+        int scan = DEFAULT_SCAN;
+        int edges;
+        int cost;
+
+        void line(int no, String line) {
+            Parser p = new Parser(PlcLexer.lex(line), this);
+            Token t = p.peek();
+            if (t.is("SCAN")) {
+                p.next();
+                double v = p.number();
+                p.end();
+                if (v < 1 || v > 20) throw new IllegalArgumentException("扫描周期要在 1–20 tick");
+                scan = (int) v;
+            } else if (t.is("VAR")) {
+                p.next();
+                do {
+                    String name = p.ident();
+                    double v = 0;
+                    if (p.accept(":=")) v = p.signedNumber();
+                    initial.put(name, v);
+                    written.add(name);
+                } while (p.accept(","));
+                p.end();
+            } else if (t.is("STEP")) {
+                p.next();
+                String name = p.ident();
+                boolean init = p.acceptWord("INITIAL") || p.acceptWord("INIT");
+                List<Stmt> actions = new ArrayList<>();
+                if (p.accept(":")) {
+                    do {
+                        if (p.peek().kind() == Kind.END) break;
+                        actions.add(p.statement(true));
+                    } while (p.accept(";"));
+                }
+                p.end();
+                for (Step s : steps) if (s.name().equals(name)) throw new IllegalArgumentException("步重名：" + name);
+                steps.add(new Step(name, init, actions));
+                written.add(name);
+                cost += 2;
+            } else if (t.is("TRANS")) {
+                p.next();
+                String from = p.ident();
+                p.expect("->");
+                String to = p.ident();
+                p.expect(":");
+                Expr c = p.expr();
+                p.end();
+                transitions.add(new Transition(from, to, c));
+                cost += 1;
+            } else if (t.sym("[") || t.sym("(")) {
+                networks.add(new Network(no, p.rung()));
+                p.end();
+                cost += 1;
+            } else {
+                do {
+                    if (p.peek().kind() == Kind.END) break;
+                    networks.add(new Network(no, p.statement(false)));
+                    cost += 1;
+                } while (p.accept(";"));
+                p.end();
+            }
+        }
+
+        PlcProgram build() {
+            for (Transition t : transitions) {
+                if (steps.stream().noneMatch(s -> s.name().equals(t.from()))) errors.add(new Error(0, "转移的源步不存在：" + t.from()));
+                if (steps.stream().noneMatch(s -> s.name().equals(t.to()))) errors.add(new Error(0, "转移的目标步不存在：" + t.to()));
+            }
+            if (!steps.isEmpty() && steps.stream().noneMatch(Step::initial)) errors.add(new Error(0, "顺序功能图要有一个 INITIAL 初始步"));
+            return new PlcProgram(networks, steps, transitions, initial, written, errors, scan, cost);
+        }
+    }
+
+    private static final class Parser {
+        final List<Token> t;
+        final Builder b;
+        int i;
+
+        Parser(List<Token> tokens, Builder b) {
+            this.t = tokens;
+            this.b = b;
+        }
+
+        Token peek() { return t.get(i); }
+
+        Token peek(int k) { return t.get(Math.min(t.size() - 1, i + k)); }
+
+        Token next() { return t.get(i++ < t.size() - 1 ? i - 1 : t.size() - 1); }
+
+        boolean accept(String sym) {
+            if (peek().sym(sym)) {
+                i++;
+                return true;
+            }
+            return false;
+        }
+
+        boolean acceptWord(String w) {
+            if (peek().kind() == Kind.ID && peek().text().equalsIgnoreCase(w)) {
+                i++;
+                return true;
+            }
+            return false;
+        }
+
+        void expect(String sym) {
+            if (!accept(sym)) throw new IllegalArgumentException("这里要写 " + sym + "，实际是 " + peek());
+        }
+
+        void end() {
+            if (peek().kind() != Kind.END) throw new IllegalArgumentException("多余的内容：" + peek());
+        }
+
+        String ident() {
+            Token k = next();
+            if (k.kind() != Kind.ID) throw new IllegalArgumentException("这里要写名字，实际是 " + k);
+            return k.text();
+        }
+
+        double number() {
+            Token k = next();
+            if (k.kind() != Kind.NUM) throw new IllegalArgumentException("这里要写数字，实际是 " + k);
+            return k.num();
+        }
+
+        double signedNumber() {
+            boolean neg = accept("-");
+            if (acceptWord("TRUE")) return neg ? -1 : 1;
+            if (acceptWord("FALSE")) return 0;
+            double v = number();
+            return neg ? -v : v;
+        }
+
+        Ref ref() {
+            String name = ident();
+            String field = null;
+            if (accept(".")) field = ident().toUpperCase(Locale.ROOT);
+            return new Ref(name, field);
+        }
+
+        // ---- 语句（功能块图 / 顺序功能图动作） ----
+
+        Stmt statement(boolean inStep) {
+            Token k = peek();
+            String w = k.kind() == Kind.ID ? k.text().toUpperCase(Locale.ROOT) : "";
+            if (isActionWord(w) && !peek(1).sym(":=") && !peek(1).sym(".")) return action();
+            if ((w.equals("S") || w.equals("R")) && peek(1).kind() == Kind.ID) {
+                next();
+                Ref r = ref();
+                Expr v = accept(":=") ? expr() : new Num(w.equals("S") ? 1 : 0);
+                b.written.add(r.name());
+                b.cost += 1;
+                return new Assign(r, v, w.equals("S") ? AssignKind.SET : AssignKind.RESET);
+            }
+            Ref target = ref();
+            expect(":=");
+            // 目标 := 功能块(…) → 实例
+            if (peek().kind() == Kind.ID && FB_TYPES.containsKey(peek().text().toUpperCase(Locale.ROOT)) && peek(1).sym("(")) {
+                if (target.field() != null) throw new IllegalArgumentException("功能块实例名不能带 .：" + target.key());
+                String type = next().text().toUpperCase(Locale.ROOT);
+                Map<String, Expr> args = callArgs(type);
+                b.written.add(target.name());
+                b.cost += 2;
+                return new FbCall(target.name(), type, args);
+            }
+            Expr v = expr();
+            if (target.field() == null) b.written.add(target.name());
+            return new Assign(target, v, AssignKind.NORMAL);
+        }
+
+        static boolean isActionWord(String w) {
+            return w.equals("START") || w.equals("STOP") || w.equals("VALVE") || w.equals("SIGNAL") || w.equals("RECIPE");
+        }
+
+        Act action() {
+            String verb = ident().toUpperCase(Locale.ROOT);
+            b.cost += 1;
+            return switch (verb) {
+                case "START", "STOP" -> new Act(verb, ident(), null);
+                case "VALVE", "RECIPE" -> {
+                    String target = ident();
+                    if (verb.equals("VALVE") && peek().is("AUTO")) {
+                        next();
+                        yield new Act(verb, target, new Num(-1));
+                    }
+                    yield new Act(verb, target, expr());
+                }
+                case "SIGNAL" -> new Act(verb, "", expr());
+                default -> throw new IllegalArgumentException("不认识的动作：" + verb);
+            };
+        }
+
+        /** 功能块参数：(名字 := 值, …)；CALL 的第一个参数可以直接写命令 id 字符串。 */
+        Map<String, Expr> callArgs(String type) {
+            expect("(");
+            Map<String, Expr> args = new LinkedHashMap<>();
+            int pos = 0;
+            if (!accept(")")) {
+                do {
+                    if (peek().kind() == Kind.ID && peek(1).sym(":=")) {
+                        String n = next().text();
+                        next();
+                        args.put(type.equals("CALL") ? n : n.toUpperCase(Locale.ROOT), expr());
+                    } else {
+                        Expr e = expr();
+                        if (type.equals("CALL") && pos == 0) args.put("CMD", e);
+                        else throw new IllegalArgumentException(type + " 的参数要写成 名字 := 值");
+                    }
+                    pos++;
+                } while (accept(","));
+                expect(")");
+            }
+            if (type.equals("CALL") && !(args.get("CMD") instanceof Str)) throw new IllegalArgumentException("CALL 要写命令 id，如 CALL(\"mi:order_query\", …)");
+            return args;
+        }
+
+        // ---- 梯形图 ----
+
+        Rung rung() {
+            Contact c = series();
+            expect("->");
+            List<Out> outs = new ArrayList<>();
+            while (peek().sym("(") || peek().sym("{")) outs.add(output());
+            if (outs.isEmpty()) throw new IllegalArgumentException("-> 后面要有线圈 (…) 或功能块 {…}");
+            return new Rung(c, outs);
+        }
+
+        Contact series() {
+            List<Contact> items = new ArrayList<>();
+            while (peek().sym("[") || peek().sym("(")) {
+                if (accept("[")) {
+                    items.add(contact());
+                    expect("]");
+                } else {
+                    next();
+                    List<Contact> branches = new ArrayList<>();
+                    branches.add(series());
+                    while (accept("|")) branches.add(series());
+                    expect(")");
+                    items.add(branches.size() == 1 ? branches.get(0) : new Parallel(branches));
+                }
+            }
+            if (items.isEmpty()) throw new IllegalArgumentException("这里要有触点 [ … ]，实际是 " + peek());
+            return items.size() == 1 ? items.get(0) : new Series(items);
+        }
+
+        Contact contact() {
+            b.cost += 1;
+            if (accept("/")) {
+                Expr e = expr();
+                return new Element("NC", e, label(e), null);
+            }
+            if ((peek().is("P") || peek().is("N")) && peek(1).kind() == Kind.ID) {
+                String k = next().text().toUpperCase(Locale.ROOT);
+                Expr e = expr();
+                return new Element(k, e, label(e), "$edge" + (b.edges++));
+            }
+            Expr e = expr();
+            return new Element("NO", e, label(e), null);
+        }
+
+        Out output() {
+            if (accept("{")) {
+                String type = ident().toUpperCase(Locale.ROOT);
+                if (!FB_TYPES.containsKey(type)) throw new IllegalArgumentException("不认识的功能块：" + type);
+                String inst = ident();
+                Map<String, Expr> args = new LinkedHashMap<>();
+                while (!accept("}")) {
+                    if (peek().kind() == Kind.END) throw new IllegalArgumentException("功能块缺少 }");
+                    if (type.equals("CALL") && peek().kind() == Kind.STR && !args.containsKey("CMD")) {
+                        args.put("CMD", new Str(next().text()));
+                    } else {
+                        String n = ident();
+                        expect(":=");
+                        args.put(type.equals("CALL") ? n : n.toUpperCase(Locale.ROOT), expr());
+                    }
+                    accept(",");
+                }
+                b.written.add(inst);
+                b.cost += 2;
+                return new Out("FB", null, null, null, new FbCall(inst, type, args));
+            }
+            expect("(");
+            Out o;
+            Token k = peek();
+            String w = k.kind() == Kind.ID ? k.text().toUpperCase(Locale.ROOT) : "";
+            if (accept("/")) {
+                Ref r = ref();
+                if (r.field() == null) b.written.add(r.name());
+                o = new Out("NCOIL", r, null, null, null);
+            } else if ((w.equals("S") || w.equals("R")) && peek(1).kind() == Kind.ID) {
+                next();
+                Ref r = ref();
+                if (r.field() == null) b.written.add(r.name());
+                o = new Out(w.equals("S") ? "SET" : "RESET", r, null, null, null);
+            } else if (isActionWord(w) && !peek(1).sym(".") && !peek(1).sym(":=") && !peek(1).sym(")")) {
+                o = new Out("ACT", null, null, action(), null);
+            } else {
+                Ref r = ref();
+                if (r.field() == null) b.written.add(r.name());
+                if (accept(":=")) o = new Out("MOVE", r, expr(), null, null);
+                else o = new Out("COIL", r, null, null, null);
+            }
+            expect(")");
+            b.cost += 1;
+            return o;
+        }
+
+        static String label(Expr e) {
+            return switch (e) {
+                case Ref r -> r.key();
+                case Num n -> n.value() == Math.rint(n.value()) ? Long.toString((long) n.value()) : Double.toString(n.value());
+                case Binary bin -> label(bin.a()) + " " + bin.op() + " " + label(bin.b());
+                case Unary u -> u.op() + " " + label(u.e());
+                case Fn f -> f.name() + "(…)";
+                case Str s -> "\"" + s.value() + "\"";
+            };
+        }
+
+        // ---- 表达式 ----
+
+        Expr expr() {
+            return or();
+        }
+
+        Expr or() {
+            Expr a = and();
+            while (peek().is("OR") || peek().is("XOR")) {
+                String op = next().text().toUpperCase(Locale.ROOT);
+                a = new Binary(op, a, and());
+                b.cost++;
+            }
+            return a;
+        }
+
+        Expr and() {
+            Expr a = not();
+            while (peek().is("AND") || peek().sym("&")) {
+                next();
+                a = new Binary("AND", a, not());
+                b.cost++;
+            }
+            return a;
+        }
+
+        Expr not() {
+            if (acceptWord("NOT")) {
+                b.cost++;
+                return new Unary("NOT", not());
+            }
+            return cmp();
+        }
+
+        Expr cmp() {
+            Expr a = sum();
+            while (peek().kind() == Kind.SYM && List.of("=", "<>", "<", ">", "<=", ">=").contains(peek().text())) {
+                String op = next().text();
+                a = new Binary(op, a, sum());
+                b.cost++;
+            }
+            return a;
+        }
+
+        Expr sum() {
+            Expr a = product();
+            while (peek().sym("+") || peek().sym("-")) {
+                String op = next().text();
+                a = new Binary(op, a, product());
+                b.cost++;
+            }
+            return a;
+        }
+
+        Expr product() {
+            Expr a = unary();
+            while (peek().sym("*") || peek().sym("/") || peek().sym("%") || peek().is("MOD")) {
+                String op = next().text();
+                a = new Binary(op.equalsIgnoreCase("MOD") ? "%" : op, a, unary());
+                b.cost++;
+            }
+            return a;
+        }
+
+        Expr unary() {
+            if (accept("-")) {
+                b.cost++;
+                return new Unary("-", unary());
+            }
+            return primary();
+        }
+
+        Expr primary() {
+            Token k = peek();
+            b.cost++;
+            switch (k.kind()) {
+                case NUM -> {
+                    next();
+                    return new Num(k.num());
+                }
+                case STR -> {
+                    next();
+                    return new Str(k.text());
+                }
+                case SYM -> {
+                    if (accept("(")) {
+                        b.cost--;
+                        Expr e = expr();
+                        expect(")");
+                        return e;
+                    }
+                    throw new IllegalArgumentException("这里要写数值或名字，实际是 " + k);
+                }
+                case ID -> {
+                    String up = k.text().toUpperCase(Locale.ROOT);
+                    if (up.equals("TRUE")) { next(); return new Num(1); }
+                    if (up.equals("FALSE")) { next(); return new Num(0); }
+                    if (peek(1).sym("(")) {
+                        if (FB_TYPES.containsKey(up)) throw new IllegalArgumentException("功能块 " + up + " 要单独一行写成：实例 := " + up + "(…)");
+                        Integer n = FUNCTIONS.get(up);
+                        if (n == null) throw new IllegalArgumentException("不认识的函数：" + k.text());
+                        next();
+                        next();
+                        List<Expr> args = new ArrayList<>();
+                        if (!accept(")")) {
+                            do args.add(expr()); while (accept(","));
+                            expect(")");
+                        }
+                        if (n >= 0 ? args.size() != n : args.isEmpty()) throw new IllegalArgumentException(up + " 的参数个数不对");
+                        return new Fn(up, args);
+                    }
+                    return ref();
+                }
+                default -> throw new IllegalArgumentException("表达式不完整");
+            }
+        }
+    }
+}
