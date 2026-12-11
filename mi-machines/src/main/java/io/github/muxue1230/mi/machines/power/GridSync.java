@@ -56,7 +56,8 @@ public final class GridSync {
             BlockState s = level.getBlockState(p);
             if (!(s.getBlock() instanceof LineBlock line) || line.tier() == null || !line.connects(s, d.getOpposite())) continue;
             if (self.getBlock() instanceof LineBlock own && own.tier() != line.tier()) continue;
-            LineNetworks.Net net = nets.netAt(p);
+            // 只看已有（求解过）的网络：新建的网络还没有相位参考，而且放一长串电缆时每格都重建会是 O(n²)
+            LineNetworks.Net net = nets.cachedNetAt(p);
             if (net == null || net.reference() == null) continue;
             PhaseSource r = net.reference().root();
             if (r != null && !out.contains(r)) out.add(r);

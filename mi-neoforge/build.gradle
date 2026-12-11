@@ -34,6 +34,9 @@ neoForge {
         gameTestServer {
             type = 'gameTestServer'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // 性能基准：gradlew :mi-neoforge:runGameTestServer -Pmi_bench=1000
+            if (project.hasProperty('mi_bench')) systemProperty 'mi.bench', project.property('mi_bench')
+            if (project.hasProperty('mi_bench_grid')) systemProperty 'mi.bench.grid', project.property('mi_bench_grid')
         }
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'

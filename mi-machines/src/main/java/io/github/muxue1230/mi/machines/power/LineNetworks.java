@@ -52,6 +52,18 @@ public final class LineNetworks {
         for (Direction d : Direction.values()) drop(byPos.get(pos.relative(d).asLong()));
     }
 
+    /** 线路 pos 旁边换了非线路方块：它所在网络下次求解时重查边界上的设备位置。 */
+    public void boundaryChanged(BlockPos pos) {
+        Net net = byPos.get(pos.asLong());
+        if (net != null) net.endpointsDirty = true;
+    }
+
+    /** pos 处已有的网络（不重建）；没有或已作废为 null。 */
+    public @Nullable Net cachedNetAt(BlockPos pos) {
+        Net net = byPos.get(pos.asLong());
+        return net == null || net.dead ? null : net;
+    }
+
     private void drop(@Nullable Net net) {
         if (net == null) return;
         for (long p : net.lines) byPos.remove(p);
@@ -137,6 +149,9 @@ public final class LineNetworks {
         /** 与线路相邻的非线路位置：设备可能在这里。每次求解时现查方块实体，所以设备放置无需失效网络。 */
         final LongOpenHashSet boundary = new LongOpenHashSet();
         boolean dead;
+        /** 边界里有方块实体（可能是设备端）或所在区块未加载的位置；边界换方块时重算。 */
+        private final it.unimi.dsi.fastutil.longs.LongArrayList endpointCache = new it.unimi.dsi.fastutil.longs.LongArrayList();
+        boolean endpointsDirty = true;
         /** 上次求解的游戏刻；-1 表示还没求解过。 */
         long lastSolve = -1;
         /** 上次求解的结果（调试与数据点）：送出功率 W、线损 W。 */
@@ -161,9 +176,32 @@ public final class LineNetworks {
             return reference;
         }
 
+        /**
+         * 边界上可能有设备的位置。大电网边界有几万格，绝大多数是空气或普通方块；
+         * 只在边界换方块（{@link #boundaryChanged}）或有区块未加载时重算。
+         */
+        private it.unimi.dsi.fastutil.longs.LongArrayList endpointPositions() {
+            if (endpointsDirty) {
+                endpointCache.clear();
+                boolean unloaded = false;
+                BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+                for (long p : boundary) {
+                    m.set(p);
+                    if (!level.isLoaded(m)) {
+                        unloaded = true;
+                        endpointCache.add(p);
+                    } else if (level.getBlockEntity(m) != null) {
+                        endpointCache.add(p);
+                    }
+                }
+                endpointsDirty = unloaded;
+            }
+            return endpointCache;
+        }
+
         /** 遍历边界上的设备端（已加载的）。 */
         public void forEachEndpoint(java.util.function.Consumer<EnergyEndpoint> action) {
-            for (long p : boundary) {
+            for (long p : endpointPositions()) {
                 BlockPos pos = BlockPos.of(p);
                 if (level.isLoaded(pos)) endpointsAt(pos).forEach(action);
             }
@@ -172,7 +210,7 @@ public final class LineNetworks {
         /** 现查所接电源（不管带不带电）定出的类型；有交流电源算交流。except 不计入。 */
         io.github.muxue1230.mi.api.energy.@Nullable CurrentType sourceType(@Nullable EnergyEndpoint except) {
             io.github.muxue1230.mi.api.energy.CurrentType found = null;
-            for (long p : boundary) {
+            for (long p : endpointPositions()) {
                 BlockPos pos = BlockPos.of(p);
                 if (!level.isLoaded(pos)) continue;
                 for (EnergyEndpoint e : endpointsAt(pos)) {
@@ -230,7 +268,7 @@ public final class LineNetworks {
             List<EnergyEndpoint> consumers = new ArrayList<>();
             java.util.IdentityHashMap<EnergyEndpoint, BlockPos> where = new java.util.IdentityHashMap<>();
             VoltageTier tier = type.tier();
-            for (long p : boundary) {
+            for (long p : endpointPositions()) {
                 BlockPos pos = BlockPos.of(p);
                 if (!level.isLoaded(pos)) continue;
                 for (EnergyEndpoint e : endpointsAt(pos)) {

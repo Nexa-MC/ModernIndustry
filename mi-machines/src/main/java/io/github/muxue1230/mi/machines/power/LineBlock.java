@@ -93,6 +93,8 @@ public class LineBlock extends Block {
     @Override
     protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbor,
                                      net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        // 边界上换了方块（设备放上或拆掉）：所在网络重查设备位置，不必整张网重建
+        if (level instanceof ServerLevel sl && !(neighbor.getBlock() instanceof LineBlock)) LineNetworks.get(sl).boundaryChanged(pos);
         return isShaft() ? state : state.setValue(SIDES.get(dir), visuallyConnects(neighbor));
     }
 
