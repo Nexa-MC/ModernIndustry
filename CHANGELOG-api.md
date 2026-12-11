@@ -3,7 +3,9 @@
 版本按 semver，以 `MiConstants.API_VERSION` 为准，独立于模组版本。1.0 之前次版本号可以有破坏性变更，在这里单列。
 新接口统一标 `@ApiStatus.Experimental`，评审冻结后去掉；准备移除的标 `@Deprecated(forRemoval = true)` 并至少保留一个次版本。实现包（`mi-core`、`mi-logistics` 等）不承诺兼容。
 
-## 0.3.0（开发中）
+## 0.3.0（2026-12-11）
+
+首个正式发布的版本：`io.github.muxue1230.mi:mi-api:0.3.0`，maven 仓库 `https://raw.githubusercontent.com/Nexa-MC/ModernIndustry/maven`。从 0.2.0（抽自 Core jar）升级时注意下面的破坏性变更。
 
 **破坏性变更**
 - `StructureCapability.register` 对同一 ID 用不同合并规则重复注册时抛出 `IllegalStateException`（以前静默返回先注册的一方）。

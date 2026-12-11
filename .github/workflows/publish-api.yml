@@ -1,0 +1,68 @@
+name: Publish mi-api
+
+# 推送 api-v<版本> 标签（或手动运行）时，把 mi-api 发布到本仓库的 maven 分支，
+# 衍生模组用 https://raw.githubusercontent.com/Nexa-MC/ModernIndustry/maven 作为 maven 仓库。
+# 已发布的版本不覆盖（发布即不可变），改了 API 要先升 mi_api_version。
+on:
+  push:
+    tags: ['api-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-api
+  cancel-in-progress: false
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # 本仓库是 SHA-256 对象格式，actions/checkout 只建 SHA-1 仓库、取不到提交，所以手动浅取。
+      - name: Checkout (SHA-256)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          for i in 1 2 3; do git fetch -q --depth=1 origin "$GITHUB_SHA" && break; sleep $((i * 5)); done
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+      - run: chmod +x gradlew
+      - name: Check tag matches mi_api_version
+        run: |
+          VERSION=$(grep '^mi_api_version=' gradle.properties | cut -d= -f2)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if [[ "$GITHUB_REF" == refs/tags/api-v* && "${GITHUB_REF#refs/tags/api-v}" != "$VERSION" ]]; then
+            echo "::error::标签 ${GITHUB_REF#refs/tags/} 与 mi_api_version=$VERSION 不一致"; exit 1
+          fi
+      - name: Build
+        run: ./gradlew :mi-api:publishMavenJavaPublicationToBuildRepoRepository --no-daemon --console=plain
+      - name: Push to maven branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir maven-branch && cd maven-branch
+          git init -q --object-format=sha256 .
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth=1 origin maven; then git checkout -q -b maven FETCH_HEAD; else git checkout -q --orphan maven; fi
+          DIR=io/github/muxue1230/mi/mi-api/$VERSION
+          if [ -d "$DIR" ]; then
+            echo "::notice::mi-api $VERSION 已发布过，不覆盖"; exit 0
+          fi
+          cp -r ../build/repo/. .
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "mi-api $VERSION"
+          git push -q origin HEAD:maven

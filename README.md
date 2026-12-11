@@ -165,7 +165,18 @@ Windows 控制台需要先设 `PYTHONIOENCODING=utf-8`。改数值时改脚本�
 
 ## 给衍生模组的接口（S0）
 
-衍生模组只依赖 `mi-api`（`./gradlew :mi-api:publishToMavenLocal`，坐标 `io.github.muxue1230.mi:mi-api`），接口变更见 [CHANGELOG-api.md](CHANGELOG-api.md)。S0 提供端口契约与限速、带压力和纯度的流体状态、统一库存读取与预留、PLC 指令扩展点、仓储公共接口、排队掉落，全部标 `@ApiStatus.Experimental`。PLC 本体还没做，指令先能注册并按预算跨周期执行。
+衍生模组只依赖 `mi-api`，接口变更见 [CHANGELOG-api.md](CHANGELOG-api.md)。正式制品发布在本仓库的 `maven` 分支（推送 `api-v<版本>` 标签时由 CI 写入，已发布的版本不覆盖）：
+
+```groovy
+repositories {
+    maven { url = 'https://raw.githubusercontent.com/Nexa-MC/ModernIndustry/maven' }
+}
+dependencies {
+    compileOnly 'io.github.muxue1230.mi:mi-api:0.3.0'
+}
+```
+
+S0 提供端口契约与限速、带压力和纯度的流体状态、统一库存读取与预留、PLC 指令扩展点、仓储公共接口、排队掉落，全部标 `@ApiStatus.Experimental`。PLC 本体还没做，指令先能注册并按预算跨周期执行。
 
 ## 本次没有做的（后续里程碑）
 
