@@ -248,6 +248,14 @@ Materials are shared: Modern Industry's ingots, plates, dusts, granules, rods, w
 - **Materials**: tin, copper, fluorite, salt and so on are shared through common tags. Galena concentrate from sphalerite flotation smelts into Mekanism's lead ingot or enriches into lead dust.
 - **MI Balanced**: ore processing at 2× / 3× / 4× / 5× becomes 1.5× / 2× / 2.5× / 3× per ore (raw ore and raw blocks scaled to match), so advanced processing still pays off without making Modern Industry's finite deposits pointless.
 
+### Immersive Engineering
+
+- **Energy**: connect IE connectors and capacitors through the grid-tie converter (capacitors take input on the top face by default).
+- **Materials**: steel, aluminum, lead, silver, nickel, uranium, constantan and so on are shared through common tags. The crusher breaks Modern Industry ore blocks (1 + 50%) and can stand in for the jaw crusher on sphalerite, bauxite, pentlandite and chromite. The metal press makes plates, rods and gears of Modern Industry's own alloys (stainless steel, alloy steel, superalloy). Galena concentrate gives lead dust in the crusher and lead ingots in the arc furnace.
+- **Fuels**: the diesel generator burns Modern Industry diesel and fuel oil; Modern Industry boilers and the gas turbine burn IE biodiesel (36 kJ/mB); Modern Industry coal tar counts as creosote, so it can treat wood.
+- **Excavator**: IE mineral veins already deplete by default (server config excavator_yield), matching Modern Industry's finite deposits, so nothing is changed.
+- **MI Balanced**: crusher and arc furnace ore processing gives 1.5 per ore (1 + 50%), raw ore 1:1 and raw blocks 1:9; unrelated byproducts (such as nickel dust from iron ore) stay.
+
 ## 8 World Generation
 
 - **Ore deposits**: sphalerite, bauxite (shallow), fluorite (deep, rare), rock salt (dry biomes only), limestone, chromite (deep) and pentlandite (mid-deep). Deposits gather into large bodies in rare chunks, suited to a concentrator mining at scale rather than scattered hand mining. Vanilla iron and copper ore remain as low-grade early sources.

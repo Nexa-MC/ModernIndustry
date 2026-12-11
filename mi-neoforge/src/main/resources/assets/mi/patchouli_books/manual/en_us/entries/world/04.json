@@ -1,16 +1,16 @@
 {
-  "name": "Known Limitations",
+  "name": "World Generation",
   "icon": "mi:sphalerite_ore",
   "category": "mi:world",
   "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)The chemical reactor is still a separate facility and has not been merged into the petrochemical plant (it also makes titanium, catalysts, reagents, copper-clad boards and other chemicals).$(li)PLCs do not yet support Structured Text (ST).$(li)No built-in production planning, "
+      "text": "$(li)$(l)Ore deposits$(): sphalerite, bauxite (shallow), fluorite (deep, rare), rock salt (dry biomes only), limestone, chromite (deep) and pentlandite (mid-deep). Deposits gather into large bodies in rare chunks, suited to a concentrator mining at scale rather than scattered hand mining. "
     },
     {
       "type": "patchouli:text",
-      "text": "scheduling or ready-made control programs: the factory controller only provides data and instructions."
+      "text": "Vanilla iron and copper ore remain as low-grade early sources.$(li)$(l)Oil reservoirs$(): see the petrochemicals section; find them with the prospector."
     }
   ]
 }
