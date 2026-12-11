@@ -1,0 +1,80 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.muxue1230.mi",
+    "module": "mi-api",
+    "version": "0.4.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.2.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "mi-api-0.4.0.jar",
+          "url": "mi-api-0.4.0.jar",
+          "size": 76541,
+          "sha512": "0d1877ae636e0ef7547236a7eac45ed0f57fb304ca1de32ffb0670e7e5790d38db8fc2ddc2a412be3cafd184b3038a4705be563d741b61ed538d6fcc7b911dbc",
+          "sha256": "f9a48d58ba8a9c49c3bad59dc0cce4728c560016c625c2780705fbc0d954cb1e",
+          "sha1": "6653370507c8ee9813251e3758e196c8b030a540",
+          "md5": "98077fd9991381bc2a1a64dad5680282"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "mi-api-0.4.0.jar",
+          "url": "mi-api-0.4.0.jar",
+          "size": 76541,
+          "sha512": "0d1877ae636e0ef7547236a7eac45ed0f57fb304ca1de32ffb0670e7e5790d38db8fc2ddc2a412be3cafd184b3038a4705be563d741b61ed538d6fcc7b911dbc",
+          "sha256": "f9a48d58ba8a9c49c3bad59dc0cce4728c560016c625c2780705fbc0d954cb1e",
+          "sha1": "6653370507c8ee9813251e3758e196c8b030a540",
+          "md5": "98077fd9991381bc2a1a64dad5680282"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "mi-api-0.4.0-sources.jar",
+          "url": "mi-api-0.4.0-sources.jar",
+          "size": 53064,
+          "sha512": "583910a94aa1f33d11b254baff8fbdad024a2d587e53c7cfc536881915610d357a3a160a2153ef9597ba58ceb3f713c591669b87b8c3b5338592808515bef61a",
+          "sha256": "1965b989e1845f87303ff51d83d3e734f3eec08029857ea33a20a6984e02d8a2",
+          "sha1": "61c106e3ec4b47ec8b1c927347a369f3c10d6f12",
+          "md5": "c43af7deb451d754594b43fd19d875fa"
+        }
+      ]
+    }
+  ]
+}
