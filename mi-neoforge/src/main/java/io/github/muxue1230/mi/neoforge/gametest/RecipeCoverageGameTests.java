@@ -53,6 +53,8 @@ public final class RecipeCoverageGameTests {
             if (path.equals("seawater_bucket")) continue;
             // 遗留占位方块只由重映射产生
             if (path.equals("legacy_placeholder")) continue;
+            // 旧勘探笔记只在废弃矿井宝箱里找到
+            if (path.equals("deposit_survey_note")) continue;
             missing.add(path);
         }
         return missing;

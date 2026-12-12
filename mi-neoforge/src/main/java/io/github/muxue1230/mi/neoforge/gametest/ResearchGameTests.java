@@ -135,6 +135,7 @@ public final class ResearchGameTests {
         BlockPos ctrl = new BlockPos(4, 1, 1);
         ControllerBlockEntity be = build(h, "battery_bank", ctrl, F, new int[]{1});
         place(h, at(h, ctrl, F, -2, 0, 0), MiPower.MV_ENERGY_PORT.get(), EnergyPortBlockEntity.class);
+        place(h, at(h, ctrl, F, 2, 0, 0), MiPower.MV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
         int n = swap(h, ctrl, MiBlocks.BATTERY_MODULE.get(), MiBlocks.HIGH_DENSITY_BATTERY_MODULE.get());
         check(h, n == 15, "1 段应有 15 块电池模块，实际 " + n);
         form(h, be, "储能站");

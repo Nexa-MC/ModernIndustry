@@ -838,6 +838,8 @@ public final class ProcessGameTests {
             String path = id.getPath();
             if (path.startsWith("creative_") || path.startsWith("prototype_") || path.startsWith("legacy_") || path.endsWith("_ore")) continue; // 矿石靠世界生成
             if (path.equals("turbine_rotor")) continue; // 锻钢转子只在锻压机里锻造（工作台做的是铁转子）
+            // 研究主题解锁的方块要技术资料，只在装配线或晶圆线里做
+            if (java.util.Set.of("high_density_battery_module", "igbt_valve", "five_axis_spindle").contains(path)) continue;
             boolean needed = e.getValue() instanceof net.minecraft.world.item.BlockItem || parts.contains(path);
             if (needed && !craftable.contains(e.getValue())) missing.add(path);
         }
