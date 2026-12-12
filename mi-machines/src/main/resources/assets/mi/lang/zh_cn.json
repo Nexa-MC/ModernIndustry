@@ -647,7 +647,7 @@
   "mi.plc.state.stop": "停止",
   "mi.plc.state.fault": "故障",
   "mi.plc.fault.errors": "程序有错误，改好才能运行",
-  "mi.plc.fault.budget": "每次扫描超过 256 条指令",
+  "mi.plc.fault.budget": "每次扫描超过指令上限",
   "mi.plc.scan": "扫描周期",
   "mi.plc.run": "运行",
   "mi.plc.stop": "停止",

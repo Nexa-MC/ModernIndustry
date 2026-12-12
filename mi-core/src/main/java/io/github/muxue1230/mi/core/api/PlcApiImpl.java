@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** {@link PlcApi} 的 Core 实现：指令注册表；预算参数读服务端配置。PLC 本体在后续里程碑。 */
+/** {@link PlcApi} 的 Core 实现：指令注册表；预算参数读服务端配置。PLC 本体见 mi-machines 的 control.plc。 */
 public final class PlcApiImpl implements PlcApi {
     public static final PlcApiImpl INSTANCE = new PlcApiImpl();
     private final Map<ResourceLocation, PlcCommand> commands = new ConcurrentHashMap<>();

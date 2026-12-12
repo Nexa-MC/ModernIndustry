@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 创造模式能源：向相邻的同介质能源口无限供能（电动机 120 rpm / LV 电）。只用于创造模式、调试和测试；
- * 生存模式的能源来自锅炉 → 汽轮机 → 发电机（后续里程碑）。
+ * 生存模式的能源来自锅炉 → 汽轮机 → 发电机等真实发电设施。
  */
 public class CreativeSourceBlock extends Block implements EntityBlock {
     private final EnergyMedium medium;

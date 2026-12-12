@@ -26,7 +26,7 @@ import net.minecraft.world.level.material.MapColor;
 
 import java.util.function.BiFunction;
 
-/** mi-logistics 的初始化：端口方块、流体热物性数据。管道、储罐、传送带在后续里程碑加入。 */
+/** mi-logistics 的初始化：端口方块、管道与阀门、流体热物性数据。传送带等物流设备在 mi-machines 的 transport。 */
 public final class MiLogistics {
     public static final RegistryRef<PortBlock> ITEM_INPUT_PORT = port("item_input_port", PortType.ITEM, PortRole.INPUT, ItemPortBlockEntity::new);
     public static final RegistryRef<PortBlock> ITEM_OUTPUT_PORT = port("item_output_port", PortType.ITEM, PortRole.OUTPUT, ItemPortBlockEntity::new);

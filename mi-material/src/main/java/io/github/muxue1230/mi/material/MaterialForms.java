@@ -29,7 +29,7 @@ public final class MaterialForms {
     public static final MaterialForm PIPE = builtin("pipe", FormKind.ITEM, Units.INGOT_MB, "_pipe");
     public static final MaterialForm GEAR = builtin("gear", FormKind.ITEM, Units.INGOT_MB / 2, "_gear");
     public static final MaterialForm SCRAP = builtin("scrap", FormKind.ITEM, Units.INGOT_MB, "_scrap");
-    /** 熔融态：流体形态，由平台层生成对应流体（尚未实现，见 README 的后续工作）。 */
+    /** 熔融态：流体形态，由平台层按材料生成对应流体。 */
     public static final MaterialForm MOLTEN = builtin("molten", FormKind.FLUID, Units.INGOT_MB, "_molten");
 
     private MaterialForms() {}

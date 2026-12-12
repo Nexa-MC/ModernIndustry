@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 
 /**
  * 一条 PLC 指令调用的执行状态：每个扫描周期调用一次 {@link #scan}，直到 DONE / FAILED。
- * PLC 本体（程序、扫描调度）在后续里程碑；S0 先用它把「分帧预算、下一周期出结果」的语义固定下来，并给测试用。
+ * 固定「分帧预算、下一周期出结果」的语义，给测试用；游戏里的 PLC 本体见 mi-machines 的 control.plc。
  */
 public final class PlcRunner {
     private final PlcCommand command;

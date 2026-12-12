@@ -647,7 +647,7 @@
   "mi.plc.state.stop": "Stopped",
   "mi.plc.state.fault": "Fault",
   "mi.plc.fault.errors": "The program has errors; fix them to run",
-  "mi.plc.fault.budget": "Over 256 instructions per scan",
+  "mi.plc.fault.budget": "Over the instruction limit per scan",
   "mi.plc.scan": "Scan period",
   "mi.plc.run": "Run",
   "mi.plc.stop": "Stop",

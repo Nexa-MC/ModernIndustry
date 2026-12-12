@@ -4,7 +4,7 @@ import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.platform.RegistryRef;
 import net.minecraft.world.item.Item;
 
-/** MVP 钢铁线用到的原料与副产物（主规格 2.2；矿床在后续里程碑加入）。 */
+/** 原料、中间品、副产物和手持工具（主规格 2.2）。 */
 public final class MiItems {
     /** 焦炭：高炉的燃料兼还原剂，焦炉产出。 */
     public static final RegistryRef<Item> COKE = simple("coke");
