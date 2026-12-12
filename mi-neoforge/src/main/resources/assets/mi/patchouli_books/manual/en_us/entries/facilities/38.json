@@ -1,24 +1,24 @@
 {
-  "name": "Inverter Station",
-  "icon": "mi:inverter_station_controller",
+  "name": "Rectifier Station",
+  "icon": "mi:rectifier_station_controller",
   "category": "mi:facilities",
   "sortnum": 38,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:inverter_station_controller",
-      "title": "Inverter Station",
+      "item": "mi:rectifier_station_controller",
+      "title": "Rectifier Station",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Inverter Station Controller$(li)Ports: Energy 2–12"
+      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Rectifier Station Controller$(li)Ports: Energy 2–12"
     },
     {
       "type": "patchouli:multiblock",
-      "name": "Inverter Station",
+      "name": "Rectifier Station",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {
           "A": "mi:machine_casing",
-          "0": "mi:inverter_station_controller[facing=south]",
+          "0": "mi:rectifier_station_controller[facing=south]",
           "B": "mi:power_valve",
           "C": "mi:copper_coil"
         },

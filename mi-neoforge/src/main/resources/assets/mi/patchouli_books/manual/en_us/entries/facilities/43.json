@@ -1,41 +1,44 @@
 {
-  "name": "Forge Press",
-  "icon": "mi:forge_press_controller",
+  "name": "Heat Treatment Furnace",
+  "icon": "mi:heat_treatment_furnace_controller",
   "category": "mi:facilities",
   "sortnum": 43,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:forge_press_controller",
-      "title": "Forge Press",
+      "item": "mi:heat_treatment_furnace_controller",
+      "title": "Heat Treatment Furnace",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×3 (W×D×H); controller: Forge Press Controller$(li)Ports: Item 0–2, Shaft 1–1"
+      "text": "$(li)Structure: 3×3×3 (W×D×H); controller: Heat Treatment Furnace Controller$(li)Ports: Item 0–2, Fluid 0–2, Energy 1–2, Heat 0–2$(li)Thermal: target 880 °C, max heating 30 kW, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "electric heating"
     },
     {
       "type": "patchouli:multiblock",
-      "name": "Forge Press",
+      "name": "Heat Treatment Furnace",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {
           "A": "mi:machine_casing",
-          "B": "minecraft:anvil",
-          "0": "mi:forge_press_controller[facing=south]",
-          "C": "mi:steel_frame"
+          "B": "mi:refractory_bricks",
+          "0": "mi:heat_treatment_furnace_controller[facing=south]"
         },
         "pattern": [
           [
-            "AAA",
-            "AAA",
-            "AAA"
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "B0B"
           ],
           [
             "AAA",
-            "C C",
-            "A0A"
-          ],
-          [
             "AAA",
-            "ABA",
             "AAA"
           ]
         ]
@@ -44,15 +47,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Recipes$()$(li)#c:ingots/alloy_steel ×1 → Alloy Steel Plate ×1 (5 s, 6 kW mechanical)$(li)#c:ingots/aluminum ×1 → Aluminum Plate ×1 (5 s, 6 kW mechanical)$(li)#c:ingots/brass ×1 → Brass Plate ×1 (5 s, 6 kW mechanical)$(li)#c:ingots/bronze ×1 → Bronze Plate ×1 (5 s, 6 kW mechanical)$(li)#c:ingots/copper ×1 → Copper Plate ×1 (5 s, 6 kW mechanical)"
+      "text": "$(l)Recipes$()$(li)Drawing Die ×1 + Water 100 mB → Drawing Die ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)Flat Roll ×1 + Water 100 mB → Flat Roll ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)Groove Roll ×1 + Water 100 mB → Groove Roll ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:ingots/iron ×1 → Iron Plate ×1 (5 s, 6 kW mechanical)$(li)#c:ingots/nickel ×1 → Nickel Plate ×1 (5 s, 6 kW mechanical)$(li)#c:ingots/stainless_steel ×1 → Stainless Steel Plate ×1 (5 s, 6 kW mechanical)$(li)#c:ingots/steel ×1 → Steel Plate ×1 (5 s, 6 kW mechanical)$(li)#c:ingots/superalloy ×1 → Superalloy Plate ×1 (5 s, 6 kW mechanical)"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)#c:ingots/tin ×1 → Tin Plate ×1 (5 s, 6 kW mechanical)$(li)#c:rods/steel ×2 + #c:plates/steel ×4 → Turbine Rotor ×1 (10 s, 8 kW mechanical)$(li)#c:ingots/zinc ×1 → Zinc Plate ×1 (5 s, 6 kW mechanical)"
+      "text": "$(li)High-Speed Steel Tool ×1 + Water 100 mB → High-Speed Steel Tool ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)Wear-Resistant Jaw Plate ×2 + Water 200 mB → Wear-Resistant Jaw Plate ×2 + Low-Pressure Steam 100 mB (20 s, 2 kW electric, ≥820 °C)$(li)Piercing Roll ×1 + Water 100 mB → Piercing Roll ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)"
     }
   ]
 }

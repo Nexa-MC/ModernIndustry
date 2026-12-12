@@ -1192,5 +1192,7 @@
   "block.mi.heat_pipe": "Heat Pipe",
   "block.mi.heat_port": "Heat Input Port",
   "block.mi.electric_heater": "Electric Heater",
-  "block.mi.combustion_heater": "Combustion Heater"
+  "block.mi.combustion_heater": "Combustion Heater",
+  "block.mi.fast_conveyor": "Fast Conveyor Belt",
+  "block.mi.express_conveyor": "Express Conveyor Belt"
 }

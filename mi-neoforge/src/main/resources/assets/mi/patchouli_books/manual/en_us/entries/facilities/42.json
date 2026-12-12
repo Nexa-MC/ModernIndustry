@@ -1,57 +1,57 @@
 {
-  "name": "Heat Treatment Furnace",
-  "icon": "mi:heat_treatment_furnace_controller",
+  "name": "HVDC Converter Station",
+  "icon": "mi:hvdc_converter_station_controller",
   "category": "mi:facilities",
   "sortnum": 42,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:heat_treatment_furnace_controller",
-      "title": "Heat Treatment Furnace",
+      "item": "mi:hvdc_converter_station_controller",
+      "title": "HVDC Converter Station",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×3 (W×D×H); controller: Heat Treatment Furnace Controller$(li)Ports: Item 0–2, Fluid 0–2, Energy 1–2$(li)Thermal: target 880 °C, max heating 30 kW, "
-    },
-    {
-      "type": "patchouli:text",
-      "text": "electric heating"
+      "text": "$(li)Structure: 5×3×5 (W×D×H); controller: HVDC Converter Station Controller$(li)Ports: Energy 2–16"
     },
     {
       "type": "patchouli:multiblock",
-      "name": "Heat Treatment Furnace",
+      "name": "HVDC Converter Station",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {
-          "A": "mi:machine_casing",
-          "B": "mi:refractory_bricks",
-          "0": "mi:heat_treatment_furnace_controller[facing=south]"
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:hvdc_converter_station_controller[facing=south]",
+          "C": "mi:power_valve",
+          "D": "mi:copper_coil"
         },
         "pattern": [
           [
-            "BBB",
-            "BBB",
-            "BBB"
+            "BBBBB",
+            "BBBBB",
+            "BBBBB"
           ],
           [
-            "BBB",
-            "B B",
-            "B0B"
+            "BCCCB",
+            "CDDDC",
+            "BCCCB"
           ],
           [
-            "AAA",
-            "AAA",
-            "AAA"
+            "BCCCB",
+            "CDDDC",
+            "BCCCB"
+          ],
+          [
+            "BBBBB",
+            "BCDCB",
+            "BB0BB"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
           ]
         ]
       },
       "text": "Port cells are drawn as casing; swap in ports as needed."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(l)Recipes$()$(li)Drawing Die ×1 + Water 100 mB → Drawing Die ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)Flat Roll ×1 + Water 100 mB → Flat Roll ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)Groove Roll ×1 + Water 100 mB → Groove Roll ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)High-Speed Steel Tool ×1 + Water 100 mB → High-Speed Steel Tool ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)Wear-Resistant Jaw Plate ×2 + Water 200 mB → Wear-Resistant Jaw Plate ×2 + Low-Pressure Steam 100 mB (20 s, 2 kW electric, ≥820 °C)$(li)Piercing Roll ×1 + Water 100 mB → Piercing Roll ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)"
     }
   ]
 }

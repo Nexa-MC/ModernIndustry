@@ -9,11 +9,11 @@
       "item": "mi:coke_oven_controller",
       "title": "Coke Oven",
       "link_recipe": false,
-      "text": "$(li)Structure: Modular: head + chamber 1–12 + tail, cross-section 3×5; controller: Coke Oven Controller$(li)Ports: Item 0–6, Fluid 0–4$(li)Thermal: target 1050 °C, max heating 200 kW, "
+      "text": "$(li)Structure: Modular: head + chamber 1–12 + tail, cross-section 3×5; controller: Coke Oven Controller$(li)Ports: Item 0–6, Fluid 0–4, Heat 0–2"
     },
     {
       "type": "patchouli:text",
-      "text": "fuel: Coal"
+      "text": "$(li)Thermal: target 1050 °C, max heating 200 kW, fuel: Coal"
     },
     {
       "type": "patchouli:multiblock",

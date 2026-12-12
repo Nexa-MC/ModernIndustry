@@ -1,41 +1,40 @@
 {
-  "name": "锻压机",
-  "icon": "mi:forge_press_controller",
+  "name": "热处理炉",
+  "icon": "mi:heat_treatment_furnace_controller",
   "category": "mi:facilities",
   "sortnum": 43,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:forge_press_controller",
-      "title": "锻压机",
+      "item": "mi:heat_treatment_furnace_controller",
+      "title": "热处理炉",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×3（宽×深×高）；控制器：锻压机控制器$(li)端口：物品 0–2，机械轴 1–1"
+      "text": "$(li)结构：3×3×3（宽×深×高）；控制器：热处理炉控制器$(li)端口：物品 0–2，流体 0–2，能源 1–2，热 0–2$(li)热工：目标 880 °C，最大加热 30 kW，电加热"
     },
     {
       "type": "patchouli:multiblock",
-      "name": "锻压机",
+      "name": "热处理炉",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {
           "A": "mi:machine_casing",
-          "B": "minecraft:anvil",
-          "0": "mi:forge_press_controller[facing=south]",
-          "C": "mi:steel_frame"
+          "B": "mi:refractory_bricks",
+          "0": "mi:heat_treatment_furnace_controller[facing=south]"
         },
         "pattern": [
           [
-            "AAA",
-            "AAA",
-            "AAA"
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "B0B"
           ],
           [
             "AAA",
-            "C C",
-            "A0A"
-          ],
-          [
             "AAA",
-            "ABA",
             "AAA"
           ]
         ]
@@ -44,15 +43,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)#c:ingots/alloy_steel ×1 → 合金钢板 ×1（5 s，6 kW 机械）$(li)#c:ingots/aluminum ×1 → 铝板 ×1（5 s，6 kW 机械）$(li)#c:ingots/brass ×1 → 黄铜板 ×1（5 s，6 kW 机械）$(li)#c:ingots/bronze ×1 → 青铜板 ×1（5 s，6 kW 机械）$(li)#c:ingots/copper ×1 → 铜板 ×1（5 s，6 kW 机械）$(li)#c:ingots/iron ×1 → 铁板 ×1（5 s，6 kW 机械）"
+      "text": "$(l)配方$()$(li)拉拔模 ×1 + 水 100 mB → 拉拔模 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）$(li)平辊 ×1 + 水 100 mB → 平辊 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）$(li)孔型辊 ×1 + 水 100 mB → 孔型辊 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）$(li)高速钢刀具 ×1 + 水 100 mB → 高速钢刀具 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:ingots/nickel ×1 → 镍板 ×1（5 s，6 kW 机械）$(li)#c:ingots/stainless_steel ×1 → 不锈钢板 ×1（5 s，6 kW 机械）$(li)#c:ingots/steel ×1 → 钢板 ×1（5 s，6 kW 机械）$(li)#c:ingots/superalloy ×1 → 高温合金板 ×1（5 s，6 kW 机械）$(li)#c:ingots/tin ×1 → 锡板 ×1（5 s，6 kW 机械）$(li)#c:rods/steel ×2 + #c:plates/steel ×4 → 汽轮机转子 ×1（10 s，8 kW 机械）"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)#c:ingots/zinc ×1 → 锌板 ×1（5 s，6 kW 机械）"
+      "text": "$(li)耐磨钢颚板 ×2 + 水 200 mB → 耐磨钢颚板 ×2 + 低压蒸汽 100 mB（20 s，2 kW 电，≥820 °C）$(li)穿孔辊 ×1 + 水 100 mB → 穿孔辊 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）"
     }
   ]
 }

@@ -41,7 +41,8 @@ public final class TransportRenderers {
         public void render(ConveyorBlock.ConveyorBlockEntity be, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
             ItemStack stack = be.stack();
             if (stack.isEmpty()) return;
-            float t = Math.min(1, (be.progress() + (be.progress() < ConveyorBlock.TICKS_PER_BLOCK ? partial : 0)) / ConveyorBlock.TICKS_PER_BLOCK);
+            int per = be.ticksPerBlock();
+            float t = Math.min(1, (be.progress() + (be.progress() < per ? partial : 0)) / per);
             Direction in = be.facing();
             Direction out = be.outletFor(stack);
             float x, z;

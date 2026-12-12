@@ -1,24 +1,24 @@
 {
-  "name": "构网型逆变站",
-  "icon": "mi:grid_forming_inverter_controller",
+  "name": "逆变站",
+  "icon": "mi:inverter_station_controller",
   "category": "mi:facilities",
   "sortnum": 39,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:grid_forming_inverter_controller",
-      "title": "构网型逆变站",
+      "item": "mi:inverter_station_controller",
+      "title": "逆变站",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：构网型逆变站控制器$(li)端口：能源 2–12"
+      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：逆变站控制器$(li)端口：能源 2–12"
     },
     {
       "type": "patchouli:multiblock",
-      "name": "构网型逆变站",
+      "name": "逆变站",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {
           "A": "mi:machine_casing",
-          "0": "mi:grid_forming_inverter_controller[facing=south]",
+          "0": "mi:inverter_station_controller[facing=south]",
           "B": "mi:power_valve",
           "C": "mi:copper_coil"
         },

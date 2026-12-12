@@ -16,6 +16,14 @@ public final class MiTransport {
     public static final RegistryRef<ConveyorBlock> CONVEYOR = MiControl.register("conveyor",
             () -> new ConveyorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f, 3f)
                     .sound(SoundType.METAL).noOcclusion(), false));
+    /** 快速传送带：4 tick 一格（5 格/秒）。 */
+    public static final RegistryRef<ConveyorBlock> FAST_CONVEYOR = MiControl.register("fast_conveyor",
+            () -> new ConveyorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(1.5f, 3f)
+                    .sound(SoundType.METAL).noOcclusion(), false, 4));
+    /** 极速传送带：2 tick 一格（10 格/秒）。 */
+    public static final RegistryRef<ConveyorBlock> EXPRESS_CONVEYOR = MiControl.register("express_conveyor",
+            () -> new ConveyorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.5f, 3f)
+                    .sound(SoundType.METAL).noOcclusion(), false, 2));
     public static final RegistryRef<ConveyorBlock> SORTER = MiControl.register("sorter",
             () -> new ConveyorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f, 3f)
                     .sound(SoundType.METAL).noOcclusion(), true));
@@ -37,7 +45,7 @@ public final class MiTransport {
 
     public static final RegistryRef<BlockEntityType<ConveyorBlock.ConveyorBlockEntity>> CONVEYOR_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("conveyor", () -> MiPlatform.get().createBlockEntityType(
-                    ConveyorBlock.ConveyorBlockEntity::new, CONVEYOR.get(), SORTER.get()));
+                    ConveyorBlock.ConveyorBlockEntity::new, CONVEYOR.get(), FAST_CONVEYOR.get(), EXPRESS_CONVEYOR.get(), SORTER.get()));
     public static final RegistryRef<BlockEntityType<RoboticArmBlock.ArmBlockEntity>> ARM_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("robotic_arm", () -> MiPlatform.get().createBlockEntityType(
                     RoboticArmBlock.ArmBlockEntity::new, ROBOTIC_ARM.get()));

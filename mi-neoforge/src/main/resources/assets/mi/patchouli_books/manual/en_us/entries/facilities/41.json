@@ -1,53 +1,47 @@
 {
-  "name": "HVDC Converter Station",
-  "icon": "mi:hvdc_converter_station_controller",
+  "name": "DC-DC Converter",
+  "icon": "mi:dcdc_converter_controller",
   "category": "mi:facilities",
   "sortnum": 41,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:hvdc_converter_station_controller",
-      "title": "HVDC Converter Station",
+      "item": "mi:dcdc_converter_controller",
+      "title": "DC-DC Converter",
       "link_recipe": false,
-      "text": "$(li)Structure: 5×3×5 (W×D×H); controller: HVDC Converter Station Controller$(li)Ports: Energy 2–16"
+      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: DC-DC Converter Controller$(li)Ports: Energy 2–12"
     },
     {
       "type": "patchouli:multiblock",
-      "name": "HVDC Converter Station",
+      "name": "DC-DC Converter",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {
-          "A": "mi:steel_frame",
-          "B": "mi:machine_casing",
-          "0": "mi:hvdc_converter_station_controller[facing=south]",
-          "C": "mi:power_valve",
-          "D": "mi:copper_coil"
+          "A": "mi:machine_casing",
+          "0": "mi:dcdc_converter_controller[facing=south]",
+          "B": "mi:power_valve",
+          "C": "mi:copper_coil"
         },
         "pattern": [
           [
-            "BBBBB",
-            "BBBBB",
-            "BBBBB"
+            "AAA",
+            "AAA",
+            "AAA"
           ],
           [
-            "BCCCB",
-            "CDDDC",
-            "BCCCB"
+            "ABA",
+            "BCB",
+            "ABA"
           ],
           [
-            "BCCCB",
-            "CDDDC",
-            "BCCCB"
+            "AAA",
+            "ABA",
+            "A0A"
           ],
           [
-            "BBBBB",
-            "BCDCB",
-            "BB0BB"
-          ],
-          [
-            "AAAAA",
-            "AAAAA",
-            "AAAAA"
+            "AAA",
+            "AAA",
+            "AAA"
           ]
         ]
       },

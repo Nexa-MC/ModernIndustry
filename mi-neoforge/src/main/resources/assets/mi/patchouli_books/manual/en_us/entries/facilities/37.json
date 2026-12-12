@@ -1,47 +1,59 @@
 {
-  "name": "Rectifier Station",
-  "icon": "mi:rectifier_station_controller",
+  "name": "UHV Substation",
+  "icon": "mi:uhv_substation_controller",
   "category": "mi:facilities",
   "sortnum": 37,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:rectifier_station_controller",
-      "title": "Rectifier Station",
+      "item": "mi:uhv_substation_controller",
+      "title": "UHV Substation",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Rectifier Station Controller$(li)Ports: Energy 2–12"
+      "text": "$(li)Structure: 7×3×6 (W×D×H); controller: UHV Substation Controller$(li)Ports: Energy 2–24$(li)2 module slot(s): Energy Meter Module, Substation Breaker Module"
     },
     {
       "type": "patchouli:multiblock",
-      "name": "Rectifier Station",
+      "name": "UHV Substation",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {
-          "A": "mi:machine_casing",
-          "0": "mi:rectifier_station_controller[facing=south]",
-          "B": "mi:power_valve",
-          "C": "mi:copper_coil"
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:uhv_substation_controller[facing=south]",
+          "C": "mi:insulation",
+          "D": "mi:copper_coil",
+          "E": "mi:substation_breaker"
         },
         "pattern": [
           [
-            "AAA",
-            "AAA",
-            "AAA"
+            "BBBBBBB",
+            "BBBBBBB",
+            "BBEBEBB"
           ],
           [
-            "ABA",
-            "BCB",
-            "ABA"
+            "BCCCCCB",
+            "CDDDDDC",
+            "BCCCCCB"
           ],
           [
-            "AAA",
-            "ABA",
-            "A0A"
+            "BCCCCCB",
+            "CDDDDDC",
+            "BCCCCCB"
           ],
           [
-            "AAA",
-            "AAA",
-            "AAA"
+            "BCCCCCB",
+            "CDDDDDC",
+            "BCCCCCB"
+          ],
+          [
+            "BBBBBBB",
+            "BCDDDCB",
+            "BBB0BBB"
+          ],
+          [
+            "AAAAAAA",
+            "AAAAAAA",
+            "AAAAAAA"
           ]
         ]
       },

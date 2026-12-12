@@ -39,6 +39,7 @@ import java.util.List;
  * 传送带（主规格 5.3 MVP）：每格一次载一叠（最多 16 个），8 tick 走一格（2.5 格/秒），
  * 送进前方的传送带或容器（物品口、箱子……）；前方是空气就掉在地上。空的传送带每 10 tick 捡一次落在上面的掉落物。
  * 分拣器（{@link #sorter}）多一格过滤：和过滤物品相同的走左手边，其余直行。
+ * 三档速度：普通 8 tick 一格（2.5 格/秒）、快速 4 tick（5 格/秒）、极速 2 tick（10 格/秒），见 {@link #ticksPerBlock()}。
  */
 public class ConveyorBlock extends Block implements EntityBlock {
     public static final int TICKS_PER_BLOCK = 8;
@@ -46,15 +47,32 @@ public class ConveyorBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
 
     private final boolean sorter;
+    private final int ticksPerBlock;
 
     public ConveyorBlock(Properties properties, boolean sorter) {
+        this(properties, sorter, TICKS_PER_BLOCK);
+    }
+
+    /** @param ticksPerBlock 走一格要几 tick（普通 8、快速 4、极速 2） */
+    public ConveyorBlock(Properties properties, boolean sorter, int ticksPerBlock) {
         super(properties);
         this.sorter = sorter;
+        this.ticksPerBlock = Math.max(1, ticksPerBlock);
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
     }
 
     public boolean isSorter() {
         return sorter;
+    }
+
+    /** 走一格要几 tick。 */
+    public int ticksPerBlock() {
+        return ticksPerBlock;
+    }
+
+    /** 这个方块（传送带或分拣器）走一格要几 tick；不是传送带时按普通档。 */
+    public static int ticksPerBlock(BlockState state) {
+        return state.getBlock() instanceof ConveyorBlock c ? c.ticksPerBlock : TICKS_PER_BLOCK;
     }
 
     @Override
@@ -82,7 +100,7 @@ public class ConveyorBlock extends Block implements EntityBlock {
         if (level.isClientSide) {
             // 客户端只推进进度，用来画物品在带上移动（物品和进度的起点由服务端同步）
             return (l, pos, s, be) -> {
-                if (be instanceof ConveyorBlockEntity c && !c.stack.isEmpty() && c.progress < TICKS_PER_BLOCK) c.progress++;
+                if (be instanceof ConveyorBlockEntity c && !c.stack.isEmpty() && c.progress < ticksPerBlock) c.progress++;
             };
         }
         return (l, pos, s, be) -> {
@@ -175,6 +193,7 @@ public class ConveyorBlock extends Block implements EntityBlock {
                 case "", "RUN", "ON" -> enabled ? 1 : 0;
                 case "COUNT" -> passed;
                 case "ITEMS" -> stack.getCount();
+                case "SPEED" -> 20.0 / ticksPerBlock();
                 case "DIVERT" -> divert;
                 default -> Double.NaN;
             };
@@ -227,9 +246,14 @@ public class ConveyorBlock extends Block implements EntityBlock {
             if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
 
-        /** 客户端渲染用：本格的进度 0–{@link #TICKS_PER_BLOCK}。 */
+        /** 客户端渲染用：本格的进度 0–{@link #ticksPerBlock()}。 */
         public int progress() {
             return progress;
+        }
+
+        /** 走一格要几 tick（按方块的速度档）。 */
+        public int ticksPerBlock() {
+            return ConveyorBlock.ticksPerBlock(getBlockState());
         }
 
         /** 客户端渲染用：这件物品要去的方向。 */
@@ -306,7 +330,7 @@ public class ConveyorBlock extends Block implements EntityBlock {
                 if ((level.getGameTime() + worldPosition.asLong()) % 10 == 0) pickUp(level);
                 return;
             }
-            if (progress < TICKS_PER_BLOCK) {
+            if (progress < ticksPerBlock()) {
                 progress++;
                 return;
             }

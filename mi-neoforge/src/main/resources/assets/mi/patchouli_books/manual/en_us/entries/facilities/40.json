@@ -1,24 +1,24 @@
 {
-  "name": "DC-DC Converter",
-  "icon": "mi:dcdc_converter_controller",
+  "name": "Grid-Forming Inverter",
+  "icon": "mi:grid_forming_inverter_controller",
   "category": "mi:facilities",
   "sortnum": 40,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:dcdc_converter_controller",
-      "title": "DC-DC Converter",
+      "item": "mi:grid_forming_inverter_controller",
+      "title": "Grid-Forming Inverter",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: DC-DC Converter Controller$(li)Ports: Energy 2–12"
+      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Grid-Forming Inverter Controller$(li)Ports: Energy 2–12"
     },
     {
       "type": "patchouli:multiblock",
-      "name": "DC-DC Converter",
+      "name": "Grid-Forming Inverter",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {
           "A": "mi:machine_casing",
-          "0": "mi:dcdc_converter_controller[facing=south]",
+          "0": "mi:grid_forming_inverter_controller[facing=south]",
           "B": "mi:power_valve",
           "C": "mi:copper_coil"
         },

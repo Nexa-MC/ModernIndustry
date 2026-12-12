@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "SMS"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:conveyor"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    }
+  },
+  "result": {
+    "id": "mi:fast_conveyor",
+    "count": 3
+  }
+}

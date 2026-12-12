@@ -9,11 +9,11 @@
       "item": "mi:blast_furnace_controller",
       "title": "Blast Furnace",
       "link_recipe": false,
-      "text": "$(li)Structure: 5×5×6 (W×D×H); controller: Blast Furnace Controller$(li)Ports: Item 0–4, Fluid 0–4$(li)Thermal: target 1500 °C, max heating 2000 kW, fuel: Coke"
+      "text": "$(li)Structure: 5×5×6 (W×D×H); controller: Blast Furnace Controller$(li)Ports: Item 0–4, Fluid 0–4, Heat 0–2$(li)Thermal: target 1500 °C, max heating 2000 kW, "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Wear part: Refractory Bricks ×32, lasts 100 hours of running"
+      "text": "fuel: Coke$(li)Wear part: Refractory Bricks ×32, lasts 100 hours of running"
     },
     {
       "type": "patchouli:multiblock",

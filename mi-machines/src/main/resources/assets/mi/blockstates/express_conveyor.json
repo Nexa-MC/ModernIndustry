@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/express_conveyor"
+    },
+    "facing=east": {
+      "model": "mi:block/express_conveyor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/express_conveyor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/express_conveyor",
+      "y": 270
+    }
+  }
+}

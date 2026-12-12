@@ -9,7 +9,11 @@
       "item": "mi:coke_oven_controller",
       "title": "焦炉",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + chamber 1–12 段 + 尾部，截面 3×5；控制器：焦炉控制器$(li)端口：物品 0–6，流体 0–4$(li)热工：目标 1050 °C，最大加热 200 kW，燃料：煤炭"
+      "text": "$(li)结构：模块化：头部 + chamber 1–12 段 + 尾部，截面 3×5；控制器：焦炉控制器$(li)端口：物品 0–6，流体 0–4，热 0–2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)热工：目标 1050 °C，最大加热 200 kW，燃料：煤炭"
     },
     {
       "type": "patchouli:multiblock",

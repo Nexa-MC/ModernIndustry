@@ -626,18 +626,20 @@ def t_pipe(base, band):
 BELT_FRAMES = 4
 
 
-def t_belt():
-    """动画贴图：4 帧竖排，每帧人字纹往北（运动方向）移 2 像素，每 tick 一帧 = 每 8 tick 走一格，和传送带速度一致。"""
+def t_belt(step=2, base_c=(44, 46, 50), stripe=(84, 88, 94), period=8):
+    """动画贴图：竖排若干帧，每帧人字纹往北（运动方向）移 step 像素，每 tick 一帧。
+    普通带 step=2（每 8 tick 走一格），快速带 step=4（4 tick），极速带 step=8、纹距 16（2 tick），和传送带速度一致。"""
     base = new()
-    brushed(base, (0, 0, 15, 15), (44, 46, 50), 24, var=1)
-    img = Image.new("RGBA", (16, 16 * BELT_FRAMES))
-    for f in range(BELT_FRAMES):
+    brushed(base, (0, 0, 15, 15), base_c, 24, var=1)
+    frames = max(1, period // step)
+    img = Image.new("RGBA", (16, 16 * frames))
+    for f in range(frames):
         frame = base.copy()
         px = frame.load()
         for y in range(16):
             for x in range(16):
-                if (y + 2 * f - abs(x - 7.5) // 1) % 8 == 0:
-                    px[x, y] = c4((84, 88, 94))  # 人字纹，尖朝北 = 运动方向
+                if (y + step * f - abs(x - 7.5) // 1) % period == 0:
+                    px[x, y] = c4(stripe)  # 人字纹，尖朝北 = 运动方向
         img.paste(frame, (0, 16 * f))
     return img
 
@@ -1319,7 +1321,12 @@ def apply(assets, controllers, ores):
                       "wheel": t_valve_wheel()}, valve(), states={"variants": rot6("mi:block/valve")})
     belt, rail = t_belt(), t_rail()
     w.block("conveyor", {"belt": belt, "rail": rail}, conveyor(), states={"variants": rot4("mi:block/conveyor")})
-    for n in ("conveyor_belt", "sorter_belt"):
+    # 快速 / 极速传送带：同一模型，带面配色和纹路速度不同
+    w.block("fast_conveyor", {"belt": t_belt(4, (58, 52, 30), (200, 160, 40)), "rail": rail}, conveyor(),
+            states={"variants": rot4("mi:block/fast_conveyor")})
+    w.block("express_conveyor", {"belt": t_belt(8, (30, 44, 58), (80, 170, 230), period=16), "rail": rail}, conveyor(),
+            states={"variants": rot4("mi:block/express_conveyor")})
+    for n in ("conveyor_belt", "sorter_belt", "fast_conveyor_belt", "express_conveyor_belt"):
         w.json(f"textures/block/{n}.png.mcmeta", {"animation": {"frametime": 1}})
     gate_face = panel((80, 90, 120), GRAPHITE, 36)
     w.block("sorter", {"belt": belt, "rail": rail, "gate": t_plain((80, 90, 120)), "gate_face": gate_face}, sorter(),

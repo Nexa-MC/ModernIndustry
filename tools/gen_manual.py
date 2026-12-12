@@ -37,7 +37,7 @@ CAPS = {"mi:segments": ("≥{} 段", "≥{} sections"), "mi:stirring": ("搅拌�
         "mi:operation/grinding": ("磨床", "grinder"), "mi:catalyst/vanadium_pentoxide": ("催化床", "catalyst bed"),
         "mi:separation/flotation": ("浮选槽", "flotation cell"), "mi:separation/magnetic": ("磁选机", "magnetic separator")}
 T = {
-    "zh": {"ports": {"item": "物品", "fluid": "流体", "energy": "能源", "shaft": "机械轴", "link": "产线连接", "data": "数据"},
+    "zh": {"ports": {"item": "物品", "fluid": "流体", "energy": "能源", "shaft": "机械轴", "link": "产线连接", "data": "数据", "heat": "热"},
            "sep": "，", "list": "、", "paren": "（{}）", "elec": "电", "mech": "机械", "fixed": "{}×{}×{}（宽×深×高）",
            "seg": "{} {}–{} 段", "segname": "段", "modular": "模块化：头部 + {} + 尾部，截面 {}×{}",
            "title": "# 设施参考（自动生成）",
@@ -47,7 +47,7 @@ T = {
            "life_b": "{} 批", "life_h": "运行 {} 小时", "wear": "- 耗损件：{} ×{}，寿命 {}",
            "head": "| 输入 | 产出 | 时长 | 能耗 | 条件 |", "hand": "## 手摇破碎台（单方块）",
            "hand_head": "| 输入 | 产出 | 摇柄次数 | 能耗 | 条件 |", "file": "manual-reference.md"},
-    "en": {"ports": {"item": "Item", "fluid": "Fluid", "energy": "Energy", "shaft": "Shaft", "link": "Line link", "data": "Data"},
+    "en": {"ports": {"item": "Item", "fluid": "Fluid", "energy": "Energy", "shaft": "Shaft", "link": "Line link", "data": "Data", "heat": "Heat"},
            "sep": ", ", "list": ", ", "paren": " ({})", "elec": "electric", "mech": "mechanical", "fixed": "{}×{}×{} (W×D×H)",
            "seg": "{} {}–{}", "segname": "section", "modular": "Modular: head + {} + tail, cross-section {}×{}",
            "title": "# Facility Reference (generated)",

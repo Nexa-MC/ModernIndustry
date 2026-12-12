@@ -169,6 +169,8 @@
     "mi:mv_supercapacitor",
     "mi:electric_heater",
     "mi:combustion_heater",
+    "mi:fast_conveyor",
+    "mi:express_conveyor",
     "mi:sphalerite_ore",
     "mi:bauxite_ore",
     "mi:fluorite_ore",

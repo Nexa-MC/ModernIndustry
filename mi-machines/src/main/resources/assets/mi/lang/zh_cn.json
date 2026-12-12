@@ -1192,5 +1192,7 @@
   "block.mi.heat_pipe": "热管",
   "block.mi.heat_port": "热口",
   "block.mi.electric_heater": "电加热器",
-  "block.mi.combustion_heater": "燃烧加热器"
+  "block.mi.combustion_heater": "燃烧加热器",
+  "block.mi.fast_conveyor": "快速传送带",
+  "block.mi.express_conveyor": "极速传送带"
 }

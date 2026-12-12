@@ -9,7 +9,7 @@
       "item": "mi:brick_furnace_controller",
       "title": "砖砌熔炉",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×3（宽×深×高）；控制器：砖砌熔炉控制器$(li)端口：物品 0–3$(li)热工：目标 1150 °C，最大加热 40 kW，燃料：煤炭、木炭、焦炭"
+      "text": "$(li)结构：3×3×3（宽×深×高）；控制器：砖砌熔炉控制器$(li)端口：物品 0–3，热 0–2$(li)热工：目标 1150 °C，最大加热 40 kW，燃料：煤炭、木炭、焦炭"
     },
     {
       "type": "patchouli:multiblock",

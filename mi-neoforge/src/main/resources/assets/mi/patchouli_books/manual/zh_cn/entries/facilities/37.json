@@ -1,47 +1,59 @@
 {
-  "name": "整流站",
-  "icon": "mi:rectifier_station_controller",
+  "name": "特高压变电站",
+  "icon": "mi:uhv_substation_controller",
   "category": "mi:facilities",
   "sortnum": 37,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:rectifier_station_controller",
-      "title": "整流站",
+      "item": "mi:uhv_substation_controller",
+      "title": "特高压变电站",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：整流站控制器$(li)端口：能源 2–12"
+      "text": "$(li)结构：7×3×6（宽×深×高）；控制器：特高压变电站控制器$(li)端口：能源 2–24$(li)模块槽 2 个：电能计量表模块、变电站断路器模块"
     },
     {
       "type": "patchouli:multiblock",
-      "name": "整流站",
+      "name": "特高压变电站",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {
-          "A": "mi:machine_casing",
-          "0": "mi:rectifier_station_controller[facing=south]",
-          "B": "mi:power_valve",
-          "C": "mi:copper_coil"
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:uhv_substation_controller[facing=south]",
+          "C": "mi:insulation",
+          "D": "mi:copper_coil",
+          "E": "mi:substation_breaker"
         },
         "pattern": [
           [
-            "AAA",
-            "AAA",
-            "AAA"
+            "BBBBBBB",
+            "BBBBBBB",
+            "BBEBEBB"
           ],
           [
-            "ABA",
-            "BCB",
-            "ABA"
+            "BCCCCCB",
+            "CDDDDDC",
+            "BCCCCCB"
           ],
           [
-            "AAA",
-            "ABA",
-            "A0A"
+            "BCCCCCB",
+            "CDDDDDC",
+            "BCCCCCB"
           ],
           [
-            "AAA",
-            "AAA",
-            "AAA"
+            "BCCCCCB",
+            "CDDDDDC",
+            "BCCCCCB"
+          ],
+          [
+            "BBBBBBB",
+            "BCDDDCB",
+            "BBB0BBB"
+          ],
+          [
+            "AAAAAAA",
+            "AAAAAAA",
+            "AAAAAAA"
           ]
         ]
       },

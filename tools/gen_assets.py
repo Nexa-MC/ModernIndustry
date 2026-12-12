@@ -316,6 +316,9 @@ for _n, _c in {"uhv_breaker": (230, 90, 140), "uhv_dc_breaker": (60, 110, 200), 
                "lv_supercapacitor": (60, 160, 200), "mv_supercapacitor": (40, 120, 200),
                "electric_heater": (220, 80, 40), "combustion_heater": (90, 60, 50)}.items():
     SIMPLE_BLOCKS[_n] = (_c, "small" if _n.endswith("breaker") else "cube")
+# 传送带三档（快速、极速）：占位资源，mi_style 会覆盖成和普通传送带同款的模型
+SIMPLE_BLOCKS["fast_conveyor"] = ((90, 80, 40), "belt")
+SIMPLE_BLOCKS["express_conveyor"] = ((40, 70, 100), "belt")
 # 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
 COMPAT_BLOCKS = {"power_coupler": "create"}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60), "eddy_current_separator": (200, 140, 60),

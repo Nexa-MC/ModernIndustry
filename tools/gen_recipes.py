@@ -159,6 +159,9 @@ recipes["power_coupler"] = {"neoforge:conditions": [{"type": "neoforge:mod_loade
 # ---------- 物流 ----------
 shaped("conveyor", ["LLL", "IRI"], {"L": "minecraft:leather", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, count=8)
 shaped("sorter", ["C", "Q"], {"C": "conveyor", "Q": "minecraft:comparator"})
+# 传送带三档：普通 2.5 格/秒、快速 5 格/秒、极速 10 格/秒
+shaped("fast_conveyor", ["CCC", "SMS"], {"C": "conveyor", "S": "mi:steel_plate", "M": "electric_motor"}, count=3)
+shaped("express_conveyor", ["FFF", "AMA", " B "], {"F": "fast_conveyor", "A": "mi:aluminum_plate", "M": "electric_motor", "B": "mi:control_board"}, count=3)
 shaped("item_funnel", ["I I", "IHI", " P "], {"I": "minecraft:iron_ingot", "H": "minecraft:hopper", "P": "minecraft:copper_ingot"}, count=2)
 shaped("robotic_arm", [" I ", " P ", "CMC"], {"I": "minecraft:iron_ingot", "P": "minecraft:piston", "C": "machine_casing", "M": "electric_motor"})
 

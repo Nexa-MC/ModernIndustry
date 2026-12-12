@@ -1,53 +1,57 @@
 {
-  "name": "热处理炉",
-  "icon": "mi:heat_treatment_furnace_controller",
+  "name": "直流换流站",
+  "icon": "mi:hvdc_converter_station_controller",
   "category": "mi:facilities",
   "sortnum": 42,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:heat_treatment_furnace_controller",
-      "title": "热处理炉",
+      "item": "mi:hvdc_converter_station_controller",
+      "title": "直流换流站",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×3（宽×深×高）；控制器：热处理炉控制器$(li)端口：物品 0–2，流体 0–2，能源 1–2$(li)热工：目标 880 °C，最大加热 30 kW，电加热"
+      "text": "$(li)结构：5×3×5（宽×深×高）；控制器：直流换流站控制器$(li)端口：能源 2–16"
     },
     {
       "type": "patchouli:multiblock",
-      "name": "热处理炉",
+      "name": "直流换流站",
       "enable_visualize": true,
       "multiblock": {
         "mapping": {
-          "A": "mi:machine_casing",
-          "B": "mi:refractory_bricks",
-          "0": "mi:heat_treatment_furnace_controller[facing=south]"
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:hvdc_converter_station_controller[facing=south]",
+          "C": "mi:power_valve",
+          "D": "mi:copper_coil"
         },
         "pattern": [
           [
-            "BBB",
-            "BBB",
-            "BBB"
+            "BBBBB",
+            "BBBBB",
+            "BBBBB"
           ],
           [
-            "BBB",
-            "B B",
-            "B0B"
+            "BCCCB",
+            "CDDDC",
+            "BCCCB"
           ],
           [
-            "AAA",
-            "AAA",
-            "AAA"
+            "BCCCB",
+            "CDDDC",
+            "BCCCB"
+          ],
+          [
+            "BBBBB",
+            "BCDCB",
+            "BB0BB"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
           ]
         ]
       },
       "text": "端口位画成了外壳，按需换成端口。"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)拉拔模 ×1 + 水 100 mB → 拉拔模 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）$(li)平辊 ×1 + 水 100 mB → 平辊 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）$(li)孔型辊 ×1 + 水 100 mB → 孔型辊 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）$(li)高速钢刀具 ×1 + 水 100 mB → 高速钢刀具 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)耐磨钢颚板 ×2 + 水 200 mB → 耐磨钢颚板 ×2 + 低压蒸汽 100 mB（20 s，2 kW 电，≥820 °C）$(li)穿孔辊 ×1 + 水 100 mB → 穿孔辊 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）"
     }
   ]
 }

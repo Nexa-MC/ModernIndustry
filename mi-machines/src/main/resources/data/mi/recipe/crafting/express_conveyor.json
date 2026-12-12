@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FFF",
+    "AMA",
+    " B "
+  ],
+  "key": {
+    "F": {
+      "item": "mi:fast_conveyor"
+    },
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    },
+    "B": {
+      "item": "mi:control_board"
+    }
+  },
+  "result": {
+    "id": "mi:express_conveyor",
+    "count": 3
+  }
+}
