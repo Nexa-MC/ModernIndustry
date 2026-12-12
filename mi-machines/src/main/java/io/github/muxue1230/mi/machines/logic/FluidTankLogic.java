@@ -4,6 +4,7 @@ import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.capability.StructureCapability;
 import io.github.muxue1230.mi.api.fluid.FluidProperties;
 import io.github.muxue1230.mi.api.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.fluid.VesselStrength;
 import io.github.muxue1230.mi.api.machine.DataPointSink;
 import io.github.muxue1230.mi.api.machine.ReasonCode;
 import io.github.muxue1230.mi.api.multiblock.DropSink;
@@ -37,14 +38,23 @@ import java.util.List;
  *   <li>保温层：罐壁的工业玻璃可以换成保温层，散热按保温层占罐壁的比例降低，全换成保温层时只剩十分之一；</li>
  *   <li>加热模块：尾部模块槽装加热夹套、接 LV 能源口后，把罐内流体保持在 heater_target（默认 90 °C）以上，
  *       每个夹套最多 heater_watts（默认 2 kW）；</li>
- *   <li>安全阀：进料压力超过耐压等级时，气体按 耐压/进料压力 的比例入罐（压到耐压），其余从安全阀排掉并计入环境排放；
- *       液体几乎不可压缩，泄压只排极少量，按耐压入罐、不计泄放量。储罐照常工作，不报故障。</li>
+ *   <li>安全阀（独立方块 {@code mi:safety_valve}，替换罐壁外壳上的任意一格）：进料压力超过耐压等级时，气体按
+ *       耐压/进料压力 的比例入罐（压到耐压），其余从安全阀排掉并计入环境排放；罐满后继续高压灌入，进料全部从安全阀排掉。
+ *       液体几乎不可压缩，罐没满时按耐压入罐、不计泄放量。储罐照常工作，不报故障。</li>
+ *   <li>没装安全阀：超压进料阻塞（报「超压」，不取料）；进料压力超过爆破压强（{@link VesselStrength}，默认耐压 × 4）时爆缸：
+ *       罐里的东西全部放掉（计入排放），按罐里气体的量爆炸，最大和 TNT 相当，可燃气体起火；
+ *       破坏方块受 mobGriefing 规则控制。没炸毁时储罐锁定为「罐体破裂」故障，重新成型后恢复。</li>
  * </ul>
  */
 public final class FluidTankLogic implements StructureLogic {
     public static final ResourceLocation TYPE = MiConstants.id("fluid_tank");
     /** 旧版本超压锁死用的原因码；现在超压走安全阀，留着给旧存档里的故障显示。 */
     public static final ReasonCode OVERPRESSURE = ReasonCode.of("overpressure");
+    /** 没装安全阀、进料超过爆破压强：爆缸后锁定，重新成型才恢复。 */
+    public static final ReasonCode RUPTURED = ReasonCode.of("tank_ruptured");
+    /** 可燃气体：爆缸时起火。 */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> FLAMMABLE = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.FLUID, MiConstants.id("flammable"));
     public static final int MAX_LAYERS = 4;
     private static final StructureCapability HEATING = StructureCapability.operation(MiConstants.id("heating"));
 
@@ -59,7 +69,44 @@ public final class FluidTankLogic implements StructureLogic {
     private final List<TemperedTank> layers = new ArrayList<>();
     /** 罐壁里保温层所占比例（成型时统计）。 */
     private double insulation;
+    /** 罐壁上装了几个安全阀（成型时统计）。 */
+    private int valves;
+    private boolean ruptured;
     private double lastHeaterWatts;
+    /**
+     * 爆缸：罐里的东西全部放掉并计入排放，按罐里气体的量爆炸（每满 4 m³ 气体威力 +1，最小 1、最大 4 = TNT），
+     * 罐里或进料是可燃气体时起火。方块破坏走生物破坏规则（mobGriefing）。
+     */
+    private void rupture(StructureContext ctx, TemperedFluid feed) {
+        long gas = 0;
+        boolean fire = isFlammable(feed);
+        for (TemperedTank t : layers) {
+            if (FluidPropertiesManager.INSTANCE.get(t.fluid()).gaseous()) gas += t.amount();
+            fire |= isFlammable(t.content());
+            relief.vent(ctx.level(), ctx.controllerPos(), t.fluid(), t.amount());
+        }
+        layers.clear();
+        ruptured = true;
+        ctx.fault(RUPTURED);
+        ctx.setActive(false);
+        ctx.markDirty();
+        float power = (float) Math.min(4.0, 1.0 + gas / 4000.0);
+        var pos = ctx.controllerPos();
+        if (ctx.level() != null) {
+            ctx.level().explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, power, fire,
+                    net.minecraft.world.level.Level.ExplosionInteraction.MOB);
+        }
+    }
+
+    private static boolean isFlammable(TemperedFluid f) {
+        return !f.isEmpty() && f.fluid().defaultFluidState().is(FLAMMABLE);
+    }
+
+    /** 是否已经爆缸（重新成型前一直锁定）。 */
+    public boolean ruptured() {
+        return ruptured;
+    }
+
     /** 安全阀累计泄放量 mB。 */
     private long vented;
     private final io.github.muxue1230.mi.machines.env.ReliefVent relief = new io.github.muxue1230.mi.machines.env.ReliefVent();
@@ -158,6 +205,13 @@ public final class FluidTankLogic implements StructureLogic {
         int glass = ctx.memberCount(MiBlocks.INDUSTRIAL_GLASS.get());
         int ins = ctx.memberCount(MiBlocks.INSULATION.get());
         insulation = glass + ins == 0 ? 0 : ins / (double) (glass + ins);
+        valves = ctx.memberCount(MiBlocks.SAFETY_VALVE.get());
+        ruptured = false;
+    }
+
+    /** 罐壁上的安全阀个数。 */
+    public int valves() {
+        return valves;
     }
 
     /** 罐壁里保温层的比例。 */
@@ -172,6 +226,10 @@ public final class FluidTankLogic implements StructureLogic {
     @Override
     public void tick(StructureContext ctx, int dt) {
         resize(ctx.segmentCount());
+        if (ruptured) {
+            ctx.fault(RUPTURED);
+            return;
+        }
         List<FluidPortBlockEntity> in = new ArrayList<>();
         List<FluidPortBlockEntity> out = new ArrayList<>();
         List<Integer> outY = new ArrayList<>();
@@ -190,10 +248,19 @@ public final class FluidTankLogic implements StructureLogic {
             }
         }
         boolean moved = false;
+        boolean blocked = false;
         for (FluidPortBlockEntity p : in) {
             TemperedFluid c = p.tank().content();
             if (c.isEmpty()) continue;
             if (c.pressure() > maxPressure) {
+                if (valves == 0) {
+                    if (c.pressure() > Math.max(maxPressure, VesselStrength.get().burstPressure(ctx, maxPressure))) {
+                        rupture(ctx, c);
+                        return;
+                    }
+                    blocked = true;
+                    continue;
+                }
                 long n = relieve(ctx, p, c);
                 if (n > 0) moved = true;
                 continue;
@@ -220,7 +287,8 @@ public final class FluidTankLogic implements StructureLogic {
         thermal(ctx, energy, dt);
         ctx.setActive(moved);
         // 泄放时储罐照常收发料，状态仍是运行；泄放量看数据点 vented
-        if (moved) ctx.running();
+        if (blocked) ctx.blocked(OVERPRESSURE);
+        else if (moved) ctx.running();
         else ctx.idle();
         ctx.markDirty();
     }
@@ -233,7 +301,14 @@ public final class FluidTankLogic implements StructureLogic {
         boolean gas = FluidPropertiesManager.INSTANCE.get(c.fluid()).gaseous();
         long keep = gas ? Math.max(1, (long) Math.floor(c.amount() * (double) maxPressure / c.pressure())) : c.amount();
         long n = fill(c.withAmount(keep).withPressure(maxPressure), false);
-        if (n <= 0) return 0;
+        if (n <= 0) {
+            // 罐满后继续高压灌入：进料全部从安全阀排掉
+            if (totalAmount() < capacity) return 0;
+            port.tank().drain(null, c.amount(), false);
+            vented += c.amount();
+            relief.vent(ctx.level(), port.getBlockPos(), c.fluid(), c.amount());
+            return c.amount();
+        }
         long used = gas ? Math.min(c.amount(), (long) Math.ceil(n * (double) c.pressure() / maxPressure)) : n;
         port.tank().drain(null, used, false);
         long out = used - n;
@@ -299,6 +374,7 @@ public final class FluidTankLogic implements StructureLogic {
         if (insulation > 0) sink.put("insulation", Math.round(insulation * 100));
         if (lastHeaterWatts > 0) sink.put("heater_w", Math.round(lastHeaterWatts));
         if (vented > 0) sink.put("vented", vented);
+        sink.put("safety_valve", valves > 0 ? 1 : 0);
     }
 
     @Override
@@ -309,6 +385,8 @@ public final class FluidTankLogic implements StructureLogic {
         tag.put("layers", list);
         tag.putDouble("insulation", insulation);
         tag.putLong("vented", vented);
+        tag.putInt("valves", valves);
+        tag.putBoolean("ruptured", ruptured);
     }
 
     @Override
@@ -329,6 +407,9 @@ public final class FluidTankLogic implements StructureLogic {
         }
         insulation = tag.getDouble("insulation");
         vented = tag.getLong("vented");
+        // 旧存档的储罐自带安全阀：重新成型前照旧泄放
+        valves = tag.contains("valves") ? tag.getInt("valves") : 1;
+        ruptured = tag.getBoolean("ruptured");
         sortLayers();
     }
 }

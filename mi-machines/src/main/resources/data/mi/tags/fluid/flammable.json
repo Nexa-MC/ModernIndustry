@@ -1,0 +1,13 @@
+{
+  "values": [
+    "mi:hydrogen",
+    "mi:coke_oven_gas",
+    "mi:blast_furnace_gas",
+    "mi:refinery_gas",
+    "mi:ethylene",
+    "mi:propylene",
+    "mi:fuel_gas",
+    "mi:ammonia",
+    "mi:natural_gas"
+  ]
+}

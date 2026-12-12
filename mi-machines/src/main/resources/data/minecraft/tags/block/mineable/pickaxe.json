@@ -31,6 +31,7 @@
     "mi:cell_stack",
     "mi:clean_wall",
     "mi:clean_glass",
+    "mi:safety_valve",
     "mi:prototype_controller",
     "mi:blast_furnace_controller",
     "mi:hot_stove_controller",

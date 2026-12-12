@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SBS",
+    "CRC"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "R": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "result": {
+    "id": "mi:safety_valve",
+    "count": 1
+  }
+}

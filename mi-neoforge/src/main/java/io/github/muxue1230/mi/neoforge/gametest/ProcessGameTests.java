@@ -1136,7 +1136,7 @@ public final class ProcessGameTests {
         helper.succeed();
     }
 
-    /** 储罐安全阀：40 bar 高压蒸汽进 16 bar 的罐，按 16/40 折算入罐、其余泄放，罐不报故障、照常工作。 */
+    /** 储罐装安全阀：40 bar 高压蒸汽进 16 bar 的罐，按 16/40 折算入罐、其余泄放，罐不报故障、照常工作。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void fluidTankRelievesOverpressure(GameTestHelper helper) {
         BlockPos ctrl = new BlockPos(4, 2, 1);
@@ -1144,8 +1144,10 @@ public final class ProcessGameTests {
         ControllerBlockEntity be = build(helper, "fluid_tank", ctrl, f, new int[]{1});
         FluidPortBlockEntity a = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
         FluidPortBlockEntity b = place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        put(helper, at(helper, ctrl, f, 0, -1, 0), MiBlocks.SAFETY_VALVE.get().defaultBlockState());
         check(helper, be.tryForm(null, true), "储罐应当成型：" + be.lastErrors());
         var tank = (io.github.muxue1230.mi.machines.logic.FluidTankLogic) be.logic();
+        check(helper, tank.valves() == 1, "应统计到 1 个安全阀，实际 " + tank.valves());
         a.tank().fill(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 1000, Temperature.ofCelsius(400),
                 io.github.muxue1230.mi.api.unit.Units.bar(40), TemperedFluid.DEFAULT_PURITY), false);
         helper.succeedWhen(() -> {
@@ -1157,6 +1159,41 @@ public final class ProcessGameTests {
             check(helper, inTank + tank.vented() == 1000, "入罐加泄放应等于进料 1000 mB，实际入罐 " + inTank);
             check(helper, b.tank().isEmpty() || b.tank().content().pressure() <= io.github.muxue1230.mi.api.unit.Units.bar(16),
                     "出罐的蒸汽压力不应超过耐压 16 bar");
+        });
+    }
+
+    /** 储罐没装安全阀：40 bar 蒸汽（没超过爆破压强 64 bar）阻塞不取料，报超压。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void fluidTankWithoutValveBlocksOverpressure(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "fluid_tank", ctrl, f, new int[]{1});
+        FluidPortBlockEntity a = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "储罐应当成型：" + be.lastErrors());
+        a.tank().fill(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 1000, Temperature.ofCelsius(400),
+                io.github.muxue1230.mi.api.unit.Units.bar(40), TemperedFluid.DEFAULT_PURITY), false);
+        helper.succeedWhen(() -> {
+            check(helper, be.machine().reason().id().getPath().equals("overpressure"), "没装安全阀应报超压，实际 " + be.machine().reason().id());
+            check(helper, a.tank().amount() == 1000, "超压进料不应入罐，进料口剩 " + a.tank().amount());
+        });
+    }
+
+    /** 储罐没装安全阀：80 bar 超过爆破压强（耐压 16 bar × 4），爆缸，罐清空并锁定。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void fluidTankWithoutValveRuptures(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "fluid_tank", ctrl, f, new int[]{1});
+        FluidPortBlockEntity a = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "储罐应当成型：" + be.lastErrors());
+        var tank = (io.github.muxue1230.mi.machines.logic.FluidTankLogic) be.logic();
+        a.tank().fill(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 1000, Temperature.ofCelsius(400),
+                io.github.muxue1230.mi.api.unit.Units.bar(80), TemperedFluid.DEFAULT_PURITY), false);
+        helper.succeedWhen(() -> {
+            check(helper, tank.ruptured(), "80 bar 超过爆破压强应爆缸");
+            check(helper, tank.totalAmount() == 0, "爆缸后罐里应清空，实际 " + tank.totalAmount());
         });
     }
 

@@ -127,6 +127,8 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> TAILINGS_POND_CONTROLLER = controller("tailings_pond_controller");
     /** T5：六面顶压机（难度曲线规格 4.4，高温高压合成工业金刚石）。 */
     public static final RegistryRef<ControllerBlock> CUBIC_PRESS_CONTROLLER = controller("cubic_press_controller");
+    /** 储罐安全阀：替换罐壁外壳上的一格；没有它的储罐超压阻塞，超过爆破压强爆缸。 */
+    public static final RegistryRef<CasingBlock> SAFETY_VALVE = casing("safety_valve", MapColor.COLOR_RED, SoundType.METAL, 5f);
     public static final RegistryRef<ControllerBlock> HV_SUBSTATION_CONTROLLER = controller("hv_substation_controller");
     /** T4：单晶炉、晶圆线、储能站。 */
     public static final RegistryRef<ControllerBlock> CRYSTAL_PULLER_CONTROLLER = controller("crystal_puller_controller");

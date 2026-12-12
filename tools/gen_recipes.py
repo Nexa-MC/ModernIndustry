@@ -335,6 +335,8 @@ shaped("lv_cable_lead_sheathed", ["LLL", "CCC", "LLL"], {"L": "lead_ingot", "C":
 # ---------- 原版材料进 Core 时代（难度曲线规格 4.4） ----------
 # 门槛（规格 4.4 加粗项）：高压变电站、直接还原竖炉、余热锅炉要岩棉保温层（玄武岩只在下界）；
 # 燃气轮机、精密铸造炉要铂铑热电偶（铂族金属来自末地）。只改新建设施的配方，已成型的不受影响。
+# 储罐安全阀：弹簧式，钢阀体 + 黄铜阀芯
+shaped("safety_valve", ["SBS", "CRC"], {"S": "mi:steel_plate", "B": "mi:brass_plate", "C": "machine_casing", "R": "minecraft:iron_ingot"})
 shapeless("insulation_from_rock_wool", ["rock_wool"], result="insulation", count=2)
 # B 型热电偶：铂丝 + 铑（铂铑合金一极），氧化铝陶瓷管绝缘
 shaped("pt_rh_thermocouple", [" W ", "WRW", " A "], {"W": "mi:platinum_wire", "R": "mi:rhodium_dust", "A": "mi:alumina"}, count=2)

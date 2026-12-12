@@ -2,7 +2,12 @@
   "kind": "modular",
   "controller": "mi:fluid_tank_controller",
   "keys": {
-    "C": "mi:machine_casing",
+    "C": {
+      "any_of": [
+        "mi:machine_casing",
+        "mi:safety_valve"
+      ]
+    },
     "G": {
       "any_of": [
         "mi:industrial_glass",

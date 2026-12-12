@@ -349,7 +349,7 @@ SIMPLE_BLOCKS["outfall"] = ((70, 110, 130), "cube")  # 排污口
 SIMPLE_BLOCKS["environment_monitor"] = ((80, 170, 110), "cube")  # 环境监测仪
 # 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
 COMPAT_BLOCKS = {"power_coupler": "create"}
-BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60), "eddy_current_separator": (200, 140, 60),
+BLOCK_COLORS = {"safety_valve": (190, 60, 50), "catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60), "eddy_current_separator": (200, 140, 60),
                 "substation_breaker": (200, 110, 60), "energy_meter": (230, 220, 70),
                 "assembly_robot": (230, 170, 60), "soldering_unit": (230, 120, 50), "test_bench": (80, 200, 160)}
 ITEMS["hss_tool"] = ((180, 190, 200), 6, "rod")
@@ -441,7 +441,7 @@ LIQUIDS += ["cutting_fluid", "seawater"]  # 气体（蒸汽、煤气）没有方
 
 def main():
     blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
-              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["eddy_current_separator"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module", "cell_stack"] + ["clean_wall", "clean_glass"]
+              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["eddy_current_separator"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module", "cell_stack"] + ["clean_wall", "clean_glass"] + ["safety_valve"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))
