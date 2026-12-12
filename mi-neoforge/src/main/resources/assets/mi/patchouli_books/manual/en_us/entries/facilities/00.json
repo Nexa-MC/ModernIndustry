@@ -9,7 +9,7 @@
       "item": "mi:brick_furnace_controller",
       "title": "Brick Furnace",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×3 (W×D×H); controller: Brick Furnace Controller$(li)Ports: Item 2–3$(li)Thermal: target 1150 °C, max heating 40 kW, fuel: Coal, Charcoal, Coke"
+      "text": "$(li)Structure: 3×3×3 (W×D×H); controller: Brick Furnace Controller$(li)Ports: Item 0–3$(li)Thermal: target 1150 °C, max heating 40 kW, fuel: Coal, Charcoal, Coke"
     },
     {
       "type": "patchouli:multiblock",

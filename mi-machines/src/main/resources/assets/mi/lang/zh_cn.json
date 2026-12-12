@@ -1084,5 +1084,8 @@
   "mi.operation.groove_rolling": "孔型轧制",
   "mi.operation.piercing": "穿孔",
   "mi.operation.shearing": "飞剪",
-  "mi.operation.coiling": "卷取"
+  "mi.operation.coiling": "卷取",
+  "mi.gui.internal_storage": "设施存储",
+  "mi.gui.internal_tank.input": "设施内部进料罐",
+  "mi.gui.internal_tank.output": "设施内部出料罐"
 }

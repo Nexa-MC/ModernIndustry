@@ -51,11 +51,11 @@
   ],
   "ports": {
     "item": {
-      "min": 1,
+      "min": 0,
       "max": 2
     },
     "fluid": {
-      "min": 2,
+      "min": 0,
       "max": 4
     }
   },

@@ -9,7 +9,7 @@
       "item": "mi:copper_zinc_plant_controller",
       "title": "Copper-Zinc Plant",
       "link_recipe": false,
-      "text": "$(li)Structure: Modular: head + cell 1–8 + tail, cross-section 5×4; controller: Copper-Zinc Plant Controller$(li)Ports: Item 2–6, Fluid 1–6, Energy 1–2"
+      "text": "$(li)Structure: Modular: head + cell 1–8 + tail, cross-section 5×4; controller: Copper-Zinc Plant Controller$(li)Ports: Item 0–6, Fluid 0–6, Energy 1–2"
     },
     {
       "type": "patchouli:text",

@@ -9,7 +9,7 @@
       "item": "mi:flotation_plant_controller",
       "title": "磨矿浮选机组",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + cell 1–8 段 + 尾部，截面 5×4；控制器：磨矿浮选机组控制器$(li)端口：物品 2–4，流体 3–3，机械轴 1–1，能源 1–1"
+      "text": "$(li)结构：模块化：头部 + cell 1–8 段 + 尾部，截面 5×4；控制器：磨矿浮选机组控制器$(li)端口：物品 0–4，流体 0–3，机械轴 1–1，能源 1–1"
     },
     {
       "type": "patchouli:text",

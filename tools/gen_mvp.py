@@ -76,8 +76,9 @@ def recipe(process, name, items_in=(), fluids_in=(), items_out=(), fluids_out=()
     write(f"recipe/{process}/{name}.json", r)
 
 
-# 手动校过的物品口角色要求（缺了会在成型提示里写明）
-ITEM_ROLES = {"alumina_refinery", "brick_furnace", "machining_center", "direct_reduction_furnace"}
+# 设施自带少量存储（FacilityStorage）：用到它的逻辑，物品 / 流体口都不是成型必需的
+STORAGE_LOGICS = {"mi:process_machine", "mi:machining_center", "mi:assembly_station", "mi:copper_zinc_plant",
+                  "mi:petrochemical_plant", "mi:oil_pump", "mi:line_station"}
 
 
 # 交直流（主规格 4.6）：设施能源口的电流类型，合并进 parameters。没写的取用口是交流、产出口是交流构网电源。
@@ -92,8 +93,12 @@ HAND_WRITTEN_CURRENT = {"substation": {"grid": "passive"}}
 def structure(name, data):
     if name in CURRENT:
         data.setdefault("parameters", {}).update(CURRENT[name])
-    if name in ITEM_ROLES and "item" in data.get("ports", {}):
-        data["ports"]["item"]["min_roles"] = {"input": 1, "output": 1}
+    if data.get("logic") in STORAGE_LOGICS:
+        for t in ("item", "fluid"):
+            c = data.get("ports", {}).get(t)
+            if c:
+                c["min"] = 0
+                c.pop("min_roles", None)
     write(f"mi/structure/{name}.json", data)
 
 

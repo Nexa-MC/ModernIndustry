@@ -221,6 +221,9 @@ public final class LineStationLogic implements StructureLogic {
         for (PortInfo p : ctx.ports()) {
             if (p.role() == PortRole.OUTPUT && level.getBlockEntity(p.pos()) instanceof ItemPortBlockEntity ip) out.add(ip);
         }
+        var fs = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(level, ctx.controllerPos());
+        ItemPortBlockEntity inner = fs != null ? fs.itemOut() : null;
+        if (inner != null) out.add(inner);
         ItemStack rest = product.copy();
         for (ItemPortBlockEntity p : out) rest = p.insertInternal(rest, true);
         if (!rest.isEmpty()) {
@@ -229,7 +232,7 @@ public final class LineStationLogic implements StructureLogic {
         }
         rest = product;
         for (ItemPortBlockEntity p : out) rest = p.insertInternal(rest, false);
-        for (ItemPortBlockEntity p : out) p.autoPush();
+        for (ItemPortBlockEntity p : out) if (p != inner) p.autoPush();
         piece = null;
         produced++;
         ctx.running();
@@ -293,6 +296,8 @@ public final class LineStationLogic implements StructureLogic {
         for (PortInfo p : ctx.ports()) {
             if (p.role() == PortRole.INPUT && level.getBlockEntity(p.pos()) instanceof FluidPortBlockEntity fp) in.add(fp);
         }
+        var fs = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(level, ctx.controllerPos());
+        if (fs != null) in.addAll(fs.fluidIn());
         return in;
     }
 

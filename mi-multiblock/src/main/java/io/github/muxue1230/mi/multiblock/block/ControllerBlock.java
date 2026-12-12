@@ -110,6 +110,7 @@ public class ControllerBlock extends Block implements EntityBlock {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ControllerBlockEntity be) {
             be.dismantle();
+            if (!level.isClientSide) be.dropAttachment();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

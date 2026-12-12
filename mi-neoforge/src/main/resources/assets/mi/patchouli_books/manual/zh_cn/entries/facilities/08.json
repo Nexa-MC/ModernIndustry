@@ -9,7 +9,7 @@
       "item": "mi:copper_zinc_plant_controller",
       "title": "铜锌冶炼厂",
       "link_recipe": false,
-      "text": "$(li)结构：模块化：头部 + cell 1–8 段 + 尾部，截面 5×4；控制器：铜锌冶炼厂控制器$(li)端口：物品 2–6，流体 1–6，能源 1–2"
+      "text": "$(li)结构：模块化：头部 + cell 1–8 段 + 尾部，截面 5×4；控制器：铜锌冶炼厂控制器$(li)端口：物品 0–6，流体 0–6，能源 1–2"
     },
     {
       "type": "patchouli:text",

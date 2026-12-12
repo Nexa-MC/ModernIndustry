@@ -56,6 +56,11 @@ public class FacilityMenu extends AbstractContainerMenu implements SyncedMenu {
                 if (p.role() == PortRole.INPUT || p.role() == PortRole.CATALYST) in++;
                 else if (p.role() == PortRole.OUTPUT || p.role() == PortRole.BYPRODUCT) out++;
             }
+            var fs = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(be.getLevel(), be.getBlockPos());
+            if (fs != null && fs.hasItems()) {
+                in++;
+                out++;
+            }
         }
         return GuiLayout.facility(FacilitySync.build(be), in, out);
     }
@@ -113,6 +118,12 @@ public class FacilityMenu extends AbstractContainerMenu implements SyncedMenu {
             if (p.role() == PortRole.INPUT || p.role() == PortRole.CATALYST) inPorts.add(ip);
             else if (p.role() == PortRole.OUTPUT || p.role() == PortRole.BYPRODUCT) outPorts.add(ip);
         }
+        // 设施自带存储排在最后一页：没有进出料口时就是唯一一页
+        var fs = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(be.getLevel(), be.getBlockPos());
+        if (fs != null && fs.hasItems()) {
+            inPorts.add(fs.itemIn());
+            outPorts.add(fs.itemOut());
+        }
         selIn = Math.min(selIn, Math.max(0, inPorts.size() - 1));
         selOut = Math.min(selOut, Math.max(0, outPorts.size() - 1));
     }
@@ -155,6 +166,8 @@ public class FacilityMenu extends AbstractContainerMenu implements SyncedMenu {
         tag.putInt("out", outPorts.size());
         tag.putInt("sel_in", selIn);
         tag.putInt("sel_out", selOut);
+        var fs = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(be.getLevel(), be.getBlockPos());
+        tag.putBoolean("internal", fs != null && fs.hasItems());
         MiPlatform.get().sendToPlayer(player, new FacilitySyncPayload(containerId, tag));
     }
 

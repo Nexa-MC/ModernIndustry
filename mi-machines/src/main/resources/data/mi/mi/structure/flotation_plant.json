@@ -85,15 +85,11 @@
   ],
   "ports": {
     "item": {
-      "min": 2,
-      "max": 4,
-      "min_roles": {
-        "input": 1,
-        "output": 1
-      }
+      "min": 0,
+      "max": 4
     },
     "fluid": {
-      "min": 3,
+      "min": 0,
       "max": 3
     },
     "shaft": {

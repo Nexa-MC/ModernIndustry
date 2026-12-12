@@ -9,7 +9,7 @@
       "item": "mi:precision_casting_controller",
       "title": "精密铸造炉",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：精密铸造炉控制器$(li)端口：物品 2–2，流体 1–1，能源 1–1"
+      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：精密铸造炉控制器$(li)端口：物品 0–2，流体 0–1，能源 1–1"
     },
     {
       "type": "patchouli:multiblock",

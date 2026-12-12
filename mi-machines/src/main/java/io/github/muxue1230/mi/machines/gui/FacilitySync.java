@@ -93,8 +93,29 @@ public final class FacilitySync {
                 energy.add(t);
             }
         }
+        var fs = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(be.getLevel(), be.getBlockPos());
+        if (fs != null) {
+            // 有流体口时只列出有东西的内部罐，免得界面被空罐挤满
+            boolean noPorts = fluids.isEmpty();
+            for (FluidPortBlockEntity fp : fs.fluidIn()) if (noPorts || !fp.tank().isEmpty()) fluids.add(internalTank(fp, "input"));
+            for (FluidPortBlockEntity fp : fs.fluidOut()) if (noPorts || !fp.tank().isEmpty()) fluids.add(internalTank(fp, "output"));
+        }
         tag.put("fluids", fluids);
         tag.put("energy", energy);
         return tag;
+    }
+
+    private static CompoundTag internalTank(FluidPortBlockEntity fp, String role) {
+        CompoundTag t = new CompoundTag();
+        t.putString("role", role);
+        t.putString("block", "mi.gui.internal_tank." + role);
+        if (!fp.tank().isEmpty()) {
+            t.putString("fluid", BuiltInRegistries.FLUID.getKey(fp.tank().fluid()).toString());
+            t.putLong("amount", fp.tank().amount());
+            t.putInt("temp", fp.tank().temperature());
+            t.putLong("pressure", fp.tank().content().pressure());
+        }
+        t.putLong("cap", fp.tank().capacity());
+        return t;
     }
 }

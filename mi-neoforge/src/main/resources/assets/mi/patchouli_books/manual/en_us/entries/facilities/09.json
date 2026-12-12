@@ -9,7 +9,7 @@
       "item": "mi:acid_plant_controller",
       "title": "Sulfuric Acid Plant",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×5 (W×D×H); controller: Sulfuric Acid Plant Controller$(li)Ports: Fluid 3–4, Energy 1–1$(li)1 module slot(s): Vanadium Pentoxide Catalyst Bed"
+      "text": "$(li)Structure: 3×3×5 (W×D×H); controller: Sulfuric Acid Plant Controller$(li)Ports: Fluid 0–4, Energy 1–1$(li)1 module slot(s): Vanadium Pentoxide Catalyst Bed"
     },
     {
       "type": "patchouli:multiblock",

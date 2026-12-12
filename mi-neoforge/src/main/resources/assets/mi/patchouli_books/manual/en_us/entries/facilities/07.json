@@ -9,7 +9,7 @@
       "item": "mi:flotation_plant_controller",
       "title": "Flotation Plant",
       "link_recipe": false,
-      "text": "$(li)Structure: Modular: head + cell 1–8 + tail, cross-section 5×4; controller: Grinding & Flotation Plant Controller$(li)Ports: Item 2–4, Fluid 3–3, Shaft 1–1, Energy 1–1"
+      "text": "$(li)Structure: Modular: head + cell 1–8 + tail, cross-section 5×4; controller: Grinding & Flotation Plant Controller$(li)Ports: Item 0–4, Fluid 0–3, Shaft 1–1, Energy 1–1"
     },
     {
       "type": "patchouli:text",

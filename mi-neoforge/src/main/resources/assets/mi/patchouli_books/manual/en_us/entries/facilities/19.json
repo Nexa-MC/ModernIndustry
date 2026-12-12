@@ -9,7 +9,7 @@
       "item": "mi:small_boiler_controller",
       "title": "Small Coal Boiler",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×5 (W×D×H); controller: Small Coal Boiler Controller$(li)Ports: Item 1–2, Fluid 2–4$(li)Thermal: target 185 °C, max heating 300 kW, fuel: Coal, Charcoal, Coke"
+      "text": "$(li)Structure: 3×3×5 (W×D×H); controller: Small Coal Boiler Controller$(li)Ports: Item 0–2, Fluid 0–4$(li)Thermal: target 185 °C, max heating 300 kW, fuel: Coal, Charcoal, Coke"
     },
     {
       "type": "patchouli:multiblock",

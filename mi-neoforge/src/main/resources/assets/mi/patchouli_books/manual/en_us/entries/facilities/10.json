@@ -9,7 +9,7 @@
       "item": "mi:electrolysis_plant_controller",
       "title": "Electrolysis Plant",
       "link_recipe": false,
-      "text": "$(li)Structure: Modular: head + cell 1–8 + tail, cross-section 5×3; controller: Electrolysis Plant Controller$(li)Ports: Item 1–4, Fluid 1–6, Energy 1–2"
+      "text": "$(li)Structure: Modular: head + cell 1–8 + tail, cross-section 5×3; controller: Electrolysis Plant Controller$(li)Ports: Item 0–4, Fluid 0–6, Energy 1–2"
     },
     {
       "type": "patchouli:multiblock",

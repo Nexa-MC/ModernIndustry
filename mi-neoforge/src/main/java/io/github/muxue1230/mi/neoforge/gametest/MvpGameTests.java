@@ -841,6 +841,26 @@ public final class MvpGameTests {
         h.succeedWhen(() -> check(h, out.count(s -> s.is(Items.IRON_INGOT)) == 2, "2 份破碎铁矿应炼成 2 个铁锭，状态 " + reason(be)));
     }
 
+    /** 进出料口不是必需的：没有端口的砖砌熔炉也能成型，物料从控制器的自带存储进出（自动化走控制器的物品能力）。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void facilityWorksWithoutPorts(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        ControllerBlockEntity be = build(h, "brick_furnace", ctrl, F, new int[0]);
+        form(h, be, "砖砌熔炉");
+        ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(1150));
+        var cap = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, h.absolutePos(ctrl), null);
+        check(h, cap != null && cap.getSlots() == 18, "控制器应暴露自带存储的物品能力");
+        check(h, cap.insertItem(0, new ItemStack(MiItems.CRUSHED_IRON_ORE.get(), 2), false).isEmpty(), "破碎铁矿应能放进自带存储");
+        check(h, cap.insertItem(1, new ItemStack(Items.COAL, 8), false).isEmpty(), "煤应能放进自带存储");
+        check(h, cap.insertItem(9, new ItemStack(Items.COAL, 1), true).getCount() == 1, "出料格不能放入");
+        h.succeedWhen(() -> {
+            int ingots = 0;
+            for (int i = 9; i < 18; i++) if (cap.getStackInSlot(i).is(Items.IRON_INGOT)) ingots += cap.getStackInSlot(i).getCount();
+            check(h, ingots == 2, "自带存储里应炼出 2 个铁锭，实际 " + ingots + "，状态 " + reason(be));
+            check(h, cap.extractItem(9, 64, true).is(Items.IRON_INGOT) || cap.extractItem(10, 64, true).is(Items.IRON_INGOT), "铁锭应能从控制器取出");
+        });
+    }
+
     // ---------------- 世界生成 ----------------
 
     /** 五种矿床的放置特征和群系修改器都已加载；矿石掉落矿物。 */

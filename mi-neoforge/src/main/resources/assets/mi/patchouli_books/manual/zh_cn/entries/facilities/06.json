@@ -9,7 +9,7 @@
       "item": "mi:jaw_crusher_controller",
       "title": "颚式破碎机",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：颚式破碎机控制器$(li)端口：物品 2–2，机械轴 1–1$(li)耗损件：耐磨钢颚板 ×2，寿命 5000 批"
+      "text": "$(li)结构：3×3×4（宽×深×高）；控制器：颚式破碎机控制器$(li)端口：物品 0–2，机械轴 1–1$(li)耗损件：耐磨钢颚板 ×2，寿命 5000 批"
     },
     {
       "type": "patchouli:multiblock",
@@ -48,15 +48,31 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)#c:ores/aluminum ×1 → 碎铝土矿 ×4 + 沙砾 ×1（10%%）（3 s，2.5 kW 机械）$(li)铝土矿 ×1 → 碎铝土矿 ×2（2 s，2.5 kW 机械）$(li)铬铁矿石 ×1 → 碎铬铁矿 ×2（2 s，3 kW 机械）$(li)#c:ores/copper ×1 → 碎铜矿 ×4 + 沙砾 ×1（10%%）（3 s，2.5 kW 机械）$(li)#c:ores/iron ×1 → 碎铁矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)#c:ores/nickel ×1 → 碎镍矿 ×4 + 沙砾 ×1（10%%）"
+      "text": "$(l)配方$()$(li)#c:ingots/alloy_steel ×1 → 合金钢粉 ×1（2 s，4 kW 机械）$(li)#c:plates/alloy_steel ×1 → 废合金钢 ×1（2 s，4 kW 机械）$(li)#c:ingots/aluminum ×1 → 铝粉 ×1（2 s，4 kW 机械）$(li)#c:ores/aluminum ×1 → 碎铝土矿 ×4 + 沙砾 ×1（10%%）（3 s，2.5 kW 机械）$(li)#c:plates/aluminum ×1 → 废铝 ×1（2 s，4 kW 机械）"
     },
     {
       "type": "patchouli:text",
-      "text": "（3 s，2.5 kW 机械）$(li)镍黄铁矿石 ×1 → 碎镍矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)#c:raw_materials/aluminum ×1 → 碎铝土矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)粗铜 ×1 → 碎铜矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)粗铁 ×1 → 碎铁矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）"
+      "text": "$(li)铝土矿 ×1 → 碎铝土矿 ×2（2 s，2.5 kW 机械）$(li)#c:ingots/brass ×1 → 黄铜粉 ×1（2 s，4 kW 机械）$(li)#c:plates/brass ×1 → 废黄铜 ×1（2 s，4 kW 机械）$(li)#c:ingots/bronze ×1 → 青铜粉 ×1（2 s，4 kW 机械）$(li)#c:plates/bronze ×1 → 废青铜 ×1（2 s，4 kW 机械）$(li)铬铁矿石 ×1 → 碎铬铁矿 ×2（2 s，3 kW 机械）$(li)焦炭 ×1 → 焦炭粉 ×2（2 s，4 kW 机械）"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:raw_materials/nickel ×1 → 碎镍矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)#c:raw_materials/zinc ×1 → 碎锌矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)闪锌矿 ×1 → 碎锌矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)#c:ores/zinc ×1 → 碎锌矿 ×4 + 沙砾 ×1（10%%）（3 s，2.5 kW 机械）"
+      "text": "$(li)#c:ingots/copper ×1 → 铜粉 ×1（2 s，4 kW 机械）$(li)#c:ores/copper ×1 → 碎铜矿 ×4 + 沙砾 ×1（10%%）（3 s，2.5 kW 机械）$(li)#c:plates/copper ×1 → 废铜 ×1（2 s，4 kW 机械）$(li)#c:ingots/iron ×1 → 铁粉 ×1（2 s，4 kW 机械）$(li)#c:ores/iron ×1 → 碎铁矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)#c:plates/iron ×1 → 废铁 ×1（2 s，4 kW 机械）$(li)#c:ingots/nickel ×1 → 镍粉 ×1（2 s，4 kW 机械）"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)#c:ores/nickel ×1 → 碎镍矿 ×4 + 沙砾 ×1（10%%）（3 s，2.5 kW 机械）$(li)#c:plates/nickel ×1 → 废镍 ×1（2 s，4 kW 机械）$(li)镍黄铁矿石 ×1 → 碎镍矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)#c:ingots/pig_iron ×1 → 废生铁 ×1（2 s，4 kW 机械）$(li)#c:raw_materials/aluminum ×1 → 碎铝土矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)粗铜 ×1 → 碎铜矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)粗铁 ×1 → 碎铁矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)#c:raw_materials/nickel ×1 → 碎镍矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)#c:raw_materials/zinc ×1 → 碎锌矿 ×2 + 沙砾 ×1（10%%）（2 s，2.5 kW 机械）$(li)闪锌矿 ×1 → 碎锌矿 ×2 + 沙砾 ×1（10%%）（2 s，"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "2.5 kW 机械）$(li)#c:ingots/stainless_steel ×1 → 不锈钢粉 ×1（2 s，4 kW 机械）$(li)#c:plates/stainless_steel ×1 → 废不锈钢 ×1（2 s，4 kW 机械）$(li)#c:ingots/steel ×1 → 钢粉 ×1（2 s，4 kW 机械）$(li)#c:plates/steel ×1 → 废钢 ×1（2 s，4 kW 机械）$(li)#c:ingots/superalloy ×1 → 高温合金粉 ×1（2 s，4 kW 机械）$(li)#c:plates/superalloy ×1 → 废高温合金 ×1（2 s，"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "4 kW 机械）$(li)#c:ingots/tin ×1 → 锡粉 ×1（2 s，4 kW 机械）$(li)#c:plates/tin ×1 → 废锡 ×1（2 s，4 kW 机械）$(li)#c:ingots/zinc ×1 → 锌粉 ×1（2 s，4 kW 机械）$(li)#c:ores/zinc ×1 → 碎锌矿 ×4 + 沙砾 ×1（10%%）（3 s，2.5 kW 机械）$(li)#c:plates/zinc ×1 → 废锌 ×1（2 s，4 kW 机械）"
     }
   ]
 }

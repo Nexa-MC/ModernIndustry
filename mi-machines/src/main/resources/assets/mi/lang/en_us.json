@@ -1084,5 +1084,8 @@
   "mi.operation.groove_rolling": "Groove rolling pass",
   "mi.operation.piercing": "Piercing",
   "mi.operation.shearing": "Flying shear",
-  "mi.operation.coiling": "Coiling"
+  "mi.operation.coiling": "Coiling",
+  "mi.gui.internal_storage": "Internal",
+  "mi.gui.internal_tank.input": "Internal input tank",
+  "mi.gui.internal_tank.output": "Internal output tank"
 }

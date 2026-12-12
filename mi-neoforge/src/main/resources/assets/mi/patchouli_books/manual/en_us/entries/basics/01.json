@@ -10,11 +10,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Brick Furnace$(): a small 3×3×3 brick multiblock with two item ports at the front. Burn coal or charcoal to get above 1100 °C, then 1 crushed ore smelts into 1 ingot every 10 s. So 1 raw iron ≈ 1.5 ingots, half again what a vanilla furnace gives.$(li)Use vanilla materials to make coke oven bricks, fire bricks, casings and ports, and build a $(l)Coke Oven$() (coke with coal tar and coke oven gas as byproducts; "
+      "text": "$(li)$(l)Brick Furnace$(): a small 3×3×3 brick multiblock with room for two item ports at the front (optional; you can also load it in the screen). Burn coal or charcoal to get above 1100 °C, then 1 crushed ore smelts into 1 ingot every 10 s. So 1 raw iron ≈ 1.5 ingots, half again what a vanilla furnace gives.$(li)Use vanilla materials to make coke oven bricks, fire bricks, casings and ports, and build a $(l)Coke Oven$() "
     },
     {
       "type": "patchouli:text",
-      "text": "logs dry-distill into charcoal and pine oil), a $(l)Blast Furnace$() and a $(l)Hot Stove$()."
+      "text": "(coke with coal tar and coke oven gas as byproducts; logs dry-distill into charcoal and pine oil), a $(l)Blast Furnace$() and a $(l)Hot Stove$()."
     }
   ]
 }

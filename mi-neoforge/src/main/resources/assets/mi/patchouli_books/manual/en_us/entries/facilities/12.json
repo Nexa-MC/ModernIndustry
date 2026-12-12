@@ -9,7 +9,7 @@
       "item": "mi:aluminum_smelter_controller",
       "title": "Aluminum Potline",
       "link_recipe": false,
-      "text": "$(li)Structure: Modular: head + pot 2–16 + tail, cross-section 5×3; controller: Aluminum Reduction Potline Controller$(li)Ports: Item 1–2, Fluid 2–4, Energy 1–2"
+      "text": "$(li)Structure: Modular: head + pot 2–16 + tail, cross-section 5×3; controller: Aluminum Reduction Potline Controller$(li)Ports: Item 0–2, Fluid 0–4, Energy 1–2"
     },
     {
       "type": "patchouli:text",

@@ -9,7 +9,7 @@
       "item": "mi:wafer_fab_controller",
       "title": "Wafer Fab",
       "link_recipe": false,
-      "text": "$(li)Structure: Modular: head + bay 1–8 + tail, cross-section 5×3; controller: Wafer Fab Controller$(li)Ports: Item 2–4, Fluid 0–3, Energy 1–2"
+      "text": "$(li)Structure: Modular: head + bay 1–8 + tail, cross-section 5×3; controller: Wafer Fab Controller$(li)Ports: Item 0–4, Fluid 0–3, Energy 1–2"
     },
     {
       "type": "patchouli:text",

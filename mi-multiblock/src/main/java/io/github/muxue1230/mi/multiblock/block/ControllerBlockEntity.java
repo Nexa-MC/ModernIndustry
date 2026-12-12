@@ -61,6 +61,42 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
     private int definitionHash;
     private @Nullable StructureLogic logic;
     private @Nullable CompoundTag pendingLogicTag;
+
+    /**
+     * 设施自带的少量存储等附加数据（由上层模块提供，例如 mi-machines 的设施内部存储）：
+     * 跟随控制器保存，控制器被破坏时把内容掉在原地。
+     */
+    public interface Attachment {
+        void save(CompoundTag tag, HolderLookup.Provider registries);
+
+        void load(CompoundTag tag, HolderLookup.Provider registries);
+
+        /** 控制器被破坏：内容物掉落。 */
+        void drop(Level level, BlockPos pos);
+    }
+
+    /** 上层模块注册的附加数据工厂；为空时控制器没有附加数据。 */
+    public static java.util.function.@Nullable Function<ControllerBlockEntity, Attachment> attachmentFactory;
+    private @Nullable Attachment attachment;
+    private @Nullable CompoundTag pendingAttachmentTag;
+
+    /** 附加数据（懒创建）；没有注册工厂时为 null。 */
+    public @Nullable Attachment attachment() {
+        if (attachment == null && attachmentFactory != null && level != null) {
+            attachment = attachmentFactory.apply(this);
+            if (attachment != null && pendingAttachmentTag != null) {
+                attachment.load(pendingAttachmentTag, level.registryAccess());
+                pendingAttachmentTag = null;
+            }
+        }
+        return attachment;
+    }
+
+    /** 控制器方块被移除（不是换状态）：附加数据的内容物掉落。 */
+    public void dropAttachment() {
+        Attachment a = attachment();
+        if (a != null && level != null) a.drop(level, worldPosition);
+    }
     private final MachineStateMachine machine = new MachineStateMachine();
     private List<MatchError> lastErrors = List.of();
     private @Nullable StructureInstance instance;
@@ -439,6 +475,13 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
         } else if (pendingLogicTag != null) {
             tag.put("logic", pendingLogicTag);
         }
+        if (attachment != null) {
+            CompoundTag at = new CompoundTag();
+            attachment.save(at, registries);
+            tag.put("attachment", at);
+        } else if (pendingAttachmentTag != null) {
+            tag.put("attachment", pendingAttachmentTag);
+        }
     }
 
     @Override
@@ -458,6 +501,10 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
         if (tag.contains("logic")) {
             if (logic != null) logic.load(tag.getCompound("logic"), registries);
             else pendingLogicTag = tag.getCompound("logic");
+        }
+        if (tag.contains("attachment")) {
+            if (attachment != null) attachment.load(tag.getCompound("attachment"), registries);
+            else pendingAttachmentTag = tag.getCompound("attachment");
         }
     }
 

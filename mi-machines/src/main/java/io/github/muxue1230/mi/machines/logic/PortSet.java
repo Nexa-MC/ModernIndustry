@@ -31,6 +31,8 @@ final class PortSet {
     final List<FluidPortBlockEntity> fluidOut = new ArrayList<>();
     final List<FluidPortBlockEntity> fluidByproduct = new ArrayList<>();
     final List<EnergyPortBlockEntity> energy = new ArrayList<>();
+    /** 设施自带存储里的虚拟端口：参与取料和出料，但不自动往外推。 */
+    private final java.util.Set<PortBlockEntity> internal = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
     static PortSet of(StructureContext ctx) {
         PortSet s = new PortSet();
@@ -54,6 +56,20 @@ final class PortSet {
                     default -> {}
                 }
             }
+        }
+        FacilityStorage fs = FacilityStorage.of(level, ctx.controllerPos());
+        if (fs != null) {
+            // 进料：真实端口和内部存储都取；出料：先真实端口，放不下再进内部存储（列表靠后）
+            if (fs.itemIn() != null) {
+                s.itemIn.add(fs.itemIn());
+                s.itemOut.add(fs.itemOut());
+                s.internal.add(fs.itemIn());
+                s.internal.add(fs.itemOut());
+            }
+            s.fluidIn.addAll(fs.fluidIn());
+            s.fluidOut.addAll(fs.fluidOut());
+            s.internal.addAll(fs.fluidIn());
+            s.internal.addAll(fs.fluidOut());
         }
         return s;
     }
@@ -117,9 +133,9 @@ final class PortSet {
     }
 
     void autoPush() {
-        for (PortBlockEntity p : itemOut) p.autoPush();
+        for (PortBlockEntity p : itemOut) if (!internal.contains(p)) p.autoPush();
         for (PortBlockEntity p : itemByproduct) p.autoPush();
-        for (PortBlockEntity p : fluidOut) p.autoPush();
+        for (PortBlockEntity p : fluidOut) if (!internal.contains(p)) p.autoPush();
         for (PortBlockEntity p : fluidByproduct) p.autoPush();
     }
 

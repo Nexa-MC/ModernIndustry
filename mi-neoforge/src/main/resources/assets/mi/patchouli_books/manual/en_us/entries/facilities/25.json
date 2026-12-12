@@ -9,7 +9,7 @@
       "item": "mi:wrench",
       "title": "Petrochemical Plant",
       "link_recipe": false,
-      "text": "$(li)Structure: Modular: head + tray 1–16 + tail, cross-section 3×3; controller: Petrochemical Plant Controller$(li)Ports: Item 0–4, Fluid 2–20"
+      "text": "$(li)Structure: Modular: head + tray 1–16 + tail, cross-section 3×3; controller: Petrochemical Plant Controller$(li)Ports: Item 0–4, Fluid 0–20"
     },
     {
       "type": "patchouli:multiblock",

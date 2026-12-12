@@ -9,7 +9,7 @@
       "item": "mi:blast_furnace_controller",
       "title": "Blast Furnace",
       "link_recipe": false,
-      "text": "$(li)Structure: 5×5×6 (W×D×H); controller: Blast Furnace Controller$(li)Ports: Item 2–4, Fluid 2–4$(li)Thermal: target 1500 °C, max heating 2000 kW, fuel: Coke"
+      "text": "$(li)Structure: 5×5×6 (W×D×H); controller: Blast Furnace Controller$(li)Ports: Item 0–4, Fluid 0–4$(li)Thermal: target 1500 °C, max heating 2000 kW, fuel: Coke"
     },
     {
       "type": "patchouli:text",

@@ -9,7 +9,7 @@
       "item": "mi:direct_reduction_furnace_controller",
       "title": "Direct Reduction Furnace",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×6 (W×D×H); controller: Direct Reduction Furnace Controller$(li)Ports: Item 2–3, Fluid 1–3, Energy 1–1"
+      "text": "$(li)Structure: 3×3×6 (W×D×H); controller: Direct Reduction Furnace Controller$(li)Ports: Item 0–3, Fluid 0–3, Energy 1–1"
     },
     {
       "type": "patchouli:multiblock",

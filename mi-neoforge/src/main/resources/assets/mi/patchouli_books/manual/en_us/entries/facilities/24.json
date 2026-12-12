@@ -9,7 +9,7 @@
       "item": "mi:oil_pump_controller",
       "title": "Oil Pump",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×5 (W×D×H); controller: Oil Pump Controller$(li)Ports: Fluid 1–2, Energy 1–2"
+      "text": "$(li)Structure: 3×3×5 (W×D×H); controller: Oil Pump Controller$(li)Ports: Fluid 0–2, Energy 1–2"
     },
     {
       "type": "patchouli:multiblock",

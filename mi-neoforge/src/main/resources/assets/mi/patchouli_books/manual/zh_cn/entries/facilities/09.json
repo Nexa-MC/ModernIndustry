@@ -9,7 +9,7 @@
       "item": "mi:acid_plant_controller",
       "title": "制酸塔",
       "link_recipe": false,
-      "text": "$(li)结构：3×3×5（宽×深×高）；控制器：制酸塔控制器$(li)端口：流体 3–4，能源 1–1$(li)模块槽 1 个：五氧化二钒催化床"
+      "text": "$(li)结构：3×3×5（宽×深×高）；控制器：制酸塔控制器$(li)端口：流体 0–4，能源 1–1$(li)模块槽 1 个：五氧化二钒催化床"
     },
     {
       "type": "patchouli:multiblock",

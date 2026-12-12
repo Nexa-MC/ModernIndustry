@@ -76,19 +76,12 @@
   ],
   "ports": {
     "item": {
-      "min": 2,
-      "max": 6,
-      "min_roles": {
-        "input": 1,
-        "output": 1
-      }
+      "min": 0,
+      "max": 6
     },
     "fluid": {
-      "min": 2,
-      "max": 4,
-      "min_roles": {
-        "output": 2
-      }
+      "min": 0,
+      "max": 4
     }
   },
   "logic": "mi:process_machine",

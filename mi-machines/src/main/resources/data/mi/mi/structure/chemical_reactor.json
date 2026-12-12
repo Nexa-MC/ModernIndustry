@@ -70,11 +70,11 @@
   ],
   "ports": {
     "item": {
-      "min": 1,
+      "min": 0,
       "max": 4
     },
     "fluid": {
-      "min": 1,
+      "min": 0,
       "max": 6
     },
     "energy": {

@@ -121,14 +121,21 @@ public class FacilityScreen extends AbstractContainerScreen<FacilityMenu> {
         if (formed()) {
             double p = d.contains("progress") ? d.getDouble("progress") : -1;
             GuiDraw.arrow(g, x + 77, y + 46, Math.max(0, p), 0xFFFFFFFF);
-            if (d.getInt("in") > 1) {
-                g.drawCenteredString(font, (d.getInt("sel_in") + 1) + "/" + d.getInt("in"), x + 35, y + 86, 0xFFFFFFFF);
-            }
-            if (d.getInt("out") > 1) {
-                g.drawCenteredString(font, (d.getInt("sel_out") + 1) + "/" + d.getInt("out"), x + 143, y + 86, 0xFFFFFFFF);
-            }
+            pageLabel(g, d, "in", x + 35, y + 86);
+            pageLabel(g, d, "out", x + 143, y + 86);
         }
         renderSide(g, x + imageWidth + 2, y, SIDE_W, io.github.muxue1230.mi.machines.gui.GuiLayout.SIDE_GAUGES, 14, true);
+    }
+
+    /** 进 / 出料页码；最后一页是设施自带存储时标明「设施存储」。 */
+    private void pageLabel(GuiGraphics g, CompoundTag d, String which, int cx, int cy) {
+        int n = d.getInt(which), sel = d.getInt("sel_" + which);
+        boolean internal = d.getBoolean("internal");
+        if (n <= 1 && !internal) return;
+        Component label = internal && sel == n - 1
+                ? Component.translatable("mi.gui.internal_storage")
+                : Component.literal((sel + 1) + "/" + n);
+        g.drawCenteredString(font, label, cx, cy, 0xFFFFFFFF);
     }
 
     @Override

@@ -9,7 +9,7 @@
       "item": "mi:chemical_reactor_controller",
       "title": "Chemical Reactor",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Chemical Reactor Controller$(li)Ports: Item 1–4, Fluid 1–6, Energy 1–1$(li)2 module slot(s): Agitator, "
+      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Chemical Reactor Controller$(li)Ports: Item 0–4, Fluid 0–6, Energy 1–1$(li)2 module slot(s): Agitator, "
     },
     {
       "type": "patchouli:text",

@@ -10,39 +10,47 @@
     },
     {
       "type": "patchouli:text",
-      "text": "and each type has a minimum and maximum count.$(li)Once every block is in place the structure forms by itself (right-clicking the controller with a wrench re-checks it). While it is not formed, the controller lists the first wrong cell and why.$(li)Ports open only after forming. Output ports push products into an adjacent container, pipe, conveyor or another facility's input port automatically."
+      "text": "and each type has a minimum and maximum count. Item and fluid ports are optional: every facility has a small internal storage (9 input and 9 output slots, 2 input and 3 output tanks), so it forms without them and you can load and unload it by hand in the screen. Add ports when you automate, or connect hoppers and pipes to the controller itself (when a structure has no port of that kind, "
     },
     {
       "type": "patchouli:text",
-      "text": "Modular structures (coke oven, flotation, electrolysis plant, alumina refinery, aluminum smelter, distillation column, assembly line, fluid tank, steam turbine) are made of \"head + some sections + tail\". The number of sections sets the throughput; the maximum is in the reference.$(br2)$(l)Module slots$(): some structures leave gaps that only work with a matching module block. "
+      "text": "the controller acts as its input and output).$(li)Once every block is in place the structure forms by itself (right-clicking the controller with a wrench re-checks it). While it is not formed, the controller lists the first wrong cell and why.$(li)Ports open only after forming. Output ports push products into an adjacent container, pipe, conveyor or another facility's input port automatically; "
     },
     {
       "type": "patchouli:text",
-      "text": "The acid plant needs a catalyst bed; the machining center's 4 stations take a lathe / milling machine / drill press / grinder, and a recipe needs every machine for the operations it lists; the chemical reactor's 2 slots take an agitator / heating jacket / cooling coil / catalyst bed, and what you install decides which reactions it can run."
+      "text": "when they are full, products go into the internal storage. The internal storage never pushes out on its own; breaking the controller drops its items and loses its fluids.$(br2)Modular structures (coke oven, flotation, electrolysis plant, alumina refinery, aluminum smelter, distillation column, assembly line, fluid tank, steam turbine) are made of \"head + some sections + tail\". "
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Screen$(): right-click any block of a formed structure with an empty hand to open the facility screen (sneak-right-click a port to open the port screen). The two 3×3 grids on the left and right are the items in the input and output ports; you can take and place items directly, and Shift-click sends items to the input port. With several input / output ports, use the arrows under the grid to switch. "
+      "text": "The number of sections sets the throughput; the maximum is in the reference.$(br2)$(l)Module slots$(): some structures leave gaps that only work with a matching module block. The acid plant needs a catalyst bed; the machining center's 4 stations take a lathe / milling machine / drill press / grinder, and a recipe needs every machine for the operations it lists; "
     },
     {
       "type": "patchouli:text",
-      "text": "The middle shows the progress arrow and the on / off button; the right sidebar shows each fluid port's level (hover for temperature and pressure), energy port storage and speed, and the facility's data points. An unformed structure lists the wrong cells. Sneak-right-clicking the controller still reports the status in chat. Ports, valves, electric motors, gearboxes, assembly benches, robotic arms, sorters, "
+      "text": "the chemical reactor's 2 slots take an agitator / heating jacket / cooling coil / catalyst bed, and what you install decides which reactions it can run.$(br2)$(l)Screen$(): right-click any block of a formed structure with an empty hand to open the facility screen (sneak-right-click a port to open the port screen). The two 3×3 grids on the left and right are the items in the input and output ports; "
     },
     {
       "type": "patchouli:text",
-      "text": "sensors and basic controllers also open a screen with an empty-hand right-click: valves can be opened or closed and relabeled, robotic arms and sorters set their filter from a button while you hold the item, and basic controllers are programmed and saved right in the screen.$(br2)$(l)Jade and JEI$() (optional): with Jade, looking at a facility or device shows its status, progress, "
+      "text": "you can take and place items directly, and Shift-click sends items to the input port. With several input / output ports, use the arrows under the grid to switch; the last page, labeled \"Internal\", is the facility's own storage. The middle shows the progress arrow and the on / off button; the right sidebar shows each fluid port's level (hover for temperature and pressure), energy port storage and speed, "
     },
     {
       "type": "patchouli:text",
-      "text": "levels and energy. With JEI, every process has a recipe page (time, energy, temperature and required modules), and the \"Multiblock Structure\" page shows the build layout layer by layer with the material counts; look up the uses of the wrench to find them.$(br2)$(l)Ponder and Patchouli$() (optional): with Ponder (or Create, which includes it), "
+      "text": "and the facility's data points. An unformed structure lists the wrong cells. Sneak-right-clicking the controller still reports the status in chat. Ports, valves, electric motors, gearboxes, assembly benches, robotic arms, sorters, sensors and basic controllers also open a screen with an empty-hand right-click: valves can be opened or closed and relabeled, "
     },
     {
       "type": "patchouli:text",
-      "text": "hold W over a facility controller to watch it being built layer by layer. With Patchouli, this manual is in the game, and each facility entry has a 3D page you can project into the world to build against.$(br2)$(l)Status$(): the indicator light and text at the top of the screen show the status and reason code (no input, output full, no power, too cold, low pressure, missing module, worn out…). "
+      "text": "robotic arms and sorters set their filter from a button while you hold the item, and basic controllers are programmed and saved right in the screen.$(br2)$(l)Jade and JEI$() (optional): with Jade, looking at a facility or device shows its status, progress, levels and energy. With JEI, every process has a recipe page (time, energy, temperature and required modules), "
     },
     {
       "type": "patchouli:text",
-      "text": "Facilities with no work go to sleep and wake up when material arrives at a port, so idle facilities cost almost no server time.$(br2)$(l)Wear parts$(): jaw plates, blast furnace lining, electric arc furnace carbon electrodes and machining tools wear out with use and stop the facility when worn through. Right-click the controller holding the replacement to swap it in place, even while running."
+      "text": "and the \"Multiblock Structure\" page shows the build layout layer by layer with the material counts; look up the uses of the wrench to find them.$(br2)$(l)Ponder and Patchouli$() (optional): with Ponder (or Create, which includes it), hold W over a facility controller to watch it being built layer by layer. With Patchouli, this manual is in the game, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "and each facility entry has a 3D page you can project into the world to build against.$(br2)$(l)Status$(): the indicator light and text at the top of the screen show the status and reason code (no input, output full, no power, too cold, low pressure, missing module, worn out…). Facilities with no work go to sleep and wake up when material arrives at a port, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "so idle facilities cost almost no server time.$(br2)$(l)Wear parts$(): jaw plates, blast furnace lining, electric arc furnace carbon electrodes and machining tools wear out with use and stop the facility when worn through. Right-click the controller holding the replacement to swap it in place, even while running."
     }
   ]
 }

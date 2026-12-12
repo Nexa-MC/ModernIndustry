@@ -9,7 +9,7 @@
       "item": "mi:converter_controller",
       "title": "转炉",
       "link_recipe": false,
-      "text": "$(li)结构：5×5×4（宽×深×高）；控制器：转炉控制器$(li)端口：物品 1–3，流体 3–5"
+      "text": "$(li)结构：5×5×4（宽×深×高）；控制器：转炉控制器$(li)端口：物品 0–3，流体 0–5"
     },
     {
       "type": "patchouli:multiblock",

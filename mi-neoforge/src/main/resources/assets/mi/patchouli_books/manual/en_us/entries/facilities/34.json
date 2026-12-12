@@ -9,7 +9,7 @@
       "item": "mi:wrench",
       "title": "Precision Casting",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Precision Casting Controller$(li)Ports: Item 2–2, Fluid 1–1, Energy 1–1"
+      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Precision Casting Controller$(li)Ports: Item 0–2, Fluid 0–1, Energy 1–1"
     },
     {
       "type": "patchouli:multiblock",

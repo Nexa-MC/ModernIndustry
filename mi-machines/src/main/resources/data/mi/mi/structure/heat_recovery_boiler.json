@@ -44,7 +44,7 @@
   ],
   "ports": {
     "fluid": {
-      "min": 3,
+      "min": 0,
       "max": 4
     }
   },

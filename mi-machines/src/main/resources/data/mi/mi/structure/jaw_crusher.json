@@ -44,12 +44,8 @@
   ],
   "ports": {
     "item": {
-      "min": 2,
-      "max": 2,
-      "min_roles": {
-        "input": 1,
-        "output": 1
-      }
+      "min": 0,
+      "max": 2
     },
     "shaft": {
       "min": 1,

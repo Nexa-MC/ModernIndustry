@@ -13,7 +13,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)铝土矿 ×1 → 碎铝土矿 ×1 + 碎铝土矿 ×1（50%%）（8）$(li)圆石 ×1 → 沙砾 ×1（4）$(li)沙砾 ×1 → 沙子 ×1（4）$(li)粗铜 ×1 → 碎铜矿 ×1 + 碎铜矿 ×1（50%%）（8）$(li)粗铁 ×1 → 碎铁矿 ×1 + 碎铁矿 ×1（50%%）（8）$(li)闪锌矿 ×1 → 碎锌矿 ×1 + 碎锌矿 ×1（50%%）（8）"
+      "text": "$(l)配方$()$(li)#c:ingots/alloy_steel ×1 → 合金钢粉 ×1（16）$(li)#c:ingots/aluminum ×1 → 铝粉 ×1（16）$(li)铝土矿 ×1 → 碎铝土矿 ×1 + 碎铝土矿 ×1（50%%）（8）$(li)#c:ingots/brass ×1 → 黄铜粉 ×1（16）$(li)#c:ingots/bronze ×1 → 青铜粉 ×1（16）$(li)圆石 ×1 → 沙砾 ×1（4）$(li)焦炭 ×1 → 焦炭粉 ×2（16）"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)#c:ingots/copper ×1 → 铜粉 ×1（16）$(li)沙砾 ×1 → 沙子 ×1（4）$(li)#c:ingots/iron ×1 → 铁粉 ×1（16）$(li)#c:ingots/nickel ×1 → 镍粉 ×1（16）$(li)粗铜 ×1 → 碎铜矿 ×1 + 碎铜矿 ×1（50%%）（8）$(li)粗铁 ×1 → 碎铁矿 ×1 + 碎铁矿 ×1（50%%）（8）$(li)闪锌矿 ×1 → 碎锌矿 ×1 + 碎锌矿 ×1（50%%）（8）$(li)#c:ingots/stainless_steel ×1 → 不锈钢粉 ×1（16）"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)#c:ingots/steel ×1 → 钢粉 ×1（16）$(li)#c:ingots/superalloy ×1 → 高温合金粉 ×1（16）$(li)#c:ingots/tin ×1 → 锡粉 ×1（16）$(li)#c:ingots/zinc ×1 → 锌粉 ×1（16）"
     }
   ]
 }

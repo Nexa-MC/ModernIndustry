@@ -9,7 +9,7 @@
       "item": "mi:jaw_crusher_controller",
       "title": "Jaw Crusher",
       "link_recipe": false,
-      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Jaw Crusher Controller$(li)Ports: Item 2–2, Shaft 1–1$(li)Wear part: Wear-Resistant Jaw Plate ×2, lasts 5000 batches"
+      "text": "$(li)Structure: 3×3×4 (W×D×H); controller: Jaw Crusher Controller$(li)Ports: Item 0–2, Shaft 1–1$(li)Wear part: Wear-Resistant Jaw Plate ×2, lasts 5000 batches"
     },
     {
       "type": "patchouli:multiblock",
@@ -48,11 +48,23 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Recipes$()$(li)#c:ores/aluminum ×1 → Crushed Bauxite ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)$(li)Bauxite ×1 → Crushed Bauxite ×2 (2 s, 2.5 kW mechanical)$(li)Chromite ×1 → Crushed Chromite ×2 (2 s, 3 kW mechanical)$(li)#c:ores/copper ×1 → Crushed Copper Ore ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)"
+      "text": "$(l)Recipes$()$(li)#c:ingots/alloy_steel ×1 → Alloy Steel Dust ×1 (2 s, 4 kW mechanical)$(li)#c:plates/alloy_steel ×1 → Alloy Steel Scrap ×1 (2 s, 4 kW mechanical)$(li)#c:ingots/aluminum ×1 → Aluminum Dust ×1 (2 s, 4 kW mechanical)$(li)#c:ores/aluminum ×1 → Crushed Bauxite ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)$(li)#c:plates/aluminum ×1 → Aluminum Scrap ×1 (2 s, "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:ores/iron ×1 → Crushed Iron Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)#c:ores/nickel ×1 → Crushed Nickel Ore ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)$(li)Pentlandite ×1 → Crushed Nickel Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)#c:raw_materials/aluminum ×1 → Crushed Bauxite ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)"
+      "text": "4 kW mechanical)$(li)Bauxite ×1 → Crushed Bauxite ×2 (2 s, 2.5 kW mechanical)$(li)#c:ingots/brass ×1 → Brass Dust ×1 (2 s, 4 kW mechanical)$(li)#c:plates/brass ×1 → Brass Scrap ×1 (2 s, 4 kW mechanical)$(li)#c:ingots/bronze ×1 → Bronze Dust ×1 (2 s, 4 kW mechanical)$(li)#c:plates/bronze ×1 → Bronze Scrap ×1 (2 s, 4 kW mechanical)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Chromite ×1 → Crushed Chromite ×2 (2 s, 3 kW mechanical)$(li)Coke ×1 → Coke Dust ×2 (2 s, 4 kW mechanical)$(li)#c:ingots/copper ×1 → Copper Dust ×1 (2 s, 4 kW mechanical)$(li)#c:ores/copper ×1 → Crushed Copper Ore ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)$(li)#c:plates/copper ×1 → Copper Scrap ×1 (2 s, 4 kW mechanical)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)#c:ingots/iron ×1 → Iron Dust ×1 (2 s, 4 kW mechanical)$(li)#c:ores/iron ×1 → Crushed Iron Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)#c:plates/iron ×1 → Iron Scrap ×1 (2 s, 4 kW mechanical)$(li)#c:ingots/nickel ×1 → Nickel Dust ×1 (2 s, 4 kW mechanical)$(li)#c:ores/nickel ×1 → Crushed Nickel Ore ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)#c:plates/nickel ×1 → Nickel Scrap ×1 (2 s, 4 kW mechanical)$(li)Pentlandite ×1 → Crushed Nickel Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)#c:ingots/pig_iron ×1 → Pig Iron Scrap ×1 (2 s, 4 kW mechanical)$(li)#c:raw_materials/aluminum ×1 → Crushed Bauxite ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)"
     },
     {
       "type": "patchouli:text",
@@ -60,7 +72,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Sphalerite ×1 → Crushed Zinc Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)#c:ores/zinc ×1 → Crushed Zinc Ore ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)"
+      "text": "$(li)Sphalerite ×1 → Crushed Zinc Ore ×2 + Gravel ×1 (10%%) (2 s, 2.5 kW mechanical)$(li)#c:ingots/stainless_steel ×1 → Stainless Steel Dust ×1 (2 s, 4 kW mechanical)$(li)#c:plates/stainless_steel ×1 → Stainless Steel Scrap ×1 (2 s, 4 kW mechanical)$(li)#c:ingots/steel ×1 → Steel Dust ×1 (2 s, 4 kW mechanical)$(li)#c:plates/steel ×1 → Steel Scrap ×1 (2 s, 4 kW mechanical)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)#c:ingots/superalloy ×1 → Superalloy Dust ×1 (2 s, 4 kW mechanical)$(li)#c:plates/superalloy ×1 → Superalloy Scrap ×1 (2 s, 4 kW mechanical)$(li)#c:ingots/tin ×1 → Tin Dust ×1 (2 s, 4 kW mechanical)$(li)#c:plates/tin ×1 → Tin Scrap ×1 (2 s, 4 kW mechanical)$(li)#c:ingots/zinc ×1 → Zinc Dust ×1 (2 s, 4 kW mechanical)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)#c:ores/zinc ×1 → Crushed Zinc Ore ×4 + Gravel ×1 (10%%) (3 s, 2.5 kW mechanical)$(li)#c:plates/zinc ×1 → Zinc Scrap ×1 (2 s, 4 kW mechanical)"
     }
   ]
 }
