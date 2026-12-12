@@ -465,6 +465,8 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             while (heatBuffer < want && burnOneFuel(ports, t)) {
                 // 一次烧一个燃料，多余的热量留在缓冲里
             }
+            // 热网：缺的热量先从热口（热管送来的热）取
+            if (heatBuffer < want) heatBuffer += ports.drawEnergy(EnergyMedium.HEAT, (long) Math.ceil(want - heatBuffer));
             // 电加热（铝电解槽预热、保温）：缺的热量从电能口取
             if (t.electric() && heatBuffer < want) heatBuffer += ports.drawEnergy(EnergyMedium.ELECTRIC, (long) Math.ceil(want - heatBuffer));
             double used = Math.min(want, heatBuffer);

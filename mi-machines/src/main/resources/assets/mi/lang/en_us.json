@@ -1178,5 +1178,19 @@
   "mi.cleanroom.purging": "Purging, %s s left",
   "mi.cleanroom.ready": "Running",
   "mi.cleanroom.no_power": "No power (needs LV %s W)",
-  "mi.reason.mi.line_invalid": "Line order does not match any production line definition"
+  "mi.reason.mi.line_invalid": "Line order does not match any production line definition",
+  "block.mi.uhv_cable": "UHV Conductor (8-bundle)",
+  "block.mi.uhv_energy_port": "UHV Energy Input Port",
+  "block.mi.uhv_energy_output_port": "UHV Energy Output Port",
+  "block.mi.uhv_breaker": "UHV Breaker",
+  "block.mi.uhv_dc_breaker": "UHV DC Breaker",
+  "block.mi.uhv_substation_controller": "UHV Substation Controller",
+  "mi.structure.mi.uhv_substation": "UHV Substation",
+  "block.mi.flywheel": "Flywheel",
+  "block.mi.lv_supercapacitor": "LV Supercapacitor",
+  "block.mi.mv_supercapacitor": "MV Supercapacitor",
+  "block.mi.heat_pipe": "Heat Pipe",
+  "block.mi.heat_port": "Heat Input Port",
+  "block.mi.electric_heater": "Electric Heater",
+  "block.mi.combustion_heater": "Combustion Heater"
 }

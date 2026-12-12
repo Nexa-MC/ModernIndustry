@@ -240,12 +240,18 @@ PORTS["seawater_pump"] = (40, 150, 170)
 CONTROLLERS["heat_treatment_furnace_controller"] = (230, 120, 50)
 CONTROLLERS["forge_press_controller"] = (170, 120, 90)
 CONTROLLERS["drawing_bench_controller"] = (140, 170, 200)
+CONTROLLERS["uhv_substation_controller"] = (230, 90, 140)
+PORTS["uhv_energy_port"] = (230, 90, 140)
+PORTS["uhv_energy_output_port"] = (250, 150, 190)
+PORTS["heat_port"] = (230, 100, 40)
 # 流体管道：名字 → 贴图底色
 PIPES = {"copper_fluid_pipe": (196, 112, 64), "steel_fluid_pipe": (130, 136, 146), "lined_fluid_pipe": (190, 90, 60),
          "insulated_steel_fluid_pipe": (196, 200, 204), "heat_traced_fluid_pipe": (200, 150, 120),
          "stainless_steel_fluid_pipe": (214, 218, 224)}
 # 线路方块：名字 → (贴图底色, 是否传动轴)
 LINES = {"lv_cable": ((200, 110, 60), False), "mv_cable": ((150, 70, 40), False), "hv_cable": ((70, 130, 230), False), "ehv_cable": ((150, 90, 230), False), "superconducting_cable": ((90, 200, 230), False), "shaft": ((150, 154, 160), True)}
+LINES["uhv_cable"] = ((230, 90, 140), False)
+LINES["heat_pipe"] = ((200, 110, 50), False)
 ITEMS = {"coke": ((70, 72, 78), 14, "lump"), "coke_dust": ((60, 62, 66), 12, "dust"),
          "iron_concentrate": ((120, 70, 60), 16, "dust"), "slag": ((150, 140, 120), 18, "lump"),
          "carbon_electrode": ((50, 50, 54), 8, "rod"),
@@ -306,6 +312,10 @@ SIMPLE_BLOCKS["chunk_loader"] = ((90, 200, 170), "cube")
 SIMPLE_BLOCKS["legacy_placeholder"] = ((200, 60, 200), "cube")  # 遗留占位方块：不掉自己，拆时掉旧数据里的物品
 SIMPLE_BLOCKS["auto_builder"] = ((230, 180, 50), "cube")
 SIMPLE_BLOCKS["cleanroom_controller"] = ((225, 230, 236), "hfacing")
+for _n, _c in {"uhv_breaker": (230, 90, 140), "uhv_dc_breaker": (60, 110, 200), "flywheel": (120, 130, 150),
+               "lv_supercapacitor": (60, 160, 200), "mv_supercapacitor": (40, 120, 200),
+               "electric_heater": (220, 80, 40), "combustion_heater": (90, 60, 50)}.items():
+    SIMPLE_BLOCKS[_n] = (_c, "small" if _n.endswith("breaker") else "cube")
 # 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
 COMPAT_BLOCKS = {"power_coupler": "create"}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60), "eddy_current_separator": (200, 140, 60),

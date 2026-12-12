@@ -112,6 +112,8 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> PRECISION_CASTING_CONTROLLER = controller("precision_casting_controller");
     public static final RegistryRef<ControllerBlock> FLOW_BATTERY_CONTROLLER = controller("flow_battery_controller");
     public static final RegistryRef<ControllerBlock> EHV_SUBSTATION_CONTROLLER = controller("ehv_substation_controller");
+    /** 特高压变电站：UHV ↔ EHV，1 GW。 */
+    public static final RegistryRef<ControllerBlock> UHV_SUBSTATION_CONTROLLER = controller("uhv_substation_controller");
     /** 交直流电网（主规格 4.6）：整流站（T2）、跟网逆变站（T3）、构网逆变站与 DC-DC 变换站（T4）、直流换流站（T5）。 */
     public static final RegistryRef<ControllerBlock> RECTIFIER_STATION_CONTROLLER = controller("rectifier_station_controller");
     public static final RegistryRef<ControllerBlock> INVERTER_STATION_CONTROLLER = controller("inverter_station_controller");

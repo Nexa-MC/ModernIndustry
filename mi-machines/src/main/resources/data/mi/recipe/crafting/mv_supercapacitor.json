@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "SBS",
+    "CSC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:mv_cable"
+    },
+    "S": {
+      "item": "mi:lv_supercapacitor"
+    },
+    "B": {
+      "item": "mi:control_board"
+    }
+  },
+  "result": {
+    "id": "mi:mv_supercapacitor",
+    "count": 1
+  }
+}

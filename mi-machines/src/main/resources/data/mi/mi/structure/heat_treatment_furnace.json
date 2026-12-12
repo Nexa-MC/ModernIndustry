@@ -8,7 +8,8 @@
       "port": [
         "item",
         "fluid",
-        "energy"
+        "energy",
+        "heat"
       ],
       "else": "mi:refractory_bricks"
     }
@@ -47,6 +48,10 @@
     },
     "energy": {
       "min": 1,
+      "max": 2
+    },
+    "heat": {
+      "min": 0,
       "max": 2
     }
   },

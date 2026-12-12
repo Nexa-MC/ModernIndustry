@@ -5,7 +5,8 @@
     "B": "minecraft:bricks",
     "P": {
       "port": [
-        "item"
+        "item",
+        "heat"
       ],
       "else": "minecraft:bricks"
     }
@@ -37,6 +38,10 @@
     "item": {
       "min": 0,
       "max": 3
+    },
+    "heat": {
+      "min": 0,
+      "max": 2
     }
   },
   "logic": "mi:process_machine",

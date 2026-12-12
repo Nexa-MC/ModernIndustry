@@ -8,14 +8,16 @@
     "P": {
       "port": [
         "item",
-        "fluid"
+        "fluid",
+        "heat"
       ],
       "else": "mi:machine_casing"
     },
     "Q": {
       "port": [
         "item",
-        "fluid"
+        "fluid",
+        "heat"
       ],
       "else": "mi:refractory_bricks"
     }
@@ -95,6 +97,10 @@
     "fluid": {
       "min": 0,
       "max": 6
+    },
+    "heat": {
+      "min": 0,
+      "max": 2
     }
   },
   "logic": "mi:process_machine",

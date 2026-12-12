@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BFB",
+    "BHB"
+  ],
+  "key": {
+    "B": {
+      "item": "mi:refractory_bricks"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "H": {
+      "item": "mi:heat_pipe"
+    }
+  },
+  "result": {
+    "id": "mi:combustion_heater",
+    "count": 1
+  }
+}

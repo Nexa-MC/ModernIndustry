@@ -8,7 +8,8 @@
       "port": [
         "item",
         "fluid",
-        "energy"
+        "energy",
+        "heat"
       ],
       "else": "mi:machine_casing"
     }
@@ -67,6 +68,10 @@
     },
     "energy": {
       "min": 1,
+      "max": 2
+    },
+    "heat": {
+      "min": 0,
       "max": 2
     }
   },

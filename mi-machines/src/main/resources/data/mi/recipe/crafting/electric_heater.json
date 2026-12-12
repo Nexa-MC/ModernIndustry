@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "CMC",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "C": {
+      "item": "mi:copper_coil"
+    },
+    "M": {
+      "item": "mi:mv_cable"
+    }
+  },
+  "result": {
+    "id": "mi:electric_heater",
+    "count": 1
+  }
+}

@@ -6,7 +6,8 @@
     "P": {
       "port": [
         "item",
-        "fluid"
+        "fluid",
+        "heat"
       ],
       "else": "mi:coke_oven_bricks"
     }
@@ -82,6 +83,10 @@
     "fluid": {
       "min": 0,
       "max": 4
+    },
+    "heat": {
+      "min": 0,
+      "max": 2
     }
   },
   "logic": "mi:process_machine",

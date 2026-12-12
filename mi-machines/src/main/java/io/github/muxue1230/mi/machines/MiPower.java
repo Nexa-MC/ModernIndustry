@@ -7,6 +7,8 @@ import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.PortType;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
 import io.github.muxue1230.mi.machines.power.ChunkLoaderBlock;
+import io.github.muxue1230.mi.machines.power.EnergyStorageBlock;
+import io.github.muxue1230.mi.machines.power.HeaterBlock;
 import io.github.muxue1230.mi.machines.power.AirBlowerBlock;
 import io.github.muxue1230.mi.machines.power.ConversionCabinetBlock;
 import io.github.muxue1230.mi.machines.power.GearboxBlock;
@@ -59,6 +61,14 @@ public final class MiPower {
     /** 机械轴口：缓冲 20 kJ，记录转速。 */
     public static final RegistryRef<EnergyPortBlock> SHAFT_PORT = port("shaft_port", PortType.SHAFT, PortRole.CONSUME,
             EnergyMedium.MECHANICAL, null, 20_000);
+    /** UHV 电能口：缓冲 1 秒的 UHV 回路上限（1 GJ）。 */
+    public static final RegistryRef<EnergyPortBlock> UHV_ENERGY_PORT = port("uhv_energy_port", PortType.ENERGY, PortRole.CONSUME,
+            EnergyMedium.ELECTRIC, VoltageTier.UHV, VoltageTier.UHV.lineCapacity());
+    public static final RegistryRef<EnergyPortBlock> UHV_ENERGY_OUTPUT_PORT = port("uhv_energy_output_port", PortType.ENERGY, PortRole.PRODUCE,
+            EnergyMedium.ELECTRIC, VoltageTier.UHV, VoltageTier.UHV.lineCapacity());
+    /** 热口：从热管网络取热，供炉子、锅炉加热（与燃料、电加热叠加，先用热口）。 */
+    public static final RegistryRef<EnergyPortBlock> HEAT_PORT = port("heat_port", PortType.HEAT, PortRole.CONSUME,
+            EnergyMedium.HEAT, null, 2_000_000);
     /** 机械轴输出口（汽轮机直接输出轴功）。 */
     public static final RegistryRef<EnergyPortBlock> SHAFT_OUTPUT_PORT = port("shaft_output_port", PortType.SHAFT, PortRole.PRODUCE,
             EnergyMedium.MECHANICAL, null, 1_000_000);
@@ -75,6 +85,12 @@ public final class MiPower {
     /** EHV 分裂导线：每格 0.05 mΩ。 */
     public static final RegistryRef<LineBlock> EHV_CABLE = register("ehv_cable", () -> new LineBlock(lineProps(),
             EnergyMedium.ELECTRIC, VoltageTier.EHV, 0.00005), Rarity.UNCOMMON);
+    /** UHV 特高压导线（八分裂）：每格 0.02 mΩ。 */
+    public static final RegistryRef<LineBlock> UHV_CABLE = register("uhv_cable", () -> new LineBlock(lineProps(),
+            EnergyMedium.ELECTRIC, VoltageTier.UHV, 0.00002), Rarity.RARE);
+    /** 热管：保温钢管里走导热油，每格散失 0.2%（最多一半）。 */
+    public static final RegistryRef<LineBlock> HEAT_PIPE = register("heat_pipe", () -> new LineBlock(lineProps(),
+            EnergyMedium.HEAT, null, 0.002), Rarity.COMMON);
     /** EHV 超导电缆：零电阻。 */
     public static final RegistryRef<LineBlock> SUPERCONDUCTING_CABLE = register("superconducting_cable", () -> new LineBlock(lineProps(),
             EnergyMedium.ELECTRIC, VoltageTier.EHV, 0), Rarity.RARE);
@@ -94,6 +110,18 @@ public final class MiPower {
     /** 海水泵：同水泵，只在海洋、海滩群系工作，抽海水。 */
     public static final RegistryRef<WaterPumpBlock> SEAWATER_PUMP = register("seawater_pump",
             () -> new WaterPumpBlock(props().noOcclusion(), true), Rarity.COMMON);
+    /** 储能：飞轮（机械）、超级电容（LV / MV）。 */
+    public static final RegistryRef<EnergyStorageBlock> FLYWHEEL = register("flywheel",
+            () -> new EnergyStorageBlock(props(), EnergyStorageBlock.FLYWHEEL), Rarity.UNCOMMON);
+    public static final RegistryRef<EnergyStorageBlock> LV_SUPERCAPACITOR = register("lv_supercapacitor",
+            () -> new EnergyStorageBlock(props(), EnergyStorageBlock.LV_SUPERCAPACITOR), Rarity.COMMON);
+    public static final RegistryRef<EnergyStorageBlock> MV_SUPERCAPACITOR = register("mv_supercapacitor",
+            () -> new EnergyStorageBlock(props(), EnergyStorageBlock.MV_SUPERCAPACITOR), Rarity.UNCOMMON);
+    /** 热网热源：电加热器（MV 200 kW）、燃烧加热器（50 kW）。 */
+    public static final RegistryRef<HeaterBlock> ELECTRIC_HEATER = register("electric_heater",
+            () -> new HeaterBlock(props(), true), Rarity.COMMON);
+    public static final RegistryRef<HeaterBlock> COMBUSTION_HEATER = register("combustion_heater",
+            () -> new HeaterBlock(props(), false), Rarity.COMMON);
     /** 工业区块加载器：LV 2 kW，让周围 3×3 区块常驻。 */
     public static final RegistryRef<ChunkLoaderBlock> CHUNK_LOADER = register("chunk_loader",
             () -> new ChunkLoaderBlock(props()), Rarity.UNCOMMON);
@@ -134,7 +162,7 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<EnergyPortBlockEntity>> ENERGY_PORT_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("energy_port", () -> MiPlatform.get().createBlockEntityType(
                     EnergyPortBlockEntity::new, LV_ENERGY_PORT.get(), LV_ENERGY_OUTPUT_PORT.get(),
-                    MV_ENERGY_PORT.get(), MV_ENERGY_OUTPUT_PORT.get(), HV_ENERGY_PORT.get(), HV_ENERGY_OUTPUT_PORT.get(), EHV_ENERGY_PORT.get(), EHV_ENERGY_OUTPUT_PORT.get(), SHAFT_PORT.get(), SHAFT_OUTPUT_PORT.get()));
+                    MV_ENERGY_PORT.get(), MV_ENERGY_OUTPUT_PORT.get(), HV_ENERGY_PORT.get(), HV_ENERGY_OUTPUT_PORT.get(), EHV_ENERGY_PORT.get(), EHV_ENERGY_OUTPUT_PORT.get(), UHV_ENERGY_PORT.get(), UHV_ENERGY_OUTPUT_PORT.get(), HEAT_PORT.get(), SHAFT_PORT.get(), SHAFT_OUTPUT_PORT.get()));
     public static final RegistryRef<BlockEntityType<ShaftBlock.ShaftBlockEntity>> SHAFT_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("shaft", () -> MiPlatform.get().createBlockEntityType(ShaftBlock.ShaftBlockEntity::new, SHAFT.get()));
     public static final RegistryRef<BlockEntityType<ElectricMotorBlock.MotorBlockEntity>> MOTOR_BLOCK_ENTITY =
@@ -146,6 +174,12 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<WaterPumpBlock.PumpBlockEntity>> PUMP_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("water_pump", () -> MiPlatform.get().createBlockEntityType(
                     WaterPumpBlock.PumpBlockEntity::new, WATER_PUMP.get(), SEAWATER_PUMP.get()));
+    public static final RegistryRef<BlockEntityType<EnergyStorageBlock.StorageBlockEntity>> STORAGE_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("energy_storage", () -> MiPlatform.get().createBlockEntityType(
+                    EnergyStorageBlock.StorageBlockEntity::new, FLYWHEEL.get(), LV_SUPERCAPACITOR.get(), MV_SUPERCAPACITOR.get()));
+    public static final RegistryRef<BlockEntityType<HeaterBlock.HeaterBlockEntity>> HEATER_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("heater", () -> MiPlatform.get().createBlockEntityType(
+                    HeaterBlock.HeaterBlockEntity::new, ELECTRIC_HEATER.get(), COMBUSTION_HEATER.get()));
     public static final RegistryRef<BlockEntityType<ChunkLoaderBlock.LoaderBlockEntity>> CHUNK_LOADER_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("chunk_loader", () -> MiPlatform.get().createBlockEntityType(
                     ChunkLoaderBlock.LoaderBlockEntity::new, CHUNK_LOADER.get()));

@@ -55,7 +55,7 @@ shaped("carbon_electrode", ["K", "K", "K"], {"K": "coke"})
 
 # 端口：机壳 + 介质件 + 漏斗（进料）/ 投掷器（出料）
 for port, medium in (("item", "minecraft:chest"), ("fluid", "minecraft:bucket"), ("lv_energy", "lv_cable"),
-                     ("mv_energy", "mv_cable"), ("hv_energy", "hv_cable"), ("ehv_energy", "ehv_cable"), ("shaft", "shaft"), ("link", "minecraft:piston")):
+                     ("mv_energy", "mv_cable"), ("hv_energy", "hv_cable"), ("ehv_energy", "ehv_cable"), ("uhv_energy", "uhv_cable"), ("shaft", "shaft"), ("link", "minecraft:piston")):
     in_name = f"{port}_input_port" if port in ("item", "fluid", "link") else f"{port}_port"
     out_name = f"{port}_output_port"
     shapeless(in_name, ["machine_casing", medium, "minecraft:hopper"])
@@ -235,6 +235,16 @@ shapeless("ceramic_shell", ["mi:quartz_sand", "mi:quartz_sand", "minecraft:clay_
 shaped("ehv_cable", ["RRR", "AAA", "RRR"], {"R": "synthetic_rubber", "A": "mi:aluminum_wire"}, count=8)
 shaped("superconducting_cable", ["NNN", "WWW", "NNN"], {"N": "insulation", "W": "superconducting_wire"}, count=4)
 shaped("ehv_breaker", ["CLC"], {"C": "ehv_cable", "L": "minecraft:lever"})
+# 能源补全：特高压、储能、热网
+shaped("uhv_cable", ["RRR", "EEE", "RRR"], {"R": "synthetic_rubber", "E": "ehv_cable"}, count=4)
+shaped("uhv_breaker", ["CLC"], {"C": "uhv_cable", "L": "minecraft:lever"})
+shaped("uhv_substation_controller", ["FKF", "FRF", "FFF"], {"F": "steel_frame", "K": "ehv_substation_controller", "R": "mi:advanced_control_board"})
+shaped("flywheel", ["SPS", "PHP", "SPS"], {"S": "mi:steel_plate", "P": "minecraft:heavy_weighted_pressure_plate", "H": "shaft"})
+shaped("lv_supercapacitor", ["CAC", "AQA", "CAC"], {"C": "lv_cable", "A": "mi:aluminum_plate", "Q": "minecraft:quartz"})
+shaped("mv_supercapacitor", ["CSC", "SBS", "CSC"], {"C": "mv_cable", "S": "lv_supercapacitor", "B": "mi:control_board"})
+shaped("heat_pipe", ["III", "SSS", "III"], {"I": "insulation", "S": "mi:steel_plate"}, count=8)
+shaped("electric_heater", ["SCS", "CMC", "SCS"], {"S": "mi:steel_plate", "C": "copper_coil", "M": "mv_cable"})
+shaped("combustion_heater", ["BBB", "BFB", "BHB"], {"B": "refractory_bricks", "F": "minecraft:furnace", "H": "heat_pipe"})
 # 交直流变换（主规格 4.6）：LV 变换柜、功率阀组、变换站控制器
 shaped("rectifier_cabinet", ["LQL", "PBP", "LRL"], {"L": "lv_cable", "Q": "minecraft:quartz", "P": "mi:copper_plate", "B": "machine_casing", "R": "minecraft:redstone"})
 shaped("inverter_cabinet", ["LKL", "PBP", "LRL"], {"L": "lv_cable", "K": "mi:control_board", "P": "mi:copper_plate", "B": "machine_casing", "R": "minecraft:redstone"})
@@ -250,7 +260,7 @@ shaped("synchroscope", ["IGI", "WCW", "IRI"], {"I": "minecraft:iron_ingot", "G":
 shaped("sync_check_relay", ["IRI", "WCW", "IRI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "W": "mi:copper_wire", "C": "minecraft:comparator"})
 shaped("generator_protection", ["IRI", "BKB", "IRI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "B": "lv_breaker", "K": "mi:control_board"})
 # 直流断路器（主规格 4.6）：同等级交流断路器 + 4 铜板（灭弧室），造价更高
-for _t in ("lv", "mv", "hv", "ehv"):
+for _t in ("lv", "mv", "hv", "ehv", "uhv"):
     shaped(f"{_t}_dc_breaker", [" P ", "PBP", " P "], {"P": "mi:copper_plate", "B": f"{_t}_breaker"})
 
 # ---------- 手工金属板：2 锭 → 2 板 ----------

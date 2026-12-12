@@ -875,12 +875,47 @@ structure("hvdc_converter_station", {
     "parameters": {"capacity": 200000000, "efficiency": 0.985, "idle_loss": 100000, "same_tier": True, "reversible": True,
                    "current_in": "ac", "current_out": "dc"}})
 
+# 特高压变电站：UHV ↔ EHV，1 GW（主规格能源补全）
+structure("uhv_substation", {
+    "kind": "fixed", "controller": "mi:uhv_substation_controller",
+    "keys": {"C": "mi:machine_casing", "K": "mi:copper_coil", "I": "mi:insulation", "S": "mi:steel_frame",
+             "P": {"port": "energy", "else": "mi:machine_casing"}, "1": {"slot": "module_1"}, "2": {"slot": "module_2"}},
+    "slots": {"module_1": {"modules": ["mi:substation_breaker", "mi:energy_meter"], "required": False},
+              "module_2": {"modules": ["mi:substation_breaker", "mi:energy_meter"], "required": False}},
+    "layers": [{"rows": ["SSSSSSS", "SSSSSSS", "SSSSSSS"]},
+               {"rows": ["PPP@PPP", "PIKKKIP", "PPPPPPP"]},
+               {"rows": ["CIIIIIC", "IKKKKKI", "CIIIIIC"]},
+               {"rows": ["CIIIIIC", "IKKKKKI", "CIIIIIC"]},
+               {"rows": ["CIIIIIC", "IKKKKKI", "CIIIIIC"]},
+               {"rows": ["CC1P2CC", "CCCCCCC", "CCCPCCC"]}],
+    "ports": {"energy": {"min": 2, "max": 24}},
+    "logic": "mi:substation",
+    "parameters": {"capacity": 1000000000, "efficiency": 0.995, "idle_loss": 300000, "high_tier": "uhv", "low_tier": "ehv",
+                   "grid": "passive"}})
+
 # 手写的结构定义（MVP 早期）：只补交直流参数
 for _name, _extra in HAND_WRITTEN_CURRENT.items():
     _path = os.path.join(DATA, "mi", "structure", f"{_name}.json")
     with open(_path, encoding="utf-8") as _f:
         _d = json.load(_f)
     _d.setdefault("parameters", {}).update(_extra)
+    with open(_path, "w", encoding="utf-8", newline="\n") as _f:
+        json.dump(_d, _f, ensure_ascii=False, indent=2)
+        _f.write("\n")
+
+# 热网（主规格能源补全）：有热模型的设施，物品端口格也能放热口（0–2 个），缺的热先从热管取
+for _fn in sorted(os.listdir(os.path.join(DATA, "mi", "structure"))):
+    _path = os.path.join(DATA, "mi", "structure", _fn)
+    with open(_path, encoding="utf-8") as _f:
+        _d = json.load(_f)
+    if "thermal" not in _d.get("parameters", {}):
+        continue
+    for _k, _v in _d["keys"].items():
+        if isinstance(_v, dict) and "port" in _v:
+            _types = _v["port"] if isinstance(_v["port"], list) else [_v["port"]]
+            if "item" in _types and "heat" not in _types:
+                _v["port"] = _types + ["heat"]
+    _d.setdefault("ports", {}).setdefault("heat", {"min": 0, "max": 2})
     with open(_path, "w", encoding="utf-8", newline="\n") as _f:
         json.dump(_d, _f, ensure_ascii=False, indent=2)
         _f.write("\n")

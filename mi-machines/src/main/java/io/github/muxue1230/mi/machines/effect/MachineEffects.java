@@ -73,6 +73,7 @@ public final class MachineEffects {
             Map.entry("substation_controller", Kind.ELECTRIC),
             Map.entry("hv_substation_controller", Kind.ELECTRIC),
             Map.entry("ehv_substation_controller", Kind.ELECTRIC),
+            Map.entry("uhv_substation_controller", Kind.ELECTRIC),
             Map.entry("rectifier_station_controller", Kind.ELECTRIC),
             Map.entry("inverter_station_controller", Kind.ELECTRIC),
             Map.entry("grid_forming_inverter_controller", Kind.ELECTRIC),

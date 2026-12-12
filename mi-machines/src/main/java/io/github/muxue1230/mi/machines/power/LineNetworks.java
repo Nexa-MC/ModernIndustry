@@ -328,6 +328,7 @@ public final class LineNetworks {
             List<EnergyEndpoint> producers = new ArrayList<>();
             List<EnergyEndpoint> consumers = new ArrayList<>();
             java.util.IdentityHashMap<EnergyEndpoint, BlockPos> where = new java.util.IdentityHashMap<>();
+            List<EnergyEndpoint> storages = new ArrayList<>();
             VoltageTier tier = type.tier();
             for (long p : endpointPositions()) {
                 BlockPos pos = BlockPos.of(p);
@@ -338,8 +339,12 @@ public final class LineNetworks {
                         if (!e.isProducer() && e.tier().ordinal() < tier.ordinal()) e.overvoltage();
                         continue;
                     }
-                    (e.isProducer() ? producers : consumers).add(e);
                     where.put(e, pos);
+                    if (e.isStorage()) {
+                        storages.add(e);
+                        continue;
+                    }
+                    (e.isProducer() ? producers : consumers).add(e);
                     if (e.isProducer() && e.motoringDemand() > 0) {
                         // 被倒拖的发电机：从电网吸电，像一个取用端
                         Motoring m = new Motoring(e);
@@ -348,12 +353,27 @@ public final class LineNetworks {
                     }
                 }
             }
+            // 储能：其余电源够用就充（排在最后，只吃余量），不够就放
+            java.util.Set<EnergyEndpoint> charging = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            if (!storages.isEmpty()) {
+                long base = 0, want = 0;
+                for (EnergyEndpoint e : producers) base += Math.max(0, e.available());
+                for (EnergyEndpoint c : consumers) want += Math.max(0, c.demand());
+                for (EnergyEndpoint st : storages) {
+                    if (base > want) {
+                        consumers.add(st);
+                        charging.add(st);
+                    } else if (st.available() > 0) {
+                        producers.add(st);
+                    }
+                }
+            }
             if (tier != null && !producers.isEmpty() && !applyCurrentTypes(producers, consumers, where)) {
                 lastPower = 0;
                 return;
             }
             if (producers.isEmpty() || consumers.isEmpty()) {
-                if (tier == null) showSpinning(producers.stream().mapToDouble(EnergyEndpoint::rpm).max().orElse(0));
+                if (type.isShaft()) showSpinning(producers.stream().mapToDouble(EnergyEndpoint::rpm).max().orElse(0));
                 lastPower = 0;
                 return;
             }
@@ -363,7 +383,7 @@ public final class LineNetworks {
                 supply = io.github.muxue1230.mi.api.unit.FixedMath.add(supply, Math.max(0, e.available()));
                 rpm = Math.max(rpm, e.rpm());
             }
-            if (tier == null) {
+            if (type.isShaft()) {
                 // 机械网络：刚体共享转速；负载扭矩超过产出端的最大扭矩则堵转，功率不够则降速
                 double load = 0, maxTorque = 0, power = 0;
                 for (EnergyEndpoint c : consumers) load += c.loadTorque();
@@ -384,6 +404,8 @@ public final class LineNetworks {
             }
             // I²R 线损：按本周期平均功率计算，从可送出的能量里扣
             long loss = 0;
+            // 热管：每格散失一定比例的热（最多一半）
+            if (tier == null && !type.isShaft() && supply > 0) loss = Math.round(supply * Math.min(0.5, lines.size() * type.ohmPerBlock()));
             if (tier != null && supply > 0) {
                 long watts = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(supply, 20, periodTicks);
                 loss = ElectricGridSolver.lineLoss(watts, tier.ratedVoltage(), lines.size() * type.ohmPerBlock());
@@ -393,7 +415,10 @@ public final class LineNetworks {
                 loss = Math.min(loss, supply);
             }
             List<ElectricGridSolver.Consumer> req = new ArrayList<>(consumers.size());
-            for (int i = 0; i < consumers.size(); i++) req.add(new ElectricGridSolver.Consumer(i, 0, consumers.get(i).demand()));
+            for (int i = 0; i < consumers.size(); i++) {
+                EnergyEndpoint c = consumers.get(i);
+                req.add(new ElectricGridSolver.Consumer(i, charging.contains(c) ? -1 : 0, c.demand()));
+            }
             long deliverable = supply - loss;
             if (tier != null) deliverable = Math.min(deliverable, io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(tier.lineCapacity(), periodTicks, 20)); // 回路容量
             ElectricGridSolver.Result r = ElectricGridSolver.solve(deliverable, req);

@@ -1178,5 +1178,19 @@
   "mi.cleanroom.purging": "正在换气，还要 %s 秒",
   "mi.cleanroom.ready": "运行中",
   "mi.cleanroom.no_power": "没电（需要 LV %s W）",
-  "mi.reason.mi.line_invalid": "产线顺序不符合任何产线定义"
+  "mi.reason.mi.line_invalid": "产线顺序不符合任何产线定义",
+  "block.mi.uhv_cable": "UHV 特高压导线（八分裂）",
+  "block.mi.uhv_energy_port": "UHV 电能输入口",
+  "block.mi.uhv_energy_output_port": "UHV 电能输出口",
+  "block.mi.uhv_breaker": "UHV 断路器",
+  "block.mi.uhv_dc_breaker": "UHV 直流断路器",
+  "block.mi.uhv_substation_controller": "特高压变电站控制器",
+  "mi.structure.mi.uhv_substation": "特高压变电站",
+  "block.mi.flywheel": "飞轮储能",
+  "block.mi.lv_supercapacitor": "LV 超级电容",
+  "block.mi.mv_supercapacitor": "MV 超级电容",
+  "block.mi.heat_pipe": "热管",
+  "block.mi.heat_port": "热口",
+  "block.mi.electric_heater": "电加热器",
+  "block.mi.combustion_heater": "燃烧加热器"
 }

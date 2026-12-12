@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "EEE",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "mi:synthetic_rubber"
+    },
+    "E": {
+      "item": "mi:ehv_cable"
+    }
+  },
+  "result": {
+    "id": "mi:uhv_cable",
+    "count": 4
+  }
+}

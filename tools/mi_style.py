@@ -27,6 +27,8 @@ LV_C = (240, 200, 50)
 MV_C = (214, 70, 56)
 HV_C = (70, 130, 230)
 EHV_C = (150, 90, 230)
+UHV_C = (230, 90, 140)
+HEAT_C = (226, 110, 40)
 SC_C = (90, 200, 230)
 SHAFT_C = (176, 120, 70)
 LINK_IN = (90, 200, 110)
@@ -1194,6 +1196,8 @@ def apply(assets, controllers, ores):
         "mv_energy_port": (MV_C, False, port_energy, "term"), "mv_energy_output_port": (MV_C, True, port_energy, "term"),
         "hv_energy_port": (HV_C, False, port_energy, "term"), "hv_energy_output_port": (HV_C, True, port_energy, "term"),
         "ehv_energy_port": (EHV_C, False, port_energy, "term"), "ehv_energy_output_port": (EHV_C, True, port_energy, "term"),
+        "uhv_energy_port": (UHV_C, False, port_energy, "term"), "uhv_energy_output_port": (UHV_C, True, port_energy, "term"),
+        "heat_port": (HEAT_C, False, port_fluid, "flange"),
         "shaft_port": (SHAFT_C, False, port_shaft, "shaft"), "shaft_output_port": (SHAFT_C, True, port_shaft, "shaft"),
         "link_input_port": (LINK_IN, False, port_link, "link"), "link_output_port": (LINK_OUT, True, port_link, "link"),
     }
@@ -1255,6 +1259,8 @@ def apply(assets, controllers, ores):
               "mv_cable": (3, w.tex("mv_cable", t_cable((40, 42, 46), MV_C))),
               "hv_cable": (3, w.tex("hv_cable", t_cable((150, 156, 164), HV_C))),
               "ehv_cable": (4, w.tex("ehv_cable", t_cable((150, 156, 164), EHV_C))),
+              "uhv_cable": (5, w.tex("uhv_cable", t_cable((170, 176, 184), UHV_C))),
+              "heat_pipe": (4, w.tex("heat_pipe", t_pipe((196, 200, 204), HEAT_C))),
               "superconducting_cable": (4, w.tex("superconducting_cable", t_cable((200, 226, 240), SC_C)))}
     for name, (r, t) in cables.items():
         tm = {"pipe": t}
@@ -1275,10 +1281,10 @@ def apply(assets, controllers, ores):
 
     # 断路器：外壳 + 手柄（合闸朝上、跳闸朝下）+ 电缆接线
     # 直流断路器（主规格 4.6）：蓝灰外壳、蓝色手柄，面板下方一条白色「直流」符号（实线 + 虚线）
-    breakers = {f"{t}_breaker": (f"{t}_cable", False) for t in ("lv", "mv", "hv", "ehv")}
-    breakers.update({f"{t}_dc_breaker": (f"{t}_cable", True) for t in ("lv", "mv", "hv", "ehv")})
+    breakers = {f"{t}_breaker": (f"{t}_cable", False) for t in ("lv", "mv", "hv", "ehv", "uhv")}
+    breakers.update({f"{t}_dc_breaker": (f"{t}_cable", True) for t in ("lv", "mv", "hv", "ehv", "uhv")})
     for name, (tier, dc) in breakers.items():
-        color = {"lv_cable": LV_C, "mv_cable": MV_C, "hv_cable": HV_C, "ehv_cable": EHV_C}[tier]
+        color = {"lv_cable": LV_C, "mv_cable": MV_C, "hv_cable": HV_C, "ehv_cable": EHV_C, "uhv_cable": UHV_C}[tier]
         face = new()
         brushed(face, (0, 0, 15, 15), (58, 70, 96) if dc else (70, 76, 84), 35)
         bevel(face, (0, 0, 15, 15))

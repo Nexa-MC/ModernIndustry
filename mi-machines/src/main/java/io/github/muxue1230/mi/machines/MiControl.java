@@ -46,11 +46,15 @@ public final class MiControl {
     public static final RegistryRef<BreakerBlock> EHV_BREAKER = register("ehv_breaker",
             () -> new BreakerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1f, 3f)
                     .sound(SoundType.METAL).noOcclusion(), VoltageTier.EHV));
+    public static final RegistryRef<BreakerBlock> UHV_BREAKER = register("uhv_breaker",
+            () -> new BreakerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1f, 3f)
+                    .sound(SoundType.METAL).noOcclusion(), VoltageTier.UHV));
     /** 直流断路器（主规格 4.6）：与交流断路器同时代，造价更高；交流、直流电网里都算保护装置。 */
     public static final RegistryRef<BreakerBlock> LV_DC_BREAKER = dcBreaker("lv_dc_breaker", VoltageTier.LV);
     public static final RegistryRef<BreakerBlock> MV_DC_BREAKER = dcBreaker("mv_dc_breaker", VoltageTier.MV);
     public static final RegistryRef<BreakerBlock> HV_DC_BREAKER = dcBreaker("hv_dc_breaker", VoltageTier.HV);
     public static final RegistryRef<BreakerBlock> EHV_DC_BREAKER = dcBreaker("ehv_dc_breaker", VoltageTier.EHV);
+    public static final RegistryRef<BreakerBlock> UHV_DC_BREAKER = dcBreaker("uhv_dc_breaker", VoltageTier.UHV);
 
     private static RegistryRef<BreakerBlock> dcBreaker(String name, VoltageTier tier) {
         return register(name, () -> new BreakerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1f, 3f)

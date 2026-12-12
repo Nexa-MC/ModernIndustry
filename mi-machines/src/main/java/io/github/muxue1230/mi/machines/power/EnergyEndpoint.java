@@ -46,6 +46,15 @@ public interface EnergyEndpoint {
         return 0;
     }
 
+    /**
+     * 储能端（飞轮、超级电容）：网络每次求解先看其余产出端够不够其余取用端，
+     * 够就把它当最后才分的取用端充电（只吃余量），不够就把它当产出端放电。
+     * 储能端的 {@link #isProducer} 应为 false，{@link #available} 是能放出的能量，{@link #demand} 是还能充进的能量。
+     */
+    default boolean isStorage() {
+        return false;
+    }
+
     /** 接入了电压更高的网络（没有保护装置）：设备损毁。 */
     default void overvoltage() {}
 

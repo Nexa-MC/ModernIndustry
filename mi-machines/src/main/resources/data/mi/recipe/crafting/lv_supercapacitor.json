@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CAC",
+    "AQA",
+    "CAC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:lv_cable"
+    },
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "result": {
+    "id": "mi:lv_supercapacitor",
+    "count": 1
+  }
+}
