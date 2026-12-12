@@ -1,0 +1,40 @@
+{
+  "type": "mi:process",
+  "process": "mi:water_treatment",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:limestone"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:sulfuric_acid",
+      "amount": 500
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:gypsum",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 450,
+      "temperature": 25,
+      "byproduct": false
+    }
+  ],
+  "duration": 100,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 2000
+  }
+}

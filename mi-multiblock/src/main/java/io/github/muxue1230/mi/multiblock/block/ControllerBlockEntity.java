@@ -624,6 +624,7 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
 
         @Override
         public void fluid(Fluid fluid, long amount, int temperature) {
+            if (fluid != Fluids.EMPTY) FluidSpills.fire(level, controller, fluid, amount);
             long blocks = amount / 1000; // 不足一格的余量损失，避免复制
             if (blocks <= 0 || fluid == Fluids.EMPTY) return;
             List<BlockPos> spots = new ArrayList<>(footprint);

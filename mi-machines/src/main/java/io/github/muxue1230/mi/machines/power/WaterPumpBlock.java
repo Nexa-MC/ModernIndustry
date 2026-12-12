@@ -30,6 +30,7 @@ import org.jetbrains.annotations.Nullable;
  * 水泵（单方块）：贴着水源方块，吃 LV 电，额定 4 kW → 1000 mB/s 冷水（1 mB = 4 J），
  * 送进相邻的管道或流体进料口。不消耗水源方块。
  * 海水泵是同一种泵：只在海洋、海滩群系里工作，抽出的是海水（制盐水、镁的原料）。
+ * 所在区块水体污染到中度及以上时停抽（主规格 8.9：污染的水不能当工艺用水）。
  */
 public class WaterPumpBlock extends Block implements EntityBlock {
     public static final long RATED_POWER = 4_000;
@@ -216,7 +217,15 @@ public class WaterPumpBlock extends Block implements EntityBlock {
             return water;
         }
 
+        /** 区块水体污染到中度及以上：水变色，不能再当工艺用水抽（主规格 8.9）。 */
+        public boolean waterPolluted(ServerLevel level) {
+            return io.github.muxue1230.mi.core.config.MiServerConfig.pollutionEnabled
+                    && io.github.muxue1230.mi.machines.env.Pollution.get(level).level(worldPosition,
+                    io.github.muxue1230.mi.machines.env.PollutionMath.WATER) >= 2;
+        }
+
         private boolean nextToWater(ServerLevel level) {
+            if (waterPolluted(level)) return false;
             if (seawater()) {
                 var biome = level.getBiome(worldPosition);
                 if (!biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) && !biome.is(net.minecraft.tags.BiomeTags.IS_BEACH)) return false;

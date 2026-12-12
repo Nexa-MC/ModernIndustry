@@ -52,6 +52,7 @@ public final class MiCommon {
             MiControl.init();
             MiTransport.init();
             MiWorldGen.init();
+            io.github.muxue1230.mi.machines.env.MiEnvironment.init();
             io.github.muxue1230.mi.machines.gui.MiMenus.init();
         }
     }

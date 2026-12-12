@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FKF",
+    "FRF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "minecraft:mud_bricks"
+    },
+    "K": {
+      "item": "minecraft:bucket"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "mi:tailings_pond_controller",
+    "count": 1
+  }
+}

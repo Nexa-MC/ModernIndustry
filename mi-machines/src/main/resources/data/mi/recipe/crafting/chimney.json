@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B B",
+    "BPB",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "P": {
+      "item": "mi:copper_fluid_pipe"
+    }
+  },
+  "result": {
+    "id": "mi:chimney",
+    "count": 1
+  }
+}

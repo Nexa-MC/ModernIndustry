@@ -1,0 +1,44 @@
+{
+  "type": "mi:process",
+  "process": "mi:flue_gas_scrubbing",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:limestone"
+      },
+      "count": 2
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:sulfur_dioxide",
+      "amount": 1000
+    },
+    {
+      "fluid": "minecraft:water",
+      "amount": 500
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:gypsum",
+        "count": 2
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:treated_flue_gas",
+      "amount": 1000,
+      "temperature": 60,
+      "byproduct": false
+    }
+  ],
+  "duration": 100,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 4000
+  }
+}

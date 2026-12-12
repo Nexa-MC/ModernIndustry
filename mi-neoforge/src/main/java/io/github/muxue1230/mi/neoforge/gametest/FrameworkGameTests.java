@@ -95,7 +95,9 @@ public final class FrameworkGameTests {
             put(h, h.absolutePos(loader.east(2)), Blocks.AIR.defaultBlockState());
             h.runAfterDelay(ChunkLoaderBlockAccess.GRACE + 30, () -> {
                 check(h, !ChunkLoaderBlock.holds(level, corner), "断电后应释放");
-                check(h, !level.getForcedChunks().contains(corner.toLong()), "断电后应解除常驻");
+                // 相邻测试为了让自己的区块一直 tick 也可能常驻同一个区块（见 MultiblockGameTests.keepTicking），那种情况只看加载器自己的记录
+                check(h, !level.getForcedChunks().contains(corner.toLong()) || MultiblockGameTests.keptByTests(corner),
+                        "断电后应解除常驻");
                 h.succeed();
             });
         });

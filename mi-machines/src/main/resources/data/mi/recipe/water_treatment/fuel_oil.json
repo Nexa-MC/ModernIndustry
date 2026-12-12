@@ -1,0 +1,33 @@
+{
+  "type": "mi:process",
+  "process": "mi:water_treatment",
+  "priority": -1,
+  "fluid_inputs": [
+    {
+      "fluid": "mi:fuel_oil",
+      "amount": 1000
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:sludge",
+        "count": 2
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 600,
+      "temperature": 25,
+      "byproduct": false
+    }
+  ],
+  "duration": 200,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 3000
+  }
+}

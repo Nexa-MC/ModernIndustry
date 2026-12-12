@@ -102,6 +102,10 @@ public final class MiFluids {
     /** 钒电解液：五氧化二钒溶在硫酸里，液流电池站的储能介质。 */
     public static final FluidHandle VANADIUM_ELECTROLYTE = liquid("vanadium_electrolyte", 0x4060C0, 25, 1350, 1300);
 
+    /** 净化烟气：洗涤塔脱掉二氧化硫和粉尘后的烟气，从烟囱排放，污染约为原烟气的十分之一。 */
+    public static final FluidHandle TREATED_FLUE_GAS = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("treated_flue_gas", 0xC8C8C0, Temperature.ofCelsius(60)));
+
     private MiFluids() {}
 
     public static void init() {

@@ -30,6 +30,8 @@ final class MiCapabilities {
                 (be, side) -> new PortItemHandler(be));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, MiLogistics.FLUID_PORT_BLOCK_ENTITY.get(),
                 (be, side) -> new PortFluidHandler(be));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, io.github.muxue1230.mi.machines.env.MiEnvironment.VENT_BLOCK_ENTITY.get(),
+                (be, side) -> new VentFluidHandler(be));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, io.github.muxue1230.mi.machines.MiTransport.CONVEYOR_BLOCK_ENTITY.get(),
                 ConveyorItemHandler::new);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, io.github.muxue1230.mi.machines.MiTransport.BENCH_BLOCK_ENTITY.get(),
@@ -109,6 +111,23 @@ final class MiCapabilities {
         public boolean isItemValid(int slot, ItemStack stack) {
             return port.isInput() && port.isFormed();
         }
+    }
+
+    /** 烟囱、排污口：只能注入，不能抽出。 */
+    record VentFluidHandler(io.github.muxue1230.mi.machines.env.VentBlock.VentBlockEntity vent) implements IFluidHandler {
+        @Override public int getTanks() { return 1; }
+        @Override public FluidStack getFluidInTank(int tank) { return FluidStack.EMPTY; }
+        @Override public int getTankCapacity(int tank) { return (int) io.github.muxue1230.mi.machines.env.VentBlock.MAX_MB_PER_TICK; }
+        @Override public boolean isFluidValid(int tank, FluidStack stack) { return vent.accepts(stack.getFluid()); }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            if (resource.isEmpty()) return 0;
+            return (int) vent.receive(new TemperedFluid(resource.getFluid(), resource.getAmount(), Temperature.AMBIENT), action.simulate());
+        }
+
+        @Override public FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
+        @Override public FluidStack drain(int maxDrain, FluidAction action) { return FluidStack.EMPTY; }
     }
 
     /** 流体口的 IFluidHandler：外部注入时读取 mi:temperature 组件，没有则取流体类型的默认温度。 */

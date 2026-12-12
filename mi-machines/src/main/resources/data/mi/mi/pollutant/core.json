@@ -1,0 +1,118 @@
+{
+  "fluids": {
+    "mi:flue_gas": {
+      "air": 100
+    },
+    "mi:sulfur_dioxide": {
+      "air": 200
+    },
+    "mi:chlorine": {
+      "air": 300
+    },
+    "mi:hot_exhaust": {
+      "air": 20
+    },
+    "mi:treated_flue_gas": {
+      "air": 10
+    },
+    "mi:blast_furnace_gas": {
+      "air": 60
+    },
+    "mi:coke_oven_gas": {
+      "air": 60
+    },
+    "mi:refinery_gas": {
+      "air": 40
+    },
+    "mi:fuel_gas": {
+      "air": 40
+    },
+    "mi:natural_gas": {
+      "air": 20
+    },
+    "mi:ethylene": {
+      "air": 30
+    },
+    "mi:propylene": {
+      "air": 30
+    },
+    "mi:butadiene": {
+      "air": 30
+    },
+    "mi:hydrogen": {},
+    "mi:sulfuric_acid": {
+      "water": 20
+    },
+    "mi:caustic_soda": {
+      "water": 20
+    },
+    "mi:cutting_fluid": {
+      "water": 8
+    },
+    "mi:crude_oil": {
+      "water": 15
+    },
+    "mi:naphtha": {
+      "water": 12
+    },
+    "mi:diesel": {
+      "water": 12
+    },
+    "mi:fuel_oil": {
+      "water": 15
+    },
+    "mi:heavy_oil": {
+      "water": 15
+    },
+    "mi:light_oil_mix": {
+      "water": 12
+    },
+    "mi:coal_tar": {
+      "water": 15
+    },
+    "mi:titanium_tetrachloride": {
+      "water": 30
+    },
+    "mi:trichlorosilane": {
+      "water": 30
+    },
+    "mi:photoresist": {
+      "water": 20
+    },
+    "mi:vanadium_electrolyte": {
+      "water": 25
+    },
+    "mi:flotation_reagent": {
+      "water": 10
+    },
+    "mi:pine_oil": {
+      "water": 5
+    },
+    "mi:brine": {
+      "water": 3
+    }
+  },
+  "items": {
+    "mi:tailings": {
+      "soil": 3
+    },
+    "mi:red_mud": {
+      "soil": 8
+    },
+    "mi:slag": {
+      "soil": 2
+    },
+    "mi:steel_slag": {
+      "soil": 2
+    },
+    "mi:eaf_dust": {
+      "soil": 6
+    },
+    "mi:sludge": {
+      "soil": 5
+    },
+    "mi:ash": {
+      "soil": 1
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "尾矿库",
+  "icon": "mi:tailings_pond_controller",
+  "category": "mi:facilities",
+  "sortnum": 48,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:tailings_pond_controller",
+      "title": "尾矿库",
+      "link_recipe": false,
+      "text": "$(li)结构：5×5×2（宽×深×高）；控制器：尾矿库控制器$(li)端口：物品 0–2，流体 0–2"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "尾矿库",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "minecraft:packed_mud",
+          "B": "minecraft:mud_bricks",
+          "0": "mi:tailings_pond_controller[facing=south]"
+        },
+        "pattern": [
+          [
+            "BBBBB",
+            "B   B",
+            "B   B",
+            "B   B",
+            "BB0BB"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)灰渣 ×4 → 水 50 mB（10 s）$(li)电弧炉烟尘 ×4 → 水 50 mB（10 s）$(li)赤泥 ×4 → 水 100 mB（10 s）$(li)污泥 ×4 → 水 100 mB（10 s）$(li)尾矿 ×4 → 水 200 mB（10 s）"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    "IPI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "P": {
+      "item": "mi:copper_fluid_pipe"
+    }
+  },
+  "result": {
+    "id": "mi:outfall",
+    "count": 1
+  }
+}

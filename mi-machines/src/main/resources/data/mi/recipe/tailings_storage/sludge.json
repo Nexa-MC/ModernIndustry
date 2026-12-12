@@ -1,0 +1,21 @@
+{
+  "type": "mi:process",
+  "process": "mi:tailings_storage",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:sludge"
+      },
+      "count": 4
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 100,
+      "temperature": 25,
+      "byproduct": false
+    }
+  ],
+  "duration": 200
+}

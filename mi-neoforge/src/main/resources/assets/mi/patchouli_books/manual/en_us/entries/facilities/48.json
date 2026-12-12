@@ -1,0 +1,48 @@
+{
+  "name": "Tailings Pond",
+  "icon": "mi:tailings_pond_controller",
+  "category": "mi:facilities",
+  "sortnum": 48,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:tailings_pond_controller",
+      "title": "Tailings Pond",
+      "link_recipe": false,
+      "text": "$(li)Structure: 5×5×2 (W×D×H); controller: Tailings Pond Controller$(li)Ports: Item 0–2, Fluid 0–2"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Tailings Pond",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "minecraft:packed_mud",
+          "B": "minecraft:mud_bricks",
+          "0": "mi:tailings_pond_controller[facing=south]"
+        },
+        "pattern": [
+          [
+            "BBBBB",
+            "B   B",
+            "B   B",
+            "B   B",
+            "BB0BB"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Recipes$()$(li)Ash ×4 → Water 50 mB (10 s)$(li)Arc Furnace Dust ×4 → Water 50 mB (10 s)$(li)Red Mud ×4 → Water 100 mB (10 s)$(li)Sludge ×4 → Water 100 mB (10 s)$(li)Tailings ×4 → Water 200 mB (10 s)"
+    }
+  ]
+}

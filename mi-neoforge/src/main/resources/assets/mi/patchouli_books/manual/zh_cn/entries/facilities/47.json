@@ -1,0 +1,53 @@
+{
+  "name": "水处理厂",
+  "icon": "mi:water_treatment_plant_controller",
+  "category": "mi:facilities",
+  "sortnum": 47,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:water_treatment_plant_controller",
+      "title": "水处理厂",
+      "link_recipe": false,
+      "text": "$(li)结构：5×3×3（宽×深×高）；控制器：水处理厂控制器$(li)端口：物品 0–3，流体 0–4，能源 1–1"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "水处理厂",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:steel_frame",
+          "B": "mi:machine_casing",
+          "0": "mi:water_treatment_plant_controller[facing=south]"
+        },
+        "pattern": [
+          [
+            "BBBBB",
+            "B   B",
+            "BBBBB"
+          ],
+          [
+            "BBBBB",
+            "B   B",
+            "BB0BB"
+          ],
+          [
+            "AAAAA",
+            "AAAAA",
+            "AAAAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)烧碱液 500 mB + 硫酸 100 mB → 污泥 ×1 + 水 550 mB（5 s，2 kW 电）$(li)原油 1000 mB → 污泥 ×2 + 水 600 mB（10 s，3 kW 电）$(li)切削液 1000 mB → 污泥 ×1 + 水 800 mB（5 s，2 kW 电）$(li)燃料油 1000 mB → 污泥 ×2 + 水 600 mB（10 s，3 kW 电）$(li)重油 1000 mB → 污泥 ×2 + 水 600 mB（10 s，3 kW 电）"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)石灰石 ×1 + 硫酸 500 mB → 石膏 ×1 + 水 450 mB（5 s，2 kW 电）"
+    }
+  ]
+}

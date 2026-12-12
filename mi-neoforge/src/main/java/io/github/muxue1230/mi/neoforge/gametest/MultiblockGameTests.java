@@ -45,6 +45,7 @@ public final class MultiblockGameTests {
         StructureDefinition def = StructureRegistry.INSTANCE.get(MiConstants.id(structure))
                 .orElseThrow(() -> new IllegalStateException("缺少结构定义 " + structure));
         ServerLevel level = helper.getLevel();
+        keepTicking(helper);
         BlockPos controller = helper.absolutePos(controllerRel);
         Transform t = new Transform(facing, false);
         for (Cell c : def.layout(segments)) {
@@ -56,6 +57,40 @@ public final class MultiblockGameTests {
         }
         return be;
     }
+
+    /**
+     * 让测试区域所在的区块一直 tick。游戏测试摆在很远的随机坐标上，相邻测试共用区块，
+     * 一个测试结束时框架会取消它那几个区块的强制加载，旁边还在跑的测试就落进不 tick 的区块：
+     * 设施的调度照常跑，可创造模式发电机、水泵这些靠方块实体 tick 的设备停了，测试间歇报缺电。
+     * 所以登记下来，每个 tick 把被取消的重新强制加载。
+     */
+    static void keepTicking(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos a = helper.absolutePos(new BlockPos(-4, 0, -4)), b = helper.absolutePos(new BlockPos(12, 0, 12));
+        int x0 = Math.min(a.getX(), b.getX()) >> 4, x1 = Math.max(a.getX(), b.getX()) >> 4;
+        int z0 = Math.min(a.getZ(), b.getZ()) >> 4, z1 = Math.max(a.getZ(), b.getZ()) >> 4;
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+            if (KEEP_FORCED.add(net.minecraft.world.level.ChunkPos.asLong(x, z))) level.setChunkForced(x, z, true);
+        }
+        if (!keepHooked) {
+            keepHooked = true;
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.LevelTickEvent.Pre.class, e -> {
+                if (!(e.getLevel() instanceof ServerLevel sl) || sl.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
+                var forced = sl.getForcedChunks();
+                for (long k : KEEP_FORCED) {
+                    if (!forced.contains(k)) sl.setChunkForced(net.minecraft.world.level.ChunkPos.getX(k), net.minecraft.world.level.ChunkPos.getZ(k), true);
+                }
+            });
+        }
+    }
+
+    /** 这个区块是否被测试自己常驻着（不是被被测的方块常驻）。 */
+    static boolean keptByTests(ChunkPos pos) {
+        return KEEP_FORCED.contains(pos.toLong());
+    }
+
+    private static final java.util.Set<Long> KEEP_FORCED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static volatile boolean keepHooked;
 
     /** 搭建用的方块：端口位置先放「否则」的方块，端口由各测试自己放。 */
     static BlockState stateFor(BlockMatcher m, Direction facing) {

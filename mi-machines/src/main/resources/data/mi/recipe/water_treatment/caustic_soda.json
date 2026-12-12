@@ -1,0 +1,36 @@
+{
+  "type": "mi:process",
+  "process": "mi:water_treatment",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:caustic_soda",
+      "amount": 500
+    },
+    {
+      "fluid": "mi:sulfuric_acid",
+      "amount": 100
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:sludge",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 550,
+      "temperature": 25,
+      "byproduct": false
+    }
+  ],
+  "duration": 100,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 2000
+  }
+}

@@ -68,5 +68,24 @@ public final class MiNeoForge {
 
         bus.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, MemberInteraction::onRightClick);
         MiBlockChangeHook.install(events);
+
+        // 环境工程（主规格 8.9）：污染对作物、繁殖的影响，植树加速衰减，废渣丢在地上入土
+        bus.addListener(net.neoforged.neoforge.event.level.block.CropGrowEvent.Pre.class, e -> {
+            if (e.getLevel() instanceof ServerLevel sl && e.getResult() != net.neoforged.neoforge.event.level.block.CropGrowEvent.Pre.Result.DO_NOT_GROW
+                    && events.fireCropGrowVeto(sl, e.getPos())) {
+                e.setResult(net.neoforged.neoforge.event.level.block.CropGrowEvent.Pre.Result.DO_NOT_GROW);
+            }
+        });
+        bus.addListener(net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent.class, e -> {
+            if (!e.isCanceled() && e.getParentA().level() instanceof ServerLevel sl && events.fireBreedVeto(sl, e.getParentA().blockPosition())) {
+                e.setCanceled(true);
+            }
+        });
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, false, net.neoforged.neoforge.event.level.BlockGrowFeatureEvent.class, e -> {
+            if (e.getLevel() instanceof ServerLevel sl && e.getFeature() != null) events.fireTreeGrow(sl, e.getPos());
+        });
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.event.entity.item.ItemExpireEvent.class, e -> {
+            if (e.getExtraLife() <= 0 && e.getEntity().level() instanceof ServerLevel sl) events.fireItemExpire(sl, e.getEntity());
+        });
     }
 }

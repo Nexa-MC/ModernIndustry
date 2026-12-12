@@ -51,6 +51,7 @@ public final class ProcessGameTests {
     }
 
     static <T> T place(GameTestHelper helper, BlockPos abs, Block block, Class<T> type) {
+        MultiblockGameTests.keepTicking(helper);
         helper.getLevel().setBlock(abs, block.defaultBlockState(), 3);
         return type.cast(helper.getLevel().getBlockEntity(abs));
     }
@@ -345,6 +346,7 @@ public final class ProcessGameTests {
     }
 
     static void put(GameTestHelper helper, BlockPos abs, net.minecraft.world.level.block.state.BlockState state) {
+        MultiblockGameTests.keepTicking(helper);
         helper.getLevel().setBlock(abs, state, 3);
     }
 

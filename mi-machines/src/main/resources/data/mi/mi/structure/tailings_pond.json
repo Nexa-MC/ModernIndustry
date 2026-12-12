@@ -1,0 +1,50 @@
+{
+  "kind": "fixed",
+  "controller": "mi:tailings_pond_controller",
+  "keys": {
+    "M": "minecraft:packed_mud",
+    "B": "minecraft:mud_bricks",
+    "P": {
+      "port": [
+        "item",
+        "fluid"
+      ],
+      "else": "minecraft:mud_bricks"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "MMMMM",
+        "MMMMM",
+        "MMMMM",
+        "MMMMM",
+        "MMMMM"
+      ]
+    },
+    {
+      "rows": [
+        "PB@BP",
+        "B...B",
+        "B...B",
+        "B...B",
+        "BBPBB"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 0,
+      "max": 2
+    },
+    "fluid": {
+      "min": 0,
+      "max": 2
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:tailings_storage",
+    "tick_interval": 20
+  }
+}

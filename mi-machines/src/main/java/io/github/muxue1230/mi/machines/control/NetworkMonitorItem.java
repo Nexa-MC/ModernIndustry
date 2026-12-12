@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 手持网络监视器：右键数据线缆或网络上的任一设备，列出整个数据网络上的设备与主读数；
+ * 手持网络监视器：右键数据线缆或网络上的任一设备，列出整个数据网络上的设备与主读数（不在网络上时报所在区块的污染）；
  * 潜行右键设施控制器，列出它公开的全部数据点。只读，不写任何设备。
  */
 public class NetworkMonitorItem extends Item {
@@ -45,7 +45,13 @@ public class NetworkMonitorItem extends Item {
         if (level.getBlockEntity(pos) instanceof DataLabeled self) devices.add(self);
         for (DataLabeled d : DataNetwork.collect(level, pos)) if (!devices.contains(d)) devices.add(d);
         if (devices.isEmpty()) {
-            player.displayClientMessage(Component.translatable("mi.monitor.none"), true);
+            // 不在数据网络上：报所在区块的污染读数（主规格 8.9），没有污染时提示没有设备
+            var pollution = io.github.muxue1230.mi.machines.env.Pollution.get(level);
+            if ((long) pollution.read(pos, 0) + pollution.read(pos, 1) + pollution.read(pos, 2) > 0) {
+                player.displayClientMessage(io.github.muxue1230.mi.machines.env.EnvironmentMonitorBlock.report(level, pos), false);
+            } else {
+                player.displayClientMessage(Component.translatable("mi.monitor.none"), true);
+            }
             return InteractionResult.CONSUME;
         }
         player.displayClientMessage(Component.translatable("mi.monitor.header", devices.size()).withStyle(ChatFormatting.GOLD), false);

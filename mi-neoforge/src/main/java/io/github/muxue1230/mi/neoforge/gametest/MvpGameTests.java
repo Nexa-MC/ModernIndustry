@@ -74,6 +74,17 @@ public final class MvpGameTests {
         return be.machine().status() + "/" + be.machine().reason().id().getPath();
     }
 
+    /** 缺电时的诊断：能源口存量、是否成型，发电机是否在、所在区块是否在 tick。 */
+    static String energyDiag(GameTestHelper h, BlockPos ctrl, int x, int y, int z, int gx, int gy, int gz) {
+        var level = h.getLevel();
+        BlockPos port = at(h, ctrl, F, x, y, z), gen = at(h, ctrl, F, gx, gy, gz);
+        String p = level.getBlockEntity(port) instanceof io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity e
+                ? "口存 " + e.buffer().stored() + " J、" + (e.isFormed() ? "成型" : "未成型") : "口不在（" + level.getBlockState(port) + "）";
+        String g = level.getBlockEntity(gen) != null ? "发电机在" : "发电机不在（" + level.getBlockState(gen) + "）";
+        return "；" + p + "，" + g + "，区块 tick " + level.shouldTickBlocksAt(gen) + "/" + level.shouldTickBlocksAt(port)
+                + "，口区块 " + new net.minecraft.world.level.ChunkPos(port) + "，发电机区块 " + new net.minecraft.world.level.ChunkPos(gen);
+    }
+
     static Fluid molten(String material) {
         return MiMaterials.fluid(MiConstants.id(material), MiConstants.id("molten")).orElseThrow().get();
     }
@@ -99,7 +110,7 @@ public final class MvpGameTests {
         var logic = (io.github.muxue1230.mi.machines.logic.CopperZincPlantLogic) be.logic();
         h.succeedWhen(() -> {
             int n = out.count(s -> s.is(Items.COPPER_INGOT) && s.get(MiDataComponents.PURITY.get()) == PurityGrade.HIGH);
-            check(h, n == 2, "应得 2 个高纯铜锭，实际 " + n + "，状态 " + reason(be));
+            check(h, n == 2, "应得 2 个高纯铜锭，实际 " + n + "，状态 " + reason(be) + energyDiag(h, ctrl, -1, 2, 0, -1, 3, 0));
             check(h, out.count(s -> s.is(MiItems.COPPER_ANODE.get())) == 0, "阳极板应留在厂内，不出料");
             check(h, fluidOut.tank().isEmpty(), "二氧化硫应在厂内制成硫酸，不外排");
             check(h, logic.tankAmount(MiFluids.SULFURIC_ACID.get()) == 240, "250 mB 硫酸电解用掉 10 mB，实际 "

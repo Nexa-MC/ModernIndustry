@@ -190,6 +190,18 @@ shaped("pump_casing", ["P P", "P P", "PPP"], {"P": "mi:steel_plate"}, count=2)
 shaped("network_monitor", ["IGI", "ICI", "IDI"], {"I": "minecraft:iron_ingot", "G": "minecraft:glass_pane", "C": "mi:control_board", "D": "data_cable"})
 shapeless("program_card", ["minecraft:paper", "minecraft:redstone", "minecraft:gold_nugget"], count=2)
 shaped("prospector", [" G ", "ICI", " R "], {"G": "minecraft:glass_pane", "I": "minecraft:iron_ingot", "C": "minecraft:compass", "R": "minecraft:redstone"})
+
+# ---------- 环境工程（主规格 8.9） ----------
+shaped("chimney", ["B B", "BPB", "BBB"], {"B": "minecraft:bricks", "P": "copper_fluid_pipe"})
+shaped("outfall", ["I I", "IPI", "III"], {"I": "minecraft:iron_ingot", "P": "copper_fluid_pipe"})
+shaped("environment_monitor", ["IGI", "IRI", "ICI"], {"I": "minecraft:iron_ingot", "G": "minecraft:glass_pane", "R": "minecraft:redstone",
+                                                      "C": "minecraft:copper_ingot"})
+shapeless("soil_conditioner", ["mi:gypsum", "minecraft:bone_meal", "mi:limestone"], count=4)
+ENV_CONTROLLERS = {"flue_gas_scrubber_controller": ("machine_casing", "minecraft:cauldron"),
+                   "water_treatment_plant_controller": ("steel_frame", "minecraft:hopper"),
+                   "tailings_pond_controller": ("minecraft:mud_bricks", "minecraft:bucket")}
+for c, (frame, key) in ENV_CONTROLLERS.items():
+    shaped(c, ["FKF", "FRF", "FFF"], {"F": frame, "K": key, "R": "minecraft:redstone"})
 CONTROLLERS3 = {"oil_pump_controller": ("steel_frame", "pump_assembly"),
                 "petrochemical_plant_controller": ("refractory_bricks", "pump_assembly"),
                 "chemical_reactor_controller": ("machine_casing", "motor_assembly")}

@@ -85,6 +85,8 @@ public final class MachineEffects {
             Map.entry("electrolysis_plant_controller", Kind.CHEMICAL),
             Map.entry("alumina_refinery_controller", Kind.CHEMICAL),
             Map.entry("chemical_reactor_controller", Kind.CHEMICAL),
+            Map.entry("flue_gas_scrubber_controller", Kind.CHEMICAL),
+            Map.entry("water_treatment_plant_controller", Kind.CHEMICAL),
             Map.entry("flotation_plant_controller", Kind.CHEMICAL),
             Map.entry("petrochemical_plant_controller", Kind.FLARE),
             Map.entry("jaw_crusher_controller", Kind.MECHANICAL),

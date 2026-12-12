@@ -251,7 +251,7 @@ GASES = {"blast_furnace_gas": {}, "hot_air": {}, "coke_oven_gas": {}, "compresse
          "sulfur_dioxide": {"hazardous": True}, "chlorine": {"hazardous": True, "corrosive": True},
          "hydrogen": {}, "flue_gas": {"hazardous": True},
          "refinery_gas": {"hazardous": True}, "ethylene": {"hazardous": True}, "propylene": {"hazardous": True},
-         "fuel_gas": {"hazardous": True}}
+         "fuel_gas": {"hazardous": True}, "treated_flue_gas": {}}
 for g, extra in GASES.items():
     write(f"mi/fluid/{g}.json", dict({"specific_heat": 1000, "density": 5, "gaseous": True}, **extra))
 LIQ = {"sulfuric_acid": {"density": 1830, "specific_heat": 1400, "corrosive": True},
@@ -892,6 +892,78 @@ structure("uhv_substation", {
     "logic": "mi:substation",
     "parameters": {"capacity": 1000000000, "efficiency": 0.995, "idle_loss": 300000, "high_tier": "uhv", "low_tier": "ehv",
                    "grid": "passive"}})
+
+# ======================== 环境工程（主规格 8.9） ========================
+# 污染物表：流体按每 1000 mB、物品按每个计污染点（大气 air、水体 water、土壤 soil）。
+# 烟囱把气体排进大气，排污口把液体排进水体（没贴着水就渗进土壤），设施拆除时洒出的也计入；
+# 有毒废渣丢在地上自然消失时计入土壤。表里没有的流体按热物性兜底（有害气体大气 50、有害或腐蚀性液体水体 10）。
+write("mi/pollutant/core.json", {
+    "fluids": {
+        "mi:flue_gas": {"air": 100}, "mi:sulfur_dioxide": {"air": 200}, "mi:chlorine": {"air": 300},
+        "mi:hot_exhaust": {"air": 20}, "mi:treated_flue_gas": {"air": 10},
+        "mi:blast_furnace_gas": {"air": 60}, "mi:coke_oven_gas": {"air": 60}, "mi:refinery_gas": {"air": 40},
+        "mi:fuel_gas": {"air": 40}, "mi:natural_gas": {"air": 20}, "mi:ethylene": {"air": 30}, "mi:propylene": {"air": 30},
+        "mi:butadiene": {"air": 30}, "mi:hydrogen": {},
+        "mi:sulfuric_acid": {"water": 20}, "mi:caustic_soda": {"water": 20}, "mi:cutting_fluid": {"water": 8},
+        "mi:crude_oil": {"water": 15}, "mi:naphtha": {"water": 12}, "mi:diesel": {"water": 12}, "mi:fuel_oil": {"water": 15},
+        "mi:heavy_oil": {"water": 15}, "mi:light_oil_mix": {"water": 12}, "mi:coal_tar": {"water": 15},
+        "mi:titanium_tetrachloride": {"water": 30}, "mi:trichlorosilane": {"water": 30}, "mi:photoresist": {"water": 20},
+        "mi:vanadium_electrolyte": {"water": 25}, "mi:flotation_reagent": {"water": 10}, "mi:pine_oil": {"water": 5},
+        "mi:brine": {"water": 3}},
+    "items": {
+        "mi:tailings": {"soil": 3}, "mi:red_mud": {"soil": 8}, "mi:slag": {"soil": 2}, "mi:steel_slag": {"soil": 2},
+        "mi:eaf_dust": {"soil": 6}, "mi:sludge": {"soil": 5}, "mi:ash": {"soil": 1}}})
+
+# 烟气洗涤塔：3×3×5 立塔，LV 电。石灰石浆液洗掉烟气里的硫和粉尘：烟气 → 净化烟气 + 石膏。
+structure("flue_gas_scrubber", {
+    "kind": "fixed", "controller": "mi:flue_gas_scrubber_controller",
+    "keys": {"C": "mi:machine_casing", "G": "mi:industrial_glass", "P": port(["item", "fluid", "energy"])},
+    "layers": [{"rows": ["CCC", "CCC", "CCC"]},
+               {"rows": ["P@P", "C.C", "PPP"]},
+               {"rows": ["CGC", "G.G", "CGC"]},
+               {"rows": ["CGC", "G.G", "CGC"]},
+               {"rows": ["CPC", "CCC", "CCC"]}],
+    "ports": {"item": {"min": 2, "max": 3}, "fluid": {"min": 2, "max": 4}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:flue_gas_scrubbing", "tick_interval": 10}})
+recipe("flue_gas_scrubbing", "flue_gas", [("mi:limestone", 1)], [("mi:flue_gas", 1000), ("minecraft:water", 200)],
+       [("mi:gypsum", 1)], [("mi:treated_flue_gas", 1000, 60)], duration=100, energy=("electric", 4000))
+recipe("flue_gas_scrubbing", "sulfur_dioxide", [("mi:limestone", 2)], [("mi:sulfur_dioxide", 1000), ("minecraft:water", 500)],
+       [("mi:gypsum", 2)], [("mi:treated_flue_gas", 1000, 60)], duration=100, energy=("electric", 4000))
+recipe("flue_gas_scrubbing", "hot_exhaust", [], [("mi:hot_exhaust", 2000), ("minecraft:water", 100)],
+       [], [("mi:treated_flue_gas", 2000, 60)], duration=100, energy=("electric", 2000), priority=-1)
+
+# 水处理厂：5×3×3 敞口池，LV 电。中和、絮凝：废液 → 清水 + 石膏 / 污泥。清水可以回用或从排污口排掉。
+structure("water_treatment_plant", {
+    "kind": "fixed", "controller": "mi:water_treatment_plant_controller",
+    "keys": {"C": "mi:machine_casing", "S": "mi:steel_frame", "P": port(["item", "fluid", "energy"])},
+    "layers": [{"rows": ["SSSSS", "SSSSS", "SSSSS"]},
+               {"rows": ["PP@PP", "C...C", "CPCPC"]},
+               {"rows": ["CCCCC", "C...C", "CCCCC"]}],
+    "ports": {"item": {"min": 2, "max": 3}, "fluid": {"min": 2, "max": 4}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:water_treatment", "tick_interval": 10}})
+recipe("water_treatment", "sulfuric_acid", [("mi:limestone", 1)], [("mi:sulfuric_acid", 500)],
+       [("mi:gypsum", 1)], [("minecraft:water", 450, 25)], duration=100, energy=("electric", 2000))
+recipe("water_treatment", "caustic_soda", [], [("mi:caustic_soda", 500), ("mi:sulfuric_acid", 100)],
+       [("mi:sludge", 1)], [("minecraft:water", 550, 25)], duration=100, energy=("electric", 2000))
+recipe("water_treatment", "cutting_fluid", [], [("mi:cutting_fluid", 1000)],
+       [("mi:sludge", 1)], [("minecraft:water", 800, 25)], duration=100, energy=("electric", 2000))
+for _oil in ("crude_oil", "fuel_oil", "heavy_oil"):
+    recipe("water_treatment", _oil, [], [(f"mi:{_oil}", 1000)],
+           [("mi:sludge", 2)], [("minecraft:water", 600, 25)], duration=200, energy=("electric", 3000), priority=-1)
+
+# 尾矿库：5×5×2 夯土池，不用电。尾矿、赤泥、污泥倒进去沉淀堆存，回收澄清水。堆存不设上限。
+structure("tailings_pond", {
+    "kind": "fixed", "controller": "mi:tailings_pond_controller",
+    "keys": {"M": "minecraft:packed_mud", "B": "minecraft:mud_bricks", "P": port(["item", "fluid"], "minecraft:mud_bricks")},
+    "layers": [{"rows": ["MMMMM", "MMMMM", "MMMMM", "MMMMM", "MMMMM"]},
+               {"rows": ["PB@BP", "B...B", "B...B", "B...B", "BBPBB"]}],
+    "ports": {"item": {"min": 1, "max": 2}, "fluid": {"min": 1, "max": 2}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:tailings_storage", "tick_interval": 20}})
+for _waste, _water in (("tailings", 200), ("red_mud", 100), ("sludge", 100), ("eaf_dust", 50), ("ash", 50)):
+    recipe("tailings_storage", _waste, [(f"mi:{_waste}", 4)], [], [], [("minecraft:water", _water, 25)], duration=200)
 
 # 手写的结构定义（MVP 早期）：只补交直流参数
 for _name, _extra in HAND_WRITTEN_CURRENT.items():

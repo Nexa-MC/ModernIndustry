@@ -1,31 +1,59 @@
 {
-  "name": "Hand Crusher",
-  "icon": "mi:hand_crusher",
+  "name": "Flue Gas Scrubber",
+  "icon": "mi:flue_gas_scrubber_controller",
   "category": "mi:facilities",
   "sortnum": 46,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:hand_crusher",
-      "title": "Hand Crusher",
+      "item": "mi:flue_gas_scrubber_controller",
+      "title": "Flue Gas Scrubber",
       "link_recipe": false,
-      "text": ""
+      "text": "$(li)Structure: 3×3×5 (W×D×H); controller: Flue Gas Scrubber Controller$(li)Ports: Item 0–3, Fluid 0–4, Energy 1–1"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Flue Gas Scrubber",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "0": "mi:flue_gas_scrubber_controller[facing=south]",
+          "B": "mi:industrial_glass"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "ABA",
+            "B B",
+            "ABA"
+          ],
+          [
+            "ABA",
+            "B B",
+            "ABA"
+          ],
+          [
+            "AAA",
+            "A A",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "Port cells are drawn as casing; swap in ports as needed."
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Recipes$()$(li)#c:ingots/alloy_steel ×1 → Alloy Steel Dust ×1 (16)$(li)#c:ingots/aluminum ×1 → Aluminum Dust ×1 (16)$(li)Bauxite ×1 → Crushed Bauxite ×1 + Crushed Bauxite ×1 (50%%) (8)$(li)#c:ingots/brass ×1 → Brass Dust ×1 (16)$(li)#c:ingots/bronze ×1 → Bronze Dust ×1 (16)$(li)Cassiterite ×1 → Crushed Tin Ore ×1 + Crushed Tin Ore ×1 (50%%) (8)"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)Chalcopyrite ×1 → Crushed Copper Ore ×1 + Crushed Copper Ore ×1 (50%%) (8)$(li)Cobblestone ×1 → Gravel ×1 (4)$(li)Coke ×1 → Coke Dust ×2 (16)$(li)#c:ingots/copper ×1 → Copper Dust ×1 (16)$(li)Gravel ×1 → Sand ×1 (4)$(li)Hematite ×1 → Crushed Iron Ore ×1 + Crushed Iron Ore ×1 (50%%) (8)$(li)#c:ingots/iron ×1 → Iron Dust ×1 (16)"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)Magnetite ×1 → Crushed Iron Ore ×1 + Crushed Iron Ore ×1 (50%%) (8)$(li)#c:ingots/nickel ×1 → Nickel Dust ×1 (16)$(li)Raw Copper ×1 → Crushed Copper Ore ×1 + Crushed Copper Ore ×1 (50%%) (8)$(li)Raw Iron ×1 → Crushed Iron Ore ×1 + Crushed Iron Ore ×1 (50%%) (8)$(li)Sphalerite ×1 → Crushed Zinc Ore ×1 + Crushed Zinc Ore ×1 (50%%) (8)"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)#c:ingots/stainless_steel ×1 → Stainless Steel Dust ×1 (16)$(li)#c:ingots/steel ×1 → Steel Dust ×1 (16)$(li)#c:ingots/superalloy ×1 → Superalloy Dust ×1 (16)$(li)#c:ingots/tin ×1 → Tin Dust ×1 (16)$(li)#c:ingots/zinc ×1 → Zinc Dust ×1 (16)"
+      "text": "$(l)Recipes$()$(li)Limestone ×1 + Electrolysis Flue Gas 1000 mB + Water 200 mB → Gypsum ×1 + Treated Flue Gas 1000 mB (5 s, 4 kW electric)$(li)Hot Exhaust Gas 2000 mB + Water 100 mB → Treated Flue Gas 2000 mB (5 s, 2 kW electric)$(li)Limestone ×2 + Sulfur Dioxide 1000 mB + Water 500 mB → Gypsum ×2 + Treated Flue Gas 1000 mB (5 s, 4 kW electric)"
     }
   ]
 }

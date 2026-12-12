@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mi:gypsum"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    },
+    {
+      "item": "mi:limestone"
+    }
+  ],
+  "result": {
+    "id": "mi:soil_conditioner",
+    "count": 4
+  }
+}

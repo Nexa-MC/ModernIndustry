@@ -101,6 +101,10 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> CHEMICAL_REACTOR_CONTROLLER = controller("chemical_reactor_controller");
     /** T3：直接还原竖炉、高压变电站。 */
     public static final RegistryRef<ControllerBlock> DIRECT_REDUCTION_FURNACE_CONTROLLER = controller("direct_reduction_furnace_controller");
+    // ---- 环境工程（主规格 8.9）：烟气洗涤塔、水处理厂、尾矿库 ----
+    public static final RegistryRef<ControllerBlock> FLUE_GAS_SCRUBBER_CONTROLLER = controller("flue_gas_scrubber_controller");
+    public static final RegistryRef<ControllerBlock> WATER_TREATMENT_PLANT_CONTROLLER = controller("water_treatment_plant_controller");
+    public static final RegistryRef<ControllerBlock> TAILINGS_POND_CONTROLLER = controller("tailings_pond_controller");
     public static final RegistryRef<ControllerBlock> HV_SUBSTATION_CONTROLLER = controller("hv_substation_controller");
     /** T4：单晶炉、晶圆线、储能站。 */
     public static final RegistryRef<ControllerBlock> CRYSTAL_PULLER_CONTROLLER = controller("crystal_puller_controller");

@@ -1,0 +1,28 @@
+{
+  "type": "mi:process",
+  "process": "mi:flue_gas_scrubbing",
+  "priority": -1,
+  "fluid_inputs": [
+    {
+      "fluid": "mi:hot_exhaust",
+      "amount": 2000
+    },
+    {
+      "fluid": "minecraft:water",
+      "amount": 100
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:treated_flue_gas",
+      "amount": 2000,
+      "temperature": 60,
+      "byproduct": false
+    }
+  ],
+  "duration": 100,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 2000
+  }
+}

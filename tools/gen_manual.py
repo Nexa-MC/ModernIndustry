@@ -18,7 +18,8 @@ ORDER = ["brick_furnace", "coke_oven", "blast_furnace", "hot_stove", "converter"
          "crystal_puller", "wafer_fab", "battery_bank",
          "gas_turbine", "heat_recovery_boiler", "precision_casting", "flow_battery", "ehv_substation", "uhv_substation",
               "rectifier_station", "inverter_station", "grid_forming_inverter", "dcdc_converter", "hvdc_converter_station",
-              "heat_treatment_furnace", "forge_press", "drawing_bench"]
+              "heat_treatment_furnace", "forge_press", "drawing_bench",
+              "flue_gas_scrubber", "water_treatment_plant", "tailings_pond"]
 
 
 def load_lang(code):
