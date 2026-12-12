@@ -54,6 +54,8 @@ public final class LineStationLogic implements StructureLogic {
     public static final ResourceLocation TYPE = MiConstants.id("line_station");
     public static final ReasonCode NO_ROLL = ReasonCode.of("no_roll");
     public static final ReasonCode LINE_BLOCKED = ReasonCode.of("line_blocked");
+    /** 连在一起的站不符合任何产线定义的顺序规则（如飞剪接在轧机前面）。 */
+    public static final ReasonCode LINE_INVALID = ReasonCode.of("line_invalid");
     /** 可以连铸的金属。 */
     private static final Set<String> CASTABLE = Set.of("steel", "aluminum", "copper", "brass", "stainless_steel", "alloy_steel");
 
@@ -150,6 +152,16 @@ public final class LineStationLogic implements StructureLogic {
 
     private void cast(StructureContext ctx, ServerLevel level) {
         if (piece != null) return;
+        // 头站按产线定义检查整条线的顺序：接了下游却不符合任何定义就不开浇
+        StructureWorld world = StructureWorlds.getIfPresent(level);
+        StructureInstance self = world == null ? null : world.structureAt(ctx.controllerPos());
+        if (self != null) {
+            var line = io.github.muxue1230.mi.multiblock.composite.CompositeInstance.solve(world, self);
+            if (line.members().size() > 1 && !line.valid()) {
+                ctx.blocked(LINE_INVALID);
+                return;
+            }
+        }
         List<FluidPortBlockEntity> in = fluidInputs(ctx, level);
         ResourceLocation material = null;
         Fluid metal = null;

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "AWA",
+    "SMS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "A": {
+      "item": "minecraft:sticky_piston"
+    },
+    "W": {
+      "item": "mi:wrench"
+    },
+    "M": {
+      "item": "mi:control_board"
+    }
+  },
+  "result": {
+    "id": "mi:auto_builder",
+    "count": 1
+  }
+}

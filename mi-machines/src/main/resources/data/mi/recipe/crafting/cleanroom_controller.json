@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WCW",
+    "FBF",
+    "WMW"
+  ],
+  "key": {
+    "W": {
+      "item": "mi:clean_wall"
+    },
+    "C": {
+      "item": "mi:control_board"
+    },
+    "F": {
+      "item": "mi:hepa_filter"
+    },
+    "B": {
+      "item": "mi:machine_casing"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    }
+  },
+  "result": {
+    "id": "mi:cleanroom_controller",
+    "count": 1
+  }
+}

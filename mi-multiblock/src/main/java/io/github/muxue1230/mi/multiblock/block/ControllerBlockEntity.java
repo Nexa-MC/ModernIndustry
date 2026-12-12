@@ -117,6 +117,11 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
         return machine;
     }
 
+    /** 当前（或上次成型时）的段数。 */
+    public int[] segmentCounts() {
+        return segmentCounts.clone();
+    }
+
     public @Nullable ResourceLocation definitionId() {
         return definitionId;
     }

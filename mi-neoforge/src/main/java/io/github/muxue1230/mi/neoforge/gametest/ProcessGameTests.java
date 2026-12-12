@@ -603,6 +603,11 @@ public final class ProcessGameTests {
         check(helper, stand.tryForm(null, true), "轧机机架应当成型：" + stand.lastErrors());
         check(helper, shear.tryForm(null, true), "飞剪应当成型：" + shear.lastErrors());
         ((io.github.muxue1230.mi.machines.line.LineStationLogic) stand.logic()).setRoll("flat");
+        // 组合式结构：从中间的机架出发也能识别出整条线，并符合热轧线定义
+        var world = io.github.muxue1230.mi.multiblock.world.StructureWorlds.get(helper.getLevel());
+        var line = io.github.muxue1230.mi.multiblock.composite.CompositeInstance.solve(world, world.structureAt(stand.getBlockPos()));
+        check(helper, line.members().size() == 3 && line.valid() && line.definition().id().equals(MiConstants.id("hot_rolling")),
+                "应识别出 3 站热轧线，实际 " + line.structureIds() + "，定义 " + (line.valid() ? line.definition().id() : "无"));
 
         put(helper, at(helper, casterCtrl, f, 0, 3, 1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
         put(helper, at(helper, standCtrl, f, 0, 1, -1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());

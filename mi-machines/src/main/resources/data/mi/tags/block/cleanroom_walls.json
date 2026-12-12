@@ -1,0 +1,10 @@
+{
+  "values": [
+    "mi:clean_wall",
+    "mi:clean_glass",
+    "mi:hepa_filter",
+    "mi:cleanroom_controller",
+    "minecraft:iron_door",
+    "minecraft:iron_trapdoor"
+  ]
+}

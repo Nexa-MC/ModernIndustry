@@ -54,11 +54,35 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Keeping chunks loaded$(): the $(l)industrial chunk loader$() draws LV 2 kW and keeps the surrounding 3×3 chunks loaded while powered, so key lines keep running when you leave; it lets go 2 seconds after losing power.$(br2)$(l)Server administration$(): $(2)/mi profile [count]$() lists the structures whose logic takes longest on average (position, average and longest microseconds), and $(2)/mi profile reset$() "
+      "text": "$(l)Engineering blueprint$(): right-click a controller holding an engineering blueprint (8 paper + 1 lapis) to project the whole structure. Missing cells show a small ghost block with a cyan frame, wrong cells a red frame; aim at one and the action bar says \"Place here: Refractory Bricks\" or \"Wrong block: should be Refractory Bricks, found Stone\". Right-click the air to step through layers (all → bottom → … → top), "
     },
     {
       "type": "patchouli:text",
-      "text": "clears the figures. Blocks removed by a mod update turn into a $(l)legacy placeholder$(): right-click to see what it was, break it to get back the items stored inside. Controller and structure index saves migrate automatically by data version."
+      "text": "sneak-right-click the air to turn the projection off. Modular structures project at their minimum length.$(br2)$(l)Auto builder$(): put it against a controller, put a chest of blocks against it and give it LV power. It fills the structure bottom-up, one block every 5 ticks (1 kJ each), and the structure forms by itself once complete. It only places into empty cells and never breaks wrong blocks; "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "cells it has no block for are skipped for now.$(br2)$(l)Cleanroom$(): wall a fully closed room in clean wall panels and clean glass (floor and ceiling included; use iron doors or iron trapdoors, open ones count as leaks), set a $(l)cleanroom controller$() into the wall (placed from outside, facing in) and HEPA filters into the ceiling or walls. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The controller scans the room from the cell in front of it (at most 32768 blocks inside, at most 64 per side). Once sealed and powered (5 W per cubic metre, at least 100 W) it purges for 30 seconds, after which every facility inside gets cleanliness + filters × 128 ÷ room volume (at most +4) on top of its own filters. Breaking a wall or opening a door loses the bonus at the next scan (within 5 seconds). "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Right-click the controller for volume, filter count and current bonus.$(br2)$(l)Production line definitions$(): facilities chained by link ports, like the casting and rolling line, form a composite structure. Data pack files $(2)data/<namespace>/mi/line/*.json$() set the member order and counts (the built-in hot rolling line: caster 1 → rolling stands 0–6 → flying shear 0–1 → coiler 0–1). Before casting, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "the caster identifies the whole line from itself; if it has downstream stations in an order no line definition allows, it reports \"Line order does not match any production line definition\" and does not cast.$(br2)$(l)Keeping chunks loaded$(): the $(l)industrial chunk loader$() draws LV 2 kW and keeps the surrounding 3×3 chunks loaded while powered, so key lines keep running when you leave; "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "it lets go 2 seconds after losing power.$(br2)$(l)Server administration$(): $(2)/mi profile [count]$() lists the structures whose logic takes longest on average (position, average and longest microseconds), and $(2)/mi profile reset$() clears the figures. Blocks removed by a mod update turn into a $(l)legacy placeholder$(): right-click to see what it was, break it to get back the items stored inside. "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Controller and structure index saves migrate automatically by data version."
     }
   ]
 }

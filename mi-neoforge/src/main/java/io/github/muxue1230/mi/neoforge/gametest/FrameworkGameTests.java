@@ -120,4 +120,97 @@ public final class FrameworkGameTests {
             h.succeed();
         });
     }
+
+    /** 施工图：空地上全是缺的格子，搭好后全部放对；控制器格的建议方块朝向跟控制器一致。 */
+    @GameTest(template = TEMPLATE)
+    public static void blueprintPlanTracksProgress(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        put(h, h.absolutePos(ctrl), MiBlocks.BRICK_FURNACE_CONTROLLER.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, F));
+        var be = (ControllerBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(ctrl));
+        var def = io.github.muxue1230.mi.multiblock.blueprint.BlueprintPlan.definitionFor(be).orElseThrow();
+        var plan = io.github.muxue1230.mi.multiblock.blueprint.BlueprintPlan.plan(h.getLevel(), be, def);
+        long missing = plan.stream().filter(c -> !c.ok()).count();
+        check(h, missing == 24, "空地上砖砌熔炉应缺 24 格（26 格减去控制器和中间空腔），实际 " + missing);
+        check(h, plan.stream().filter(c -> c.suggestion() != null).allMatch(c -> c.ok() || c.suggestion().is(Blocks.BRICKS)), "缺的格子都应建议放砖");
+        build(h, "brick_furnace", ctrl, F, new int[0]);
+        plan = io.github.muxue1230.mi.multiblock.blueprint.BlueprintPlan.plan(h.getLevel(), be, def);
+        check(h, plan.stream().allMatch(c -> c.ok()), "搭好后施工图应全部放对");
+        h.succeed();
+    }
+
+    /** 自动建造机：从箱子里取砖，补齐砖砌熔炉并自动成型。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void autoBuilderCompletesStructure(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        put(h, h.absolutePos(ctrl), MiBlocks.BRICK_FURNACE_CONTROLLER.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, F));
+        BlockPos builder = ctrl.north();
+        put(h, h.absolutePos(builder), MiPower.AUTO_BUILDER.get().defaultBlockState());
+        put(h, h.absolutePos(builder.above()), Blocks.CHEST.defaultBlockState());
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(builder.above()));
+        chest.setItem(0, new ItemStack(Items.DIRT, 16));
+        chest.setItem(1, new ItemStack(Items.BRICKS, 30));
+        put(h, h.absolutePos(builder.east()), ProcessGameTests.line(MiPower.LV_CABLE.get(), net.minecraft.core.Direction.Axis.X));
+        put(h, h.absolutePos(builder.east(2)), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        var ctrlBe = (ControllerBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(ctrl));
+        h.succeedWhen(() -> {
+            check(h, ctrlBe.state() == io.github.muxue1230.mi.api.multiblock.StructureState.FORMED, "自动建造后应自动成型");
+            check(h, chest.getItem(1).getCount() == 6, "应用掉 24 块砖，剩 " + chest.getItem(1).getCount());
+            check(h, chest.getItem(0).getCount() == 16, "泥土不该被拿走");
+            var b = (io.github.muxue1230.mi.machines.power.AutoBuilderBlock.BuilderBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(builder));
+            check(h, b.placed() == 24, "应放 24 块，实际 " + b.placed());
+        });
+    }
+
+    /** 洁净室：封闭、通电、换气 30 秒后房间里有洁净度加成；拆一块墙后重扫判定漏气，加成消失。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1000)
+    public static void cleanroomSealsAndLeaks(GameTestHelper h) {
+        var level = h.getLevel();
+        for (int x = 2; x <= 6; x++) for (int y = 2; y <= 6; y++) for (int z = 2; z <= 6; z++) {
+            boolean shell = x == 2 || x == 6 || y == 2 || y == 6 || z == 2 || z == 6;
+            put(h, h.absolutePos(new BlockPos(x, y, z)), shell ? MiBlocks.CLEAN_WALL.get().defaultBlockState() : Blocks.AIR.defaultBlockState());
+        }
+        put(h, h.absolutePos(new BlockPos(4, 6, 4)), MiBlocks.HEPA_FILTER.get().defaultBlockState());
+        BlockPos ctrl = new BlockPos(4, 3, 2);
+        put(h, h.absolutePos(ctrl), MiBlocks.CLEANROOM_CONTROLLER.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.SOUTH));
+        put(h, h.absolutePos(new BlockPos(4, 3, 1)), ProcessGameTests.line(MiPower.LV_CABLE.get(), net.minecraft.core.Direction.Axis.Z));
+        put(h, h.absolutePos(new BlockPos(4, 3, 0)), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        BlockPos inside = h.absolutePos(new BlockPos(4, 4, 4));
+        var room = (io.github.muxue1230.mi.machines.room.CleanroomControllerBlock.RoomBlockEntity) level.getBlockEntity(h.absolutePos(ctrl));
+        h.runAfterDelay(40, () -> {
+            check(h, room.result() == io.github.muxue1230.mi.machines.room.CleanroomControllerBlock.RoomBlockEntity.Result.SEALED, "应判定封闭，实际 " + room.result());
+            check(h, room.volume() == 27 && room.filters() == 1, "体积 27、过滤单元 1，实际 " + room.volume() + " / " + room.filters());
+            check(h, io.github.muxue1230.mi.machines.room.CleanRooms.bonus(level, inside) == 0, "换气完成前没有加成");
+            h.runAfterDelay(io.github.muxue1230.mi.machines.room.CleanroomControllerBlock.PURGE_TICKS + 20, () -> {
+                check(h, io.github.muxue1230.mi.machines.room.CleanRooms.bonus(level, inside) == 4, "换气后加成应为 4，实际 "
+                        + io.github.muxue1230.mi.machines.room.CleanRooms.bonus(level, inside));
+                check(h, io.github.muxue1230.mi.machines.room.CleanRooms.bonus(level, h.absolutePos(new BlockPos(0, 2, 0))) == 0, "房间外没有加成");
+                put(h, h.absolutePos(new BlockPos(6, 4, 4)), Blocks.AIR.defaultBlockState());
+                h.runAfterDelay(io.github.muxue1230.mi.machines.room.CleanroomControllerBlock.RESCAN + 20, () -> {
+                    check(h, room.result() != io.github.muxue1230.mi.machines.room.CleanroomControllerBlock.RoomBlockEntity.Result.SEALED, "拆墙后应判定没封闭");
+                    check(h, io.github.muxue1230.mi.machines.room.CleanRooms.bonus(level, inside) == 0, "漏气后加成应消失");
+                    h.succeed();
+                });
+            });
+        });
+    }
+
+    /** 产线定义的顺序规则：成员按顺序、各自在次数范围内。 */
+    @GameTest(template = TEMPLATE)
+    public static void lineDefinitionChecksOrder(GameTestHelper h) {
+        var def = io.github.muxue1230.mi.multiblock.composite.LineRegistry.INSTANCE.get(MiConstants.id("hot_rolling")).orElseThrow();
+        var c = MiConstants.id("caster");
+        var r = MiConstants.id("rolling_stand");
+        var s = MiConstants.id("flying_shear");
+        var k = MiConstants.id("coiler");
+        check(h, def.matches(java.util.List.of(c, r, r, s)), "连铸 → 2 机架 → 飞剪应符合");
+        check(h, def.matches(java.util.List.of(c, r, r, r, r, k)), "连铸 → 4 机架 → 卷取应符合");
+        check(h, def.matches(java.util.List.of(c, s)), "连铸 → 飞剪（出锭）应符合");
+        check(h, !def.matches(java.util.List.of(c, s, r)), "飞剪在轧机前面不符合");
+        check(h, !def.matches(java.util.List.of(r, s)), "没有连铸机不符合");
+        check(h, !def.matches(java.util.List.of(c, r, r, r, r, r, r, r, s)), "超过 6 架不符合");
+        h.succeed();
+    }
 }

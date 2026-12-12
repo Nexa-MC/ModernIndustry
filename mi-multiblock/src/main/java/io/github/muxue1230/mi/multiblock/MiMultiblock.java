@@ -24,13 +24,20 @@ public final class MiMultiblock {
     public static final RegistryRef<WrenchItem> WRENCH = MiRegistries.ITEMS.register("wrench",
             () -> new WrenchItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryRef<io.github.muxue1230.mi.multiblock.item.BlueprintItem> BLUEPRINT = MiRegistries.ITEMS.register("engineering_blueprint",
+            () -> new io.github.muxue1230.mi.multiblock.item.BlueprintItem(new Item.Properties().stacksTo(1)));
+
     private MiMultiblock() {}
 
     public static void init() {
         MiApi.Internal.install(StructureApiImpl.INSTANCE);
         MiRegistries.addToCreativeTab(WRENCH);
+        MiRegistries.addToCreativeTab(BLUEPRINT);
+        MiPlatform.get().registerClientbound(io.github.muxue1230.mi.multiblock.blueprint.BlueprintPayload.TYPE,
+                io.github.muxue1230.mi.multiblock.blueprint.BlueprintPayload.CODEC);
         PlatformEvents events = MiPlatform.get().events();
         events.registerServerReloadListener(MiConstants.id("structures"), StructureRegistry.INSTANCE);
+        events.registerServerReloadListener(MiConstants.id("lines"), io.github.muxue1230.mi.multiblock.composite.LineRegistry.INSTANCE);
         events.onBlockChanged((level, pos, oldState, newState) -> {
             StructureWorld w = StructureWorlds.getIfPresent(level);
             if (w != null) w.onBlockChanged(pos, oldState, newState);

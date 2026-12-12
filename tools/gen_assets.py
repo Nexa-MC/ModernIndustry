@@ -143,6 +143,18 @@ def wrench():
     return img
 
 
+def blueprint():
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    dr.rectangle([2, 2, 13, 13], fill=(40, 80, 170, 255), outline=(20, 40, 100, 255))
+    for x in (5, 8, 11):
+        dr.line([x, 3, x, 12], fill=(90, 140, 220, 255))
+    dr.rectangle([4, 5, 10, 10], outline=(230, 240, 255, 255))
+    dr.line([4, 5, 7, 3], fill=(230, 240, 255, 255))
+    dr.line([10, 5, 12, 3], fill=(230, 240, 255, 255))
+    return img
+
+
 def port(seed, color):
     img = noise_tile((120, 126, 134), 6, seed, border=(80, 86, 94))
     dr = ImageDraw.Draw(img)
@@ -292,6 +304,8 @@ SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "programmable_cont
                  "generator_protection": ((200, 60, 50), "cube")}
 SIMPLE_BLOCKS["chunk_loader"] = ((90, 200, 170), "cube")
 SIMPLE_BLOCKS["legacy_placeholder"] = ((200, 60, 200), "cube")  # 遗留占位方块：不掉自己，拆时掉旧数据里的物品
+SIMPLE_BLOCKS["auto_builder"] = ((230, 180, 50), "cube")
+SIMPLE_BLOCKS["cleanroom_controller"] = ((225, 230, 236), "hfacing")
 # 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
 COMPAT_BLOCKS = {"power_coupler": "create"}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60), "eddy_current_separator": (200, 140, 60),
@@ -351,13 +365,17 @@ LIQUIDS += ["cutting_fluid", "seawater"]  # 气体（蒸汽、煤气）没有方
 
 def main():
     blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
-              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["eddy_current_separator"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module", "cell_stack"]
+              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["eddy_current_separator"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module", "cell_stack"] + ["clean_wall", "clean_glass"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))
     save(frame(3), os.path.join(tex, "steel_frame.png"))
     save(noise_tile((222, 210, 170), 14, 4), os.path.join(tex, "insulation.png"))
     save(glass(), os.path.join(tex, "industrial_glass.png"))
+    save(noise_tile((228, 232, 236), 3, 70, border=(176, 184, 192)), os.path.join(tex, "clean_wall.png"))
+    cg = glass()
+    ImageDraw.Draw(cg).rectangle([0, 0, 15, 15], outline=(220, 226, 232, 255))
+    save(cg, os.path.join(tex, "clean_glass.png"))
     cob = bricks(6)
     cob = Image.blend(cob, Image.new("RGBA", (16, 16), (90, 60, 45, 255)), 0.45)
     save(cob, os.path.join(tex, "coke_oven_bricks.png"))
@@ -367,6 +385,7 @@ def main():
     save(noise_tile((196, 112, 64), 16, 10, border=(120, 70, 40)), os.path.join(tex, "copper_coil.png"))
     save(controller_front(5), os.path.join(tex, "prototype_controller_front.png"))
     save(wrench(), os.path.join(ASSETS, "textures", "item", "wrench.png"))
+    save(blueprint(), os.path.join(ASSETS, "textures", "item", "engineering_blueprint.png"))
 
     # 后加的方块：配了颜色就用，没配就按名字取一个稳定的颜色
     for i, b in enumerate(blocks):
@@ -376,7 +395,7 @@ def main():
 
     for b in blocks:
         model = {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{b}"}}
-        if b in ("industrial_glass", "steel_frame"):
+        if b in ("industrial_glass", "steel_frame", "clean_glass"):
             model["render_type"] = "minecraft:cutout"
         write_json(os.path.join(ASSETS, "models", "block", f"{b}.json"), model)
         write_json(os.path.join(ASSETS, "blockstates", f"{b}.json"), {"variants": {"": {"model": f"mi:block/{b}"}}})
@@ -567,8 +586,13 @@ def main():
                {"values": [{"id": f"mi:{b}", "required": False} if b in COMPAT_BLOCKS else f"mi:{b}"
                            for b in drops + list(ORES) if b not in ("hand_assembly_bench",)]})
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "axe.json"), {"values": ["mi:hand_assembly_bench"]})
+    # 洁净室的墙：泛洪碰到这些方块就停（门开着算漏）
+    write_json(os.path.join(DATA, "mi", "tags", "block", "cleanroom_walls.json"), {"values": [
+        "mi:clean_wall", "mi:clean_glass", "mi:hepa_filter", "mi:cleanroom_controller", "minecraft:iron_door", "minecraft:iron_trapdoor"]})
     write_json(os.path.join(ASSETS, "models", "item", "wrench.json"),
                {"parent": "minecraft:item/handheld", "textures": {"layer0": "mi:item/wrench"}})
+    write_json(os.path.join(ASSETS, "models", "item", "engineering_blueprint.json"),
+               {"parent": "minecraft:item/generated", "textures": {"layer0": "mi:item/engineering_blueprint"}})
 
     # 材料形态模板与物品模型
     for form in FORM_SUFFIX:

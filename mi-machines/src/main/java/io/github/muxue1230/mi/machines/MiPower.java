@@ -97,6 +97,9 @@ public final class MiPower {
     /** 工业区块加载器：LV 2 kW，让周围 3×3 区块常驻。 */
     public static final RegistryRef<ChunkLoaderBlock> CHUNK_LOADER = register("chunk_loader",
             () -> new ChunkLoaderBlock(props()), Rarity.UNCOMMON);
+    /** 自动建造机：LV，从贴着的容器取方块，补齐贴着的控制器的结构。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.power.AutoBuilderBlock> AUTO_BUILDER = register("auto_builder",
+            () -> new io.github.muxue1230.mi.machines.power.AutoBuilderBlock(props()), Rarity.UNCOMMON);
     /** 齿轮箱：背面进、正面出，扳手切换变速比。 */
     public static final RegistryRef<GearboxBlock> GEARBOX = register("gearbox",
             () -> new GearboxBlock(props().noOcclusion()), Rarity.COMMON);
@@ -146,6 +149,9 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<ChunkLoaderBlock.LoaderBlockEntity>> CHUNK_LOADER_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("chunk_loader", () -> MiPlatform.get().createBlockEntityType(
                     ChunkLoaderBlock.LoaderBlockEntity::new, CHUNK_LOADER.get()));
+    public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.AutoBuilderBlock.BuilderBlockEntity>> AUTO_BUILDER_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("auto_builder", () -> MiPlatform.get().createBlockEntityType(
+                    io.github.muxue1230.mi.machines.power.AutoBuilderBlock.BuilderBlockEntity::new, AUTO_BUILDER.get()));
     public static final RegistryRef<BlockEntityType<GearboxBlock.GearboxBlockEntity>> GEARBOX_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("gearbox", () -> MiPlatform.get().createBlockEntityType(
                     GearboxBlock.GearboxBlockEntity::new, GEARBOX.get()));

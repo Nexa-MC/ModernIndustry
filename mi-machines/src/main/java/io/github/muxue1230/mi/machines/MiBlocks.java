@@ -173,6 +173,20 @@ public final class MiBlocks {
         ControllerBlock.track(PROTOTYPE_CONTROLLER);
     }
 
+    /** 洁净室（空间式结构）：洁净墙板、洁净玻璃与房间控制器。 */
+    public static final RegistryRef<CasingBlock> CLEAN_WALL = casing("clean_wall", MapColor.SNOW, SoundType.METAL, 3f);
+    public static final RegistryRef<Block> CLEAN_GLASS = register("clean_glass",
+            () -> new net.minecraft.world.level.block.TransparentBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(3f, 6f)
+                    .sound(SoundType.GLASS).noOcclusion().isViewBlocking((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false)) {});
+    public static final RegistryRef<io.github.muxue1230.mi.machines.room.CleanroomControllerBlock> CLEANROOM_CONTROLLER = register("cleanroom_controller",
+            () -> new io.github.muxue1230.mi.machines.room.CleanroomControllerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW).strength(5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+    public static final RegistryRef<net.minecraft.world.level.block.entity.BlockEntityType<io.github.muxue1230.mi.machines.room.CleanroomControllerBlock.RoomBlockEntity>>
+            CLEANROOM_CONTROLLER_ENTITY = MiRegistries.BLOCK_ENTITIES.register("cleanroom_controller",
+            () -> io.github.muxue1230.mi.platform.MiPlatform.get().createBlockEntityType(
+                    io.github.muxue1230.mi.machines.room.CleanroomControllerBlock.RoomBlockEntity::new, CLEANROOM_CONTROLLER.get()));
+
     /** 遗留占位方块：已删除内容经重映射表指到这里（不进创造物品栏）。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.world.LegacyPlaceholderBlock> LEGACY_PLACEHOLDER =
             MiRegistries.BLOCKS.register("legacy_placeholder", () -> new io.github.muxue1230.mi.machines.world.LegacyPlaceholderBlock(
