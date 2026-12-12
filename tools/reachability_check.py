@@ -261,6 +261,7 @@ class World:
         self.allowed = set(ROUNDS[rnd])
         self.have = set(ore_drops()) | {"fluid:" + f for f in FREE_FLUIDS} | set(seeds)
         self.why = {}
+        self.buckets = True  # 桶 ↔ 流体互换（玩家手动装桶倒桶）；可自动化检查里关掉
 
     def ok(self, node):
         if node in self.have:
@@ -385,7 +386,9 @@ class World:
                     changed = True
             # 桶 ↔ 流体
             for node in list(self.have):
-                if node.startswith("fluid:"):
+                if not self.buckets and (node.startswith("fluid:") or node.endswith("_bucket")):
+                    pass
+                elif node.startswith("fluid:"):
                     fid = node[6:]
                     b = fid + "_bucket" if fid != "minecraft:water" else "minecraft:water_bucket"
                     if self.ok("minecraft:bucket") and b not in self.have:

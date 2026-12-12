@@ -81,6 +81,11 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
         run: python tools/reachability_check.py
+      # 除了采矿和检修，每个 MI 产物都要有全自动路线：工艺配方要的端口（种类和个数）设施都能装，不靠手摇、手工台、装桶倒桶。
+      - name: Automation check
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python tools/automation_check.py
 
   gametest:
     runs-on: ubuntu-latest

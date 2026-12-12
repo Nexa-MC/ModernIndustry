@@ -240,7 +240,8 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         if (!sync.canGenerate()) electric.clear();
         if (electric.isEmpty() && shaft.isEmpty()) {
             coast(ctx, seconds, inertia, maxShaftPower, generatorBlocked ? GENERATOR_FAULT : ReasonCode.OUTPUT_FULL);
-            if (generatorBlocked) ctx.fault(GENERATOR_FAULT);
+            // 保护闭锁（逆功率、非同期合闸）到时自动解除，只是阻塞；发电机线圈坏了才是要检修的故障
+            if (generatorBlocked && sync.generator().isWornOut()) ctx.fault(GENERATOR_FAULT);
             return;
         }
         if (blades.isWornOut()) {
@@ -252,11 +253,10 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         if (tripped) {
             valve = 0;
             coast(ctx, seconds, inertia, maxShaftPower, OVERSPEED);
+            // 惰转期间是阻塞（逻辑照常走，转速才降得下来）；故障会锁住整台机组，就永远复位不了
             if (rpm < RESET_RPM) {
                 tripped = false;
                 manual = -1;
-            } else {
-                ctx.fault(OVERSPEED);
             }
             return;
         }
@@ -294,7 +294,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
                 sync.reversePowerTrip();
                 sync.stopMotoring(electric);
                 valve = 0;
-                ctx.fault(GENERATOR_FAULT);
+                ctx.blocked(GENERATOR_FAULT); // 闭锁 30 s 后自动解除
                 ctx.markDirty();
                 return;
             }
@@ -344,7 +344,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         if (rpm > TRIP_RPM) {
             tripped = true;
             valve = 0;
-            ctx.fault(OVERSPEED);
+            ctx.blocked(OVERSPEED);
             ctx.setActive(false);
         } else if (motoring) {
             ctx.blocked(REVERSE_POWER);

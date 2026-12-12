@@ -30,7 +30,7 @@ import java.util.List;
  * </ul>
  */
 public final class SubstationLogic implements StructureLogic, io.github.muxue1230.mi.machines.control.ControlReadable,
-        io.github.muxue1230.mi.machines.power.PhaseSource, io.github.muxue1230.mi.machines.power.GridSync.TransformerDamageable {
+        io.github.muxue1230.mi.machines.control.ControlWritable, io.github.muxue1230.mi.machines.power.PhaseSource, io.github.muxue1230.mi.machines.power.GridSync.TransformerDamageable {
     public static final ResourceLocation TYPE = MiConstants.id("substation");
     public static final StructureCapability BREAKER = StructureCapability.register(MiConstants.id("protection/breaker"), MergeRule.SUM);
     public static final StructureCapability METER = StructureCapability.register(MiConstants.id("metering"), MergeRule.SUM);
@@ -155,10 +155,18 @@ public final class SubstationLogic implements StructureLogic, io.github.muxue123
     @Override
     public void tick(StructureContext ctx, int dt) {
         metered = ctx.capabilities().getOrZero(METER) > 0;
-        if (tripped || burnt) {
+        if (burnt) {
             power = 0;
             demand = 0;
-            ctx.fault(tripped ? TRIPPED : COIL_BURNT);
+            ctx.fault(COIL_BURNT);
+            ctx.setActive(false);
+            return;
+        }
+        // 跳闸是阻塞不是故障：等扳手或 PLC（RECLOSE）合闸，现实里的远方合闸 / 重合闸
+        if (tripped) {
+            power = 0;
+            demand = 0;
+            ctx.blocked(TRIPPED);
             ctx.setActive(false);
             return;
         }
@@ -192,7 +200,7 @@ public final class SubstationLogic implements StructureLogic, io.github.muxue123
             overloadTicks = 0;
             if (ctx.capabilities().getOrZero(BREAKER) > 0) {
                 tripped = true;
-                ctx.fault(TRIPPED);
+                ctx.blocked(TRIPPED);
             } else {
                 burnt = true;
                 ctx.fault(COIL_BURNT);
@@ -257,6 +265,15 @@ public final class SubstationLogic implements StructureLogic, io.github.muxue123
         return joules - left;
     }
 
+    /** PLC 写 RECLOSE（非零）：跳闸后远方合闸。过载没消除的话 10 s 后会再跳。 */
+    @Override
+    public boolean writeControl(String field, double value) {
+        if (!field.equals("RECLOSE") || value <= 0) return false;
+        tripped = false;
+        overloadTicks = 0;
+        return true;
+    }
+
     /** 扳手右键合闸（断路器跳闸后）；手持 4 个铜线圈右键更换烧毁的线圈。 */
     @Override
     public boolean useItem(StructureContext ctx, ItemStack stack, Player player) {
@@ -297,6 +314,7 @@ public final class SubstationLogic implements StructureLogic, io.github.muxue123
             sink.put("energy_total", energyTotal);
         }
         if (overloadTicks > 0) sink.put("overload_seconds", overloadTicks / 20);
+        sink.put("breaker_open", tripped ? 1 : 0);
     }
 
     @Override

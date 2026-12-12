@@ -359,6 +359,9 @@ public final class AcDcGameTests {
         check(h, g.gridLocked(h.getLevel().getGameTime()), "锁到系统上算并网");
         g.reversePowerTrip();
         check(h, !g.canGenerate() && g.lockedOut(), "逆功率保护应跳闸闭锁");
+        // 闭锁到时自动解除（机组逻辑要照常 tick，故障锁死的话这里永远走不到）
+        g.tick(h.getLevel(), java.util.List.of(), 0, io.github.muxue1230.mi.machines.logic.GeneratorSync.LOCKOUT_TICKS);
+        check(h, g.canGenerate() && !g.lockedOut(), "闭锁 30 s 后应自动解除");
         h.succeed();
     }
 

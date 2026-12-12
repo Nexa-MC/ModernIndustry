@@ -1262,5 +1262,6 @@
   "mi.ponder.build_tailings_pond.text_1": "从最底层开始，逐层搭建尾矿库",
   "mi.ponder.build_tailings_pond.text_2": "控制器放在正面中间，朝外",
   "mi.ponder.build_tailings_pond.text_3": "绿框里的外壳可以换成端口：物品 0–2、流体 0–2",
-  "mi.ponder.build_tailings_pond.text_4": "摆齐后自动成型；没成型时右键控制器，看哪一格不对"
+  "mi.ponder.build_tailings_pond.text_4": "摆齐后自动成型；没成型时右键控制器，看哪一格不对",
+  "mi.datapoint.breaker_open": "断路器分闸"
 }

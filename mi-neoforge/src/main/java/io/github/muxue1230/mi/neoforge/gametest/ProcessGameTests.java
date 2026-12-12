@@ -408,14 +408,21 @@ public final class ProcessGameTests {
         var logic = (io.github.muxue1230.mi.machines.logic.SteamTurbineLogic) be.logic();
         logic.setValveOpening(100);
         long[] atTrip = new long[]{-1};
+        double[] rpmAtTrip = new double[]{0};
         helper.onEachTick(() -> {
-            if (logic.tripped() && atTrip[0] < 0) atTrip[0] = in.tank().amount();
+            if (logic.tripped() && atTrip[0] < 0) {
+                atTrip[0] = in.tank().amount();
+                rpmAtTrip[0] = logic.rpm();
+            }
         });
         helper.succeedWhen(() -> {
             check(helper, atTrip[0] >= 0, "调速阀全开、负载满时应超速紧急停机，转速 " + Math.round(logic.rpm()));
             check(helper, be.machine().reason().id().getPath().equals("overspeed"), "应显示超速，实际 " + be.machine().reason().id());
             check(helper, logic.valveOpening() == 0, "停机后应关闭进汽");
             check(helper, in.tank().amount() == atTrip[0], "停机后不应再进汽");
+            // 跳闸是阻塞不是故障：逻辑照常走、机组惰转减速，降到 300 rpm 以下自动复位
+            check(helper, be.machine().status() != io.github.muxue1230.mi.api.machine.MachineStatus.FAULT, "超速跳闸不应锁成故障");
+            check(helper, logic.rpm() < rpmAtTrip[0] - 30, "跳闸后应惰转减速，跳闸时 " + Math.round(rpmAtTrip[0]) + "，现在 " + Math.round(logic.rpm()));
         });
     }
 
@@ -539,9 +546,11 @@ public final class ProcessGameTests {
         helper.succeedWhen(() -> {
             check(helper, logic.tripped(), "持续过载应跳闸，状态 " + be.machine().reason().id());
             check(helper, be.machine().reason().id().getPath().equals("breaker_tripped"), "应显示断路器跳闸");
+            check(helper, be.machine().status() == io.github.muxue1230.mi.api.machine.MachineStatus.BLOCKED, "跳闸应是阻塞（能远方合闸），实际 " + be.machine().status());
+            check(helper, logic.writeControl("RECLOSE", 1), "PLC 写 RECLOSE 应能合闸");
+            check(helper, !logic.tripped(), "远方合闸后应恢复");
             var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
-            check(helper, be.useItem(player, new ItemStack(io.github.muxue1230.mi.multiblock.MiMultiblock.WRENCH.get())), "扳手应能合闸");
-            check(helper, !logic.tripped(), "合闸后应恢复");
+            check(helper, !be.useItem(player, new ItemStack(io.github.muxue1230.mi.multiblock.MiMultiblock.WRENCH.get())), "已合闸时扳手不应再动作");
         });
     }
 

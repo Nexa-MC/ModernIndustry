@@ -1,0 +1,162 @@
+"""可自动化检查：除了采矿（矿石、原版原料的采集）和检修（换磨损件），每条生产链能不能全自动跑。
+
+在可达性检查（reachability_check.py）第 4 轮的基础上，把「只能玩家手动做」的路去掉再推一遍：
+  - 手摇破碎机、手工装配台不算（要玩家摇、要玩家点）；
+  - 桶装流体和流体互换不算（装桶倒桶是手动的）；
+  - 工艺配方只算在「这个配方要的端口都能装」的设施里做：有物品进出要物品端口，有流体进出要流体端口，
+    用电要电端口，用机械能要轴端口，用热要热端口或燃料能从端口进；
+  - 工作台配方算（原版合成器能自动合成），熔炉配方算（漏斗）。
+采矿得到的东西（MI 矿石掉落、原版原料）当作已有。设施本身的方块、磨损件不要求自动做（建造和检修）。
+
+输出：
+  1 第 4 轮能做、自动化做不出的 MI 产物（缺口，CI 判失败）；
+  2 只能手动跑的工艺配方（产物另有自动路线，所以不算缺口，只列出来）。
+用法（仓库根目录）：python tools/automation_check.py
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import reachability_check as rc  # noqa: E402
+
+MANUAL_HOSTS = {"mi:hand_crusher", "mi:hand_assembly_bench"}
+# 流水线工艺：原料从哪座设施进、产物从哪座出
+LINE_IN, LINE_OUT = "caster", ("coiler", "flying_shear")
+# 逻辑里机械能不够时改用电的设施（OilPumpLogic：轴或电都行）
+ELECTRIC_FOR_MECHANICAL = {"oil_pump"}
+
+
+def port_types(name):
+    """设施能装哪些端口（ports 里 max > 0 的类型）。"""
+    s = rc.STRUCTURES[name]
+    return {t for t, r in s.get("ports", {}).items() if r.get("max", 0) > 0}
+
+
+def fuel_ports(name):
+    th = rc.STRUCTURES[name].get("parameters", {}).get("thermal") or {}
+    out = set()
+    if th.get("fuels"):
+        out.add("item")
+    if th.get("fluid_fuels"):
+        out.add("fluid")
+    return out, bool(th)
+
+
+def needed_ports(d):
+    """配方要的端口：每项是可选端口的集合（任一能装即可）。"""
+    need = []
+    if d.get("item_inputs") or d.get("item_outputs"):
+        need.append({"item"})
+    if d.get("fluid_inputs") or d.get("fluid_outputs"):
+        need.append({"fluid"})
+    e = d.get("energy")
+    for x in (e if isinstance(e, list) else ([e] if e else [])):
+        need.append({"mi:electric": {"energy"}, "mi:mechanical": {"shaft"}, "mi:heat": {"heat", "fuel"}}.get(x["medium"], set()))
+    return need
+
+
+def ports_ok(name, d):
+    return not missing_ports(name, d)
+
+
+def missing_ports(name, d):
+    have = port_types(name)
+    out = []
+    for opts in needed_ports(d):
+        o = opts - {"fuel"}
+        if "shaft" in o and name in ELECTRIC_FOR_MECHANICAL:
+            o = o | {"energy"}
+        if "fuel" in opts and fuel_ports(name)[1] and not fuel_ports(name)[0]:
+            continue  # 热模型自带（电加热）
+        if o and not o & have and not ("fuel" in opts and fuel_ports(name)[0] & have):
+            out.append("/".join(sorted(o)))
+    # 端口个数：流体端口一个罐只装一种流体，每种进料、每种出料（副产物也不会倒掉）各占一个；
+    # 物品进料口和出料口是两种方块，各占一个（一个口 9 格，能放多种物品）
+    lim = rc.STRUCTURES[name].get("ports", {})
+    fluids = len({f["fluid"] for f in d.get("fluid_inputs", [])}) + len({f["fluid"] for f in d.get("fluid_outputs", [])})
+    uses_heat = any(x["medium"] == "mi:heat" for x in (d.get("energy") if isinstance(d.get("energy"), list) else [d.get("energy") or {"medium": ""}]))
+    fuels = fuel_ports(name)[0]
+    if uses_heat and fuels == {"fluid"} and "heat" not in have:
+        fluids += 1
+    items = (1 if d.get("item_inputs") or (uses_heat and "item" in fuels and "heat" not in have) else 0) + (1 if d.get("item_outputs") else 0)
+    if fluids > lim.get("fluid", {}).get("max", 0) and "fluid" in have:
+        out.append(f"fluid（要 {fluids} 个，最多 {lim['fluid']['max']} 个）")
+    if items > lim.get("item", {}).get("max", 0) and "item" in have:
+        out.append(f"item（要 {items} 个，最多 {lim['item']['max']} 个）")
+    return out
+
+
+def hosts(proc):
+    hs = [n for n, s in rc.STRUCTURES.items() if s.get("parameters", {}).get("process") == proc]
+    return hs + rc.PROCESS_HOSTS.get(proc, []) + rc.EXTRA_HOSTS.get(proc, [])
+
+
+class AutoWorld(rc.World):
+    def __init__(self):
+        super().__init__(4)
+        self.buckets = False
+
+    def auto_process_ok(self, proc, d):
+        """配方能不能在某座端口齐全的设施里自动跑（不看原料够不够）。"""
+        if proc == "mi:hand_crusher":
+            return False
+        if proc == "mi:assembly":
+            ops = {o["operation"] for o in d.get("operations", [])}
+            return ports_ok("assembly_station", d) and self.built("assembly_station") and all(
+                self.ok(rc.ASSEMBLY_TOOLS[o]) for o in ops)
+        if proc == "mi:rolling_line":
+            ins = {"fluid"} if d.get("fluid_inputs") else {"item"} if d.get("item_inputs") else set()
+            return (not ins or ins & port_types(LINE_IN)) and all(
+                self.built(rc.LINE_OPS[o["operation"]]) for o in d.get("operations", [])) and any(
+                "item" in port_types(h) for h in LINE_OUT)
+        return any(self.built(h) and ports_ok(h, d) for h in hosts(proc))
+
+    def process_ok(self, proc, d):
+        return super().process_ok(proc, d) and self.auto_process_ok(proc, d)
+
+
+def main():
+    recipes = rc.read_recipes()
+    targets = rc.products(recipes)
+    full = rc.World(4).run(recipes)
+    auto = AutoWorld().run(recipes)
+    gap = sorted((targets & full.have) - auto.have)
+    print(f"== 可自动化：第 4 轮能做的 {len(targets & full.have)} 项 MI 产物里，自动化做得出 {len(targets & auto.have)} 项")
+    print(f"   做不出 {len(gap)} 项" + ("" if gap else "，通过"))
+    for t in gap:
+        print(f"   ✗ {t}  ←  {'; '.join(why(auto, t, recipes))}")
+    manual, hand = [], 0
+    for r in recipes:
+        for n in r.needs:
+            if n[0] == "process" and full.process_ok(n[1], n[2]) and not auto.auto_process_ok(n[1], n[2]):
+                if n[1] == "mi:hand_crusher" and all(any(o in r2.outputs and r2 is not r and all(
+                        m[0] != "process" or auto.auto_process_ok(m[1], m[2]) for m in r2.needs) for r2 in recipes) for o in r.outputs):
+                    hand += 1
+                    continue
+                hs = hosts(n[1])
+                miss = "; ".join(f"{h} 缺 {', '.join(missing_ports(h, n[2]))} 端口" for h in hs if missing_ports(h, n[2]))
+                manual.append(f"   · {r.id}（{n[1]}）" + (f"：{miss}" if miss else ""))
+    print(f"\n== 只能手动跑的工艺配方 {len(manual)} 条（产物另有自动路线就不算缺口）")
+    print("\n".join(manual))
+    if hand:
+        print(f"   （另有 {hand} 条手摇破碎配方，产物都能在颚式破碎机里做，不列）")
+    sys.exit(1 if gap else 0)
+
+
+def why(w, target, recipes):
+    out = []
+    for r in recipes:
+        if target not in r.outputs:
+            continue
+        miss = [" / ".join(o) for o in r.inputs if not w.any_ok(o)]
+        for n in r.needs:
+            if n[0] == "process" and not w.process_ok(n[1], n[2]):
+                hs = [h for h in hosts(n[1]) if missing_ports(h, n[2])]
+                miss.append(f"设施（{n[1]}" + (f"，{'、'.join(h + ' 缺 ' + ','.join(missing_ports(h, n[2])) + ' 端口' for h in hs)}" if hs else "")
+                            + ("，只有手动设施" if n[1] in ("mi:hand_crusher",) else "") + "）")
+        out.append(f"{r.id}: 缺 {', '.join(miss) or '?'}")
+    return out[:2] or ["没有配方产出它"]
+
+
+if __name__ == "__main__":
+    main()

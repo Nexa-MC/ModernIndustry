@@ -1262,5 +1262,6 @@
   "mi.ponder.build_tailings_pond.text_1": "Build the Tailings Pond layer by layer, starting from the bottom",
   "mi.ponder.build_tailings_pond.text_2": "The controller sits in the middle of the front face, facing outwards",
   "mi.ponder.build_tailings_pond.text_3": "Casing in the green frames may be swapped for ports: Item 0–2, Fluid 0–2",
-  "mi.ponder.build_tailings_pond.text_4": "Once every block is in place it forms by itself; right-click the controller to see what is missing"
+  "mi.ponder.build_tailings_pond.text_4": "Once every block is in place it forms by itself; right-click the controller to see what is missing",
+  "mi.datapoint.breaker_open": "Breaker open"
 }

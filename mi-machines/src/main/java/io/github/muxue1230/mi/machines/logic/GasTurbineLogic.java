@@ -140,7 +140,9 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
         sync.tick(ctx.level(), electric, running ? sync.setpointRpm() : 0, step);
         running = false;
         if (!sync.canGenerate()) {
-            ctx.fault(SteamTurbineLogic.GENERATOR_FAULT);
+            // 保护闭锁到时自动解除（阻塞）；发电机线圈坏了才是要检修的故障
+            if (sync.generator().isWornOut()) ctx.fault(SteamTurbineLogic.GENERATOR_FAULT);
+            else ctx.blocked(SteamTurbineLogic.GENERATOR_FAULT);
             ctx.setActive(false);
             return;
         }
@@ -169,7 +171,7 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
                 if (sync.hasProtection()) {
                     sync.reversePowerTrip();
                     sync.stopMotoring(electric);
-                    ctx.fault(SteamTurbineLogic.GENERATOR_FAULT);
+                    ctx.blocked(SteamTurbineLogic.GENERATOR_FAULT); // 闭锁 30 s 后自动解除
                     ctx.setActive(false);
                     return;
                 }
