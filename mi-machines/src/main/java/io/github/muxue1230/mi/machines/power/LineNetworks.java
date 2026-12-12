@@ -63,13 +63,17 @@ public final class LineNetworks {
                 if (!level.isLoaded(m)) continue;
                 Net cur = byPos.get(p);
                 if (cur != null && !cur.dead && cur != n && Boolean.TRUE.equals(cur.spinning)) continue;
+                if (level.getBlockEntity(m) instanceof ShaftBlock.ShaftBlockEntity be) be.showRpm(0);
                 BlockState s = level.getBlockState(m);
                 if (s.getBlock() instanceof LineBlock && s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) {
                     level.setBlock(m, s.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false),
                             net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
                 }
             }
-            if (!n.dead) n.spinning = false;
+            if (!n.dead) {
+                n.spinning = false;
+                n.shownRpm = 0;
+            }
         }
     }
 
@@ -192,6 +196,7 @@ public final class LineNetworks {
         double lastRpm;
         /** 传动轴外观是否在转（方块状态 powered）；null = 还没同步过。 */
         @Nullable Boolean spinning;
+        double shownRpm;
         /** 电网上次求解时的电流类型（主规格 4.6）；null = 未定（没有带电的电源）。 */
         io.github.muxue1230.mi.api.energy.@Nullable CurrentType currentType;
         /** 交流电网的相位参考（构网电源里额定功率最大的那个）；其余构网电源锁到它上面。 */
@@ -291,14 +296,18 @@ public final class LineNetworks {
             return e == null ? List.of() : List.of(e);
         }
 
-        /** 传动轴转起来 / 停下时改方块状态（客户端换成转动的动画贴图），只通知客户端。 */
-        private void showSpinning(boolean spin) {
+        /** 转速显著变化时写给每节轴的方块实体（客户端按它转动模型），并维护方块状态 powered。 */
+        private void showSpinning(double rpmNow) {
+            boolean spin = rpmNow > 0;
             if (spin) spinningNets.add(this);
-            if (spinning != null && spinning == spin) return;
+            boolean rpmChanged = Math.abs(rpmNow - shownRpm) > shownRpm * 0.05 || (rpmNow > 0) != (shownRpm > 0);
+            if (spinning != null && spinning == spin && !rpmChanged) return;
             spinning = spin;
+            shownRpm = rpmNow;
             BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
             for (long p : lines) {
                 m.set(p);
+                if (level.getBlockEntity(m) instanceof ShaftBlock.ShaftBlockEntity be) be.showRpm(rpmNow);
                 BlockState s = level.getBlockState(m);
                 if (s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)
                         && s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED) != spin) {
@@ -332,7 +341,7 @@ public final class LineNetworks {
                 return;
             }
             if (producers.isEmpty() || consumers.isEmpty()) {
-                if (tier == null) showSpinning(producers.stream().anyMatch(e -> e.rpm() > 0));
+                if (tier == null) showSpinning(producers.stream().mapToDouble(EnergyEndpoint::rpm).max().orElse(0));
                 lastPower = 0;
                 return;
             }
@@ -352,7 +361,7 @@ public final class LineNetworks {
                 }
                 rpm = loadedRpm(rpm, power, load, maxTorque);
                 lastRpm = rpm;
-                showSpinning(rpm > 0);
+                showSpinning(rpm);
                 for (EnergyEndpoint e : producers) {
                     e.onLoad(supply > 0 ? load * e.available() / (double) supply : load / producers.size());
                 }

@@ -1,10 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "shaft": "mi:block/shaft_spin",
+    "shaft": "mi:block/shaft",
     "end": "mi:block/pipe_flange",
     "collar": "mi:block/shaft_collar",
-    "particle": "mi:block/shaft_spin"
+    "particle": "mi:block/shaft"
   },
   "elements": [
     {
@@ -32,12 +32,10 @@
           "texture": "#shaft"
         },
         "up": {
-          "texture": "#end",
-          "cullface": "up"
+          "texture": "#end"
         },
         "down": {
-          "texture": "#end",
-          "cullface": "down"
+          "texture": "#end"
         }
       }
     },

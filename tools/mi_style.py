@@ -558,11 +558,6 @@ def t_shaft(key=1):
     return img
 
 
-def t_shaft_spin():
-    """转动：键槽在可见的 4 列里依次走过，再转到背面（空一帧）。"""
-    return [t_shaft(k) for k in (0, 1, 2, 3)] + [t_shaft(None)]
-
-
 def t_shaft_collar():
     """联轴器 / 轴承卡箍：深色钢圈，两颗螺栓头。"""
     img = plain_steel(STEEL_DK, 14)
@@ -940,10 +935,17 @@ def pipe_arm(r=3, flange=True):
     return e
 
 
+def shaft_rod():
+    return [el((6, 0, 6), (10, 16, 10), "shaft", over={"up": "end", "down": "end"}, cull=False)]
+
+
+def shaft_collar():
+    # 每格一个居中的轴承卡箍（静止），相邻两格拼起来间距均匀；轴身由渲染器转动
+    return [el((5, 7, 5), (11, 9, 11), "collar", cull=False)]
+
+
 def shaft_model():
-    # 每格一个居中的卡箍，相邻两格拼起来间距均匀
-    return [el((6, 0, 6), (10, 16, 10), "shaft", over={"up": "end", "down": "end"}),
-            el((5, 7, 5), (11, 9, 11), "collar", cull=False)]
+    return shaft_rod() + shaft_collar()
 
 
 def sensor():
@@ -1259,12 +1261,14 @@ def apply(assets, controllers, ores):
         w.json(f"blockstates/{name}.json", {"multipart": multipart_arms(f"mi:block/{name}", f"mi:block/{name}_arm")})
         w.json(f"models/item/{name}.json", {"parent": f"mi:block/{name}_inventory"})
     collar = w.tex("shaft_collar", t_shaft_collar())
-    w.json("models/block/shaft.json", model({"shaft": shaft_tex, "end": flange, "collar": collar}, shaft_model()))
-    w.json("models/block/shaft_spinning.json", model({"shaft": w.anim("shaft_spin", t_shaft_spin(), 1), "end": flange, "collar": collar}, shaft_model()))
+    shaft_tm = {"shaft": shaft_tex, "end": flange, "collar": collar}
+    w.json("models/block/shaft.json", model(shaft_tm, shaft_collar()))
+    w.json("models/block/shaft_rod.json", model(shaft_tm, shaft_rod()))
+    w.json("models/block/shaft_full.json", model(shaft_tm, shaft_model()))
     w.json("blockstates/shaft.json", {"variants": {
-        f"axis={a},powered={pw}": dict({"model": "mi:block/shaft" + ("_spinning" if pw == "true" else "")}, **r)
-        for a, r in {"x": {"x": 90, "y": 90}, "y": {}, "z": {"x": 90}}.items() for pw in ("false", "true")}})
-    w.json("models/item/shaft.json", {"parent": "mi:block/shaft"})
+        f"axis={a}": dict({"model": "mi:block/shaft"}, **r)
+        for a, r in {"x": {"x": 90, "y": 90}, "y": {}, "z": {"x": 90}}.items()}})
+    w.json("models/item/shaft.json", {"parent": "mi:block/shaft_full"})
 
     # 断路器：外壳 + 手柄（合闸朝上、跳闸朝下）+ 电缆接线
     # 直流断路器（主规格 4.6）：蓝灰外壳、蓝色手柄，面板下方一条白色「直流」符号（实线 + 虚线）

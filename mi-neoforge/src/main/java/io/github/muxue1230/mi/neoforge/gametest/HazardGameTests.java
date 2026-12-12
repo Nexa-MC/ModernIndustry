@@ -109,9 +109,13 @@ public final class HazardGameTests {
         var powered = net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED;
         h.runAfterDelay(30, () -> {
             check(h, h.getLevel().getBlockState(p(h, 3)).getValue(powered), "有动力时传动轴应在转");
+            check(h, h.getLevel().getBlockEntity(p(h, 3)) instanceof io.github.muxue1230.mi.machines.power.ShaftBlock.ShaftBlockEntity be && be.rpm() > 0,
+                    "轴的方块实体应拿到转速");
             put(h, p(h, 1), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
             h.runAfterDelay(80, () -> {
                 check(h, !h.getLevel().getBlockState(p(h, 3)).getValue(powered), "动力撤掉后传动轴应停");
+                check(h, h.getLevel().getBlockEntity(p(h, 3)) instanceof io.github.muxue1230.mi.machines.power.ShaftBlock.ShaftBlockEntity be && be.rpm() == 0,
+                        "停转后方块实体转速应为 0");
                 h.succeed();
             });
         });

@@ -334,7 +334,7 @@ Running plants glow, smoke, spark and vent steam, and they are dangerous up clos
 | Acids (sulfuric acid, vanadium electrolyte and so on) / caustic soda | Chemical burns with poison / weakness (armor does not help) |
 | Solvents (naphtha, photoresist) / crude oil, heavy oil, coal tar | Nausea / sticky slowness |
 
-Breaker trips, burnt-out devices, AC/DC shorts and unsynchronized closures throw sparks and smoke. Running controllers have animated screens and blinking lamps, spinning shafts visibly turn, and motor and blower fans spin.
+Breaker trips, burnt-out devices, AC/DC shorts and unsynchronized closures throw sparks and smoke. Running controllers have animated screens and blinking lamps, shafts turn at their actual speed, and motor and blower fans spin.
 
 ![Running plants at night](img/effects_night.png)
 

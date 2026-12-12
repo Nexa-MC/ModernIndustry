@@ -460,12 +460,9 @@ public final class DevGuiCheck {
                 System.out.println("[mi-effects] " + level.getBlockState(base) + " light " + level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, base.north()));
                 sp.teleportTo(level, base.getX() + 9.5, base.getY() + 3.2, base.getZ() - 6.5, 0f, 20f);
             });
-            case 150 -> server((level, sp) -> System.out.println("[mi-effects] player " + sp.position() + " base " + acdcBase
-                    + " light " + level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, acdcBase.north())
-                    + " client " + (mc.level == null ? -1 : mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, acdcBase.north()))
-                    + " cam " + mc.gameRenderer.getMainCamera().getPosition()));
             case 160 -> mc.options.hideGui = true;
             case 180 -> shot("effects_night");
+            case 182 -> shot("effects_night_b");
             case 190 -> mc.stop();
             default -> {
             }

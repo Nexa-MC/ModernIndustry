@@ -14,6 +14,7 @@ import io.github.muxue1230.mi.machines.power.HeatTracedPipeBlock;
 import io.github.muxue1230.mi.machines.power.CreativeSourceBlock;
 import io.github.muxue1230.mi.machines.power.ElectricMotorBlock;
 import io.github.muxue1230.mi.machines.power.LineBlock;
+import io.github.muxue1230.mi.machines.power.ShaftBlock;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlock;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
 import io.github.muxue1230.mi.platform.MiPlatform;
@@ -77,8 +78,7 @@ public final class MiPower {
     public static final RegistryRef<LineBlock> SUPERCONDUCTING_CABLE = register("superconducting_cable", () -> new LineBlock(lineProps(),
             EnergyMedium.ELECTRIC, VoltageTier.EHV, 0), Rarity.RARE);
     /** 传动轴：沿轴向连接，同一网络共享转速。 */
-    public static final RegistryRef<LineBlock> SHAFT = register("shaft", () -> new LineBlock(lineProps(),
-            EnergyMedium.MECHANICAL, null, 0), Rarity.COMMON);
+    public static final RegistryRef<ShaftBlock> SHAFT = register("shaft", () -> new ShaftBlock(lineProps()), Rarity.COMMON);
     /** 电动机：LV 电 → 120 rpm 轴功，额定 10 kW。 */
     public static final RegistryRef<ElectricMotorBlock> ELECTRIC_MOTOR = register("electric_motor",
             () -> new ElectricMotorBlock(props().noOcclusion()), Rarity.COMMON);
@@ -125,6 +125,8 @@ public final class MiPower {
             MiRegistries.BLOCK_ENTITIES.register("energy_port", () -> MiPlatform.get().createBlockEntityType(
                     EnergyPortBlockEntity::new, LV_ENERGY_PORT.get(), LV_ENERGY_OUTPUT_PORT.get(),
                     MV_ENERGY_PORT.get(), MV_ENERGY_OUTPUT_PORT.get(), HV_ENERGY_PORT.get(), HV_ENERGY_OUTPUT_PORT.get(), EHV_ENERGY_PORT.get(), EHV_ENERGY_OUTPUT_PORT.get(), SHAFT_PORT.get(), SHAFT_OUTPUT_PORT.get()));
+    public static final RegistryRef<BlockEntityType<ShaftBlock.ShaftBlockEntity>> SHAFT_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("shaft", () -> MiPlatform.get().createBlockEntityType(ShaftBlock.ShaftBlockEntity::new, SHAFT.get()));
     public static final RegistryRef<BlockEntityType<ElectricMotorBlock.MotorBlockEntity>> MOTOR_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("electric_motor", () -> MiPlatform.get().createBlockEntityType(
                     ElectricMotorBlock.MotorBlockEntity::new, ELECTRIC_MOTOR.get()));
