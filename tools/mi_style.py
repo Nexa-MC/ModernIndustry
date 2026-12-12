@@ -541,28 +541,36 @@ def t_plain(color, seed=14, var=2):
     return img
 
 
-def t_shaft():
+def t_shaft(key=1):
+    """传动轴：拉丝钢，侧面只取 6..9 列（轴粗 4 像素），一条沿轴向的键槽；key = 键槽在这 4 列里的位置。"""
     img = new()
-    brushed(img, (0, 0, 15, 15), STEEL_LT, 15, var=2)
-    for x in range(16):
-        img.putpixel((x, 0), c4(tint(STEEL_LT, 30)))
-        img.putpixel((x, 15), c4(STEEL_DK))
-    for y in (3, 4, 11, 12):  # 键槽
-        fill(img, (0, y, 15, y), STEEL if y in (3, 11) else STEEL_DK)
+    brushed(img, (0, 0, 15, 15), STEEL_LT, 10, var=2)
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = px[x, y]
+            d = (-10, 6, 6, -14)[(x - 6) % 4] if 6 <= x <= 9 else 0
+            px[x, y] = (max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d)), a)
+    if key is not None:
+        kx = 6 + key % 4
+        for y in range(16):
+            px[kx, y] = c4(tint(STEEL_DK, -30))
     return img
 
 
-def t_shaft_spin(n=8):
-    """转动的传动轴：一道纵向的键槽沿圆周移动。"""
-    frames = []
-    for k in range(n):
-        img = t_shaft()
-        x0 = (k * 16 // n) % 16
-        for y in range(1, 15):
-            img.putpixel((x0, y), c4(STEEL_DK))
-            img.putpixel(((x0 + 1) % 16, y), c4(tint(STEEL_LT, 25)))
-        frames.append(img)
-    return frames
+def t_shaft_spin():
+    """转动：键槽在可见的 4 列里依次走过，再转到背面（空一帧）。"""
+    return [t_shaft(k) for k in (0, 1, 2, 3)] + [t_shaft(None)]
+
+
+def t_shaft_collar():
+    """联轴器 / 轴承卡箍：深色钢圈，两颗螺栓头。"""
+    img = plain_steel(STEEL_DK, 14)
+    px = img.load()
+    for x in (6, 9):
+        for y in (7, 8):
+            px[x, y] = c4(tint(STEEL_LT, 20))
+    return img
 
 
 def t_motor_body(color):
@@ -933,8 +941,9 @@ def pipe_arm(r=3, flange=True):
 
 
 def shaft_model():
+    # 每格一个居中的卡箍，相邻两格拼起来间距均匀
     return [el((6, 0, 6), (10, 16, 10), "shaft", over={"up": "end", "down": "end"}),
-            el((5, 2, 5), (11, 3, 11), "end", cull=False), el((5, 13, 5), (11, 14, 11), "end", cull=False)]
+            el((5, 7, 5), (11, 9, 11), "collar", cull=False)]
 
 
 def sensor():
@@ -1249,8 +1258,9 @@ def apply(assets, controllers, ores):
         w.part(name + "_inventory", tm, [el((8 - r, 8 - r, 0), (8 + r, 8 + r, 16), "pipe", uv_full=True)])
         w.json(f"blockstates/{name}.json", {"multipart": multipart_arms(f"mi:block/{name}", f"mi:block/{name}_arm")})
         w.json(f"models/item/{name}.json", {"parent": f"mi:block/{name}_inventory"})
-    w.json("models/block/shaft.json", model({"shaft": shaft_tex, "end": flange}, shaft_model()))
-    w.json("models/block/shaft_spinning.json", model({"shaft": w.anim("shaft_spin", t_shaft_spin(), 1), "end": flange}, shaft_model()))
+    collar = w.tex("shaft_collar", t_shaft_collar())
+    w.json("models/block/shaft.json", model({"shaft": shaft_tex, "end": flange, "collar": collar}, shaft_model()))
+    w.json("models/block/shaft_spinning.json", model({"shaft": w.anim("shaft_spin", t_shaft_spin(), 1), "end": flange, "collar": collar}, shaft_model()))
     w.json("blockstates/shaft.json", {"variants": {
         f"axis={a},powered={pw}": dict({"model": "mi:block/shaft" + ("_spinning" if pw == "true" else "")}, **r)
         for a, r in {"x": {"x": 90, "y": 90}, "y": {}, "z": {"x": 90}}.items() for pw in ("false", "true")}})

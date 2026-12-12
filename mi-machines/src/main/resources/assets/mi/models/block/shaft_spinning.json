@@ -3,6 +3,7 @@
   "textures": {
     "shaft": "mi:block/shaft_spin",
     "end": "mi:block/pipe_flange",
+    "collar": "mi:block/shaft_collar",
     "particle": "mi:block/shaft_spin"
   },
   "elements": [
@@ -43,64 +44,32 @@
     {
       "from": [
         5,
-        2,
+        7,
         5
       ],
       "to": [
         11,
-        3,
+        9,
         11
       ],
       "faces": {
         "north": {
-          "texture": "#end"
+          "texture": "#collar"
         },
         "south": {
-          "texture": "#end"
+          "texture": "#collar"
         },
         "east": {
-          "texture": "#end"
+          "texture": "#collar"
         },
         "west": {
-          "texture": "#end"
+          "texture": "#collar"
         },
         "up": {
-          "texture": "#end"
+          "texture": "#collar"
         },
         "down": {
-          "texture": "#end"
-        }
-      }
-    },
-    {
-      "from": [
-        5,
-        13,
-        5
-      ],
-      "to": [
-        11,
-        14,
-        11
-      ],
-      "faces": {
-        "north": {
-          "texture": "#end"
-        },
-        "south": {
-          "texture": "#end"
-        },
-        "east": {
-          "texture": "#end"
-        },
-        "west": {
-          "texture": "#end"
-        },
-        "up": {
-          "texture": "#end"
-        },
-        "down": {
-          "texture": "#end"
+          "texture": "#collar"
         }
       }
     }
