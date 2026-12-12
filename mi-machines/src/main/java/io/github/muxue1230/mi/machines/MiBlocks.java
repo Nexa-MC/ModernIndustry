@@ -47,12 +47,23 @@ public final class MiBlocks {
     public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> ROCK_SALT_ORE = ore("rock_salt_ore", 2f);
     public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> CHROMITE_ORE = ore("chromite_ore", 3.5f);
     public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> PENTLANDITE_ORE = ore("pentlandite_ore", 3f);
+    // 专属矿物（材料与冶金）：锡石、磁铁矿、赤铁矿、黄铜矿、烟煤、冰晶石
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> CASSITERITE_ORE = ore("cassiterite_ore", 3f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> MAGNETITE_ORE = ore("magnetite_ore", 3.5f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> HEMATITE_ORE = ore("hematite_ore", 3f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> CHALCOPYRITE_ORE = ore("chalcopyrite_ore", 3f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> BITUMINOUS_COAL_ORE = ore("bituminous_coal_ore", 2.5f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> CRYOLITE_ORE = ore("cryolite_ore", 2.5f);
 
     /** 耐磨钢颚板：颚式破碎机中心两层。 */
     public static final RegistryRef<CasingBlock> JAW_PLATE = casing("jaw_plate", MapColor.COLOR_GRAY, SoundType.METAL, 6f);
 
     public static final RegistryRef<ControllerBlock> JAW_CRUSHER_CONTROLLER = controller("jaw_crusher_controller");
     public static final RegistryRef<ControllerBlock> FLOTATION_PLANT_CONTROLLER = controller("flotation_plant_controller");
+    // 热处理与成形（主规格 2.6）
+    public static final RegistryRef<ControllerBlock> HEAT_TREATMENT_FURNACE_CONTROLLER = controller("heat_treatment_furnace_controller");
+    public static final RegistryRef<ControllerBlock> FORGE_PRESS_CONTROLLER = controller("forge_press_controller");
+    public static final RegistryRef<ControllerBlock> DRAWING_BENCH_CONTROLLER = controller("drawing_bench_controller");
     /** 汽轮机叶片级：转子 + 钢叶片。 */
     public static final RegistryRef<CasingBlock> TURBINE_ROTOR = casing("turbine_rotor", MapColor.METAL, SoundType.METAL, 5f);
     /** 发电机线圈：铜线圈 + 铁芯（汽轮发电机组、变电站）。 */
@@ -127,6 +138,10 @@ public final class MiBlocks {
             StructureCapability.register(io.github.muxue1230.mi.api.MiConstants.id("separation/magnetic"), io.github.muxue1230.mi.api.capability.MergeRule.SUM);
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> FLOTATION_CELL = module("flotation_cell", Map.of(FLOTATION, 1L));
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> MAGNETIC_SEPARATOR = module("magnetic_separator", Map.of(MAGNETIC, 1L));
+    /** 涡流分选：把有色废料按金属分开（主规格 2.6 废料）。 */
+    public static final io.github.muxue1230.mi.api.capability.StructureCapability EDDY_CURRENT =
+            StructureCapability.register(io.github.muxue1230.mi.api.MiConstants.id("separation/eddy_current"), io.github.muxue1230.mi.api.capability.MergeRule.SUM);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> EDDY_CURRENT_SEPARATOR = module("eddy_current_separator", Map.of(EDDY_CURRENT, 1L));
     /** 变电站模块：断路器（过载跳闸）与电能计量表（公开功率和电量）。 */
     public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> SUBSTATION_BREAKER =
             module("substation_breaker", Map.of(io.github.muxue1230.mi.machines.logic.SubstationLogic.BREAKER, 1L));

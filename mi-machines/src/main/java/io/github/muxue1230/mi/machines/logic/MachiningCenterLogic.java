@@ -202,6 +202,7 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
     public boolean useItem(StructureContext ctx, ItemStack stack, Player player) {
         for (WearPart w : wear) {
             if (w.replaceItem() == null || !stack.is(w.replaceItem()) || w.state().damage() == 0) continue;
+            double life = io.github.muxue1230.mi.core.registry.MiDataComponents.lifeFactor(stack);
             if (!player.getAbilities().instabuild) {
                 if (stack.getCount() < w.replaceCount()) {
                     player.displayClientMessage(Component.translatable("mi.wear.need_items", w.replaceCount(), stack.getHoverName()), true);
@@ -210,7 +211,7 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
                 stack.shrink(w.replaceCount());
             }
             boolean was = w.state().isWornOut();
-            w.state().repair();
+            w.state().repair(life);
             if (was) ctx.clearFault();
             player.displayClientMessage(Component.translatable("mi.wear.replaced", Component.translatable("mi.datapoint." + w.name())), true);
             ctx.markDirty();

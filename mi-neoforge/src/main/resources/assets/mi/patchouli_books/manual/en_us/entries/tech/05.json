@@ -1,28 +1,36 @@
 {
-  "name": "T4 Electronics & Storage",
+  "name": "Materials & Metallurgy Additions",
   "icon": "mi:blast_furnace_controller",
   "category": "mi:tech",
   "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Silicon$(): electric arc furnace: 4 quartz sand + 2 coke → 2 metallurgical silicon; chemical reactor (heating jacket): metallurgical silicon + chlorine + hydrogen → trichlorosilane, trichlorosilane + hydrogen → electronic-grade polysilicon (Siemens process, some chlorine recovered)."
+      "text": "$(li)$(l)New minerals$(): cassiterite (tin), magnetite and hematite (iron), chalcopyrite (copper), bituminous coal and cryolite, each with its own deposits (cryolite veins are small and rare). Cassiterite, magnetite, hematite and chalcopyrite crush into the matching crushed ore in the hand crusher and jaw crusher, "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Crystal Puller$(): 3×3×4, 30 kW LV; 4 electronic-grade polysilicon → 1 electronic-grade monocrystalline silicon boule, 60 s. If the input is not pure enough it reports \"input purity too low\".$(li)$(l)Wafer Fab$(): a modular clean room; each section has a HEPA filter slot, cleanliness = number of filter units, and each section runs a batch in parallel. Slicing needs cleanliness 2 (1 boule → 8 wafers); "
+      "text": "then follow the same route as vanilla ore. Bituminous coal cokes 8 → 7 coke (ordinary coal gives 6) and also crafts into coal. Natural cryolite stands in for the cryolite made from fluorite.$(li)$(l)T0 tin and bronze$(): the brick furnace smelts crushed tin ore into tin ingots; 3 crushed copper ore + 1 crushed tin ore melt straight into 4 bronze ingots."
     },
     {
       "type": "patchouli:text",
-      "text": "integrated circuits need cleanliness 4 (wafer + electronic-grade copper + photoresist + sulfuric acid → 4 integrated circuits).$(li)$(l)Electronic-grade copper$(): electrolyze high-purity copper ingots once more in the electrolysis plant.$(li)$(l)Photoresist$(): chemical reactor (agitator): naphtha + sulfuric acid.$(li)$(l)Advanced control board$(): assembly line: control board + 2 integrated circuits welded → inspection; "
+      "text": "$(li)$(l)Seawater pump$(): like the water pump (next to a water source, LV power) but only works in ocean and beach biomes, and pumps seawater. A chemical reactor (heating jacket) concentrates 2000 mB seawater into 500 mB brine for chlor-alkali electrolysis.$(li)$(l)Heat treatment furnace$() (3×3×3 refractory brick, electrically heated to 880 °C): quenches and tempers HSS tools, jaw plates, "
     },
     {
       "type": "patchouli:text",
-      "text": "used by PLCs and the factory controller.$(li)$(l)Battery Bank$(): modular, each section is a layer of battery modules (100 MJ, 250 kW), 1–16 sections. It charges whenever the energy input port has power and discharges whenever the output port has room, 95%% each way; a basic controller reads the state of charge in %%.$(br2)The wafer fab's cleanliness = the number of HEPA filter units; "
+      "text": "drawing dies and all three rolls with 100 mB water each, at 820–950 °C. Treated parts show \"Quenched and tempered\" and last 1.5× as long once fitted (rolls go from 2000 to 3000 billets).$(li)$(l)Forge press$() (3×3×3, shaft): forges 1 ingot into 1 plate without a rolling line; 2 steel rods + 4 steel plates into a turbine rotor.$(li)$(l)Drawing bench$() (5×3×2, shaft): draws 1 ingot into 1 rod and 1 rod into 2 wires. "
     },
     {
       "type": "patchouli:text",
-      "text": "if a recipe's input purity is not met the facility reports \"input purity too low\"."
+      "text": "The drawing die is replaced every 800 pieces (dies can be heat treated too).$(li)$(l)Scrap recycling$(): scrapped minecarts, cauldrons, hoppers, buckets, iron bars and machine casings shred into mixed scrap in the jaw crusher. A flotation plant with a magnetic separator sorts 4 mixed scrap into 2 iron scrap + 1 steel scrap + 1 nonferrous scrap; with the new $(l)eddy current separator module$(), "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "4 nonferrous scrap give copper and aluminum scrap, 50%% zinc and brass scrap and 25%% plastic (polyethylene). Every scrap remelts in the electric arc furnace.$(li)$(l)Zinc recovery$(): melting iron, steel or pig iron scrap in the arc furnace gives arc furnace dust 50%% of the time (the zinc from galvanizing). A chemical reactor (heating jacket) turns 4 dust + 250 mB sulfuric acid into 2 zinc dust."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Plastic pyrolysis$(): a chemical reactor (heating jacket) cracks 4 polyethylene into 400 mB naphtha + 300 mB fuel gas."
     }
   ]
 }

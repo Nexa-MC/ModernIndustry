@@ -1,8 +1,14 @@
 {
   "values": [
     "#c:ores/bauxite",
+    "#c:ores/bituminous_coal",
+    "#c:ores/cassiterite",
+    "#c:ores/chalcopyrite",
     "#c:ores/chromite",
+    "#c:ores/cryolite",
     "#c:ores/fluorite",
+    "#c:ores/hematite",
+    "#c:ores/magnetite",
     "#c:ores/pentlandite",
     "#c:ores/salt",
     "#c:ores/sphalerite"

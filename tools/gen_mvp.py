@@ -489,6 +489,92 @@ for n in ("sphalerite", "bauxite", "fluorite", "limestone"):
 deposit("rock_salt", biomes="#c:is_dry/overworld")
 
 
+# ======================== 材料与冶金：海水、热处理、成形、废料 ========================
+HEAT = {"mi:operation/heating": 1}
+# 海水泵抽的海水在反应釜里加热蒸浓成盐水（4:1），供氯碱电解
+recipe("chemical_reactor", "seawater_brine", [], [("mi:seawater", 2000)], [], [("mi:brine", 500, 60)],
+       duration=200, energy=("electric", 8000), conditions={"capabilities": HEAT})
+# 切削液：重油 + 水，搅拌乳化
+recipe("chemical_reactor", "cutting_fluid", [], [("mi:heavy_oil", 100), ("minecraft:water", 900)], [],
+       [("mi:cutting_fluid", 1000, 25)], duration=100, energy=("electric", 4000), conditions={"capabilities": STIR})
+# 石化装置的聚合段（乙烯 + 催化剂，在厂内完成）
+recipe("polymerization", "polyethylene", [("mi:polymerization_catalyst", 1)], [("mi:ethylene", 1000)],
+       [("mi:polyethylene", 8), ("mi:polymerization_catalyst", 1, 0.9, True)], duration=400, conditions={})
+# 塑料热解：聚乙烯在无氧加热下裂成石脑油和燃料气（废塑料回收）
+recipe("chemical_reactor", "plastic_pyrolysis", [("mi:polyethylene", 4)], [], [],
+       [("mi:naphtha", 400, 200), ("mi:fuel_gas", 300, 200, True)], duration=300, energy=("electric", 12000),
+       conditions={"capabilities": HEAT})
+
+# 热处理炉：3×3×3 耐火砖，电加热到 880 °C；淬火 + 回火让磨损件寿命 ×1.5（数据组件 mi:heat_treatment）
+structure("heat_treatment_furnace", {
+    "kind": "fixed", "controller": "mi:heat_treatment_furnace_controller",
+    "keys": {"R": "mi:refractory_bricks", "C": "mi:machine_casing", "P": port(["item", "fluid", "energy"], "mi:refractory_bricks")},
+    "layers": [{"rows": ["CCC", "CCC", "CCC"]},
+               {"rows": ["P@P", "R.R", "RPR"]},
+               {"rows": ["RRR", "RPR", "RRR"]}],
+    "ports": {"item": {"min": 0, "max": 2}, "fluid": {"min": 0, "max": 2}, "energy": {"min": 1, "max": 2}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:heat_treatment", "tick_interval": 10,
+                   "thermal": {"heat_capacity": 8000, "loss": 10, "target": 880, "max_heating": 30000,
+                               "electric": True, "overheat": 1000}}})
+TREATABLE = {"hss_tool": 1, "jaw_plate": 2, "drawing_die": 1, "flat_roll": 1, "groove_roll": 1, "piercing_roll": 1}
+ROLL_TREATED_LIFE = 3000  # 轧辊原寿命 2000 块
+for name, n in TREATABLE.items():
+    comps = {"mi:heat_treatment": 1}
+    if name.endswith("_roll"):
+        comps["minecraft:max_damage"] = ROLL_TREATED_LIFE
+    write(f"recipe/heat_treatment/{name}.json", {
+        "type": "mi:process", "process": "mi:heat_treatment",
+        "item_inputs": [{"ingredient": {"item": f"mi:{name}"}, "count": n}],
+        "fluid_inputs": [{"fluid": "minecraft:water", "amount": 100 * n}],
+        "item_outputs": [{"result": {"id": f"mi:{name}", "count": n, "components": comps}, "byproduct": False}],
+        "fluid_outputs": [{"fluid": "mi:low_pressure_steam", "amount": 50 * n, "temperature": 110, "byproduct": True}],
+        "conditions": {"min_temperature": 820, "max_temperature": 950},
+        "duration": 400, "energy": {"medium": "mi:electric", "power": 2000}})
+
+# 锻压机（3×3×3，机械轴）与拉拔机（5×3×2，机械轴，拉拔模会磨损）；配方在 gen_forms.py 里按材料生成
+structure("forge_press", {
+    "kind": "fixed", "controller": "mi:forge_press_controller",
+    "keys": {"C": "mi:machine_casing", "F": "mi:steel_frame", "A": "minecraft:anvil", "P": port(["item", "shaft"])},
+    "layers": [{"rows": ["CCC", "CAC", "CCC"]},
+               {"rows": ["P@P", "F.F", "CPC"]},
+               {"rows": ["CCC", "CCC", "CCC"]}],
+    "ports": {"item": {"min": 0, "max": 2}, "shaft": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:forging", "tick_interval": 4, "rated_rpm": 60, "max_rpm": 240}})
+structure("drawing_bench", {
+    "kind": "fixed", "controller": "mi:drawing_bench_controller",
+    "keys": {"C": "mi:machine_casing", "F": "mi:steel_frame", "P": port(["item", "shaft"])},
+    "layers": [{"rows": ["FFFFF", "CCCCC", "FFFFF"]},
+               {"rows": ["P.@.P", ".....", "CCPCC"]}],
+    "ports": {"item": {"min": 0, "max": 2}, "shaft": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:drawing", "tick_interval": 4, "rated_rpm": 60, "max_rpm": 240,
+                   "wear": [{"part": "die", "life": 800, "per": "batch", "replace": {"item": "mi:drawing_die", "count": 1}}]}})
+recipe("forging", "turbine_rotor", [("mi:steel_rod", 2), ("mi:steel_plate", 4)], [], [("mi:turbine_rotor", 1)],
+       duration=200, energy=("mechanical", 8000), priority=5)
+
+# 废料：报废的机器和铁器在颚式破碎机里撕碎成混合废料，浮选机组先磁选（铁 / 有色），再涡流分选有色金属
+EDDY = {"mi:separation/eddy_current": 1}
+for src, n in (("minecraft:minecart", 3), ("minecraft:cauldron", 4), ("minecraft:hopper", 3), ("minecraft:bucket", 1),
+               ("mi:machine_casing", 2), ("minecraft:iron_bars", 1)):
+    recipe("jaw_crusher", f"shred_{src.split(':')[1]}", [(src, 1 if n > 1 else 2)], [], [("mi:mixed_scrap", n)],
+           duration=60, energy=("mechanical", 4000))
+recipe("flotation", "mixed_scrap_magnetic", [("mi:mixed_scrap", 4)], [],
+       [("mi:iron_scrap", 2), ("mi:steel_scrap", 1), ("mi:nonferrous_scrap", 1)], duration=100,
+       energy=[("mechanical", 1500), ("electric", 6000)], conditions={"capabilities": MAG})
+recipe("flotation", "nonferrous_scrap_eddy", [("mi:nonferrous_scrap", 4)], [],
+       [("mi:copper_scrap", 1), ("mi:aluminum_scrap", 1), ("mi:zinc_scrap", 1, 0.5), ("mi:brass_scrap", 1, 0.5),
+        ("mi:polyethylene", 1, 0.25, True)], duration=100, energy=[("mechanical", 1500), ("electric", 6000)],
+       conditions={"capabilities": EDDY})
+for m, t in (("iron", 1600), ("steel", 1600), ("pig_iron", 1250)):
+    recipe("electric_arc_furnace", f"{m}_scrap", [(f"mi:{m}_scrap", 9)], [], [("mi:slag", 1, 1, True), ("mi:eaf_dust", 1, 0.5, True)],
+           [(f"mi:molten_{m}", 1296, t)], duration=800, energy=("electric", 600000))
+# 锌回收：电弧炉化废钢时锌（镀锌层）进烟尘，酸浸后得锌粉
+recipe("chemical_reactor", "eaf_dust_zinc", [("mi:eaf_dust", 4)], [("mi:sulfuric_acid", 250)],
+       [("mi:zinc_dust", 2), ("mi:slag", 1, 1, True)], duration=200, energy=("electric", 6000), conditions={"capabilities": HEAT})
+
+
 # ======================== T3 补全（阶段 4a） ========================
 # 天然气：抽油机伴生（gas_ratio），锅炉燃料 + 直接还原竖炉的还原剂
 for fuel, j in (("natural_gas", 8000),):
@@ -578,6 +664,25 @@ for g in ("natural_gas", "butadiene"):
 deposit("chromite")
 deposit("pentlandite")
 
+# ======================== 材料与冶金：专属矿物 ========================
+# 锡石（锡）、磁铁矿 / 赤铁矿（铁）、黄铜矿（铜）、烟煤（炼焦）、冰晶石（铝电解助熔剂，稀有矿脉）
+for n in ("cassiterite", "magnetite", "hematite", "chalcopyrite", "bituminous_coal", "cryolite"):
+    deposit(n)
+for name, crushed in (("cassiterite", "mi:crushed_tin_ore"), ("magnetite", "mi:crushed_iron_ore"),
+                      ("hematite", "mi:crushed_iron_ore"), ("chalcopyrite", "mi:crushed_copper_ore")):
+    recipe("hand_crusher", name, [(f"mi:{name}", 1)], [], [(crushed, 1), (crushed, 1, 0.5, True)], duration=8)
+    recipe("jaw_crusher", name, [(f"mi:{name}", 1)], [], [(crushed, 2), ("minecraft:gravel", 1, 0.1, True)],
+           duration=40, energy=("mechanical", 2500))
+# T0 锡与青铜：砖砌熔炉炼锡，铜锡 3:1 直接熔成青铜
+recipe("brick_furnace", "tin", [("mi:crushed_tin_ore", 1)], [], [("mi:tin_ingot", 1)], duration=200,
+       conditions={"min_temperature": 1100})
+recipe("brick_furnace", "bronze", [("mi:crushed_copper_ore", 3), ("mi:crushed_tin_ore", 1)], [], [("mi:bronze_ingot", 4)],
+       duration=600, conditions={"min_temperature": 1100}, priority=5)
+# 烟煤：结焦性好，炼焦出焦率高于普通煤
+recipe("coke_oven", "coking_bituminous", [("mi:bituminous_coal", 8)], [], [("mi:coke", 7)],
+       [("mi:coal_tar", 300, 80, True), ("mi:coke_oven_gas", 700, 80, True)], duration=1200,
+       conditions={"min_temperature": 1000}, priority=11, heat=200000)
+
 
 # ======================== T4 电子与储能（阶段 4b） ========================
 # 硅：石英砂 + 焦炭 → 工业硅（电弧炉）→ 三氯氢硅（反应釜，氯 + 氢）→ 电子级多晶硅（反应釜，西门子法，氯气回收）
@@ -645,7 +750,8 @@ structure("battery_bank", {
 
 LIQ4 = {"trichlorosilane": {"density": 1340, "specific_heat": 960, "hazardous": True, "corrosive": True},
         "photoresist": {"density": 1050, "specific_heat": 2000, "hazardous": True},
-        "cutting_fluid": {"density": 1000, "specific_heat": 3900}}
+        "cutting_fluid": {"density": 1000, "specific_heat": 3900},
+        "seawater": {"density": 1025, "specific_heat": 3990}}
 for l, props in LIQ4.items():
     write(f"mi/fluid/{l}.json", props)
 

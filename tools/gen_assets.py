@@ -224,6 +224,10 @@ PORTS = {"item_input_port": (70, 130, 230), "item_output_port": (230, 140, 40),
          "link_input_port": (120, 240, 120), "link_output_port": (240, 120, 240),
          "water_pump": (60, 120, 230), "hv_energy_port": (80, 130, 230), "hv_energy_output_port": (130, 170, 250),
          "ehv_energy_port": (150, 90, 230), "ehv_energy_output_port": (190, 140, 250)}
+PORTS["seawater_pump"] = (40, 150, 170)
+CONTROLLERS["heat_treatment_furnace_controller"] = (230, 120, 50)
+CONTROLLERS["forge_press_controller"] = (170, 120, 90)
+CONTROLLERS["drawing_bench_controller"] = (140, 170, 200)
 # 流体管道：名字 → 贴图底色
 PIPES = {"copper_fluid_pipe": (196, 112, 64), "steel_fluid_pipe": (130, 136, 146), "lined_fluid_pipe": (190, 90, 60),
          "insulated_steel_fluid_pipe": (196, 200, 204), "heat_traced_fluid_pipe": (200, 150, 120),
@@ -262,7 +266,10 @@ ITEMS["vanadium_pentoxide"] = ((220, 150, 40), 12, "dust")
 # 矿石：名字 → (斑点颜色, 掉落物)
 ORES = {"sphalerite_ore": ((90, 80, 60), "mi:sphalerite"), "bauxite_ore": ((190, 100, 60), "mi:bauxite"),
         "fluorite_ore": ((150, 90, 200), "mi:fluorite"), "rock_salt_ore": ((235, 225, 225), "mi:rock_salt"),
-        "chromite_ore": ((40, 36, 40), "mi:chromite"), "pentlandite_ore": ((196, 176, 96), "mi:pentlandite")}
+        "chromite_ore": ((40, 36, 40), "mi:chromite"), "pentlandite_ore": ((196, 176, 96), "mi:pentlandite"),
+        "cassiterite_ore": ((70, 50, 40), "mi:cassiterite"), "magnetite_ore": ((30, 30, 34), "mi:magnetite"),
+        "hematite_ore": ((150, 50, 40), "mi:hematite"), "chalcopyrite_ore": ((200, 170, 60), "mi:chalcopyrite"),
+        "bituminous_coal_ore": ((24, 22, 22), "mi:bituminous_coal"), "cryolite_ore": ((225, 232, 240), "mi:cryolite")}
 
 # 后加的单方块：名字 → (底色, "facing" | "small" | "cube")
 SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "programmable_controller": ((50, 70, 120), "cube"), "data_cable": ((80, 160, 220), "small"),
@@ -285,7 +292,7 @@ SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "programmable_cont
                  "generator_protection": ((200, 60, 50), "cube")}
 # 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
 COMPAT_BLOCKS = {"power_coupler": "create"}
-BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60),
+BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60), "eddy_current_separator": (200, 140, 60),
                 "substation_breaker": (200, 110, 60), "energy_meter": (230, 220, 70),
                 "assembly_robot": (230, 170, 60), "soldering_unit": (230, 120, 50), "test_bench": (80, 200, 160)}
 ITEMS["hss_tool"] = ((180, 190, 200), 6, "rod")
@@ -322,16 +329,27 @@ ITEMS["ceramic_shell"] = ((230, 220, 200), 10, "lump")
 ITEMS["superalloy_turbine_blade"] = ((180, 170, 150), 8, "rod")
 ITEMS["titanium_sponge"] = ((170, 170, 178), 22, "lump")
 ITEMS["superconducting_wire"] = ((120, 160, 220), 6, "rod")
+# 材料与冶金：专属矿物（排在最后，免得前面物品的随机纹理种子变化）
+ITEMS["cassiterite"] = ((80, 58, 46), 20, "lump")
+ITEMS["magnetite"] = ((40, 40, 46), 18, "lump")
+ITEMS["hematite"] = ((140, 52, 44), 20, "lump")
+ITEMS["chalcopyrite"] = ((196, 166, 70), 22, "lump")
+ITEMS["bituminous_coal"] = ((30, 28, 28), 14, "lump")
+ITEMS["crushed_tin_ore"] = ((150, 140, 130), 18, "lump")
+ITEMS["drawing_die"] = ((150, 155, 165), 8, "gear")
+ITEMS["mixed_scrap"] = ((120, 110, 100), 24, "lump")
+ITEMS["nonferrous_scrap"] = ((180, 140, 100), 22, "lump")
+ITEMS["eaf_dust"] = ((110, 90, 80), 12, "dust")
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["crude_oil", "naphtha", "diesel", "fuel_oil", "heavy_oil", "light_oil_mix", "titanium_tetrachloride"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]
 LIQUIDS += ["trichlorosilane", "photoresist", "vanadium_electrolyte"]
-LIQUIDS += ["cutting_fluid"]  # 气体（蒸汽、煤气）没有方块和桶
+LIQUIDS += ["cutting_fluid", "seawater"]  # 气体（蒸汽、煤气）没有方块和桶
 
 
 def main():
     blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
-              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module", "cell_stack"]
+              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["eddy_current_separator"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module", "cell_stack"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))

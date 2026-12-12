@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RTR",
+    "RFR",
+    "RBR"
+  ],
+  "key": {
+    "R": {
+      "item": "mi:refractory_bricks"
+    },
+    "T": {
+      "item": "mi:temperature_sensor"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "id": "mi:heat_treatment_furnace_controller",
+    "count": 1
+  }
+}

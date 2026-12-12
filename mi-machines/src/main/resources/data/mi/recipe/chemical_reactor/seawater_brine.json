@@ -1,0 +1,28 @@
+{
+  "type": "mi:process",
+  "process": "mi:chemical_reactor",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:seawater",
+      "amount": 2000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:brine",
+      "amount": 500,
+      "temperature": 60,
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:operation/heating": 1
+    }
+  },
+  "duration": 200,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 8000
+  }
+}

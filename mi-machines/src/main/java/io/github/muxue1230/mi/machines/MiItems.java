@@ -105,6 +105,16 @@ public final class MiItems {
     /** 高碳铬铁：电弧炉里铬铁矿 + 焦炭还原，不锈钢与合金钢的铬源。 */
     public static final RegistryRef<Item> FERROCHROME = simple("ferrochrome");
     public static final RegistryRef<Item> PENTLANDITE = simple("pentlandite");
+    public static final RegistryRef<Item> CASSITERITE = simple("cassiterite");
+    public static final RegistryRef<Item> MAGNETITE = simple("magnetite");
+    public static final RegistryRef<Item> HEMATITE = simple("hematite");
+    public static final RegistryRef<Item> CHALCOPYRITE = simple("chalcopyrite");
+    public static final RegistryRef<Item> BITUMINOUS_COAL = simple("bituminous_coal");
+    public static final RegistryRef<Item> CRUSHED_TIN_ORE = simple("crushed_tin_ore");
+    public static final RegistryRef<Item> DRAWING_DIE = simple("drawing_die");
+    public static final RegistryRef<Item> MIXED_SCRAP = simple("mixed_scrap");
+    public static final RegistryRef<Item> NONFERROUS_SCRAP = simple("nonferrous_scrap");
+    public static final RegistryRef<Item> EAF_DUST = simple("eaf_dust");
     public static final RegistryRef<Item> CRUSHED_NICKEL_ORE = simple("crushed_nickel_ore");
     public static final RegistryRef<Item> NICKEL_CONCENTRATE = simple("nickel_concentrate");
     /** 海绵铁（直接还原铁）：直接还原竖炉用天然气还原铁精矿，送电弧炉炼钢。 */

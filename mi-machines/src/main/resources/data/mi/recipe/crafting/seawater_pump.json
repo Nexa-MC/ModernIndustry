@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SBS",
+    "SMS",
+    "SPS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/bronze"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    },
+    "P": {
+      "item": "mi:copper_fluid_pipe"
+    }
+  },
+  "result": {
+    "id": "mi:seawater_pump",
+    "count": 1
+  }
+}

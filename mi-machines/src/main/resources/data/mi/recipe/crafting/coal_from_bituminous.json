@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mi:bituminous_coal"
+    }
+  ],
+  "result": {
+    "id": "minecraft:coal",
+    "count": 1
+  }
+}

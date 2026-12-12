@@ -1,0 +1,33 @@
+{
+  "type": "mi:process",
+  "process": "mi:forging",
+  "priority": 5,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "tag": "c:rods/steel"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "tag": "c:plates/steel"
+      },
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:turbine_rotor",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 200,
+  "energy": {
+    "medium": "mi:mechanical",
+    "power": 8000
+  }
+}

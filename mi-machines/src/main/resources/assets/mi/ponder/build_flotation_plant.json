@@ -96,11 +96,11 @@
    "at": "controller"
   },
   {
-   "en": "Casing in the green frames may be swapped for ports: Item 2–4, Fluid 3, Shaft 1, Energy 1",
+   "en": "Casing in the green frames may be swapped for ports: Item 0–4, Fluid 0–3, Shaft 1, Energy 1",
    "at": "ports"
   },
   {
-   "en": "Blue frames are module slots: Flotation Cell Module, Magnetic Separator Module",
+   "en": "Blue frames are module slots: Flotation Cell Module, Magnetic Separator Module, Eddy Current Separator Module",
    "at": "slots"
   },
   {

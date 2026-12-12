@@ -315,6 +315,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             if (target == null || w.state().remaining() < target.state().remaining()) target = w;
         }
         if (target == null) return false;
+        double life = io.github.muxue1230.mi.core.registry.MiDataComponents.lifeFactor(stack);
         if (!player.getAbilities().instabuild) {
             if (stack.getCount() < target.replaceCount()) {
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mi.wear.need_items",
@@ -324,7 +325,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
             stack.shrink(target.replaceCount());
         }
         boolean wasWorn = target.state().isWornOut();
-        target.state().repair();
+        target.state().repair(life);
         if (wasWorn && wornOut() == null) ctx.clearFault();
         player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mi.wear.replaced",
                 net.minecraft.network.chat.Component.translatable("mi.datapoint." + target.name())), true);

@@ -117,7 +117,8 @@
     "separator": {
       "modules": [
         "mi:flotation_cell",
-        "mi:magnetic_separator"
+        "mi:magnetic_separator",
+        "mi:eddy_current_separator"
       ],
       "required": false
     }

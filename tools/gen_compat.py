@@ -77,6 +77,11 @@ def mi_outputs_as_results(r):
     return out
 
 
+# 现代工业矿石方块 → 掉落的矿物；颚式破碎机处理的矿物
+ORE_DROPS = {o: "mi:" + ("rock_salt" if m == "salt" else m) for o, m in unify.ORES.items()}
+CRUSHABLE = ("sphalerite", "bauxite", "pentlandite", "chromite", "cassiterite", "magnetite", "hematite", "chalcopyrite")
+
+
 # ============================== 机械动力 ==============================
 def create():
     out = Out("create")
@@ -84,13 +89,12 @@ def create():
 
     # 互通 1：现代工业矿石方块（精准采集得到的）用粉碎轮粉碎 → 矿物 1 个 + 50% 再 1 个（= 现代工业 T0 手摇破碎的 1.5）
     for ore, mineral in unify.ORES.items():
-        drop = {"sphalerite_ore": "mi:sphalerite", "bauxite_ore": "mi:bauxite", "pentlandite_ore": "mi:pentlandite",
-                "chromite_ore": "mi:chromite", "fluorite_ore": "mi:fluorite", "rock_salt_ore": "mi:rock_salt"}[ore]
+        drop = ORE_DROPS[ore]
         out.recipe(f"crushing/{ore}", {"type": "create:crushing", "ingredients": [{"item": f"mi:{ore}"}], "processing_time": 250,
                                        "results": [{"id": drop}, {"id": drop, "chance": 0.5},
                                                    {"id": "create:experience_nugget", "chance": 0.75}]})
     # 互通 2：粉碎轮可以代替颚式破碎机处理矿物（产量同颚式破碎机）
-    for name in ("sphalerite", "bauxite", "pentlandite", "chromite"):
+    for name in CRUSHABLE:
         r = mi_recipe(f"jaw_crusher/{name}")
         out.recipe(f"crushing/{name}", {"type": "create:crushing", "ingredients": [r["item_inputs"][0]["ingredient"]],
                                         "processing_time": 200, "results": mi_outputs_as_results(r)})
@@ -187,14 +191,13 @@ def immersiveengineering():
     names = set(z.namelist())
 
     # 互通 1：破碎机粉碎现代工业矿石方块 → 矿物 1 + 50%（同 Create，对齐现代工业 T0 手摇破碎）
-    drops = {"sphalerite_ore": "mi:sphalerite", "bauxite_ore": "mi:bauxite", "pentlandite_ore": "mi:pentlandite",
-             "chromite_ore": "mi:chromite", "fluorite_ore": "mi:fluorite", "rock_salt_ore": "mi:rock_salt"}
+    drops = ORE_DROPS
     for ore in unify.ORES:
         out.recipe(f"crusher/{ore}", {"type": "immersiveengineering:crusher", "energy": 6000, "input": {"item": f"mi:{ore}"},
                                       "result": _ie_out(drops[ore]),
                                       "secondaries": [{"chance": 0.5, "output": {"item": drops[ore]}}]})
     # 互通 2：破碎机代替颚式破碎机处理矿物（产量同颚式破碎机）
-    for name in ("sphalerite", "bauxite", "pentlandite", "chromite"):
+    for name in CRUSHABLE:
         r = mi_recipe(f"jaw_crusher/{name}")
         main = [o for o in r["item_outputs"] if o.get("chance", 1) >= 1]
         sec = [o for o in r["item_outputs"] if o.get("chance", 1) < 1]

@@ -895,6 +895,65 @@ public final class MvpGameTests {
         h.succeedWhen(() -> check(h, fs.itemOut().count(s -> s.is(Items.IRON_INGOT)) == 2, "自带存储里应炼出 2 个铁锭，状态 " + reason(be)));
     }
 
+    // ---------------- 材料与冶金 ----------------
+
+    /** 砖砌熔炉：3 破碎铜矿 + 1 破碎锡矿直接熔成 4 青铜锭（T0 青铜）。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1200)
+    public static void brickFurnaceMakesBronze(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        ControllerBlockEntity be = build(h, "brick_furnace", ctrl, F, new int[0]);
+        form(h, be, "砖砌熔炉");
+        ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(1150));
+        var fs = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(h.getLevel(), h.absolutePos(ctrl));
+        fs.itemIn().setItem(0, new ItemStack(MiItems.CRUSHED_COPPER_ORE.get(), 3));
+        fs.itemIn().setItem(1, new ItemStack(MiItems.CRUSHED_TIN_ORE.get(), 1));
+        fs.itemIn().setItem(2, new ItemStack(Items.COAL, 8));
+        h.succeedWhen(() -> check(h, fs.itemOut().count(s -> s.is(part("bronze", "ingot"))) == 4, "应熔出 4 青铜锭，状态 " + reason(be)));
+    }
+
+    /** 热处理炉：刀具淬火回火后带 mi:heat_treatment，换上后寿命 ×1.5。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1200)
+    public static void heatTreatmentExtendsToolLife(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        ControllerBlockEntity be = build(h, "heat_treatment_furnace", ctrl, F, new int[0]);
+        FluidPortBlockEntity water = fluidIn(h, ctrl, -1, 0, 0);
+        fluidOut(h, ctrl, 1, 0, 0);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 0, 1, 1, 0, 2, 1);
+        form(h, be, "热处理炉");
+        ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(870));
+        water.tank().fill(new TemperedFluid(Fluids.WATER, 1000, Temperature.AMBIENT), false);
+        var fs = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(h.getLevel(), h.absolutePos(ctrl));
+        fs.itemIn().setItem(0, new ItemStack(MiItems.HSS_TOOL.get(), 1));
+        h.succeedWhen(() -> {
+            ItemStack[] tool = {ItemStack.EMPTY};
+            fs.itemOut().count(s -> { if (s.is(MiItems.HSS_TOOL.get())) tool[0] = s; return true; });
+            check(h, !tool[0].isEmpty(), "应出热处理过的刀具，状态 " + reason(be));
+            check(h, MiDataComponents.lifeFactor(tool[0]) == 1.5, "热处理过的刀具寿命应 ×1.5");
+            var state = new io.github.muxue1230.mi.core.machine.WearState("tool", 100);
+            state.repair(MiDataComponents.lifeFactor(tool[0]));
+            state.applyNormal(30);
+            check(h, state.damage() == 20, "寿命 ×1.5 时 30 件只应磨 20，实际 " + state.damage());
+        });
+    }
+
+    /** 拉拔机：钢棒拉成 2 根钢线，拉拔模磨损。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1200)
+    public static void drawingBenchDrawsWire(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        ControllerBlockEntity be = build(h, "drawing_bench", ctrl, F, new int[0]);
+        put(h, at(h, ctrl, F, 2, 0, 0), MiPower.SHAFT_PORT.get().defaultBlockState());
+        form(h, be, "拉拔机");
+        put(h, at(h, ctrl, F, 3, 0, 0), MiPower.CREATIVE_MOTOR.get().defaultBlockState());
+        var fs = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(h.getLevel(), h.absolutePos(ctrl));
+        fs.itemIn().setItem(0, new ItemStack(part("steel", "rod"), 2));
+        h.succeedWhen(() -> {
+            int wires = fs.itemOut().count(s -> s.is(part("steel", "wire")));
+            check(h, wires == 4, "2 根钢棒应拉成 4 根钢线，实际 " + wires + "，状态 " + reason(be));
+            var die = ((ProcessMachineLogic) be.logic()).wear("die");
+            check(h, die != null && die.damage() == 2, "拉拔模应磨损 2");
+        });
+    }
+
     // ---------------- 世界生成 ----------------
 
     /** 五种矿床的放置特征和群系修改器都已加载；矿石掉落矿物。 */
@@ -903,7 +962,8 @@ public final class MvpGameTests {
         var access = h.getLevel().registryAccess();
         var placed = access.registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
         var modifiers = access.registryOrThrow(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS);
-        for (String d : List.of("sphalerite_deposit", "bauxite_deposit", "fluorite_deposit", "rock_salt_deposit", "limestone_deposit")) {
+        for (String d : List.of("sphalerite_deposit", "bauxite_deposit", "fluorite_deposit", "rock_salt_deposit", "limestone_deposit",
+                "cassiterite_deposit", "magnetite_deposit", "hematite_deposit", "chalcopyrite_deposit", "bituminous_coal_deposit", "cryolite_deposit")) {
             check(h, placed.containsKey(MiConstants.id(d)), "缺少放置特征 " + d);
             check(h, modifiers.containsKey(MiConstants.id(d)), "缺少群系修改器 " + d);
         }

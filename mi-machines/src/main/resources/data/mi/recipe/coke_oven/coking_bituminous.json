@@ -1,0 +1,41 @@
+{
+  "type": "mi:process",
+  "process": "mi:coke_oven",
+  "priority": 11,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:bituminous_coal"
+      },
+      "count": 8
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:coke",
+        "count": 7
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:coal_tar",
+      "amount": 300,
+      "temperature": 80,
+      "byproduct": true
+    },
+    {
+      "fluid": "mi:coke_oven_gas",
+      "amount": 700,
+      "temperature": 80,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_temperature": 1000
+  },
+  "duration": 1200,
+  "heat": 200000
+}

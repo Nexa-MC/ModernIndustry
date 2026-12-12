@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "grade=1": {
+      "model": "mi:block/bituminous_coal_ore_1"
+    },
+    "grade=2": {
+      "model": "mi:block/bituminous_coal_ore_2"
+    },
+    "grade=3": {
+      "model": "mi:block/bituminous_coal_ore_3"
+    }
+  }
+}

@@ -27,8 +27,8 @@ Modular structures (coke oven, flotation, electrolysis plant, alumina refinery, 
 
 ## 2 Getting Started (T0)
 
-1. **Hand Crusher**: right-click with raw iron / raw copper / sphalerite / bauxite to put it in, then right-click the crank with an empty hand. 8 cranks give 1–2 crushed ore (1.5 on average), popped out of the top. Cobblestone cranks into gravel and gravel into sand. Cranking costs hunger.
-2. **Brick Furnace**: a small 3×3×3 brick multiblock with room for two item ports at the front (optional; you can also load it in the screen). Burn coal or charcoal to get above 1100 °C, then 1 crushed ore smelts into 1 ingot every 10 s. So 1 raw iron ≈ 1.5 ingots, half again what a vanilla furnace gives.
+1. **Hand Crusher**: right-click with raw iron / raw copper / sphalerite / bauxite / cassiterite / magnetite / hematite / chalcopyrite to put it in, then right-click the crank with an empty hand. 8 cranks give 1–2 crushed ore (1.5 on average), popped out of the top. Cobblestone cranks into gravel and gravel into sand. Cranking costs hunger.
+2. **Brick Furnace**: a small 3×3×3 brick multiblock with room for two item ports at the front (optional; you can also load it in the screen). Burn coal or charcoal to get above 1100 °C, then 1 crushed ore smelts into 1 ingot every 10 s. So 1 raw iron ≈ 1.5 ingots, half again what a vanilla furnace gives. Crushed tin ore smelts into tin ingots; 3 crushed copper ore + 1 crushed tin ore melt into 4 bronze ingots.
 3. Use vanilla materials to make coke oven bricks, fire bricks, casings and ports, and build a **Coke Oven** (coke with coal tar and coke oven gas as byproducts; logs dry-distill into charcoal and pine oil), a **Blast Furnace** and a **Hot Stove**.
 
 ## 3 Tech Path
@@ -98,11 +98,23 @@ Industrial facilities are not just faster: 1 raw ore through crushing, flotation
 
 - **Natural gas**: add a second fluid output port to the oil pump to collect associated natural gas (40% of the crude; if there is nowhere for it to go it is flared, and crude is not held up). Both boilers can burn it.
 - **Direct Reduction Furnace**: a 3×3×6 fire-brick shaft furnace with 30 kW LV electric heating; 4 iron concentrate + 500 mB natural gas (or 1000 mB hydrogen) → 3 sponge iron. The electric arc furnace turns 9 sponge iron into 1296 mB molten steel, without coke or a blast furnace.
-- **Chromium and nickel**: new deposits of chromite (deep) and pentlandite (mid-deep). Crushed chromite goes into the electric arc furnace with coke to make high-carbon ferrochrome; nickel ore is floated (copper concentrate as a byproduct) and electrowon into high-purity nickel ingots in the electrolysis plant.
+- **Chromium and nickel**: new deposits of chromite (deep), pentlandite (mid-deep), cassiterite, magnetite (mid-deep), hematite (shallow), chalcopyrite, bituminous coal (shallow) and cryolite (small rare veins). Crushed chromite goes into the electric arc furnace with coke to make high-carbon ferrochrome; nickel ore is floated (copper concentrate as a byproduct) and electrowon into high-purity nickel ingots in the electrolysis plant.
 - **Stainless and alloy steel**: electric arc furnace: 6 steel ingots + 2 ferrochrome + 1 nickel ingot → molten stainless steel; 8 steel ingots + 1 ferrochrome → molten alloy steel. Both go through the casting and rolling line into ingots, plates, rods and pipes, and scrap can be remelted; the machining center can mill stainless and alloy steel gears.
 - **Stainless steel pipe**: ≤ 800 °C, 100 bar, 1500 mB/s, resists acid and alkali corrosion.
 - **Synthetic rubber**: the chemical reactor (heating jacket) cracks naphtha + low-pressure steam into butadiene; butadiene polymerizes into synthetic rubber in the chemical reactor (agitator + cooling).
 - **HV grid**: HV ACSR cable (0.2 mΩ per block), HV energy port, HV circuit breaker; the HV substation is 3×3×5, HV ↔ MV, 20 MW, 98.5% efficient, and its module slots take breakers and meters like the ordinary substation.
+
+### Materials & Metallurgy Additions
+
+- **New minerals**: cassiterite (tin), magnetite and hematite (iron), chalcopyrite (copper), bituminous coal and cryolite, each with its own deposits (cryolite veins are small and rare). Cassiterite, magnetite, hematite and chalcopyrite crush into the matching crushed ore in the hand crusher and jaw crusher, then follow the same route as vanilla ore. Bituminous coal cokes 8 → 7 coke (ordinary coal gives 6) and also crafts into coal. Natural cryolite stands in for the cryolite made from fluorite.
+- **T0 tin and bronze**: the brick furnace smelts crushed tin ore into tin ingots; 3 crushed copper ore + 1 crushed tin ore melt straight into 4 bronze ingots.
+- **Seawater pump**: like the water pump (next to a water source, LV power) but only works in ocean and beach biomes, and pumps seawater. A chemical reactor (heating jacket) concentrates 2000 mB seawater into 500 mB brine for chlor-alkali electrolysis.
+- **Heat treatment furnace** (3×3×3 refractory brick, electrically heated to 880 °C): quenches and tempers HSS tools, jaw plates, drawing dies and all three rolls with 100 mB water each, at 820–950 °C. Treated parts show "Quenched and tempered" and last 1.5× as long once fitted (rolls go from 2000 to 3000 billets).
+- **Forge press** (3×3×3, shaft): forges 1 ingot into 1 plate without a rolling line; 2 steel rods + 4 steel plates into a turbine rotor.
+- **Drawing bench** (5×3×2, shaft): draws 1 ingot into 1 rod and 1 rod into 2 wires. The drawing die is replaced every 800 pieces (dies can be heat treated too).
+- **Scrap recycling**: scrapped minecarts, cauldrons, hoppers, buckets, iron bars and machine casings shred into mixed scrap in the jaw crusher. A flotation plant with a magnetic separator sorts 4 mixed scrap into 2 iron scrap + 1 steel scrap + 1 nonferrous scrap; with the new **eddy current separator module**, 4 nonferrous scrap give copper and aluminum scrap, 50% zinc and brass scrap and 25% plastic (polyethylene). Every scrap remelts in the electric arc furnace.
+- **Zinc recovery**: melting iron, steel or pig iron scrap in the arc furnace gives arc furnace dust 50% of the time (the zinc from galvanizing). A chemical reactor (heating jacket) turns 4 dust + 250 mB sulfuric acid into 2 zinc dust.
+- **Plastic pyrolysis**: a chemical reactor (heating jacket) cracks 4 polyethylene into 400 mB naphtha + 300 mB fuel gas.
 
 ### T4 Electronics & Storage
 

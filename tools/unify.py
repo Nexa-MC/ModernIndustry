@@ -19,7 +19,8 @@ FORM_TAGS = {"dust": "dusts", "granule": "nuggets", "ingot": "ingots", "plate": 
              "wire": "wires", "gear": "gears"}
 # 矿石方块 → 矿物名
 ORES = {"sphalerite_ore": "sphalerite", "bauxite_ore": "bauxite", "pentlandite_ore": "pentlandite", "chromite_ore": "chromite",
-        "fluorite_ore": "fluorite", "rock_salt_ore": "salt"}
+        "fluorite_ore": "fluorite", "rock_salt_ore": "salt", "cassiterite_ore": "cassiterite", "magnetite_ore": "magnetite",
+        "hematite_ore": "hematite", "chalcopyrite_ore": "chalcopyrite", "bituminous_coal_ore": "bituminous_coal", "cryolite_ore": "cryolite"}
 # 注意：矿石方块按矿物名挂 c:ores/<矿物>，不挂 c:ores/zinc、c:ores/aluminum 这类金属名——
 # 别的模组看到金属名的矿石会直接熔炼 / 粉碎成锭，绕过现代工业的冶炼工序。
 # 矿石掉落物（闪锌矿、铝土矿……）不挂 c:raw_materials：别的模组会把「粗矿」直接放进熔炉炼成锭，

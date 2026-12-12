@@ -1,0 +1,56 @@
+{
+  "kind": "fixed",
+  "controller": "mi:forge_press_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "F": "mi:steel_frame",
+    "A": "minecraft:anvil",
+    "P": {
+      "port": [
+        "item",
+        "shaft"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "CCC",
+        "CAC",
+        "CCC"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "F.F",
+        "CPC"
+      ]
+    },
+    {
+      "rows": [
+        "CCC",
+        "CCC",
+        "CCC"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 0,
+      "max": 2
+    },
+    "shaft": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:forging",
+    "tick_interval": 4,
+    "rated_rpm": 60,
+    "max_rpm": 240
+  }
+}

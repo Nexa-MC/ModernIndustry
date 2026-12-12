@@ -48,6 +48,12 @@ public final class OreDeposits {
     public static final Type ROCK_SALT = add(new Type("rock_salt", MiBlocks.ROCK_SALT_ORE, 14, 6, 0.6, 20, 60, 12, 24, 0.7, true));
     public static final Type CHROMITE = add(new Type("chromite", MiBlocks.CHROMITE_ORE, 16, 9, 0.4, -56, 0, 8, 16, 0.5, true));
     public static final Type PENTLANDITE = add(new Type("pentlandite", MiBlocks.PENTLANDITE_ORE, 17, 8, 0.45, -40, 16, 8, 18, 0.5, true));
+    public static final Type CASSITERITE = add(new Type("cassiterite", MiBlocks.CASSITERITE_ORE, 18, 7, 0.5, 0, 64, 8, 18, 0.5, true));
+    public static final Type MAGNETITE = add(new Type("magnetite", MiBlocks.MAGNETITE_ORE, 19, 6, 0.55, -40, 32, 10, 22, 0.6, true));
+    public static final Type HEMATITE = add(new Type("hematite", MiBlocks.HEMATITE_ORE, 20, 6, 0.55, 0, 72, 10, 24, 0.6, true));
+    public static final Type CHALCOPYRITE = add(new Type("chalcopyrite", MiBlocks.CHALCOPYRITE_ORE, 21, 6, 0.5, -32, 40, 10, 20, 0.55, true));
+    public static final Type BITUMINOUS_COAL = add(new Type("bituminous_coal", MiBlocks.BITUMINOUS_COAL_ORE, 22, 5, 0.6, 0, 80, 12, 28, 0.7, true));
+    public static final Type CRYOLITE = add(new Type("cryolite", MiBlocks.CRYOLITE_ORE, 23, 14, 0.25, -24, 24, 5, 10, 0.5, true));
     public static final Type LIMESTONE = add(new Type("limestone", MiBlocks.LIMESTONE, 15, 5, 0.7, 40, 90, 14, 30, 0.85, false));
 
     private static Type add(Type t) {

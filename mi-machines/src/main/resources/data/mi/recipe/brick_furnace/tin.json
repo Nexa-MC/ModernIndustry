@@ -1,0 +1,25 @@
+{
+  "type": "mi:process",
+  "process": "mi:brick_furnace",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:crushed_tin_ore"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:tin_ingot",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_temperature": 1100
+  },
+  "duration": 200
+}

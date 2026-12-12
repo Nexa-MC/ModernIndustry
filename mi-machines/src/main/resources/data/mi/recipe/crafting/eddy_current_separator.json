@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CWC",
+    "WAW",
+    "CMC"
+  ],
+  "key": {
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "W": {
+      "item": "mi:copper_coil"
+    },
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    }
+  },
+  "result": {
+    "id": "mi:eddy_current_separator",
+    "count": 1
+  }
+}

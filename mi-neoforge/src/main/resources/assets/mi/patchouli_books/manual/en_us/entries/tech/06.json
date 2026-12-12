@@ -1,28 +1,28 @@
 {
-  "name": "T5 Manufacturing",
+  "name": "T4 Electronics & Storage",
   "icon": "mi:blast_furnace_controller",
   "category": "mi:tech",
   "sortnum": 6,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Gas Turbine$(): modular; each turbine stage burns at most 800 kW of fuel heat per second (natural gas, fuel gas, refinery gas, hydrogen, diesel, fuel oil), heat → power at 35%%, with fuel matched to what the energy output port can take. 550 °C exhaust leaves through the fluid output port. Turbine blades last 400 hours; "
+      "text": "$(li)$(l)Silicon$(): electric arc furnace: 4 quartz sand + 2 coke → 2 metallurgical silicon; chemical reactor (heating jacket): metallurgical silicon + chlorine + hydrogen → trichlorosilane, trichlorosilane + hydrogen → electronic-grade polysilicon (Siemens process, some chlorine recovered)."
     },
     {
       "type": "patchouli:text",
-      "text": "when worn, right-click the controller holding superalloy blades (4 per stage) to replace them.$(li)$(l)Heat Recovery Boiler$(): 3×3×4; 1000 mB hot exhaust + 120 mB water → 120 mB high-pressure steam at 40 bar, burning no fuel. Feed it to a steam turbine for combined cycle, about 50%% overall efficiency.$(li)$(l)Superalloy$(): electric arc furnace: 6 nickel ingots + 2 ferrochrome + 1 aluminum ingot → molten superalloy."
+      "text": "$(li)$(l)Crystal Puller$(): 3×3×4, 30 kW LV; 4 electronic-grade polysilicon → 1 electronic-grade monocrystalline silicon boule, 60 s. If the input is not pure enough it reports \"input purity too low\".$(li)$(l)Wafer Fab$(): a modular clean room; each section has a HEPA filter slot, cleanliness = number of filter units, and each section runs a batch in parallel. Slicing needs cleanliness 2 (1 boule → 8 wafers); "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Precision Casting Furnace$(): 3×3×4; molten superalloy (≥ 1350 °C) poured into a ceramic shell mold → 2 superalloy turbine blades; without a mold it casts ingots. Ceramic shell molds are crafted from quartz sand, clay and alumina.$(li)$(l)Superconductors$(): electric arc furnace: titanium tetrachloride + aluminum powder → titanium sponge; titanium sponge + tin + copper → titanium-tin superconducting wire; "
+      "text": "integrated circuits need cleanliness 4 (wafer + electronic-grade copper + photoresist + sulfuric acid → 4 integrated circuits).$(li)$(l)Electronic-grade copper$(): electrolyze high-purity copper ingots once more in the electrolysis plant.$(li)$(l)Photoresist$(): chemical reactor (agitator): naphtha + sulfuric acid.$(li)$(l)Advanced control board$(): assembly line: control board + 2 integrated circuits welded → inspection; "
     },
     {
       "type": "patchouli:text",
-      "text": "superconducting cable has zero resistance (EHV tier).$(li)$(l)Flow Battery$(): modular; each section is a layer of flow stack (1 MW) and a 16 m³ electrolyte tank; capacity = vanadium electrolyte filled × 50 kJ/mB (at most 800 MJ per section), 90%% each way. Vanadium electrolyte is made in the chemical reactor from vanadium pentoxide + sulfuric acid.$(li)$(l)EHV grid$(): EHV bundled conductor (0.05 mΩ per block), EHV energy port, "
+      "text": "used by PLCs and the factory controller.$(li)$(l)Battery Bank$(): modular, each section is a layer of battery modules (100 MJ, 250 kW), 1–16 sections. It charges whenever the energy input port has power and discharges whenever the output port has room, 95%% each way; a basic controller reads the state of charge in %%.$(br2)The wafer fab's cleanliness = the number of HEPA filter units; "
     },
     {
       "type": "patchouli:text",
-      "text": "EHV circuit breaker; the EHV substation is 5×3×5, EHV ↔ HV, 200 MW, 99%% efficient."
+      "text": "if a recipe's input purity is not met the facility reports \"input purity too low\"."
     }
   ]
 }

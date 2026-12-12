@@ -1,0 +1,51 @@
+{
+  "type": "mi:process",
+  "process": "mi:flotation",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:mixed_scrap"
+      },
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:iron_scrap",
+        "count": 2
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:steel_scrap",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:nonferrous_scrap",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:separation/magnetic": 1
+    }
+  },
+  "duration": 100,
+  "energy": [
+    {
+      "medium": "mi:mechanical",
+      "power": 1500
+    },
+    {
+      "medium": "mi:electric",
+      "power": 6000
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "fixed",
+  "controller": "mi:heat_treatment_furnace_controller",
+  "keys": {
+    "R": "mi:refractory_bricks",
+    "C": "mi:machine_casing",
+    "P": {
+      "port": [
+        "item",
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:refractory_bricks"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "CCC",
+        "CCC",
+        "CCC"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "R.R",
+        "RPR"
+      ]
+    },
+    {
+      "rows": [
+        "RRR",
+        "RPR",
+        "RRR"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 0,
+      "max": 2
+    },
+    "fluid": {
+      "min": 0,
+      "max": 2
+    },
+    "energy": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:heat_treatment",
+    "tick_interval": 10,
+    "thermal": {
+      "heat_capacity": 8000,
+      "loss": 10,
+      "target": 880,
+      "max_heating": 30000,
+      "electric": true,
+      "overheat": 1000
+    }
+  }
+}

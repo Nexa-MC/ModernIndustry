@@ -90,6 +90,9 @@ public final class MiPower {
     /** 水泵：贴着水源，LV 4 kW → 1000 mB/s 冷水。 */
     public static final RegistryRef<WaterPumpBlock> WATER_PUMP = register("water_pump",
             () -> new WaterPumpBlock(props().noOcclusion()), Rarity.COMMON);
+    /** 海水泵：同水泵，只在海洋、海滩群系工作，抽海水。 */
+    public static final RegistryRef<WaterPumpBlock> SEAWATER_PUMP = register("seawater_pump",
+            () -> new WaterPumpBlock(props().noOcclusion(), true), Rarity.COMMON);
     /** 齿轮箱：背面进、正面出，扳手切换变速比。 */
     public static final RegistryRef<GearboxBlock> GEARBOX = register("gearbox",
             () -> new GearboxBlock(props().noOcclusion()), Rarity.COMMON);
@@ -135,7 +138,7 @@ public final class MiPower {
                     AirBlowerBlock.BlowerBlockEntity::new, AIR_BLOWER.get()));
     public static final RegistryRef<BlockEntityType<WaterPumpBlock.PumpBlockEntity>> PUMP_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("water_pump", () -> MiPlatform.get().createBlockEntityType(
-                    WaterPumpBlock.PumpBlockEntity::new, WATER_PUMP.get()));
+                    WaterPumpBlock.PumpBlockEntity::new, WATER_PUMP.get(), SEAWATER_PUMP.get()));
     public static final RegistryRef<BlockEntityType<GearboxBlock.GearboxBlockEntity>> GEARBOX_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("gearbox", () -> MiPlatform.get().createBlockEntityType(
                     GearboxBlock.GearboxBlockEntity::new, GEARBOX.get()));

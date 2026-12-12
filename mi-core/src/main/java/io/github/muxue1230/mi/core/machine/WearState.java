@@ -16,6 +16,8 @@ public final class WearState implements io.github.muxue1230.mi.api.machine.WearV
     private final String name;
     private final long capacity;
     private double damage;
+    /** 装上的件的寿命倍数（热处理过的件更耐磨）。 */
+    private double lifeFactor = 1.0;
 
     /**
      * @param name     部件名（数据点名前缀），例如 "lining"
@@ -39,7 +41,7 @@ public final class WearState implements io.github.muxue1230.mi.api.machine.WearV
     public boolean apply(long units, double acceleration) {
         if (units <= 0 || isWornOut()) return false;
         double accel = Math.max(1.0, Math.min(MAX_ACCELERATION, acceleration));
-        damage = Math.min(capacity, damage + units * accel * MiServerConfig.wearMultiplier);
+        damage = Math.min(capacity, damage + units * accel * MiServerConfig.wearMultiplier / lifeFactor);
         return isWornOut();
     }
 
@@ -73,7 +75,17 @@ public final class WearState implements io.github.muxue1230.mi.api.machine.WearV
     }
 
     public void repair() {
+        repair(1.0);
+    }
+
+    /** 换上新件；lifeFactor 是新件的寿命倍数。 */
+    public void repair(double lifeFactor) {
         damage = 0;
+        this.lifeFactor = Math.max(0.1, lifeFactor);
+    }
+
+    public double lifeFactor() {
+        return lifeFactor;
     }
 
     public long damage() {
@@ -87,9 +99,11 @@ public final class WearState implements io.github.muxue1230.mi.api.machine.WearV
 
     public void save(CompoundTag tag) {
         tag.putDouble(name + "_wear", damage);
+        if (lifeFactor != 1.0) tag.putDouble(name + "_life", lifeFactor);
     }
 
     public void load(CompoundTag tag) {
         damage = Math.min(capacity, Math.max(0, tag.getDouble(name + "_wear")));
+        lifeFactor = tag.contains(name + "_life") ? tag.getDouble(name + "_life") : 1.0;
     }
 }

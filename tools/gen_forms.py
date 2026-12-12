@@ -5,6 +5,7 @@
 - 破碎（手摇破碎台、颚式破碎机）：锭 → 粉；板（没有板就用锭）→ 废料（拆解回收，主规格 2.7）。
 - 合成台：锭 ⇄ 9 粒。
 - 机加工中心：2 板 → 齿轮（铣削），20% 出切屑。
+- 锻压机：锭 → 板；拉拔机：锭 → 棒、棒 → 2 线。
 - 电弧炉：废料 ×9 → 熔融金属 1296 mB（没有重熔配方的才补）。
 
 已有同名配方文件不覆盖。用法：python tools/gen_forms.py
@@ -111,6 +112,25 @@ def main():
             write(f"crafting/{name}_ingot_from_granule.json", {
                 "type": "minecraft:crafting_shaped", "category": "misc",
                 "pattern": ["GGG", "GGG", "GGG"], "key": {"G": {"item": gran}}, "result": {"id": ingot, "count": 1}})
+        # 锻压：1 锭 → 1 板（不用轧制线，慢）；拉拔：1 锭 → 1 棒，1 棒 → 2 线（拉拔模会磨损）
+        if ingot and "plate" in forms:
+            write(f"forging/{name}_plate.json", {
+                "type": "mi:process", "process": "mi:forging",
+                "item_inputs": [{"ingredient": ingot_ing, "count": 1}],
+                "item_outputs": [out(item_of(name, d, "plate"))], "duration": 100,
+                "energy": {"medium": "mi:mechanical", "power": 6000}})
+        if ingot and "rod" in forms:
+            write(f"drawing/{name}_rod.json", {
+                "type": "mi:process", "process": "mi:drawing",
+                "item_inputs": [{"ingredient": ingot_ing, "count": 1}],
+                "item_outputs": [out(item_of(name, d, "rod"))], "duration": 80,
+                "energy": {"medium": "mi:mechanical", "power": 4000}})
+        if "rod" in forms and "wire" in forms:
+            write(f"drawing/{name}_wire.json", {
+                "type": "mi:process", "process": "mi:drawing",
+                "item_inputs": [{"ingredient": {"tag": f"c:rods/{name}"}, "count": 1}],
+                "item_outputs": [out(item_of(name, d, "wire"), 2)], "duration": 60,
+                "energy": {"medium": "mi:mechanical", "power": 4000}})
         if "gear" in forms and "plate" in forms:
             write(f"machining_center/{name}_gear.json", {
                 "type": "mi:process", "process": "mi:machining_center",

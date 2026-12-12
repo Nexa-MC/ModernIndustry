@@ -1,0 +1,32 @@
+{
+  "type": "mi:process",
+  "process": "mi:brick_furnace",
+  "priority": 5,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:crushed_copper_ore"
+      },
+      "count": 3
+    },
+    {
+      "ingredient": {
+        "item": "mi:crushed_tin_ore"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:bronze_ingot",
+        "count": 4
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_temperature": 1100
+  },
+  "duration": 600
+}

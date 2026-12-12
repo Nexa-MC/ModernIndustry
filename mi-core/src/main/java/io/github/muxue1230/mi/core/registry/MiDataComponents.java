@@ -33,6 +33,22 @@ public final class MiDataComponents {
                     .networkSynchronized(ByteBufCodecs.VAR_LONG)
                     .build());
 
+    /**
+     * 热处理（主规格 2.6）：1 = 淬火 + 回火。磨损件（刀具、颚板、轧辊）寿命 ×1.5，
+     * 由 {@link #lifeFactor} 统一换算。
+     */
+    public static final RegistryRef<DataComponentType<Integer>> HEAT_TREATMENT = MiRegistries.DATA_COMPONENTS.register("heat_treatment",
+            () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.intRange(0, 3))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build());
+
+    /** 热处理后的寿命倍数。 */
+    public static double lifeFactor(net.minecraft.world.item.ItemStack stack) {
+        Integer t = stack.get(HEAT_TREATMENT.get());
+        return t != null && t >= 1 ? 1.5 : 1.0;
+    }
+
     private MiDataComponents() {}
 
     public static void init() {

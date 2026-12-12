@@ -1,0 +1,36 @@
+{
+  "type": "mi:process",
+  "process": "mi:chemical_reactor",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:polyethylene"
+      },
+      "count": 4
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:naphtha",
+      "amount": 400,
+      "temperature": 200,
+      "byproduct": false
+    },
+    {
+      "fluid": "mi:fuel_gas",
+      "amount": 300,
+      "temperature": 200,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:operation/heating": 1
+    }
+  },
+  "duration": 300,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 12000
+  }
+}

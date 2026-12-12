@@ -10,19 +10,19 @@
     },
     {
       "type": "patchouli:text",
-      "text": "4 iron concentrate + 500 mB natural gas (or 1000 mB hydrogen) → 3 sponge iron. The electric arc furnace turns 9 sponge iron into 1296 mB molten steel, without coke or a blast furnace.$(li)$(l)Chromium and nickel$(): new deposits of chromite (deep) and pentlandite (mid-deep). Crushed chromite goes into the electric arc furnace with coke to make high-carbon ferrochrome; nickel ore is floated (copper concentrate as a byproduct) "
+      "text": "4 iron concentrate + 500 mB natural gas (or 1000 mB hydrogen) → 3 sponge iron. The electric arc furnace turns 9 sponge iron into 1296 mB molten steel, without coke or a blast furnace.$(li)$(l)Chromium and nickel$(): new deposits of chromite (deep), pentlandite (mid-deep), cassiterite, magnetite (mid-deep), hematite (shallow), chalcopyrite, bituminous coal (shallow) and cryolite (small rare veins). "
     },
     {
       "type": "patchouli:text",
-      "text": "and electrowon into high-purity nickel ingots in the electrolysis plant.$(li)$(l)Stainless and alloy steel$(): electric arc furnace: 6 steel ingots + 2 ferrochrome + 1 nickel ingot → molten stainless steel; 8 steel ingots + 1 ferrochrome → molten alloy steel. Both go through the casting and rolling line into ingots, plates, rods and pipes, and scrap can be remelted; "
+      "text": "Crushed chromite goes into the electric arc furnace with coke to make high-carbon ferrochrome; nickel ore is floated (copper concentrate as a byproduct) and electrowon into high-purity nickel ingots in the electrolysis plant.$(li)$(l)Stainless and alloy steel$(): electric arc furnace: 6 steel ingots + 2 ferrochrome + 1 nickel ingot → molten stainless steel; 8 steel ingots + 1 ferrochrome → molten alloy steel. "
     },
     {
       "type": "patchouli:text",
-      "text": "the machining center can mill stainless and alloy steel gears.$(li)$(l)Stainless steel pipe$(): ≤ 800 °C, 100 bar, 1500 mB/s, resists acid and alkali corrosion.$(li)$(l)Synthetic rubber$(): the chemical reactor (heating jacket) cracks naphtha + low-pressure steam into butadiene; butadiene polymerizes into synthetic rubber in the chemical reactor (agitator + cooling)."
+      "text": "Both go through the casting and rolling line into ingots, plates, rods and pipes, and scrap can be remelted; the machining center can mill stainless and alloy steel gears.$(li)$(l)Stainless steel pipe$(): ≤ 800 °C, 100 bar, 1500 mB/s, resists acid and alkali corrosion.$(li)$(l)Synthetic rubber$(): the chemical reactor (heating jacket) cracks naphtha + low-pressure steam into butadiene; "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)HV grid$(): HV ACSR cable (0.2 mΩ per block), HV energy port, HV circuit breaker; the HV substation is 3×3×5, HV ↔ MV, 20 MW, 98.5%% efficient, and its module slots take breakers and meters like the ordinary substation."
+      "text": "butadiene polymerizes into synthetic rubber in the chemical reactor (agitator + cooling).$(li)$(l)HV grid$(): HV ACSR cable (0.2 mΩ per block), HV energy port, HV circuit breaker; the HV substation is 3×3×5, HV ↔ MV, 20 MW, 98.5%% efficient, and its module slots take breakers and meters like the ordinary substation."
     }
   ]
 }

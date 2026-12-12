@@ -1,0 +1,68 @@
+{
+  "type": "mi:process",
+  "process": "mi:flotation",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:nonferrous_scrap"
+      },
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:copper_scrap",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:aluminum_scrap",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:zinc_scrap",
+        "count": 1
+      },
+      "byproduct": false,
+      "chance": 0.5
+    },
+    {
+      "result": {
+        "id": "mi:brass_scrap",
+        "count": 1
+      },
+      "byproduct": false,
+      "chance": 0.5
+    },
+    {
+      "result": {
+        "id": "mi:polyethylene",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.25
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:separation/eddy_current": 1
+    }
+  },
+  "duration": 100,
+  "energy": [
+    {
+      "medium": "mi:mechanical",
+      "power": 1500
+    },
+    {
+      "medium": "mi:electric",
+      "power": 6000
+    }
+  ]
+}

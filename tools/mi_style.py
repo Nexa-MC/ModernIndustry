@@ -450,6 +450,7 @@ MODULES = {
     "milling_machine": ((120, 170, 220), ic_mill), "drill_press": ((120, 170, 220), ic_drill),
     "grinder": ((120, 170, 220), ic_grind), "catalyst_bed": ((200, 140, 50), ic_catalyst),
     "flotation_cell": ((80, 170, 200), ic_flot), "magnetic_separator": ((200, 60, 60), ic_magnet),
+    "eddy_current_separator": ((210, 150, 60), ic_magnet),
     "substation_breaker": ((200, 110, 60), ic_breaker), "energy_meter": ((230, 220, 70), ic_meter),
 }
 
@@ -1229,6 +1230,8 @@ def apply(assets, controllers, ores):
                                                         "powered=true": {"model": "mi:block/air_blower_running"}}})
     w.block("water_pump", {"base": base, "body": t_motor_body((50, 110, 190)), "fan": t_flange(FLUID_C, False),
                            "pipe": t_pipe(STEEL, FLUID_C), "motor": t_motor_body((60, 110, 150))}, pump())
+    w.block("seawater_pump", {"base": base, "body": t_motor_body((40, 150, 170)), "fan": t_flange(FLUID_C, False),
+                              "pipe": t_pipe(STEEL, FLUID_C), "motor": t_motor_body((60, 110, 150))}, pump())
     for name, color in {"creative_motor": (200, 90, 230), "creative_generator": (240, 90, 190)}.items():
         w.block(name, {"frame": t_plain((70, 50, 80)), "core": t_creative(color)}, creative())
 
@@ -1337,7 +1340,9 @@ def apply(assets, controllers, ores):
 
     # 矿石：原版石头 + 矿簇覆盖层（同原版草方块侧面的两层画法），资源包换石头贴图时矿石跟着变
     ore_colors = {"sphalerite_ore": (176, 128, 56), "bauxite_ore": (184, 96, 58), "fluorite_ore": (150, 96, 206),
-                  "rock_salt_ore": (236, 222, 222), "chromite_ore": (40, 36, 40), "pentlandite_ore": (196, 176, 96)}
+                  "rock_salt_ore": (236, 222, 222), "chromite_ore": (40, 36, 40), "pentlandite_ore": (196, 176, 96),
+                  "cassiterite_ore": (70, 50, 40), "magnetite_ore": (30, 30, 34), "hematite_ore": (150, 50, 40),
+                  "chalcopyrite_ore": (200, 170, 60), "bituminous_coal_ore": (24, 22, 22), "cryolite_ore": (225, 232, 240)}
     for i, (name, spot) in enumerate(ores.items()):
         color = ore_colors.get(name, spot)
         for g in (1, 2, 3):

@@ -42,6 +42,7 @@ def shapeless(name, items, result=None, count=1):
 
 
 # ---------- T0：原版材料 ----------
+shapeless("coal_from_bituminous", ["mi:bituminous_coal"], result="minecraft:coal")
 shaped("coke_oven_bricks", ["BSB", "SBS", "BSB"], {"B": "minecraft:brick", "S": "minecraft:sand"}, count=4)
 shaped("refractory_bricks", ["BCB", "CFC", "BCB"], {"B": "minecraft:brick", "C": "minecraft:clay_ball", "F": "minecraft:flint"}, count=4)
 shaped("machine_casing", ["ISI", "S S", "ISI"], {"I": "minecraft:iron_ingot", "S": "minecraft:smooth_stone"}, count=4)
@@ -84,6 +85,7 @@ shapeless("steel_fluid_pipe_from_pipe", ["mi:steel_pipe"], result="steel_fluid_p
 shapeless("lined_fluid_pipe", ["steel_fluid_pipe", "refractory_bricks"])
 shapeless("insulated_steel_fluid_pipe", ["steel_fluid_pipe", "insulation"])
 shapeless("heat_traced_fluid_pipe", ["insulated_steel_fluid_pipe", "lv_cable"])
+shaped("seawater_pump", ["SBS", "SMS", "SPS"], {"S": "mi:bronze_plate", "B": "minecraft:bucket", "M": "electric_motor", "P": "copper_fluid_pipe"})
 shaped("water_pump", ["IBI", "IMI", "IPI"], {"I": "minecraft:iron_ingot", "B": "minecraft:bucket", "M": "electric_motor", "P": "copper_fluid_pipe"})
 shaped("valve", ["PIP"], {"P": "steel_fluid_pipe", "I": "minecraft:iron_ingot"}, count=2)
 shaped("gearbox", ["ISI", "SBS", "ISI"], {"I": "minecraft:iron_ingot", "S": "shaft", "B": "minecraft:iron_block"})
@@ -184,6 +186,11 @@ for c, (frame, key) in CONTROLLERS3.items():
     shaped(c, ["FKF", "FRF", "FFF"], {"F": frame, "K": key, "R": "minecraft:redstone"})
 shaped("agitator", ["CMC", " S ", " B "], {"C": "machine_casing", "M": "motor_assembly", "S": "machined_shaft", "B": "turbine_blade"})
 shaped("flotation_cell", ["CGC", "PMP", "CCC"], {"C": "machine_casing", "G": "industrial_glass", "P": "mi:copper_pipe", "M": "electric_motor"})
+shaped("eddy_current_separator", ["CWC", "WAW", "CMC"], {"C": "machine_casing", "W": "copper_coil", "A": "mi:aluminum_plate", "M": "electric_motor"})
+shaped("heat_treatment_furnace_controller", ["RTR", "RFR", "RBR"], {"R": "refractory_bricks", "T": "mi:temperature_sensor", "F": "minecraft:blast_furnace", "B": "minecraft:bucket"})
+shaped("forge_press_controller", ["CPC", "CAC", "CGC"], {"C": "machine_casing", "P": "minecraft:piston", "A": "minecraft:anvil", "G": "mi:steel_gear"})
+shaped("drawing_bench_controller", ["CDC", "CGC", "CCC"], {"C": "machine_casing", "D": "drawing_die", "G": "mi:steel_gear"})
+shaped("drawing_die", [" T ", "TST", " T "], {"T": "hss_tool", "S": "mi:steel_plate"})
 shaped("magnetic_separator", ["CWC", "WIW", "CMC"], {"C": "machine_casing", "W": "copper_coil", "I": "minecraft:iron_block", "M": "electric_motor"})
 shaped("substation_breaker", ["CBC", "BRB", "CBC"], {"C": "machine_casing", "B": "mv_breaker", "R": "minecraft:redstone_block"})
 shaped("energy_meter", ["CGC", "WRW", "CWC"], {"C": "machine_casing", "G": "minecraft:glass_pane", "W": "mi:copper_wire", "R": "mi:control_board"})

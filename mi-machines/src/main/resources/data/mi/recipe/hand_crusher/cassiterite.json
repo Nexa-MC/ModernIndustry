@@ -1,0 +1,30 @@
+{
+  "type": "mi:process",
+  "process": "mi:hand_crusher",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:cassiterite"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:crushed_tin_ore",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:crushed_tin_ore",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.5
+    }
+  ],
+  "duration": 8
+}

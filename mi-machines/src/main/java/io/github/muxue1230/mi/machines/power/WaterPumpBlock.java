@@ -29,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 水泵（单方块）：贴着水源方块，吃 LV 电，额定 4 kW → 1000 mB/s 冷水（1 mB = 4 J），
  * 送进相邻的管道或流体进料口。不消耗水源方块。
+ * 海水泵是同一种泵：只在海洋、海滩群系里工作，抽出的是海水（制盐水、镁的原料）。
  */
 public class WaterPumpBlock extends Block implements EntityBlock {
     public static final long RATED_POWER = 4_000;
@@ -36,8 +37,15 @@ public class WaterPumpBlock extends Block implements EntityBlock {
     public static final long MB_PER_TICK = RATED_POWER / 20 / JOULES_PER_MB;
     public static final long BUFFER = 1_000;
 
+    private final boolean seawater;
+
     public WaterPumpBlock(Properties properties) {
+        this(properties, false);
+    }
+
+    public WaterPumpBlock(Properties properties, boolean seawater) {
         super(properties);
+        this.seawater = seawater;
         registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false));
     }
 
@@ -135,7 +143,7 @@ public class WaterPumpBlock extends Block implements EntityBlock {
 
         @Override
         public void writeGui(io.github.muxue1230.mi.core.gui.GuiWriter out) {
-            out.fluid(net.minecraft.network.chat.Component.translatable("mi.gui.buffer"), net.minecraft.world.level.material.Fluids.WATER, water, BUFFER,
+            out.fluid(net.minecraft.network.chat.Component.translatable("mi.gui.buffer"), fluid(), water, BUFFER,
                     io.github.muxue1230.mi.api.unit.Temperature.AMBIENT, 0);
             out.bar(net.minecraft.network.chat.Component.translatable("mi.gui.electric"), (double) electric.stored() / electric.capacity(), 0xFFE8C43A,
                     net.minecraft.network.chat.Component.literal(electric.stored() + " / " + electric.capacity() + " J"));
@@ -190,9 +198,17 @@ public class WaterPumpBlock extends Block implements EntityBlock {
             return 0;
         }
 
+        private boolean seawater() {
+            return getBlockState().getBlock() instanceof WaterPumpBlock b && b.seawater;
+        }
+
+        private net.minecraft.world.level.material.Fluid fluid() {
+            return seawater() ? io.github.muxue1230.mi.machines.MiFluids.SEAWATER.get() : Fluids.WATER;
+        }
+
         /** 泵出的水：扬程约 3 bar。 */
-        private static TemperedFluid pumped(long amount) {
-            return new TemperedFluid(Fluids.WATER, amount, Temperature.AMBIENT, io.github.muxue1230.mi.api.unit.Units.bar(3),
+        private TemperedFluid pumped(long amount) {
+            return new TemperedFluid(fluid(), amount, Temperature.AMBIENT, io.github.muxue1230.mi.api.unit.Units.bar(3),
                     TemperedFluid.DEFAULT_PURITY);
         }
 
@@ -201,6 +217,10 @@ public class WaterPumpBlock extends Block implements EntityBlock {
         }
 
         private boolean nextToWater(ServerLevel level) {
+            if (seawater()) {
+                var biome = level.getBiome(worldPosition);
+                if (!biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) && !biome.is(net.minecraft.tags.BiomeTags.IS_BEACH)) return false;
+            }
             for (Direction d : Direction.values()) {
                 var fs = level.getFluidState(worldPosition.relative(d));
                 if (fs.is(FluidTags.WATER) && fs.isSource()) return true;

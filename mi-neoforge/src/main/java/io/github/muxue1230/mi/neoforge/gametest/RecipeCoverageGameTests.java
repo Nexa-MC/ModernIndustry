@@ -49,6 +49,8 @@ public final class RecipeCoverageGameTests {
             // 矿石方块掉落的原矿（闪锌矿、铝土矿……）
             if (BuiltInRegistries.BLOCK.containsKey(MiConstants.id(path + "_ore"))) continue;
             if (item instanceof BucketItem b && fluids.contains(b.content)) continue;
+            // 海水由海水泵从世界里抽取，不靠配方
+            if (path.equals("seawater_bucket")) continue;
             missing.add(path);
         }
         return missing;

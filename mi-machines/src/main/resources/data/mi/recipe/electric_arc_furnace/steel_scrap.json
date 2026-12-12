@@ -16,6 +16,14 @@
         "count": 1
       },
       "byproduct": true
+    },
+    {
+      "result": {
+        "id": "mi:eaf_dust",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.5
     }
   ],
   "fluid_outputs": [
