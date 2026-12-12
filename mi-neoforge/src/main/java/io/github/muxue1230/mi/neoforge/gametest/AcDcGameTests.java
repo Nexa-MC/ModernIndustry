@@ -323,6 +323,50 @@ public final class AcDcGameTests {
         h.succeed();
     }
 
+    /** 低频减载：系统频率掉到 48.2 Hz（额定 50 Hz 的 96%）时切掉 1/4 负荷，回到额定后恢复。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void underFrequencySheds(GameTestHelper h) {
+        source(h, 1, CurrentType.AC);
+        for (int x = 2; x <= 6; x++) cable(h, x);
+        for (int x = 2; x <= 5; x++) put(h, p(h, x).north(), MiPower.ELECTRIC_MOTOR.get().defaultBlockState());
+        var nets = io.github.muxue1230.mi.machines.power.LineNetworks.get(h.getLevel());
+        h.runAfterDelay(30, () -> {
+            var net = nets.netAt(p(h, 3));
+            check(h, net != null && net.shedFraction() == 0, "额定频率下不减载");
+            src(h, 1).setFrequencyOffset(-1.8);
+        });
+        h.runAfterDelay(80, () -> {
+            var net = nets.netAt(p(h, 3));
+            check(h, net != null && net.shedFraction() == 0.25, "48.2 Hz 应切 1/4 负荷，实际 " + (net == null ? "无网" : net.shedFraction()));
+            src(h, 1).setFrequencyOffset(-3);
+        });
+        h.runAfterDelay(130, () -> {
+            check(h, nets.netAt(p(h, 3)).shedFraction() == 0.5, "47 Hz 应切一半负荷");
+            src(h, 1).setFrequencyOffset(0);
+        });
+        h.runAfterDelay(180, () -> {
+            check(h, nets.netAt(p(h, 3)).shedFraction() == 0, "频率恢复后负荷应恢复");
+            h.succeed();
+        });
+    }
+
+    /** 逆功率：并网后的发电机没有进汽。没有保护时从电网吸电，有保护时跳闸闭锁。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 20)
+    public static void reversePowerTrips(GameTestHelper h) {
+        var g = new io.github.muxue1230.mi.machines.logic.GeneratorSync(3000);
+        check(h, !g.gridLocked(h.getLevel().getGameTime()), "没锁到系统上不算并网");
+        g.lockTo(src0(h), h.getLevel().getGameTime());
+        check(h, g.gridLocked(h.getLevel().getGameTime()), "锁到系统上算并网");
+        g.reversePowerTrip();
+        check(h, !g.canGenerate() && g.lockedOut(), "逆功率保护应跳闸闭锁");
+        h.succeed();
+    }
+
+    private static io.github.muxue1230.mi.machines.power.PhaseSource src0(GameTestHelper h) {
+        source(h, 1, CurrentType.AC);
+        return src(h, 1).phaseSource();
+    }
+
     /** 游戏规则 miGridFrequency = 60：交流电源按 60 Hz 走。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 100)
     public static void ruleSetsSixtyHertz(GameTestHelper h) {

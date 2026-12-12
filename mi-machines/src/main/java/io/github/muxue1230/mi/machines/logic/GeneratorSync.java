@@ -32,6 +32,7 @@ public final class GeneratorSync {
     private double setpointRpm;
     private double excitation = 100;
     private double rpm;
+    private double reversePowerW;
     private int lockout;
     private boolean protection;
     private long lockedAt = Long.MIN_VALUE / 2;
@@ -50,6 +51,47 @@ public final class GeneratorSync {
         protection = false;
         for (EnergyPortBlockEntity p : electric) if (GridSync.hasGeneratorProtection(level, p.getBlockPos())) protection = true;
         if (lockout > 0) lockout = Math.max(0, lockout - step);
+    }
+
+    /** 最近 1 秒内被锁到同步系统上（已并网，且不是系统的参考电源）。 */
+    public boolean gridLocked(long now) {
+        return now - lockedAt <= 20;
+    }
+
+    public boolean hasProtection() {
+        return protection;
+    }
+
+    /** 逆功率保护动作：跳闸，闭锁 30 秒。 */
+    public void reversePowerTrip() {
+        lockout = LOCKOUT_TICKS;
+        reversePowerW = 0;
+    }
+
+    /**
+     * 逆功率（没有保护）：被电网倒拖，向电网要 deficit J 维持同步转速。
+     * @return 电网上次送来的 J
+     */
+    public long motor(List<EnergyPortBlockEntity> electric, double deficit, double seconds) {
+        long got = 0;
+        for (EnergyPortBlockEntity p : electric) got += p.takeMotoring();
+        long each = electric.isEmpty() ? 0 : Math.round(deficit / electric.size());
+        for (EnergyPortBlockEntity p : electric) p.setMotoring(each);
+        reversePowerW = got / Math.max(0.05, seconds);
+        return got;
+    }
+
+    /** 不再被倒拖：清掉吸电要求。 */
+    public void stopMotoring(List<EnergyPortBlockEntity> electric) {
+        for (EnergyPortBlockEntity p : electric) {
+            p.setMotoring(0);
+            p.takeMotoring();
+        }
+        reversePowerW = 0;
+    }
+
+    public double reversePowerW() {
+        return reversePowerW;
     }
 
     public boolean canGenerate() {
@@ -136,6 +178,7 @@ public final class GeneratorSync {
         sink.put("setpoint_rpm", Math.round(setpointRpm));
         sink.put("excitation", Math.round(excitation));
         if (lockout > 0) sink.put("protection_lockout", lockout / 20);
+        if (reversePowerW > 0) sink.put("reverse_power_kw", Math.round(reversePowerW / 100) / 10.0);
         generator.writeDataPoints(sink);
     }
 

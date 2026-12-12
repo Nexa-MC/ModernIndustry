@@ -325,7 +325,8 @@ ITEMS["superconducting_wire"] = ((120, 160, 220), 6, "rod")
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["crude_oil", "naphtha", "diesel", "fuel_oil", "heavy_oil", "light_oil_mix", "titanium_tetrachloride"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]
-LIQUIDS += ["trichlorosilane", "photoresist", "vanadium_electrolyte"]  # 气体（蒸汽、煤气）没有方块和桶
+LIQUIDS += ["trichlorosilane", "photoresist", "vanadium_electrolyte"]
+LIQUIDS += ["cutting_fluid"]  # 气体（蒸汽、煤气）没有方块和桶
 
 
 def main():

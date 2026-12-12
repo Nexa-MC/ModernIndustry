@@ -1087,5 +1087,12 @@
   "mi.operation.coiling": "卷取",
   "mi.gui.internal_storage": "设施存储",
   "mi.gui.internal_tank.input": "设施内部进料罐",
-  "mi.gui.internal_tank.output": "设施内部出料罐"
+  "mi.gui.internal_tank.output": "设施内部出料罐",
+  "mi.reason.mi.reverse_power": "逆功率：被电网倒拖",
+  "mi.datapoint.reverse_power_kw": "逆功率 kW",
+  "mi.process.polymerization": "聚合",
+  "fluid_type.mi.cutting_fluid": "切削液",
+  "block.mi.cutting_fluid": "切削液",
+  "item.mi.cutting_fluid_bucket": "切削液桶",
+  "mi.datapoint.cutting_fluid": "切削液"
 }

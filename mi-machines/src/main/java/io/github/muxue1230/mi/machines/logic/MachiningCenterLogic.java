@@ -37,6 +37,9 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
     private final ResourceLocation process;
     private final long stationPower;
     private final List<WearPart> wear = new ArrayList<>();
+    static final long CUTTING_FLUID_PER_PIECE = 50;
+    private boolean lastCooled;
+    private double wearCarry;
     private final JobShop<RecipeHolder<ProcessRecipe>> shop = new JobShop<>();
     private final Map<ResourceLocation, List<JobShop.Op>> opsCache = new HashMap<>();
     private @Nullable CompoundTag pending;
@@ -170,7 +173,19 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
             }
         }, dt);
         long made = shop.completed() - before;
-        if (made > 0) for (WearPart w : wear) if (w.perBatch()) w.state().apply(made, 1.0);
+        if (made > 0) {
+            // 切削液（可选）：每件 50 mB，刀具寿命 ×2
+            net.minecraft.world.level.material.Fluid cf = io.github.muxue1230.mi.machines.MiFluids.CUTTING_FLUID.get();
+            long need = CUTTING_FLUID_PER_PIECE * made;
+            boolean cooled = ports.countFluid(cf, t -> true) >= need;
+            if (cooled) ports.extractFluid(cf, need, t -> true);
+            lastCooled = cooled;
+            // 磨损只能加速不能减速：用切削液时按半件计，零头攒着
+            double units = cooled ? made * 0.5 + wearCarry : made + wearCarry;
+            long whole = (long) Math.floor(units);
+            wearCarry = units - whole;
+            if (whole > 0) for (WearPart w : wear) if (w.perBatch()) w.state().apply(whole, 1.0);
+        }
         ports.autoPush();
         if (changed) ctx.markDirty();
         if (shop.working() > 0) {
@@ -212,6 +227,7 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
         sink.put("rack", shop.rackSize());
         sink.put("produced", shop.completed());
         for (WearPart w : wear) w.state().writeDataPoints(sink);
+        sink.put("cutting_fluid", lastCooled);
     }
 
     @Override

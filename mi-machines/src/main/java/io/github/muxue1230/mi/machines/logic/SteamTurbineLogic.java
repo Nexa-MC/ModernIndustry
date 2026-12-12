@@ -43,6 +43,8 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         io.github.muxue1230.mi.machines.control.ControlWritable {
     public static final ReasonCode GENERATOR_FAULT = ReasonCode.of("generator_fault");
     public static final ReasonCode OVERSPEED = ReasonCode.of("overspeed");
+    /** 并网后缺汽，被电网倒拖（没有发电机保护）。 */
+    public static final ReasonCode REVERSE_POWER = ReasonCode.of("reverse_power");
     public static final double TRIP_RPM = 3300;
     private static final double RESET_RPM = 300;
     private static final double WET_STEAM_C = 150;
@@ -283,6 +285,25 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         double shaftJoules = used * shaftPerMb;
         // 风阻与轴承损耗：满功率的 0.5% × (转速 / 额定)²
         double loss = 0.005 * maxShaftPower * (rpm / ratedRpm) * (rpm / ratedRpm) * seconds;
+        // 逆功率：已并网（锁在系统上）而进汽连损耗都补不上，电网会倒拖机组
+        long now = level.getGameTime();
+        boolean motoring = false;
+        boolean starved = steam == null || take < Math.floor(want); // 缺汽，不是调速阀自己关小
+        if (starved && sync.gridLocked(now) && !electric.isEmpty() && shaftJoules < loss && rpm > ratedRpm * 0.9) {
+            if (sync.hasProtection()) {
+                sync.reversePowerTrip();
+                sync.stopMotoring(electric);
+                valve = 0;
+                ctx.fault(GENERATOR_FAULT);
+                ctx.markDirty();
+                return;
+            }
+            motoring = true;
+            kinetic += sync.motor(electric, (loss - shaftJoules) + Math.max(0, ratedKinetic - kinetic), seconds);
+            blades.apply(step, 5.0); // 重度超限 ×5
+        } else {
+            sync.stopMotoring(electric);
+        }
         kinetic = Math.max(0, kinetic + shaftJoules - loss);
 
         // 发电机 90% 额定转速以上并网：从转子动能里取，最多到负载能收的量，转速不低于并网转速
@@ -325,6 +346,9 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
             valve = 0;
             ctx.fault(OVERSPEED);
             ctx.setActive(false);
+        } else if (motoring) {
+            ctx.blocked(REVERSE_POWER);
+            ctx.setActive(true);
         } else if (delivered > 0 || (used > 0 && rpm < ratedRpm * 0.9)) {
             ctx.running();
             ctx.setActive(true);

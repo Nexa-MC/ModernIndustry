@@ -18,15 +18,19 @@
     },
     {
       "type": "patchouli:text",
-      "text": "On an unsynchronized closure the generator trips and stops for 30 seconds with −5%% winding wear instead of the damage below.$(li)$(l)Unsynchronized closure$() (no protection): the incoming side (smaller rated power) is damaged.$(li)$(l)within 10° (only frequency or voltage out)$(): −5%%; none; none$(li)$(l)10–30°$(): −20%%; −10%%; none$(li)$(l)30–90°$(): destroyed; −50%%; none"
+      "text": "On an unsynchronized closure the generator trips and stops for 30 seconds with −5%% winding wear instead of the damage below.$(li)$(l)Reverse power$(): a grid-connected steam or gas turbine (locked to a larger source) that loses its steam or fuel is motored by the grid, drawing power to stay at synchronous speed; it reports \"Reverse power\" and its blades wear 5× faster. "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)90–180°$(): destroyed; destroyed; coils burnt$(li)$(l)Repair$(): a destroyed generator winding produces nothing; right-click the controller with 8 copper coils to rewind it.$(li)$(l)Manual synchronizing$(): a PLC can write $(2)SETPOINT_RPM$() (rated ±5%%) and $(2)EXCITATION$() (90–110%%) on steam and gas turbines, and $(2)FREQUENCY$() (rated ±1 Hz) and $(2)PHASE_OFFSET$() (degrees) on a grid-forming inverter. "
+      "text": "With generator protection it trips and locks out for 30 seconds.$(li)$(l)Frequency$(): system frequency follows the reference generator's speed, so it drops when generation falls short. $(l)Under-frequency load shedding$(): below 97%% of rated (48.5 Hz at 50 Hz) a quarter of the consumers are cut, below 95%% half; they come back when frequency recovers.$(li)$(l)Unsynchronized closure$() "
     },
     {
       "type": "patchouli:text",
-      "text": "A synchroscope on the data network reads $(2)FREQ_A$(), $(2)FREQ_B$(), $(2)DF$(), $(2)DV$(), $(2)PHASE$() (0.1°, −1800 to 1800), $(2)ALLOW$() and $(2)BREAKER$(), and takes $(2)CLOSE$() and $(2)OPEN$() writes. There is no built-in auto-synchronizer; write one in the PLC."
+      "text": "(no protection): the incoming side (smaller rated power) is damaged.$(li)$(l)within 10° (only frequency or voltage out)$(): −5%%; none; none$(li)$(l)10–30°$(): −20%%; −10%%; none$(li)$(l)30–90°$(): destroyed; −50%%; none$(li)$(l)90–180°$(): destroyed; destroyed; coils burnt$(li)$(l)Repair$(): a destroyed generator winding produces nothing; right-click the controller with 8 copper coils to rewind it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Manual synchronizing$(): a PLC can write $(2)SETPOINT_RPM$() (rated ±5%%) and $(2)EXCITATION$() (90–110%%) on steam and gas turbines, and $(2)FREQUENCY$() (rated ±1 Hz) and $(2)PHASE_OFFSET$() (degrees) on a grid-forming inverter. A synchroscope on the data network reads $(2)FREQ_A$(), $(2)FREQ_B$(), $(2)DF$(), $(2)DV$(), $(2)PHASE$() (0.1°, −1800 to 1800), $(2)ALLOW$() and $(2)BREAKER$(), and takes $(2)CLOSE$() and $(2)OPEN$() writes. There is no built-in auto-synchronizer; write one in the PLC."
     }
   ]
 }

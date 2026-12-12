@@ -66,10 +66,11 @@ final class PortSet {
                 s.internal.add(fs.itemIn());
                 s.internal.add(fs.itemOut());
             }
-            s.fluidIn.addAll(fs.fluidIn());
-            s.fluidOut.addAll(fs.fluidOut());
-            s.internal.addAll(fs.fluidIn());
-            s.internal.addAll(fs.fluidOut());
+            // 流体：自带罐只在结构里没有任何流体口时接收产物（存满就停，取不出来）
+            if (s.fluidIn.isEmpty() && s.fluidOut.isEmpty() && s.fluidByproduct.isEmpty()) {
+                s.fluidOut.addAll(fs.fluidOut());
+                s.internal.addAll(fs.fluidOut());
+            }
         }
         return s;
     }

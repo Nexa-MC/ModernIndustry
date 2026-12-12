@@ -510,6 +510,27 @@ public final class MvpGameTests {
         });
     }
 
+    /** 切削液：每件 50 mB，刀具按半件磨损（寿命 ×2）。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1000)
+    public static void cuttingFluidHalvesToolWear(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "machining_center", ctrl, F, new int[0]);
+        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, -1, 0, 0);
+        FluidPortBlockEntity cf = fluidIn(h, ctrl, 1, 0, 0);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 2, 0, 0, 2, 0, -1);
+        put(h, at(h, ctrl, F, -1, 0, 1), MiBlocks.MILLING_MACHINE.get().defaultBlockState());
+        form(h, be, "机加工中心");
+        cf.tank().fill(new TemperedFluid(io.github.muxue1230.mi.machines.MiFluids.CUTTING_FLUID.get(), 1000, Temperature.ofCelsius(25)), false);
+        in.setItem(0, new ItemStack(part("steel", "plate"), 4));
+        h.succeedWhen(() -> {
+            check(h, out.count(s -> s.is(part("steel", "gear"))) == 8, "4 块钢板应铣成 8 个齿轮，状态 " + reason(be));
+            long dmg = ((io.github.muxue1230.mi.api.machine.WearView.Provider) be.logic()).wearParts().getFirst().damage();
+            check(h, dmg == 2, "4 件加切削液刀具应只磨 2，实际 " + dmg);
+            check(h, cf.tank().amount() == 800, "应耗 200 mB 切削液，剩 " + cf.tank().amount());
+        });
+    }
+
     /** 车床 + 磨床：钢棒车、磨成精加工轴（6 s + 4 s）。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 600)
     public static void machiningCenterTurnsAndGrindsShaft(GameTestHelper h) {
@@ -747,6 +768,23 @@ public final class MvpGameTests {
         });
     }
 
+    /** 聚合并进石化装置：进料口有聚合催化剂时，裂解出的乙烯留在厂内，攒够 1000 mB 聚合成聚乙烯。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 2400)
+    public static void petrochemicalPlantPolymerizes(GameTestHelper h) {
+        List<FluidPortBlockEntity> outs = new java.util.ArrayList<>();
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = petro(h, ctrl, 1, 0, 1500, outs);
+        ((FluidPortBlockEntity) h.getLevel().getBlockEntity(at(h, ctrl, F, 1, 0, 0))).tank()
+                .fill(new TemperedFluid(MiFluids.NAPHTHA.get(), 3000, Temperature.ofCelsius(25)), false);
+        ((ItemPortBlockEntity) h.getLevel().getBlockEntity(at(h, ctrl, F, -1, 0, 0))).setItem(1, new ItemStack(MiItems.POLYMERIZATION_CATALYST.get(), 1));
+        petroLogic(be).setTemperatures(20, 865);
+        var fs = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(h.getLevel(), h.absolutePos(ctrl));
+        h.succeedWhen(() -> {
+            check(h, fs.itemOut().count(s -> s.is(MiItems.POLYETHYLENE.get())) == 8, "应聚合出 8 个聚乙烯，状态 " + reason(be));
+            check(h, fluidAmount(outs, MiFluids.ETHYLENE.get()) == 0, "有催化剂时乙烯应留在厂内");
+        });
+    }
+
     /** 液体燃料：不放煤只给燃料油，裂解炉从 700 °C 自动升到 780 °C 以上开始裂解。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 2400)
     public static void crackingFurnaceBurnsFuelOil(GameTestHelper h) {
@@ -841,24 +879,20 @@ public final class MvpGameTests {
         h.succeedWhen(() -> check(h, out.count(s -> s.is(Items.IRON_INGOT)) == 2, "2 份破碎铁矿应炼成 2 个铁锭，状态 " + reason(be)));
     }
 
-    /** 进出料口不是必需的：没有端口的砖砌熔炉也能成型，物料从控制器的自带存储进出（自动化走控制器的物品能力）。 */
+    /** 进出料口不是必需的：没有端口的砖砌熔炉也能成型，物料放在控制器的自带存储里（只能手动放取，控制器不对外暴露物品能力）。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 600)
     public static void facilityWorksWithoutPorts(GameTestHelper h) {
         BlockPos ctrl = new BlockPos(4, 2, 2);
         ControllerBlockEntity be = build(h, "brick_furnace", ctrl, F, new int[0]);
         form(h, be, "砖砌熔炉");
         ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(1150));
-        var cap = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, h.absolutePos(ctrl), null);
-        check(h, cap != null && cap.getSlots() == 18, "控制器应暴露自带存储的物品能力");
-        check(h, cap.insertItem(0, new ItemStack(MiItems.CRUSHED_IRON_ORE.get(), 2), false).isEmpty(), "破碎铁矿应能放进自带存储");
-        check(h, cap.insertItem(1, new ItemStack(Items.COAL, 8), false).isEmpty(), "煤应能放进自带存储");
-        check(h, cap.insertItem(9, new ItemStack(Items.COAL, 1), true).getCount() == 1, "出料格不能放入");
-        h.succeedWhen(() -> {
-            int ingots = 0;
-            for (int i = 9; i < 18; i++) if (cap.getStackInSlot(i).is(Items.IRON_INGOT)) ingots += cap.getStackInSlot(i).getCount();
-            check(h, ingots == 2, "自带存储里应炼出 2 个铁锭，实际 " + ingots + "，状态 " + reason(be));
-            check(h, cap.extractItem(9, 64, true).is(Items.IRON_INGOT) || cap.extractItem(10, 64, true).is(Items.IRON_INGOT), "铁锭应能从控制器取出");
-        });
+        check(h, h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, h.absolutePos(ctrl), null) == null,
+                "控制器不应对外暴露物品能力");
+        var fs = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(h.getLevel(), h.absolutePos(ctrl));
+        check(h, fs != null && fs.itemIn() != null, "砖砌熔炉应有自带存储");
+        fs.itemIn().setItem(0, new ItemStack(MiItems.CRUSHED_IRON_ORE.get(), 2));
+        fs.itemIn().setItem(1, new ItemStack(Items.COAL, 8));
+        h.succeedWhen(() -> check(h, fs.itemOut().count(s -> s.is(Items.IRON_INGOT)) == 2, "自带存储里应炼出 2 个铁锭，状态 " + reason(be)));
     }
 
     // ---------------- 世界生成 ----------------

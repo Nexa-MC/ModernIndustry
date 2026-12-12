@@ -10,6 +10,7 @@ import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.machines.control.ControlReadable;
 import io.github.muxue1230.mi.machines.control.ValveControlled;
 import io.github.muxue1230.mi.process.MiProcess;
+import net.minecraft.world.item.ItemStack;
 import io.github.muxue1230.mi.process.ProcessRecipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,7 +37,9 @@ import java.util.Set;
  *       裂解原料（石脑油、轻质混合油）进厂内原料罐，柴油、燃料油、重油出料；</li>
  *   <li>裂解炉（结构头部）：原料罐里的油（不够再从进料口取）+ 进料口的蒸汽做 {@code mi:cracking} 配方。
  *       收率随炉管温度变化（{@link CrackingYield}），按本批的平均炉温算；</li>
- *   <li>炼厂气、裂解燃料气进厂内燃料气罐，两座炉子先烧自产燃料气，不够再烧进料口的燃料和煤。</li>
+ *   <li>炼厂气、裂解燃料气进厂内燃料气罐，两座炉子先烧自产燃料气，不够再烧进料口的燃料和煤；</li>
+ *   <li>聚合釜（原来单独的反应釜做的聚合并进来）：进料口有聚合催化剂时，裂解出的乙烯先进厂内单体罐，
+ *       做 {@code mi:polymerization} 配方（乙烯 + 催化剂 → 聚乙烯），产物从物品出料口（或设施存储）出。</li>
  * </ol>
  * 裂解炉的燃料阀可由基础控制器接管（VALVE 指令写开度，调炉温）；控制器读数为炉管温度 °C。
  * 原料罐、燃料气罐满了，多出的从出料口送出。
@@ -45,6 +48,7 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
     public static final ResourceLocation TYPE = MiConstants.id("petrochemical_plant");
     static final ResourceLocation DISTILL = MiConstants.id("distillation");
     static final ResourceLocation CRACK = MiConstants.id("cracking");
+    static final ResourceLocation POLYMERIZE = MiConstants.id("polymerization");
     static final ResourceLocation SEGMENTS = MiConstants.id("segments");
     static final long TANK_CAP = 4000;
     static final long FUEL_CHUNK = 1_000_000;
@@ -65,6 +69,8 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
     private double crackTempSum;
     private final Map<Fluid, Long> tanks = new LinkedHashMap<>();
     private double lastYield;
+    private @Nullable ResourceLocation polymer;
+    private int polymerProgress;
 
     public PetrochemicalPlantLogic(CompoundTag p) {
         towerHeater = ThermalModel.parse(p.getCompound("tower_heater"));
@@ -227,6 +233,16 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
 
         if (distill != null && byId(rm, distill) == null) distill = null;
         if (crack != null && byId(rm, crack) == null) crack = null;
+        if (polymer != null && byId(rm, polymer) == null) polymer = null;
+        List<RecipeHolder<ProcessRecipe>> polyRecipes = recipes(rm, POLYMERIZE);
+        // 有催化剂（聚合配方的物品料齐）时，裂解出的单体留在厂内给聚合釜用
+        Set<Fluid> monomers = new HashSet<>();
+        for (RecipeHolder<ProcessRecipe> h : polyRecipes) {
+            ProcessRecipe r = h.value();
+            boolean catalyst = true;
+            for (ProcessRecipe.ItemInput in : r.itemInputs()) if (ports.countItems(in.ingredient()) < in.count()) catalyst = false;
+            if (catalyst) for (ProcessRecipe.FluidInput in : r.fluidInputs()) monomers.add(in.fluid());
+        }
 
         // 有活干（或有料可做）才点火
         boolean towerWant = distill != null;
@@ -317,10 +333,42 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
                 } else {
                     for (ProcessRecipe.FluidOutput o : outs) out.add(new TemperedFluid(o.fluid(), o.amount(), o.temperature(), o.pressure(), TemperedFluid.DEFAULT_PURITY));
                 }
-                if (store(out, Set.of(), ports)) {
+                if (store(out, monomers, ports)) {
                     crack = null;
                     crackProgress = 0;
                     crackTempSum = 0;
+                } else if (why == null) why = ReasonCode.OUTPUT_FULL;
+            }
+        }
+
+        // 3. 聚合
+        ProcessRecipe pr = byId(rm, polymer);
+        if (pr == null) {
+            for (RecipeHolder<ProcessRecipe> h : polyRecipes) {
+                if (!available(h.value(), ports)) continue;
+                consume(h.value(), ports);
+                polymer = h.id();
+                polymerProgress = 0;
+                pr = h.value();
+                break;
+            }
+        }
+        if (pr != null) {
+            if (polymerProgress < pr.duration()) {
+                polymerProgress += dt;
+                active = true;
+            }
+            if (polymerProgress >= pr.duration()) {
+                List<ItemStack> main = new ArrayList<>(), side = new ArrayList<>();
+                for (ProcessRecipe.ItemOutput o : pr.itemOutputs()) {
+                    if (o.chance() < 1 && ctx.level().random.nextFloat() >= o.chance()) continue;
+                    (o.byproduct() ? side : main).add(o.stack().copy());
+                }
+                if (PortSet.itemsFit(ports.itemTargets(false), main) && PortSet.itemsFit(ports.itemTargets(true), side)) {
+                    for (ItemStack st : main) PortSet.insertItem(ports.itemTargets(false), st);
+                    for (ItemStack st : side) PortSet.insertItem(ports.itemTargets(true), st);
+                    polymer = null;
+                    polymerProgress = 0;
                 } else if (why == null) why = ReasonCode.OUTPUT_FULL;
             }
         }
@@ -374,6 +422,8 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
         tag.putInt("distill_progress", distillProgress);
         if (crack != null) tag.putString("crack", crack.toString());
         tag.putInt("crack_progress", crackProgress);
+        if (polymer != null) tag.putString("polymer", polymer.toString());
+        tag.putInt("polymer_progress", polymerProgress);
         tag.putDouble("crack_temp_sum", crackTempSum);
         CompoundTag t = new CompoundTag();
         for (var e : tanks.entrySet()) t.putLong(BuiltInRegistries.FLUID.getKey(e.getKey()).toString(), e.getValue());
@@ -391,6 +441,8 @@ public final class PetrochemicalPlantLogic implements StructureLogic, ValveContr
         distillProgress = tag.getInt("distill_progress");
         crack = tag.contains("crack") ? ResourceLocation.tryParse(tag.getString("crack")) : null;
         crackProgress = tag.getInt("crack_progress");
+        polymer = tag.contains("polymer") ? ResourceLocation.tryParse(tag.getString("polymer")) : null;
+        polymerProgress = tag.getInt("polymer_progress");
         crackTempSum = tag.getDouble("crack_temp_sum");
         tanks.clear();
         CompoundTag t = tag.getCompound("tanks");

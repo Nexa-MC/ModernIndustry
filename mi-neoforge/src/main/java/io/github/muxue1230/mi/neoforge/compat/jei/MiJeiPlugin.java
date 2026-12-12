@@ -39,6 +39,7 @@ public class MiJeiPlugin implements IModPlugin {
             "electrolysis", List.of("copper_zinc_plant_controller"),
             "distillation", List.of("petrochemical_plant_controller"),
             "cracking", List.of("petrochemical_plant_controller"),
+            "polymerization", List.of("petrochemical_plant_controller"),
             "assembly", List.of("assembly_station_controller", "hand_assembly_bench"),
             "hand_crusher", List.of("hand_crusher"),
             "rolling_line", List.of("caster_controller", "rolling_stand_controller", "flying_shear_controller", "coiler_controller"),

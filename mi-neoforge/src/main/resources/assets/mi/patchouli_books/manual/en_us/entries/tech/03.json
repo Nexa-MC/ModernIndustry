@@ -22,7 +22,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "colder means less ethylene and more propylene; above 900 °C it over-cracks and both ethylene and propylene turn into fuel gas.$(li2)The cracking furnace holds 865 °C by itself. A basic controller can take over the fuel valve with $(2)VALVE$(); the opening sets the furnace temperature (16%% ≈ 820 °C), and reading this facility's value gives the tube temperature.$(li)$(l)Chemical Reactor$() (3×3×4, 2 module slots). "
+      "text": "colder means less ethylene and more propylene; above 900 °C it over-cracks and both ethylene and propylene turn into fuel gas.$(li2)The cracking furnace holds 865 °C by itself. A basic controller can take over the fuel valve with $(2)VALVE$(); the opening sets the furnace temperature (16%% ≈ 820 °C), and reading this facility's value gives the tube temperature."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li2)$(l)Polymerization$(): with polymerization catalyst in an input port, cracked ethylene stays in the plant and every 1000 mB is polymerized into 8 polyethylene (90%% of the catalyst recovered), output through an item output port or the internal storage. Without catalyst, ethylene is output as usual.$(li)$(l)Chemical Reactor$() (3×3×4, 2 module slots). "
     },
     {
       "type": "patchouli:text",

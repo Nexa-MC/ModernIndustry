@@ -29,6 +29,36 @@ public class EnergyPortBlockEntity extends PortBlockEntity implements EnergyEndp
     private long lastReset = Long.MIN_VALUE;
     private double loadTorque;
     private long loadSetAt = Long.MIN_VALUE / 2;
+    private long motoringWanted;
+    private long motoringReceived;
+    private long motoringSetAt = Long.MIN_VALUE / 2;
+
+    /** 逆功率：发电机要从电网吸 joules（每次设施 tick 设定；超过 1 秒没设定视为不吸）。 */
+    public void setMotoring(long joules) {
+        if (level == null) return;
+        motoringWanted = Math.max(0, joules);
+        motoringSetAt = level.getGameTime();
+    }
+
+    /** 取走电网倒送进来的能量。 */
+    public long takeMotoring() {
+        long n = motoringReceived;
+        motoringReceived = 0;
+        return n;
+    }
+
+    @Override
+    public long motoringDemand() {
+        if (!isProducer() || level == null || level.getGameTime() - motoringSetAt > 20) return 0;
+        return Math.max(0, motoringWanted - motoringReceived);
+    }
+
+    @Override
+    public long acceptMotoring(long joules) {
+        long n = Math.min(joules, motoringDemand());
+        motoringReceived += n;
+        return n;
+    }
 
     /** 设施逻辑设定本口的负载扭矩 N·m（运行时每次 tick 设定；超过 2 秒没设定视为空载）。 */
     public void setLoadTorque(double torque) {

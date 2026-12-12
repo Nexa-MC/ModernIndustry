@@ -644,7 +644,8 @@ structure("battery_bank", {
     "parameters": {"capacity_per_segment": 100000000, "rate_per_segment": 250000}})
 
 LIQ4 = {"trichlorosilane": {"density": 1340, "specific_heat": 960, "hazardous": True, "corrosive": True},
-        "photoresist": {"density": 1050, "specific_heat": 2000, "hazardous": True}}
+        "photoresist": {"density": 1050, "specific_heat": 2000, "hazardous": True},
+        "cutting_fluid": {"density": 1000, "specific_heat": 3900}}
 for l, props in LIQ4.items():
     write(f"mi/fluid/{l}.json", props)
 

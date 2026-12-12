@@ -34,6 +34,18 @@ public interface EnergyEndpoint {
     /** 取用端：网络送来能量。@return 实际接收的 J */
     long accept(long joules, double rpm);
 
+    /**
+     * 产出端被电网倒拖（逆功率，主规格 4.6）：并网发电机进汽不足时要从电网吸的能量 J。默认 0。
+     * 网络把它当成一个取用端，送来的能量经 {@link #acceptMotoring} 交回发电机。
+     */
+    default long motoringDemand() {
+        return 0;
+    }
+
+    default long acceptMotoring(long joules) {
+        return 0;
+    }
+
     /** 接入了电压更高的网络（没有保护装置）：设备损毁。 */
     default void overvoltage() {}
 

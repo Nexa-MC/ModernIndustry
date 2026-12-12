@@ -92,6 +92,8 @@ public final class MiFluids {
     public static final FluidHandle TRICHLOROSILANE = liquid("trichlorosilane", 0xD8E0D0, 25, 1340, 400);
     /** 光刻胶：晶圆线做集成电路用。 */
     public static final FluidHandle PHOTORESIST = liquid("photoresist", 0xC87830, 25, 1050, 1500);
+    /** 切削液（乳化液）：机加工中心可选，刀具寿命 ×2。 */
+    public static final FluidHandle CUTTING_FLUID = liquid("cutting_fluid", 0xE6E2C8, 25, 1000, 1200);
 
     /** 燃气轮机排气：550 °C 高温烟气，送余热锅炉。 */
     public static final FluidHandle HOT_EXHAUST = MiPlatform.get().registerFluid(MiConstants.MOD_ID,

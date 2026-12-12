@@ -22,11 +22,12 @@ import java.util.List;
  * 实现上是几只不放进世界的端口方块实体（位置记在控制器上），所以工艺逻辑可以像对待真实端口一样使用它们；
  * 有真实端口时，进料两边都取，出料先送真实端口、放不下再进内部存储。
  *
- * <p>物品：进料 9 格、出料 9 格；流体：进料 2 罐、出料 3 罐。结构定义里声明了物品 / 流体端口的设施才有对应的内部存储。
- * 内容跟随控制器保存，控制器被破坏时物品掉在原地，流体散失。</p>
+ * <p>物品：进料 9 格、出料 9 格，只能在设施界面里手动放取（不对外暴露能力）。流体：只有出料 3 罐，
+ * 只在结构里没有流体口时使用，存满后设施停下；流体和气体没有端口既灌不进也取不出。
+ * 结构定义里声明了物品 / 流体端口的设施才有对应的内部存储。内容跟随控制器保存，控制器被破坏时物品掉在原地，流体散失。</p>
  */
 public final class FacilityStorage implements ControllerBlockEntity.Attachment {
-    public static final int FLUID_IN = 2, FLUID_OUT = 3;
+    public static final int FLUID_IN = 0, FLUID_OUT = 3;
 
     private final ControllerBlockEntity owner;
     private final ItemPortBlockEntity itemIn;

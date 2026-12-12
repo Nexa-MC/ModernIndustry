@@ -1087,5 +1087,12 @@
   "mi.operation.coiling": "Coiling",
   "mi.gui.internal_storage": "Internal",
   "mi.gui.internal_tank.input": "Internal input tank",
-  "mi.gui.internal_tank.output": "Internal output tank"
+  "mi.gui.internal_tank.output": "Internal output tank",
+  "mi.reason.mi.reverse_power": "Reverse power: motored by the grid",
+  "mi.datapoint.reverse_power_kw": "Reverse power kW",
+  "mi.process.polymerization": "Polymerization",
+  "fluid_type.mi.cutting_fluid": "Cutting Fluid",
+  "block.mi.cutting_fluid": "Cutting Fluid",
+  "item.mi.cutting_fluid_bucket": "Cutting Fluid Bucket",
+  "mi.datapoint.cutting_fluid": "Cutting fluid"
 }

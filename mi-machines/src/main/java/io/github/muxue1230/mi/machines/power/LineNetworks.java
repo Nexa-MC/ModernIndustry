@@ -201,6 +201,12 @@ public final class LineNetworks {
         io.github.muxue1230.mi.api.energy.@Nullable CurrentType currentType;
         /** 交流电网的相位参考（构网电源里额定功率最大的那个）；其余构网电源锁到它上面。 */
         @Nullable PhaseSource reference;
+        /** 低频减载切掉的负荷比例（0、0.25、0.5）。 */
+        double shedFraction;
+
+        public double shedFraction() {
+            return shedFraction;
+        }
 
         public io.github.muxue1230.mi.api.energy.@Nullable CurrentType currentType() {
             return currentType;
@@ -334,6 +340,12 @@ public final class LineNetworks {
                     }
                     (e.isProducer() ? producers : consumers).add(e);
                     where.put(e, pos);
+                    if (e.isProducer() && e.motoringDemand() > 0) {
+                        // 被倒拖的发电机：从电网吸电，像一个取用端
+                        Motoring m = new Motoring(e);
+                        consumers.add(m);
+                        where.put(m, pos);
+                    }
                 }
             }
             if (tier != null && !producers.isEmpty() && !applyCurrentTypes(producers, consumers, where)) {
@@ -444,7 +456,7 @@ public final class LineNetworks {
             if (currentType == AC && forming) {
                 List<PhaseSource> sources = new ArrayList<>();
                 for (EnergyEndpoint e : producers) {
-                    PhaseSource ps = e.available() > 0 && e.currentType() == AC && e.gridForming() ? e.phaseSource() : null;
+                    PhaseSource ps = (e.available() > 0 || e.motoringDemand() > 0) && e.currentType() == AC && e.gridForming() ? e.phaseSource() : null;
                     if (ps != null && !sources.contains(ps)) sources.add(ps);
                 }
                 for (PhaseSource ps : sources) {
@@ -458,6 +470,21 @@ public final class LineNetworks {
                 long now = level.getGameTime();
                 PhaseSource root = reference == null ? null : reference.root();
                 if (root != null) for (PhaseSource ps : sources) if (ps.root() != root) ps.lockTo(root, now);
+            }
+            // 低频减载：系统频率（参考电源转速决定）低于额定 97% 切掉 1/4 的负荷，低于 95% 切掉一半。
+            // 按位置固定挑选，同一批负荷先被切，频率回升后自动恢复
+            shedFraction = 0;
+            PhaseSource freqRoot = currentType == AC && reference != null ? reference.root() : null;
+            if (freqRoot != null) {
+                double rated = GridSync.ratedFrequency(level);
+                double f = freqRoot.frequency(level.getGameTime());
+                // 频率读数为 0 或离谱（变压器出线等还没跟上参考的电源）时不动作
+                shedFraction = f < rated * 0.5 ? 0 : f < rated * 0.95 ? 0.5 : f < rated * 0.97 ? 0.25 : 0;
+                if (shedFraction > 0 && !consumers.isEmpty()) {
+                    consumers.sort(java.util.Comparator.comparingLong(c -> where.get(c) == null ? 0 : Long.rotateLeft(where.get(c).asLong() * 0x9E3779B97F4A7C15L, 17)));
+                    int shed = (int) Math.floor(consumers.size() * shedFraction);
+                    for (int i = 0; i < shed && !consumers.isEmpty(); i++) consumers.remove(consumers.size() - 1);
+                }
             }
             // 跟网电源按可发功率注入（恒功率），构网电源承担余下的负荷：跟网的排在前面先取
             if (currentType == AC && forming) producers.sort(java.util.Comparator.comparingInt(e -> e.currentType() == AC && !e.gridForming() ? 0 : 1));
@@ -589,5 +616,16 @@ public final class LineNetworks {
 
     static boolean explosions() {
         return MiServerConfig.overvoltageExplosion;
+    }
+
+    /** 被倒拖的发电机在网络里的取用端一面。 */
+    private record Motoring(EnergyEndpoint gen) implements EnergyEndpoint {
+        @Override public EnergyMedium medium() { return gen.medium(); }
+        @Override public @Nullable VoltageTier tier() { return gen.tier(); }
+        @Override public boolean isProducer() { return false; }
+        @Override public long available() { return 0; }
+        @Override public long extract(long joules) { return 0; }
+        @Override public long demand() { return gen.motoringDemand(); }
+        @Override public long accept(long joules, double rpm) { return gen.acceptMotoring(joules); }
     }
 }

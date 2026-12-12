@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)The chemical reactor is still a separate facility and has not been merged into the petrochemical plant (it also makes titanium, catalysts, reagents, copper-clad boards and other chemicals).$(li)PLCs do not yet support Structured Text (ST).$(li)No built-in production planning, "
+      "text": "$(li)The chemical reactor can still be built on its own for titanium, catalysts, reagents, copper-clad boards and other chemicals; polymerization is now part of the petrochemical plant.$(li)PLCs do not yet support Structured Text (ST).$(li)No built-in production planning, "
     },
     {
       "type": "patchouli:text",

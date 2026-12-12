@@ -163,10 +163,29 @@ public final class GasTurbineLogic implements StructureLogic, io.github.muxue123
             if (p.tank().fluid() == fuel) available += p.tank().amount();
         }
         if (fuel == null) {
+            // 逆功率：已并网却断了燃料，电网倒拖机组（空载损耗约额定 2%）。有发电机保护就跳闸
+            long now = ctx.level().getGameTime();
+            if (sync.gridLocked(now)) {
+                if (sync.hasProtection()) {
+                    sync.reversePowerTrip();
+                    sync.stopMotoring(electric);
+                    ctx.fault(SteamTurbineLogic.GENERATOR_FAULT);
+                    ctx.setActive(false);
+                    return;
+                }
+                sync.motor(electric, ratedPowerW * 0.02 * seconds, seconds);
+                running = true; // 仍按同步转速转着
+                blades.apply(step, 5.0);
+                ctx.blocked(SteamTurbineLogic.REVERSE_POWER);
+                ctx.setActive(true);
+                return;
+            }
+            sync.stopMotoring(electric);
             ctx.blocked(ReasonCode.MISSING_INPUT);
             ctx.setActive(false);
             return;
         }
+        sync.stopMotoring(electric);
         double room = 0;
         for (EnergyPortBlockEntity p : electric) room += p.buffer().capacity() - p.buffer().stored();
         double maxHeat = heatPerSegment * Math.max(1, ctx.segmentCount()) * seconds;

@@ -7,7 +7,7 @@ MI facilities are all multiblock structures: throughput, energy use and purity c
 ## 1 Building Multiblocks
 
 1. Lay out the casing to the size given in the [Facility Reference](manual-reference.en.md) and put the controller in the middle of the front face (facing outwards).
-2. Replace casing cells with the ports you need: item input / output, fluid input / output, LV / MV energy, shaft. Ports only go where the structure allows them, and each type has a minimum and maximum count. Item and fluid ports are optional: every facility has a small internal storage (9 input and 9 output slots, 2 input and 3 output tanks), so it forms without them and you can load and unload it by hand in the screen. Add ports when you automate, or connect hoppers and pipes to the controller itself (when a structure has no port of that kind, the controller acts as its input and output).
+2. Replace casing cells with the ports you need: item input / output, fluid input / output, LV / MV energy, shaft. Ports only go where the structure allows them, and each type has a minimum and maximum count. Item and fluid ports are optional: every facility has a small internal storage (9 input and 9 output item slots, plus 3 output tanks on facilities with no fluid ports), so it forms without them, but items in that storage can only be moved by hand in the screen, and fluids and gases cannot get in or out at all without ports (the facility stops once its internal output tanks are full). Add ports to automate or to handle fluids.
 3. Once every block is in place the structure forms by itself (right-clicking the controller with a wrench re-checks it). While it is not formed, the controller lists the first wrong cell and why.
 4. Ports open only after forming. Output ports push products into an adjacent container, pipe, conveyor or another facility's input port automatically; when they are full, products go into the internal storage. The internal storage never pushes out on its own; breaking the controller drops its items and loses its fluids.
 
@@ -62,7 +62,7 @@ Industrial facilities are not just faster: 1 raw ore through crushing, flotation
 
 ### Machining and Assembly
 
-- **Machining Center** (5×5×4, 4 station slots): mills gears from steel plate, turns and grinds steel rod into finished shafts or steel balls, turns and grinds steel pipe + steel balls into bearings, mills and grinds steel plate into turbine blades, and turns and drills steel rod into bolts.
+- **Machining Center** (5×5×4, 4 station slots): mills gears from steel plate, turns and grinds steel rod into finished shafts or steel balls, turns and grinds steel pipe + steel balls into bearings, mills and grinds steel plate into turbine blades, and turns and drills steel rod into bolts. With **cutting fluid** in a fluid input port it uses 50 mB per piece and tools last twice as long; mix it in a chemical reactor (agitator) from 100 mB heavy oil + 900 mB water.
   - Each machine tool is a station that holds one part at a time. Parts move between machines in operation order: after turning they go to the grinder, and if the grinder is busy they wait on the transfer rack.
   - So the lathe and grinder work on different parts at once; adding one more machine at the bottleneck operation nearly doubles throughput.
   - Each machine at work draws 6 kW, and machining yields 20% chips (steel scrap, back to the electric arc furnace). Tools are replaced with a high-speed steel tool every 500 parts.
@@ -88,6 +88,7 @@ Industrial facilities are not just faster: 1 raw ore through crushing, flotation
   - Refinery gas and fuel gas go into the internal fuel gas tank; both furnaces burn their own gas first, then fuel oil and coal from the input ports.
   - **Cracking yield depends on the tube temperature** (the average furnace temperature over each batch): no cracking below 780 °C; recipes list the yield at 850 °C; ethylene peaks around 875 °C (about ×1.06); colder means less ethylene and more propylene; above 900 °C it over-cracks and both ethylene and propylene turn into fuel gas.
   - The cracking furnace holds 865 °C by itself. A basic controller can take over the fuel valve with `VALVE`; the opening sets the furnace temperature (16% ≈ 820 °C), and reading this facility's value gives the tube temperature.
+  - **Polymerization**: with polymerization catalyst in an input port, cracked ethylene stays in the plant and every 1000 mB is polymerized into 8 polyethylene (90% of the catalyst recovered), output through an item output port or the internal storage. Without catalyst, ethylene is output as usual.
 - **Chemical Reactor** (3×3×4, 2 module slots). Its relief valve is set to 20 bar: if feed pressure goes above that it vents the over-pressure fluid at 200 mB/s, takes no feed and reports "feed over pressure, relief valve venting".
   - Agitator + cooling coil, ethylene at ≥ 10 bar: ethylene + polymerization catalyst → 8 polyethylene pellets (90% of the catalyst recovered).
   - Heating jacket: vanadium-titanium slag + chlorine → titanium tetrachloride + vanadium pentoxide.
@@ -175,6 +176,8 @@ Generators on an AC grid must share frequency and phase. AC grids joined by subs
 - **Synchroscope**: placed next to a breaker. It shows both frequencies, the frequency, voltage and phase differences (as a needle bar), and lights green with a redstone signal when closing is safe.
 - **Sync-check relay** (T2): placed next to a breaker; refuses to close when the conditions are not met.
 - **Generator protection** (T2): placed next to the generator's energy output port. On an unsynchronized closure the generator trips and stops for 30 seconds with −5% winding wear instead of the damage below.
+- **Reverse power**: a grid-connected steam or gas turbine (locked to a larger source) that loses its steam or fuel is motored by the grid, drawing power to stay at synchronous speed; it reports "Reverse power" and its blades wear 5× faster. With generator protection it trips and locks out for 30 seconds.
+- **Frequency**: system frequency follows the reference generator's speed, so it drops when generation falls short. **Under-frequency load shedding**: below 97% of rated (48.5 Hz at 50 Hz) a quarter of the consumers are cut, below 95% half; they come back when frequency recovers.
 - **Unsynchronized closure** (no protection): the incoming side (smaller rated power) is damaged.
 
 | Phase difference | Generator | Prime mover (blades) | Substation |
@@ -345,6 +348,6 @@ Breaker trips, burnt-out devices, AC/DC shorts and unsynchronized closures throw
 
 ## 9 Known Limitations
 
-- The chemical reactor is still a separate facility and has not been merged into the petrochemical plant (it also makes titanium, catalysts, reagents, copper-clad boards and other chemicals).
+- The chemical reactor can still be built on its own for titanium, catalysts, reagents, copper-clad boards and other chemicals; polymerization is now part of the petrochemical plant.
 - PLCs do not yet support Structured Text (ST).
 - No built-in production planning, scheduling or ready-made control programs: the factory controller only provides data and instructions.
