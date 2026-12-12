@@ -42,7 +42,23 @@
     },
     {
       "type": "patchouli:text",
-      "text": "electrically heated to 1550 °C): graphite + catalyst → industrial diamond, 80%% of the catalyst comes back, 30 s at 200 kW. 4 industrial diamonds + 1 steel plate → 4 drawing dies; industrial diamonds also grind into diamond dust."
+      "text": "electrically heated to 1550 °C): graphite + catalyst → industrial diamond, 80%% of the catalyst comes back, 30 s at 200 kW. 4 industrial diamonds + 1 steel plate → 4 drawing dies; industrial diamonds also grind into diamond dust.$(li2)Ammonia (Haber process): chemical reactor (heating jacket), 750 mB hydrogen + 300 mB compressed air (for its nitrogen) → 400 mB ammonia at 40 bar, with an iron ingot as catalyst, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "98%% returned. Ammonia is flammable.$(li2)Tungsten: ancient debris is wolframite. The jaw crusher breaks it into 1 netherite scrap (vanilla use unchanged) + 1 crushed wolframite; flotation gives tungsten concentrate; a chemical reactor digests it with caustic soda + ammonia into ammonium paratungstate; the brick kiln calcines that at 700 °C into tungsten oxide; "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "the direct reduction furnace reduces it with 750 mB hydrogen into tungsten dust; the arc furnace melts that into ingots.$(li2)Cemented carbide: arc furnace, 4 tungsten dust + 1 graphite → 4 tungsten carbide dust; 4 tungsten carbide dust + 1 nickel dust → 2 carbide tools (machining center turning and milling, 3× the life of treated tools); "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "6 tungsten carbide dust + 1 nickel dust + 1 steel plate → 2 carbide drawing dies (drawing bench, 4× life). Real carbide usually uses a cobalt binder; the mod has no cobalt, so nickel stands in.$(li2)Arc contacts: 1 netherite ingot + 2 copper plates → 4 (real ones are tungsten-copper; netherite stands in for an arc-resistant refractory metal). The UHV breaker and UHV substation controller need them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li2)White LED: wafer fab (cleanliness 2), 1 wafer + 1 gallium + 100 mB ammonia + 50 mB hydrogen → 16 GaN blue LED chips (GaN-on-silicon epitaxy); 1 chip + 1 glowstone dust (as the phosphor) + 1 copper wire → 4 white LEDs. Telemetry boards get a second recipe with a white LED that makes 2."
     }
   ]
 }
