@@ -1204,5 +1204,13 @@
   "mi.monitor.header": "数据网络：%s 台设备",
   "mi.monitor.points": "%s 的数据点：%s 个",
   "mi.monitor.more": "  ……还有 %s 条",
-  "mi.monitor.none": "这里没有数据网络"
+  "mi.monitor.none": "这里没有数据网络",
+  "mi.error.st_unexpected": "%s 前面没有对应的开头",
+  "mi.error.st_unclosed": "这里开始的 %s 块缺少 %s",
+  "mi.error.st_expected_word": "这里要写 %s，实际是 %s",
+  "mi.error.st_case_label": "CASE 里的语句前要先写分支标签（如 1: 或 2..5:）",
+  "mi.error.st_exit": "EXIT 只能写在 FOR / WHILE / REPEAT 循环里",
+  "mi.error.st_for_var": "FOR 的循环变量必须是 PLC 自己的变量（不带点）：%s",
+  "mi.error.st_rung": "ST 块里不能写梯形图，改用赋值或 IF",
+  "mi.plc.fault.watchdog": "循环超过每次扫描的指令上限，已停机（重新运行或改程序后恢复）"
 }

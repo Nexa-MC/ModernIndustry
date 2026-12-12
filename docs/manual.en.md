@@ -287,6 +287,7 @@ TRANS heat -> feed : heat.T >= 30s
 - **Function blocks**: TON / TOF / TP timers, CTU / CTD / CTUD counters, R_TRIG / F_TRIG, SR / RS latches, PID (with integral clamping), ALARM (alarm latch and acknowledge), RAMP, AVG filter, CALL (calls extension instructions registered through `MiApi.plc()`, running across scan cycles).
 - **Functions and operators**: + − × ÷ %, comparisons, AND / OR / XOR / NOT, MIN, MAX, LIMIT, ABS, SQRT, ROUND, SEL, MUX (recipe switching), IF, SCALE.
 - **Sequential function chart**: `STEP name [INITIAL] : action; action`, `TRANS source -> target : condition`; `step.X` is whether it is active and `step.T` the seconds it has been active; non-stored actions reset when the step is left (`S` / `R` are stored).
+- **Structured Text (ST)**: block statements may span several lines and mix with the three styles above: `IF cond THEN … ELSIF … ELSE … END_IF`, `CASE value OF 1: … 2..5, 8: … ELSE … END_CASE`, `FOR i := 1 TO 10 [BY 2] DO … END_FOR`, `WHILE cond DO … END_WHILE`, `REPEAT … UNTIL cond END_REPEAT`, and `EXIT` to leave the innermost loop. Statements inside a block are separated by `;` or line breaks and can be assignments, `S` / `R`, actions and function blocks, but not ladder rungs. Each extra loop pass counts the loop body's instructions against the scan budget; going over trips the **watchdog**, which stops the PLC until you run it again or change the program.
 - **Devices**: addressed by label on the data network: read sensors, facility readings and any data point (`blast_furnace.temperature`), write `.run`, `.open` (valves, -1 = automatic) and `.recipe` (recipe index, 0 = automatic); read another PLC's variables with `PLC_name.variable`.
 - **Running**: at most 256 instructions per scan; time literals `500ms` `5s` `2m`; variables are saved with the block. The screen shows status, instruction count and the variable table, and the "Diagram" button opens a full-screen ladder / function block / sequential function chart view where energized contacts, coils and active steps turn green live.
 
@@ -376,5 +377,5 @@ Breaker trips, burnt-out devices, AC/DC shorts and unsynchronized closures throw
 ## 9 Known Limitations
 
 - The chemical reactor can still be built on its own for titanium, catalysts, reagents, copper-clad boards and other chemicals; polymerization is now part of the petrochemical plant.
-- PLCs do not yet support Structured Text (ST).
+- Structured Text has no user-defined functions, arrays or string variables, and the diagram view shows only the first line of an ST block.
 - No built-in production planning, scheduling or ready-made control programs: the factory controller only provides data and instructions.

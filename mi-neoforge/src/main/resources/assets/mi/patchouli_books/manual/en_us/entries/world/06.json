@@ -6,11 +6,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(li)The chemical reactor can still be built on its own for titanium, catalysts, reagents, copper-clad boards and other chemicals; polymerization is now part of the petrochemical plant.$(li)PLCs do not yet support Structured Text (ST).$(li)No built-in production planning, "
+      "text": "$(li)The chemical reactor can still be built on its own for titanium, catalysts, reagents, copper-clad boards and other chemicals; polymerization is now part of the petrochemical plant.$(li)Structured Text has no user-defined functions, arrays or string variables, "
     },
     {
       "type": "patchouli:text",
-      "text": "scheduling or ready-made control programs: the factory controller only provides data and instructions."
+      "text": "and the diagram view shows only the first line of an ST block.$(li)No built-in production planning, scheduling or ready-made control programs: the factory controller only provides data and instructions."
     }
   ]
 }

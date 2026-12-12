@@ -1204,5 +1204,13 @@
   "mi.monitor.header": "Data network: %s devices",
   "mi.monitor.points": "%s data points: %s",
   "mi.monitor.more": "  … and %s more",
-  "mi.monitor.none": "No data network here"
+  "mi.monitor.none": "No data network here",
+  "mi.error.st_unexpected": "%s has no matching opening",
+  "mi.error.st_unclosed": "%s block opened here is missing %s",
+  "mi.error.st_expected_word": "Expected %s here, found %s",
+  "mi.error.st_case_label": "Statements inside CASE need a branch label first (e.g. 1: or 2..5:)",
+  "mi.error.st_exit": "EXIT only works inside a FOR / WHILE / REPEAT loop",
+  "mi.error.st_for_var": "The FOR loop variable must be the PLC's own variable (no dot): %s",
+  "mi.error.st_rung": "Ladder rungs can't go inside an ST block; write an assignment or IF instead",
+  "mi.plc.fault.watchdog": "A loop went over the per-scan instruction limit, so the PLC stopped (run it again or change the program)"
 }

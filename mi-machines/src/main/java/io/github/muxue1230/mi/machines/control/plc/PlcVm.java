@@ -42,6 +42,29 @@ public final class PlcVm {
     private PlcProgram program = PlcProgram.EMPTY;
     private Io io;
     private double dt;
+    /** 每次扫描的指令上限；ST 循环每多转一轮按循环体的指令数计入。 */
+    private int instructionLimit = PlcProgram.MAX_INSTRUCTIONS;
+    private int used;
+    private boolean watchdog;
+
+    /** 跳出循环 / 中止扫描用的轻量异常（不带调用栈）。 */
+    private static final class Jump extends RuntimeException {
+        Jump() {
+            super(null, null, false, false);
+        }
+    }
+
+    private static final Jump EXIT = new Jump();
+    private static final Jump WATCHDOG = new Jump();
+
+    public void setInstructionLimit(int limit) {
+        instructionLimit = limit;
+    }
+
+    /** 上次扫描是否因为 ST 循环超出指令上限被看门狗中止。 */
+    public boolean watchdogTripped() {
+        return watchdog;
+    }
 
     public Map<String, Double> memory() {
         return mem;
@@ -77,8 +100,35 @@ public final class PlcVm {
         this.io = io;
         this.dt = dtSeconds;
         missing.clear();
-        for (Network n : program.networks()) exec(n.stmt());
-        sfc();
+        used = program.cost();
+        watchdog = false;
+        try {
+            for (Network n : program.networks()) exec(n.stmt());
+            sfc();
+        } catch (Jump j) {
+            watchdog = true; // 只有看门狗能逃出顶层：EXIT 在解析时就保证写在循环里
+        }
+    }
+
+    /** 循环多转一轮：按循环体的指令数计入本次扫描的预算，超了就中止扫描。 */
+    private void charge(int bodyCost) {
+        used += Math.max(1, bodyCost);
+        if (used > instructionLimit) throw WATCHDOG;
+    }
+
+    private void block(List<Stmt> body) {
+        for (Stmt s : body) exec(s);
+    }
+
+    /** 执行一轮循环体；EXIT 返回 false。 */
+    private boolean loopBody(List<Stmt> body) {
+        try {
+            block(body);
+            return true;
+        } catch (Jump j) {
+            if (j == EXIT) return false;
+            throw j;
+        }
     }
 
     // ---------------- 顺序功能图 ----------------
@@ -139,6 +189,57 @@ public final class PlcVm {
                 boolean power = contact(r.condition());
                 for (Out o : r.outputs()) output(o, power);
             }
+            case If f -> {
+                for (int k = 0; k < f.conditions().size(); k++) {
+                    if (truth(eval(f.conditions().get(k)))) {
+                        block(f.bodies().get(k));
+                        return;
+                    }
+                }
+                block(f.otherwise());
+            }
+            case Case c -> {
+                double v = Math.round(eval(c.selector()));
+                for (CaseArm arm : c.arms()) {
+                    for (Range r : arm.labels()) {
+                        if (v >= r.lo() && v <= r.hi()) {
+                            block(arm.body());
+                            return;
+                        }
+                    }
+                }
+                block(c.otherwise());
+            }
+            case For f -> {
+                double i = eval(f.from()), to = eval(f.to());
+                double by = f.by() == null ? 1 : eval(f.by());
+                if (by == 0 || Double.isNaN(by)) by = 1;
+                boolean first = true;
+                while (by > 0 ? i <= to : i >= to) {
+                    if (!first) charge(f.bodyCost());
+                    first = false;
+                    write(f.variable(), i);
+                    if (!loopBody(f.body())) return;
+                    i = read(f.variable()) + by; // 循环体里改了循环变量也照 IEC 的写法继续
+                }
+            }
+            case While w -> {
+                boolean first = true;
+                while (truth(eval(w.condition()))) {
+                    if (!first) charge(w.bodyCost());
+                    first = false;
+                    if (!loopBody(w.body())) return;
+                }
+            }
+            case Repeat r -> {
+                boolean first = true;
+                do {
+                    if (!first) charge(r.bodyCost());
+                    first = false;
+                    if (!loopBody(r.body())) return;
+                } while (!truth(eval(r.until())));
+            }
+            case Exit e -> throw EXIT;
         }
     }
 

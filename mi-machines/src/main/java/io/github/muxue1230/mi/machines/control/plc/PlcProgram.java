@@ -73,7 +73,29 @@ public final class PlcProgram {
 
     // ---------------- 语句 ----------------
 
-    public sealed interface Stmt permits Assign, Act, FbCall, Rung {}
+    public sealed interface Stmt permits Assign, Act, FbCall, Rung, If, Case, For, While, Repeat, Exit {}
+
+    // ---- 结构化文本（ST）：跨行的块语句 ----
+
+    /** IF … THEN … ELSIF … ELSE … END_IF：conditions 与 bodies 一一对应。 */
+    public record If(List<Expr> conditions, List<List<Stmt>> bodies, List<Stmt> otherwise) implements Stmt {}
+
+    public record Range(double lo, double hi) {}
+
+    public record CaseArm(List<Range> labels, List<Stmt> body) {}
+
+    /** CASE 选择 OF 1: … 2..5, 8: … ELSE … END_CASE（选择值取整后比较）。 */
+    public record Case(Expr selector, List<CaseArm> arms, List<Stmt> otherwise) implements Stmt {}
+
+    /** FOR 变量 := 起 TO 止 [BY 步长] DO … END_FOR；bodyCost 是循环体每轮的指令数（运行时按轮计入预算）。 */
+    public record For(Ref variable, Expr from, Expr to, @Nullable Expr by, List<Stmt> body, int bodyCost) implements Stmt {}
+
+    public record While(Expr condition, List<Stmt> body, int bodyCost) implements Stmt {}
+
+    public record Repeat(List<Stmt> body, Expr until, int bodyCost) implements Stmt {}
+
+    /** 跳出最内层循环。 */
+    public record Exit() implements Stmt {}
 
     public enum AssignKind { NORMAL, SET, RESET }
 
@@ -203,10 +225,15 @@ public final class PlcProgram {
         int edges;
         int cost;
 
+        /** 还没写完的 ST 块（IF / CASE / FOR / WHILE / REPEAT），最内层在栈顶。 */
+        final java.util.ArrayDeque<Frame> blocks = new java.util.ArrayDeque<>();
+
         void line(int no, String line) {
             Parser p = new Parser(PlcLexer.lex(line), this);
             Token t = p.peek();
-            if (t.is("SCAN")) {
+            if (!blocks.isEmpty() || t.kind() == Kind.ID && ST_OPENERS.contains(t.text().toUpperCase(Locale.ROOT))) {
+                st(no, p);
+            } else if (t.is("SCAN")) {
                 p.next();
                 double v = p.number();
                 p.end();
@@ -262,7 +289,215 @@ public final class PlcProgram {
             }
         }
 
+        // ---- 结构化文本 ----
+
+        static final Set<String> ST_OPENERS = Set.of("IF", "CASE", "FOR", "WHILE", "REPEAT",
+                "ELSIF", "ELSE", "END_IF", "END_CASE", "END_FOR", "END_WHILE", "UNTIL", "END_REPEAT", "EXIT");
+
+        /** 一个没写完的块；current 指向正在往里写语句的那一段。 */
+        static final class Frame {
+            final String kind;
+            final int line;
+            final int startCost;
+            final List<Expr> conditions = new ArrayList<>();
+            final List<List<Stmt>> bodies = new ArrayList<>();
+            final List<CaseArm> arms = new ArrayList<>();
+            @Nullable List<Stmt> otherwise;
+            @Nullable List<Stmt> current;
+            @Nullable Expr expr;
+            @Nullable Ref variable;
+            @Nullable Expr from, to, by, until;
+
+            Frame(String kind, int line, int startCost) {
+                this.kind = kind;
+                this.line = line;
+                this.startCost = startCost;
+            }
+
+            boolean loop() {
+                return kind.equals("FOR") || kind.equals("WHILE") || kind.equals("REPEAT");
+            }
+
+            String endWord() {
+                return "END_" + kind;
+            }
+        }
+
+        private static IllegalArgumentException err(String key, Object... args) {
+            return new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key(key, args));
+        }
+
+        /** 把一条语句放进最内层的块；不在块里就是一个独立网络。 */
+        void emit(int no, Stmt s) {
+            cost += 1;
+            Frame f = blocks.peek();
+            if (f == null) {
+                networks.add(new Network(no, s));
+                return;
+            }
+            if (f.current == null) throw err("mi.error.st_case_label");
+            f.current.add(s);
+        }
+
+        Frame top(String word, String... kinds) {
+            Frame f = blocks.peek();
+            if (f == null || !List.of(kinds).contains(f.kind)) throw err("mi.error.st_unexpected", word);
+            return f;
+        }
+
+        void st(int no, Parser p) {
+            while (true) {
+                while (p.accept(";")) {}
+                Token k = p.peek();
+                if (k.kind() == Kind.END) return;
+                String w = k.kind() == Kind.ID ? k.text().toUpperCase(Locale.ROOT) : "";
+                switch (w) {
+                    case "IF" -> {
+                        p.next();
+                        Frame f = new Frame("IF", no, cost);
+                        f.conditions.add(p.expr());
+                        p.expectWord("THEN");
+                        f.current = new ArrayList<>();
+                        f.bodies.add(f.current);
+                        cost += 1;
+                        blocks.push(f);
+                    }
+                    case "ELSIF" -> {
+                        p.next();
+                        Frame f = top(w, "IF");
+                        if (f.otherwise != null) throw err("mi.error.st_unexpected", w);
+                        f.conditions.add(p.expr());
+                        p.expectWord("THEN");
+                        f.current = new ArrayList<>();
+                        f.bodies.add(f.current);
+                        cost += 1;
+                    }
+                    case "ELSE" -> {
+                        p.next();
+                        Frame f = top(w, "IF", "CASE");
+                        if (f.otherwise != null) throw err("mi.error.st_unexpected", w);
+                        f.otherwise = new ArrayList<>();
+                        f.current = f.otherwise;
+                    }
+                    case "END_IF" -> {
+                        p.next();
+                        Frame f = top(w, "IF");
+                        blocks.pop();
+                        emit(f.line, new If(List.copyOf(f.conditions), f.bodies.stream().map(List::copyOf).toList(),
+                                f.otherwise == null ? List.of() : List.copyOf(f.otherwise)));
+                    }
+                    case "CASE" -> {
+                        p.next();
+                        Frame f = new Frame("CASE", no, cost);
+                        f.expr = p.expr();
+                        p.expectWord("OF");
+                        cost += 1;
+                        blocks.push(f);
+                    }
+                    case "END_CASE" -> {
+                        p.next();
+                        Frame f = top(w, "CASE");
+                        blocks.pop();
+                        emit(f.line, new Case(f.expr, f.arms.stream().map(a -> new CaseArm(a.labels(), List.copyOf(a.body()))).toList(), f.otherwise == null ? List.of() : List.copyOf(f.otherwise)));
+                    }
+                    case "FOR" -> {
+                        p.next();
+                        Ref v = p.ref();
+                        if (v.field() != null) throw err("mi.error.st_for_var", v.key());
+                        p.expect(":=");
+                        Expr from = p.expr();
+                        p.expectWord("TO");
+                        Expr to = p.expr();
+                        Expr by = p.acceptWord("BY") ? p.expr() : null;
+                        p.expectWord("DO");
+                        written.add(v.name());
+                        cost += 2;
+                        Frame f = new Frame("FOR", no, cost);
+                        f.variable = v;
+                        f.from = from;
+                        f.to = to;
+                        f.by = by;
+                        f.current = new ArrayList<>();
+                        blocks.push(f);
+                    }
+                    case "END_FOR" -> {
+                        p.next();
+                        Frame f = top(w, "FOR");
+                        blocks.pop();
+                        emit(f.line, new For(f.variable, f.from, f.to, f.by, List.copyOf(f.current), cost - f.startCost + 2));
+                    }
+                    case "WHILE" -> {
+                        p.next();
+                        int start = cost;
+                        Expr c = p.expr();
+                        p.expectWord("DO");
+                        cost += 1;
+                        Frame f = new Frame("WHILE", no, start);
+                        f.expr = c;
+                        f.current = new ArrayList<>();
+                        blocks.push(f);
+                    }
+                    case "END_WHILE" -> {
+                        p.next();
+                        Frame f = top(w, "WHILE");
+                        blocks.pop();
+                        emit(f.line, new While(f.expr, List.copyOf(f.current), cost - f.startCost));
+                    }
+                    case "REPEAT" -> {
+                        p.next();
+                        Frame f = new Frame("REPEAT", no, cost);
+                        f.current = new ArrayList<>();
+                        f.bodies.add(f.current);
+                        blocks.push(f);
+                    }
+                    case "UNTIL" -> {
+                        p.next();
+                        Frame f = top(w, "REPEAT");
+                        if (f.until != null) throw err("mi.error.st_unexpected", w);
+                        f.until = p.expr();
+                        cost += 1;
+                        f.current = null; // UNTIL 之后只能是 END_REPEAT
+                    }
+                    case "END_REPEAT" -> {
+                        p.next();
+                        Frame f = top(w, "REPEAT");
+                        if (f.until == null) throw err("mi.error.st_expected_word", "UNTIL", w);
+                        blocks.pop();
+                        int body = cost - f.startCost;
+                        emit(f.line, new Repeat(List.copyOf(f.bodies.isEmpty() ? List.of() : f.bodies.get(0)), f.until, body));
+                    }
+                    case "EXIT" -> {
+                        p.next();
+                        if (blocks.stream().noneMatch(Frame::loop)) throw err("mi.error.st_exit");
+                        emit(no, new Exit());
+                    }
+                    default -> {
+                        Frame f = blocks.peek();
+                        if (f != null && f.kind.equals("CASE") && f.otherwise == null
+                                && (k.kind() == Kind.NUM || k.sym("-") && p.peek(1).kind() == Kind.NUM)) {
+                            List<Range> labels = new ArrayList<>();
+                            do {
+                                double lo = p.signedNumber();
+                                double hi = p.accept("..") ? p.signedNumber() : lo;
+                                labels.add(new Range(Math.min(lo, hi), Math.max(lo, hi)));
+                            } while (p.accept(","));
+                            p.expect(":");
+                            f.current = new ArrayList<>();
+                            f.arms.add(new CaseArm(List.copyOf(labels), f.current));
+                            cost += 1;
+                        } else if (k.sym("[") || k.sym("(")) {
+                            throw err("mi.error.st_rung");
+                        } else {
+                            if (f != null && f.kind.equals("REPEAT") && f.until != null) throw err("mi.error.st_expected_word", "END_REPEAT", k);
+                            emit(no, p.statement(false));
+                        }
+                    }
+                }
+            }
+        }
+
         PlcProgram build() {
+            for (Frame f : blocks) errors.add(new Error(f.line, io.github.muxue1230.mi.core.gui.MiText.key("mi.error.st_unclosed", f.kind, f.endWord())));
             for (Transition t : transitions) {
                 if (steps.stream().noneMatch(s -> s.name().equals(t.from()))) errors.add(new Error(0, io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_from_step", t.from())));
                 if (steps.stream().noneMatch(s -> s.name().equals(t.to()))) errors.add(new Error(0, io.github.muxue1230.mi.core.gui.MiText.key("mi.error.no_to_step", t.to())));
@@ -302,6 +537,10 @@ public final class PlcProgram {
                 return true;
             }
             return false;
+        }
+
+        void expectWord(String w) {
+            if (!acceptWord(w)) throw new IllegalArgumentException(io.github.muxue1230.mi.core.gui.MiText.key("mi.error.st_expected_word", w, peek()));
         }
 
         void expect(String sym) {

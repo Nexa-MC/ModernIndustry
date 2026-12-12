@@ -36,7 +36,8 @@ final class PlcLexer {
             }
             int start = i;
             if (Character.isDigit(c) || (c == '.' && i + 1 < n && Character.isDigit(line.charAt(i + 1)))) {
-                while (i < n && (Character.isDigit(line.charAt(i)) || line.charAt(i) == '.' || line.charAt(i) == '_')) i++;
+                while (i < n && (Character.isDigit(line.charAt(i)) || line.charAt(i) == '_'
+                        || line.charAt(i) == '.' && !(i + 1 < n && line.charAt(i + 1) == '.'))) i++;
                 double v = Double.parseDouble(line.substring(start, i).replace("_", ""));
                 // 时间字面量：500ms、5s、2m、1h → 秒
                 int j = i;
@@ -80,7 +81,7 @@ final class PlcLexer {
                 }
             }
             String two = i + 1 < n ? line.substring(i, i + 2) : "";
-            if (two.equals(":=") || two.equals("<>") || two.equals("<=") || two.equals(">=") || two.equals("!=") || two.equals("==")) {
+            if (two.equals(":=") || two.equals("..") || two.equals("<>") || two.equals("<=") || two.equals(">=") || two.equals("!=") || two.equals("==")) {
                 out.add(new Token(Kind.SYM, two.equals("!=") ? "<>" : two.equals("==") ? "=" : two, 0, start));
                 i += 2;
                 continue;

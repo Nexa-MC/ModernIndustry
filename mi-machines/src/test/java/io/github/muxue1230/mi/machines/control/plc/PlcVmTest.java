@@ -199,4 +199,97 @@ class PlcVmTest {
                 """);
         assertTrue(p.errors().isEmpty(), () -> "README 示例应能解析：" + p.errors());
     }
+
+    // ---------------- 结构化文本（ST） ----------------
+
+    @Test
+    void stIfElsifElse() {
+        PlcVm vm = vm("""
+                IF 罐.level < 1000 THEN
+                    档 := 1;
+                ELSIF 罐.level < 5000 THEN
+                    档 := 2;
+                ELSE
+                    档 := 3;
+                    泵.run := 0;
+                END_IF
+                """);
+        FakeIo io = new FakeIo();
+        io.values.put("泵", 0.0);
+        for (double[] c : new double[][]{{500, 1}, {3000, 2}, {9000, 3}}) {
+            io.values.put("罐.LEVEL", c[0]);
+            vm.scan(io, 0.2);
+            assertEquals(c[1], vm.memory().get("档"), "液位 " + c[0]);
+        }
+        assertEquals(0.0, io.writes.get("泵.RUN"));
+    }
+
+    @Test
+    void stCaseWithRangesAndElse() {
+        PlcVm vm = vm("""
+                CASE 模式 OF
+                    0: 速度 := 0;
+                    1, 2: 速度 := 50;
+                    3..5: 速度 := 100;
+                ELSE
+                    速度 := -1;
+                END_CASE
+                """);
+        FakeIo io = new FakeIo();
+        for (double[] c : new double[][]{{0, 0}, {2, 50}, {4, 100}, {9, -1}}) {
+            vm.memory().put("模式", c[0]);
+            vm.scan(io, 0.2);
+            assertEquals(c[1], vm.memory().get("速度"), "模式 " + c[0]);
+        }
+    }
+
+    @Test
+    void stLoopsAndExit() {
+        PlcVm vm = vm("""
+                VAR 和, 积, n, k
+                和 := 0
+                FOR i := 1 TO 10 DO 和 := 和 + i; END_FOR
+                积 := 1
+                FOR j := 5 TO 1 BY -1 DO
+                    积 := 积 * j;
+                END_FOR
+                n := 0
+                WHILE n < 100 DO
+                    n := n + 7;
+                    IF n > 30 THEN EXIT; END_IF
+                END_WHILE
+                k := 0
+                REPEAT k := k + 1; UNTIL k >= 3 END_REPEAT
+                """);
+        vm.scan(new FakeIo(), 0.2);
+        assertEquals(55.0, vm.memory().get("和"));
+        assertEquals(120.0, vm.memory().get("积"));
+        assertEquals(35.0, vm.memory().get("n"), "EXIT 跳出 WHILE");
+        assertEquals(3.0, vm.memory().get("k"));
+        assertFalse(vm.watchdogTripped());
+    }
+
+    @Test
+    void stWatchdogStopsRunawayLoop() {
+        PlcVm vm = vm("x := 0\nWHILE TRUE DO x := x + 1; END_WHILE\ny := 1");
+        vm.scan(new FakeIo(), 0.2);
+        assertTrue(vm.watchdogTripped());
+        assertTrue(vm.memory().get("x") < PlcProgram.MAX_INSTRUCTIONS, "预算内就停");
+        assertEquals(null, vm.memory().get("y"), "看门狗中止本次扫描");
+    }
+
+    @Test
+    void stMixesWithLadderAndReportsErrors() {
+        PlcVm vm = vm("[启动] -> (运行)\nIF 运行 THEN 泵.run := 1; ELSE 泵.run := 0; END_IF");
+        FakeIo io = new FakeIo();
+        io.values.put("启动", 1.0);
+        io.values.put("泵", 0.0);
+        vm.scan(io, 0.2);
+        assertEquals(1.0, io.writes.get("泵.RUN"));
+        assertTrue(PlcProgram.parse("IF a THEN\nx := 1").errors().stream().anyMatch(e -> e.message().contains("st_unclosed")));
+        assertTrue(PlcProgram.parse("END_IF").errors().stream().anyMatch(e -> e.message().contains("st_unexpected")));
+        assertTrue(PlcProgram.parse("EXIT").errors().stream().anyMatch(e -> e.message().contains("st_exit")));
+        assertTrue(PlcProgram.parse("CASE a OF\nx := 1\nEND_CASE").errors().stream().anyMatch(e -> e.message().contains("st_case_label")));
+        assertTrue(PlcProgram.parse("x := 2.5 + .5").errors().isEmpty(), "小数照常解析");
+    }
 }

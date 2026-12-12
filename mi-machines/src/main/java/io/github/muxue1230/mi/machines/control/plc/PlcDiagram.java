@@ -26,6 +26,12 @@ public final class PlcDiagram {
                 case FbCall f -> net.box(0, 0, f);
                 case Assign a -> net.cell(0, 0, "assign", a.target().key() + " := " + label(a.value()), mem.get(a.target().key()));
                 case Act a -> net.cell(0, 0, "act", actLabel(a), null);
+                case If f -> net.cell(0, 0, "assign", "IF " + label(f.conditions().get(0)) + " THEN …", null);
+                case Case c -> net.cell(0, 0, "assign", "CASE " + label(c.selector()) + " OF …", null);
+                case For f -> net.cell(0, 0, "assign", "FOR " + f.variable().key() + " := " + label(f.from()) + " TO " + label(f.to()) + " …", null);
+                case While w -> net.cell(0, 0, "assign", "WHILE " + label(w.condition()) + " DO …", null);
+                case Repeat r -> net.cell(0, 0, "assign", "REPEAT … UNTIL " + label(r.until()), null);
+                case Exit e -> net.cell(0, 0, "act", "EXIT", null);
             }
             nets.add(net.tag("ld"));
         }
