@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "ICI",
+    "IDI"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "C": {
+      "item": "mi:control_board"
+    },
+    "D": {
+      "item": "mi:data_cable"
+    }
+  },
+  "result": {
+    "id": "mi:network_monitor",
+    "count": 1
+  }
+}

@@ -92,6 +92,9 @@ public final class MiItems {
 
     // ---- 石化 ----
     /** 勘探仪：探测附近的地下油藏。 */
+    /** 手持网络监视器：右键数据网络列出设备读数，潜行右键设施列出数据点。 */
+    public static final RegistryRef<Item> NETWORK_MONITOR = register("network_monitor",
+            () -> new io.github.muxue1230.mi.machines.control.NetworkMonitorItem(new Item.Properties().stacksTo(1)));
     public static final RegistryRef<Item> PROSPECTOR = register("prospector",
             () -> new io.github.muxue1230.mi.machines.world.ProspectorItem(new Item.Properties().stacksTo(1)));
     public static final RegistryRef<Item> POLYETHYLENE = simple("polyethylene");

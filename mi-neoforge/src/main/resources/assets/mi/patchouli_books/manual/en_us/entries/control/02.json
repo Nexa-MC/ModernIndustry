@@ -26,11 +26,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "It draws history curves, turns red when a limit is crossed and outputs a level-15 redstone signal; it only shows data and gives no advice.$(br2)$(2)SCAN 4$(br)ord := CALL(\"mi:order_read\", INDEX := 0)  # the most urgent order$(br)rec := CALL(\"mi:recipe_query\", ITEM := ord.ITEM, RECIPE := 0)$(br)stk := CALL(\"mi:inventory_count\", "
+      "text": "It draws history curves, turns red when a limit is crossed and outputs a level-15 redstone signal; it only shows data and gives no advice.$(li)$(l)Network Monitor$() (handheld): right-click a data cable or any device on the network to list every device in the data domain with its main reading in chat; "
     },
     {
       "type": "patchouli:text",
-      "text": "DEVICE := \"raw_bin\", ITEM := \"minecraft:raw_iron\")$(br)[P go] [stk.AVAILABLE >= 8] -> {CALL send CMD := \"mi:dispatch\" DEVICE := \"crusher\" RECIPE := 0 QTY := 4}$()"
+      "text": "sneak-right-click a facility controller to list all the data points it exposes (handy for finding field names when writing PLC code). Read-only, up to 20 lines at a time. Recipe: iron ingots around a glass pane, a control board and a data cable.$(br2)$(2)SCAN 4$(br)ord := CALL(\"mi:order_read\", INDEX := 0) "
+    },
+    {
+      "type": "patchouli:text",
+      "text": " # the most urgent order$(br)rec := CALL(\"mi:recipe_query\", ITEM := ord.ITEM, RECIPE := 0)$(br)stk := CALL(\"mi:inventory_count\", DEVICE := \"raw_bin\", ITEM := \"minecraft:raw_iron\")$(br)[P go] [stk.AVAILABLE >= 8] -> {CALL send CMD := \"mi:dispatch\" DEVICE := \"crusher\" RECIPE := 0 QTY := 4}$()"
     }
   ]
 }

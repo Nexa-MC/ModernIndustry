@@ -1199,5 +1199,10 @@
   "block.mi.high_pressure_pipe": "High-Pressure Pipe",
   "mi.gui.compressor_intake": "Intake (low pressure)",
   "mi.gui.compressor_outlet": "Outlet (compressed)",
-  "mi.gui.compressor_pressure": "Outlet pressure, bar (2–250)"
+  "mi.gui.compressor_pressure": "Outlet pressure, bar (2–250)",
+  "item.mi.network_monitor": "Network Monitor",
+  "mi.monitor.header": "Data network: %s devices",
+  "mi.monitor.points": "%s data points: %s",
+  "mi.monitor.more": "  … and %s more",
+  "mi.monitor.none": "No data network here"
 }

@@ -4,7 +4,9 @@ import io.github.muxue1230.mi.api.MiConstants;
 import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.api.unit.Units;
+import io.github.muxue1230.mi.machines.MiControl;
 import io.github.muxue1230.mi.machines.MiFluids;
+import io.github.muxue1230.mi.machines.MiItems;
 import io.github.muxue1230.mi.machines.MiPower;
 import io.github.muxue1230.mi.machines.MiTransport;
 import io.github.muxue1230.mi.machines.power.GasCompressorBlock;
@@ -76,6 +78,30 @@ public final class LogisticsGameTests {
             check(h, c.outlet().amount() > 0, "出口应有压好的气体");
             check(h, c.outlet().pressure() >= Units.bar(150), "出口气压应到 150 bar，实际 " + c.outlet().pressure() + " Pa");
         });
+    }
+
+    /** 手持网络监视器：右键数据线缆能列出网络上的设备；设施的数据点能读出来。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void networkMonitorReadsNetwork(GameTestHelper h) {
+        BlockPos cable = h.absolutePos(new BlockPos(2, 1, 2));
+        put(h, cable, MiControl.DATA_CABLE.get().defaultBlockState());
+        BlockPos belt = h.absolutePos(new BlockPos(3, 1, 2));
+        put(h, belt, MiTransport.CONVEYOR.get().defaultBlockState());
+        var be = (ConveyorBlock.ConveyorBlockEntity) h.getLevel().getBlockEntity(belt);
+        be.setLabel("进料带");
+        var found = io.github.muxue1230.mi.machines.control.DataNetwork.collect(h.getLevel(), cable);
+        check(h, found.contains(be), "数据网络应找到贴着线缆的传送带");
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(MiItems.NETWORK_MONITOR.get()));
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(cable), Direction.UP, cable, false);
+        var result = player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+        check(h, result.consumesAction(), "监视器右键线缆应生效，实际 " + result);
+        BlockPos ctrl = new BlockPos(4, 2, 6);
+        var furnace = MultiblockGameTests.build(h, "brick_furnace", ctrl, MvpGameTests.F, new int[0]);
+        MvpGameTests.form(h, furnace, "砖砌熔炉");
+        var points = io.github.muxue1230.mi.machines.control.NetworkMonitorItem.dataPoints(furnace);
+        check(h, !points.isEmpty(), "砖砌熔炉应公开数据点");
+        h.succeed();
     }
 
     private static int onBelt(ConveyorBlock.ConveyorBlockEntity[] row) {

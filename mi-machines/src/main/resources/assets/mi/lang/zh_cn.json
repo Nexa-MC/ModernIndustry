@@ -1199,5 +1199,10 @@
   "block.mi.high_pressure_pipe": "高压管",
   "mi.gui.compressor_intake": "进口（低压）",
   "mi.gui.compressor_outlet": "出口（已压缩）",
-  "mi.gui.compressor_pressure": "出口压力 bar（2–250）"
+  "mi.gui.compressor_pressure": "出口压力 bar（2–250）",
+  "item.mi.network_monitor": "手持网络监视器",
+  "mi.monitor.header": "数据网络：%s 台设备",
+  "mi.monitor.points": "%s 的数据点：%s 个",
+  "mi.monitor.more": "  ……还有 %s 条",
+  "mi.monitor.none": "这里没有数据网络"
 }
