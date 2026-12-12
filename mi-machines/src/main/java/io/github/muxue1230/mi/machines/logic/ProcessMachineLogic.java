@@ -100,6 +100,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     /** 安全阀整定压力 Pa；0 = 没有安全阀（不限压）。 */
     private final long reliefPressure;
     private long vented;
+    private final io.github.muxue1230.mi.machines.env.ReliefVent relief = new io.github.muxue1230.mi.machines.env.ReliefVent();
     private int lastDuration;
 
     @Override
@@ -169,7 +170,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         }
         PortSet ports = PortSet.of(ctx);
         lastRpm = ports.rpm();
-        if (reliefPressure > 0 && relieve(ports, dt)) {
+        if (reliefPressure > 0 && relieve(ctx, ports, dt)) {
             ctx.blocked(PRESSURE_RELIEF);
             ctx.setActive(false);
             ctx.markDirty();
@@ -278,14 +279,16 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
         ports.autoPush();
     }
 
-    /** 安全阀：进料口里压力超过整定值的流体按 {@value #RELIEF_RATE} mB/s 泄放。@return 是否在泄放 */
-    private boolean relieve(PortSet ports, int dt) {
+    /** 安全阀：进料口里压力超过整定值的流体按 {@value #RELIEF_RATE} mB/s 泄放，计入环境排放。@return 是否在泄放 */
+    private boolean relieve(StructureContext ctx, PortSet ports, int dt) {
         boolean any = false;
         for (io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity fp : ports.fluidIn) {
             if (fp.tank().isEmpty() || fp.tank().content().pressure() <= reliefPressure) continue;
             long n = Math.min(fp.tank().amount(), Math.max(1, RELIEF_RATE * dt / 20));
-            fp.tank().drain(fp.tank().fluid(), n, false);
+            var fluid = fp.tank().fluid();
+            fp.tank().drain(fluid, n, false);
             vented += n;
+            relief.vent(ctx.level(), fp.getBlockPos(), fluid, n);
             any = true;
         }
         return any;

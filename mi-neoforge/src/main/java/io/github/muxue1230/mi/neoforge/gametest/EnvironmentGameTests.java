@@ -107,6 +107,12 @@ public final class EnvironmentGameTests {
             int beforeSpill = p.read(fieldPos, PollutionMath.AIR);
             MiEnvironment.spilled(level, fieldPos, MiFluids.FLUE_GAS.get(), 2000);
             check(h, p.read(fieldPos, PollutionMath.AIR) == beforeSpill + 200, "洒出 2000 mB 烟气应给大气加 200 点");
+            // 安全阀泄放：1500 mB 二氧化硫（大气 200/1000 mB）→ 大气 +300；零头留到下次
+            int beforeRelief = p.read(fieldPos, PollutionMath.AIR);
+            var relief = new io.github.muxue1230.mi.machines.env.ReliefVent();
+            relief.vent(level, fieldPos, MiFluids.SULFUR_DIOXIDE.get(), 1500);
+            check(h, p.read(fieldPos, PollutionMath.AIR) == beforeRelief + 300,
+                    "安全阀泄放 1500 mB 二氧化硫应给大气加 300 点，实际 +" + (p.read(fieldPos, PollutionMath.AIR) - beforeRelief));
             // 废渣在地上消失：4 赤泥 → 土壤 +32
             int beforeMud = p.read(fieldPos, PollutionMath.SOIL);
             MiPlatform.get().events().fireItemExpire(level, new ItemEntity(level, fieldPos.getX() + 0.5, fieldPos.getY(), fieldPos.getZ() + 0.5,

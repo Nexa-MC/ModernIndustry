@@ -10,11 +10,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "and a basic controller can set any opening. A fluid tank holds 16 m³ per section and withstands 16 bar. Steam condenses and is lost along long pipes.$(br2)$(l)High-pressure gas$(): the Gas Compressor (MV, 100 kW rated) takes low-pressure gas from a pipe on its back (gases only) and compresses it to the outlet pressure (150 bar by default; 2–250 bar via its screen or $(2).pressure$() on the data network), "
+      "text": "and a basic controller can set any opening. A fluid tank holds 16 m³ per section and withstands 16 bar; above 16 bar its relief valve lets gas in at 16 bar (40 bar steam keeps only 16/40 of its volume) and vents the rest, which counts as air pollution, while the tank keeps working. Steam condenses and is lost along long pipes.$(br2)$(l)High-pressure gas$(): the Gas Compressor (MV, "
     },
     {
       "type": "patchouli:text",
-      "text": "then sends it out of its front into a pipe or a fluid input port. Energy follows isothermal compression: about 100 J × ln(outlet / inlet pressure) per mB, roughly 500 J/mB at 150 bar. The High-Pressure Pipe (alloy steel plates) withstands 250 bar, 400 °C and carries 2000 mB/s; ordinary steel pipe (64 bar) cannot take the compressor outlet. The data network also reads $(2).intake$(), $(2).outlet$() (mB) and $(2).count$() (total mB compressed)."
+      "text": "100 kW rated) takes low-pressure gas from a pipe on its back (gases only) and compresses it to the outlet pressure (150 bar by default; 2–250 bar via its screen or $(2).pressure$() on the data network), then sends it out of its front into a pipe or a fluid input port. Energy follows isothermal compression: about 100 J × ln(outlet / inlet pressure) per mB, roughly 500 J/mB at 150 bar. The High-Pressure Pipe (alloy steel plates) "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "withstands 250 bar, 400 °C and carries 2000 mB/s; ordinary steel pipe (64 bar) cannot take the compressor outlet. The data network also reads $(2).intake$(), $(2).outlet$() (mB) and $(2).count$() (total mB compressed)."
     }
   ]
 }

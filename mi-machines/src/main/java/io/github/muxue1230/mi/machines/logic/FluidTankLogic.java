@@ -37,11 +37,13 @@ import java.util.List;
  *   <li>保温层：罐壁的工业玻璃可以换成保温层，散热按保温层占罐壁的比例降低，全换成保温层时只剩十分之一；</li>
  *   <li>加热模块：尾部模块槽装加热夹套、接 LV 能源口后，把罐内流体保持在 heater_target（默认 90 °C）以上，
  *       每个夹套最多 heater_watts（默认 2 kW）；</li>
- *   <li>流体压力超过耐压等级则罐体报故障、拒收。</li>
+ *   <li>安全阀：进料压力超过耐压等级时，气体按 耐压/进料压力 的比例入罐（压到耐压），其余从安全阀排掉并计入环境排放；
+ *       液体几乎不可压缩，泄压只排极少量，按耐压入罐、不计泄放量。储罐照常工作，不报故障。</li>
  * </ul>
  */
 public final class FluidTankLogic implements StructureLogic {
     public static final ResourceLocation TYPE = MiConstants.id("fluid_tank");
+    /** 旧版本超压锁死用的原因码；现在超压走安全阀，留着给旧存档里的故障显示。 */
     public static final ReasonCode OVERPRESSURE = ReasonCode.of("overpressure");
     public static final int MAX_LAYERS = 4;
     private static final StructureCapability HEATING = StructureCapability.operation(MiConstants.id("heating"));
@@ -58,6 +60,9 @@ public final class FluidTankLogic implements StructureLogic {
     /** 罐壁里保温层所占比例（成型时统计）。 */
     private double insulation;
     private double lastHeaterWatts;
+    /** 安全阀累计泄放量 mB。 */
+    private long vented;
+    private final io.github.muxue1230.mi.machines.env.ReliefVent relief = new io.github.muxue1230.mi.machines.env.ReliefVent();
 
     public FluidTankLogic(CompoundTag p) {
         this.perSegment = p.contains("capacity_per_segment") ? p.getLong("capacity_per_segment") : 16 * Units.CUBIC_METER_MB;
@@ -189,9 +194,9 @@ public final class FluidTankLogic implements StructureLogic {
             TemperedFluid c = p.tank().content();
             if (c.isEmpty()) continue;
             if (c.pressure() > maxPressure) {
-                ctx.fault(OVERPRESSURE);
-                ctx.markDirty();
-                return;
+                long n = relieve(ctx, p, c);
+                if (n > 0) moved = true;
+                continue;
             }
             long n = fill(c, false);
             if (n > 0) {
@@ -214,9 +219,34 @@ public final class FluidTankLogic implements StructureLogic {
         sortLayers();
         thermal(ctx, energy, dt);
         ctx.setActive(moved);
+        // 泄放时储罐照常收发料，状态仍是运行；泄放量看数据点 vented
         if (moved) ctx.running();
         else ctx.idle();
         ctx.markDirty();
+    }
+
+    /**
+     * 安全阀：把进料口里超压的流体压到耐压再入罐。气体按 耐压/进料压力 折算，入罐 n mB 要从进料口取
+     * n × 进料压力/耐压 mB，差额从安全阀排掉；罐满收不下时不取料，也就不排。@return 消耗的进料 mB
+     */
+    private long relieve(StructureContext ctx, FluidPortBlockEntity port, TemperedFluid c) {
+        boolean gas = FluidPropertiesManager.INSTANCE.get(c.fluid()).gaseous();
+        long keep = gas ? Math.max(1, (long) Math.floor(c.amount() * (double) maxPressure / c.pressure())) : c.amount();
+        long n = fill(c.withAmount(keep).withPressure(maxPressure), false);
+        if (n <= 0) return 0;
+        long used = gas ? Math.min(c.amount(), (long) Math.ceil(n * (double) c.pressure() / maxPressure)) : n;
+        port.tank().drain(null, used, false);
+        long out = used - n;
+        if (out > 0) {
+            vented += out;
+            relief.vent(ctx.level(), port.getBlockPos(), c.fluid(), out);
+        }
+        return used;
+    }
+
+    /** 安全阀累计泄放量 mB。 */
+    public long vented() {
+        return vented;
     }
 
     /** 散热（保温层降低）与加热夹套。 */
@@ -268,6 +298,7 @@ public final class FluidTankLogic implements StructureLogic {
         if (!layers.isEmpty()) sink.put("temperature", Temperature.toCelsius(layers.getFirst().temperature()));
         if (insulation > 0) sink.put("insulation", Math.round(insulation * 100));
         if (lastHeaterWatts > 0) sink.put("heater_w", Math.round(lastHeaterWatts));
+        if (vented > 0) sink.put("vented", vented);
     }
 
     @Override
@@ -277,6 +308,7 @@ public final class FluidTankLogic implements StructureLogic {
         for (TemperedTank t : layers) list.add(t.save());
         tag.put("layers", list);
         tag.putDouble("insulation", insulation);
+        tag.putLong("vented", vented);
     }
 
     @Override
@@ -296,6 +328,7 @@ public final class FluidTankLogic implements StructureLogic {
             if (!t.isEmpty()) layers.add(t);
         }
         insulation = tag.getDouble("insulation");
+        vented = tag.getLong("vented");
         sortLayers();
     }
 }
