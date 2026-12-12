@@ -448,6 +448,15 @@ public final class DevGuiCheck {
                             .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.NORTH)
                             .setValue(io.github.muxue1230.mi.multiblock.block.MiBlockStateProperties.ACTIVE, true), 3);
                 }
+                // 第二排：创造模式电动机带三节传动轴（在转）、运行中的电动机、鼓风机、水泵
+                BlockPos r2 = base.offset(4, 0, -3);
+                level.setBlock(r2, io.github.muxue1230.mi.machines.MiPower.CREATIVE_MOTOR.get().defaultBlockState(), 3);
+                for (int k = 1; k <= 3; k++) level.setBlock(r2.east(k), io.github.muxue1230.mi.machines.MiPower.SHAFT.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, net.minecraft.core.Direction.Axis.X), 3);
+                var pw = net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED;
+                level.setBlock(r2.east(6), io.github.muxue1230.mi.machines.MiPower.ELECTRIC_MOTOR.get().defaultBlockState().setValue(pw, true), 2);
+                level.setBlock(r2.east(8), io.github.muxue1230.mi.machines.MiPower.AIR_BLOWER.get().defaultBlockState().setValue(pw, true), 2);
+                level.setBlock(r2.east(10), io.github.muxue1230.mi.machines.MiPower.WATER_PUMP.get().defaultBlockState().setValue(pw, true), 2);
                 System.out.println("[mi-effects] " + level.getBlockState(base) + " light " + level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, base.north()));
                 sp.teleportTo(level, base.getX() + 9.5, base.getY() + 3.2, base.getZ() - 6.5, 0f, 20f);
             });

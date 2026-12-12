@@ -100,4 +100,20 @@ public final class HazardGameTests {
             h.succeed();
         });
     }
+
+    /** 传动轴：有动力时外观在转（powered），动力撤掉后停下。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void shaftShowsSpinning(GameTestHelper h) {
+        put(h, p(h, 1), MiPower.CREATIVE_MOTOR.get().defaultBlockState());
+        for (int x = 2; x <= 4; x++) put(h, p(h, x), ProcessGameTests.line(MiPower.SHAFT.get(), Direction.Axis.X));
+        var powered = net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED;
+        h.runAfterDelay(30, () -> {
+            check(h, h.getLevel().getBlockState(p(h, 3)).getValue(powered), "有动力时传动轴应在转");
+            put(h, p(h, 1), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            h.runAfterDelay(80, () -> {
+                check(h, !h.getLevel().getBlockState(p(h, 3)).getValue(powered), "动力撤掉后传动轴应停");
+                h.succeed();
+            });
+        });
+    }
 }

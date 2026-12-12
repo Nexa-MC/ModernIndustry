@@ -1,15 +1,27 @@
 {
   "variants": {
-    "axis=x": {
+    "axis=x,powered=false": {
       "model": "mi:block/shaft",
       "x": 90,
       "y": 90
     },
-    "axis=y": {
+    "axis=x,powered=true": {
+      "model": "mi:block/shaft_spinning",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,powered=false": {
       "model": "mi:block/shaft"
     },
-    "axis=z": {
+    "axis=y,powered=true": {
+      "model": "mi:block/shaft_spinning"
+    },
+    "axis=z,powered=false": {
       "model": "mi:block/shaft",
+      "x": 90
+    },
+    "axis=z,powered=true": {
+      "model": "mi:block/shaft_spinning",
       "x": 90
     }
   }

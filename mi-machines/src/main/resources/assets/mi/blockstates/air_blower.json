@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "powered=false": {
       "model": "mi:block/air_blower"
+    },
+    "powered=true": {
+      "model": "mi:block/air_blower_running"
     }
   }
 }

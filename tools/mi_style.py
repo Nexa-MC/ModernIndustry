@@ -552,6 +552,19 @@ def t_shaft():
     return img
 
 
+def t_shaft_spin(n=8):
+    """转动的传动轴：一道纵向的键槽沿圆周移动。"""
+    frames = []
+    for k in range(n):
+        img = t_shaft()
+        x0 = (k * 16 // n) % 16
+        for y in range(1, 15):
+            img.putpixel((x0, y), c4(STEEL_DK))
+            img.putpixel(((x0 + 1) % 16, y), c4(tint(STEEL_LT, 25)))
+        frames.append(img)
+    return frames
+
+
 def t_motor_body(color):
     img = new()
     brushed(img, (0, 0, 15, 15), color, 16)
@@ -561,11 +574,11 @@ def t_motor_body(color):
     return img
 
 
-def t_fan():
+def t_fan(rot=0):
     img = plain_steel(GRAPHITE, 17)
     circle(img, 7.5, 7.5, 1.5, 6.5, GRAPHITE_DK)
     px = img.load()
-    for a in range(0, 360, 90):
+    for a in range(rot, 360 + rot, 90):
         for r in range(2, 7):
             x = round(7.5 + r * math.cos(math.radians(a + r * 12)))
             y = round(7.5 + r * math.sin(math.radians(a + r * 12)))
@@ -1035,6 +1048,30 @@ def rot6(m):
         "north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}, "up": {"x": 270}, "down": {"x": 90}}.items()}
 
 
+def running_frames(front, n=8):
+    """控制器运行动画：亮色像素（曲线、指示灯）随一道扫描光从左到右明暗起伏，红黄绿指示灯轮流闪。"""
+    import colorsys, math
+    frames = []
+    src = front.convert("RGBA")
+    for k in range(n):
+        img = src.copy()
+        px = img.load()
+        for y in range(16):
+            for x in range(16):
+                r, g, b, a = px[x, y]
+                h, l, sat = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+                if sat < 0.35 or l < 0.25:
+                    continue
+                phase = math.cos(2 * math.pi * (x / 16 - k / n))
+                f = 0.7 + 0.5 * max(0.0, phase)
+                if y <= 3:
+                    # 指示灯：每盏错开相位闪烁
+                    f = 1.25 if (x + k) % 3 == 0 else 0.55
+                px[x, y] = (min(255, int(r * f)), min(255, int(g * f)), min(255, int(b * f)), a)
+        frames.append(img)
+    return frames
+
+
 def rot4(m, prop="facing"):
     return {f"{prop}={f}": dict({"model": m}, **({"y": y} if y else {})) for f, y in
             {"north": 0, "east": 90, "south": 180, "west": 270}.items()}
@@ -1066,6 +1103,16 @@ class Writer:
         os.makedirs(os.path.dirname(p), exist_ok=True)
         img.save(p)
         return "mi:block/" + name
+
+    def anim(self, name, frames, frametime):
+        """竖排帧的动画贴图（原版 .mcmeta 动画）。"""
+        strip = Image.new("RGBA", (16, 16 * len(frames)))
+        for i, f in enumerate(frames):
+            strip.paste(f, (0, 16 * i))
+        ref = self.tex(name, strip)
+        with open(os.path.join(self.assets, "textures", "block", name + ".png.mcmeta"), "w", encoding="utf-8") as f:
+            json.dump({"animation": {"frametime": frametime, "interpolate": False}}, f)
+        return ref
 
     def block(self, name, textures, elements, states=None, item=None, render_type=None):
         """textures：变量名 → 贴图名或 PIL 图（图会按 name_变量名 存盘）。"""
@@ -1115,9 +1162,17 @@ def apply(assets, controllers, ores):
                    "coke_oven_controller": coke, "brick_furnace_controller": refractory}
     for name, accent in controllers.items():
         side = bricks_side.get(name, casing)
-        tm = {"front": w.tex(name + "_front", t_controller_front(accent)), "side": side, "top": side}
+        front = t_controller_front(accent)
+        tm = {"front": w.tex(name + "_front", front), "side": side, "top": side}
         w.json(f"models/block/{name}.json", model(tm, controller()))
-        w.json(f"blockstates/{name}.json", {"variants": {k: v for k, v in rot4(f"mi:block/{name}").items()}})
+        # 运行中：正面屏幕和指示灯动起来（动画贴图）
+        tma = dict(tm, front=w.anim(name + "_front_active", running_frames(front), 2))
+        w.json(f"models/block/{name}_active.json", model(tma, controller()))
+        variants = {}
+        for active in (False, True):
+            for k, v in rot4(f"mi:block/{name}" + ("_active" if active else "")).items():
+                variants[f"active={'true' if active else 'false'},{k}"] = v
+        w.json(f"blockstates/{name}.json", {"variants": variants})
         w.json(f"models/item/{name}.json", {"parent": f"mi:block/{name}"})
 
     ports = {
@@ -1149,10 +1204,18 @@ def apply(assets, controllers, ores):
         w.json(f"models/item/{name}.json", {"parent": f"mi:block/{name}"})
 
     base = w.tex("machine_base", plain_steel(GRAPHITE, 34))
-    w.block("electric_motor", {"base": base, "body": t_motor_body((60, 110, 150)), "end": t_fan(), "shaft": shaft_tex,
-                               "box": t_plain((70, 76, 84))}, motor())
-    w.block("air_blower", {"base": base, "body": t_motor_body((150, 170, 180)), "fan": t_fan(),
-                           "motor": t_motor_body((60, 110, 150))}, blower())
+    # 运行中（powered=true）：风扇转动（动画贴图）
+    fan_spin = w.anim("fan_spin", [t_fan(r) for r in (0, 22, 45, 67)], 1)
+    tm = w.block("electric_motor", {"base": base, "body": t_motor_body((60, 110, 150)), "end": t_fan(), "shaft": shaft_tex,
+                                    "box": t_plain((70, 76, 84))}, motor())
+    w.part("electric_motor_running", dict(tm, end=fan_spin), motor())
+    w.json("blockstates/electric_motor.json", {"variants": {"powered=false": {"model": "mi:block/electric_motor"},
+                                                            "powered=true": {"model": "mi:block/electric_motor_running"}}})
+    tm = w.block("air_blower", {"base": base, "body": t_motor_body((150, 170, 180)), "fan": t_fan(),
+                                "motor": t_motor_body((60, 110, 150))}, blower())
+    w.part("air_blower_running", dict(tm, fan=fan_spin), blower())
+    w.json("blockstates/air_blower.json", {"variants": {"powered=false": {"model": "mi:block/air_blower"},
+                                                        "powered=true": {"model": "mi:block/air_blower_running"}}})
     w.block("water_pump", {"base": base, "body": t_motor_body((50, 110, 190)), "fan": t_flange(FLUID_C, False),
                            "pipe": t_pipe(STEEL, FLUID_C), "motor": t_motor_body((60, 110, 150))}, pump())
     for name, color in {"creative_motor": (200, 90, 230), "creative_generator": (240, 90, 190)}.items():
@@ -1187,9 +1250,10 @@ def apply(assets, controllers, ores):
         w.json(f"blockstates/{name}.json", {"multipart": multipart_arms(f"mi:block/{name}", f"mi:block/{name}_arm")})
         w.json(f"models/item/{name}.json", {"parent": f"mi:block/{name}_inventory"})
     w.json("models/block/shaft.json", model({"shaft": shaft_tex, "end": flange}, shaft_model()))
+    w.json("models/block/shaft_spinning.json", model({"shaft": w.anim("shaft_spin", t_shaft_spin(), 1), "end": flange}, shaft_model()))
     w.json("blockstates/shaft.json", {"variants": {
-        f"axis={a}": dict({"model": "mi:block/shaft"}, **r) for a, r in
-        {"x": {"x": 90, "y": 90}, "y": {}, "z": {"x": 90}}.items()}})
+        f"axis={a},powered={pw}": dict({"model": "mi:block/shaft" + ("_spinning" if pw == "true" else "")}, **r)
+        for a, r in {"x": {"x": 90, "y": 90}, "y": {}, "z": {"x": 90}}.items() for pw in ("false", "true")}})
     w.json("models/item/shaft.json", {"parent": "mi:block/shaft"})
 
     # 断路器：外壳 + 手柄（合闸朝上、跳闸朝下）+ 电缆接线

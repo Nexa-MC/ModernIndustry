@@ -37,7 +37,7 @@ public class LineBlock extends Block {
         this.medium = medium;
         this.tier = tier;
         this.ohmPerBlock = ohmPerBlock;
-        BlockState s = stateDefinition.any().setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
+        BlockState s = stateDefinition.any().setValue(BlockStateProperties.AXIS, Direction.Axis.Y).setValue(BlockStateProperties.POWERED, false);
         for (var p : SIDES.values()) s = s.setValue(p, false);
         registerDefaultState(s);
     }
@@ -71,7 +71,7 @@ public class LineBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         // 构造时字段还没赋值：两种线路都带 axis 属性，电缆不使用它
-        builder.add(BlockStateProperties.AXIS);
+        builder.add(BlockStateProperties.AXIS, BlockStateProperties.POWERED);
         builder.add(SIDES.values().toArray(new net.minecraft.world.level.block.state.properties.Property<?>[0]));
     }
 

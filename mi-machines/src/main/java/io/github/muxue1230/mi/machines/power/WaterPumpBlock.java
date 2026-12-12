@@ -38,7 +38,21 @@ public class WaterPumpBlock extends Block implements EntityBlock {
 
     public WaterPumpBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false));
     }
+
+    @Override
+    public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (!state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) return;
+        for (int i = 0; i < 3; i++) level.addParticle(net.minecraft.core.particles.ParticleTypes.SPLASH, pos.getX() + random.nextDouble(),
+                pos.getY() + 1.0, pos.getZ() + random.nextDouble(), 0, 0.1, 0);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED);
+    }
+
 
     @Override
     protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
@@ -194,11 +208,15 @@ public class WaterPumpBlock extends Block implements EntityBlock {
             return false;
         }
 
+        final io.github.muxue1230.mi.machines.effect.RunIndicator indicator = new io.github.muxue1230.mi.machines.effect.RunIndicator();
+
         void tick(ServerLevel level) {
             electric.resetTick();
+            indicator.update(level, worldPosition);
             if (enabled && water < BUFFER && nextToWater(level)) {
                 long mb = Math.min(Math.min(MB_PER_TICK * speed / 100, BUFFER - water), electric.stored() / JOULES_PER_MB);
                 if (mb > 0) {
+                    indicator.mark(level);
                     electric.extract(mb * JOULES_PER_MB, false);
                     water += mb;
                     setChanged();

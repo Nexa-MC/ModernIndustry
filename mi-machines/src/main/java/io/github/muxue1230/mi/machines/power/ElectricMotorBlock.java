@@ -34,7 +34,14 @@ public class ElectricMotorBlock extends Block implements EntityBlock {
 
     public ElectricMotorBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false));
     }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED);
+    }
+
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -73,6 +80,7 @@ public class ElectricMotorBlock extends Block implements EntityBlock {
         final EnergyBuffer electric = new EnergyBuffer(EnergyMedium.ELECTRIC, VoltageTier.LV, RATED_POWER, RATED_POWER, RATED_POWER);
         final EnergyBuffer shaft = new EnergyBuffer(EnergyMedium.MECHANICAL, null, RATED_POWER, RATED_POWER, RATED_POWER);
         boolean running;
+        final io.github.muxue1230.mi.machines.effect.RunIndicator indicator = new io.github.muxue1230.mi.machines.effect.RunIndicator();
         private final EnergyEndpoint electricEnd = new EnergyEndpoint() {
             @Override public EnergyMedium medium() { return EnergyMedium.ELECTRIC; }
             @Override public VoltageTier tier() { return VoltageTier.LV; }
@@ -130,6 +138,8 @@ public class ElectricMotorBlock extends Block implements EntityBlock {
             long got = electric.extract(want, false);
             if (got > 0) shaft.insert(Math.round(got * EFFICIENCY), false);
             running = got > 0 || shaft.stored() > 0;
+            if (got > 0) indicator.mark(level);
+            indicator.update(level, worldPosition);
             if (shaft.stored() > 0) {
                 EnergyEndpoints.feedAdjacent(level, worldPosition, shaftEnd);
                 LineNetworks.get(level).pump(worldPosition, EnergyMedium.MECHANICAL);

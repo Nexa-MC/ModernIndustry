@@ -46,6 +46,7 @@ public final class ContactHazards {
 
     public static void init() {
         MiPlatform.get().events().onLevelTickEnd(level -> {
+            if (level.getGameTime() % 20 == 0) LineNetworks.get(level).sweepSpinning();
             if (!MiServerConfig.hazards || level.getGameTime() % PERIOD != 0) return;
             for (ServerPlayer p : level.players()) {
                 if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;

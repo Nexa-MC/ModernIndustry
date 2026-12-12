@@ -32,7 +32,21 @@ public class AirBlowerBlock extends Block implements EntityBlock {
 
     public AirBlowerBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false));
     }
+
+    @Override
+    public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (!state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) return;
+        level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, pos.getX() + random.nextDouble(), pos.getY() + 1.0,
+                pos.getZ() + random.nextDouble(), 0, 0.03, 0);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED);
+    }
+
 
     @Override
     protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
@@ -89,8 +103,11 @@ public class AirBlowerBlock extends Block implements EntityBlock {
             if (level instanceof ServerLevel sl) sl.destroyBlock(worldPosition, false);
         }
 
+        final io.github.muxue1230.mi.machines.effect.RunIndicator indicator = new io.github.muxue1230.mi.machines.effect.RunIndicator();
+
         void tick(ServerLevel level) {
             electric.resetTick();
+            indicator.update(level, worldPosition);
             long mb = Math.min(MB_PER_TICK, electric.stored() / JOULES_PER_MB);
             if (mb <= 0) return;
             long sent = 0;
@@ -101,6 +118,7 @@ public class AirBlowerBlock extends Block implements EntityBlock {
                 }
             }
             if (sent > 0) {
+                indicator.mark(level);
                 electric.extract(sent * JOULES_PER_MB, false);
                 setChanged();
             }

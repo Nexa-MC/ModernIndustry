@@ -37,6 +37,8 @@ public final class LineNetworks {
 
     private final ServerLevel level;
     private final Long2ObjectOpenHashMap<Net> byPos = new Long2ObjectOpenHashMap<>();
+    /** 外观在转的机械网络；没人再求解（动力没了、网络作废）时由 {@link #sweepSpinning} 停下来。 */
+    private final java.util.Set<Net> spinningNets = new java.util.HashSet<>();
 
     private LineNetworks(ServerLevel level) {
         this.level = level;
@@ -44,6 +46,31 @@ public final class LineNetworks {
 
     public static synchronized LineNetworks get(ServerLevel level) {
         return BY_LEVEL.computeIfAbsent(level, LineNetworks::new);
+    }
+
+    /** 每秒一次：超过 2 秒没求解的转动网络，把轴的外观停下来。 */
+    public void sweepSpinning() {
+        if (spinningNets.isEmpty()) return;
+        long now = level.getGameTime();
+        var it = spinningNets.iterator();
+        while (it.hasNext()) {
+            Net n = it.next();
+            if (!n.dead && now - n.lastSolve <= 40 && Boolean.TRUE.equals(n.spinning)) continue;
+            it.remove();
+            BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+            for (long p : n.lines) {
+                m.set(p);
+                if (!level.isLoaded(m)) continue;
+                Net cur = byPos.get(p);
+                if (cur != null && !cur.dead && cur != n && Boolean.TRUE.equals(cur.spinning)) continue;
+                BlockState s = level.getBlockState(m);
+                if (s.getBlock() instanceof LineBlock && s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) {
+                    level.setBlock(m, s.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false),
+                            net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+            if (!n.dead) n.spinning = false;
+        }
     }
 
     /** 线路 pos 变化：它和邻居所在的网络作废。 */
@@ -163,6 +190,8 @@ public final class LineNetworks {
         final it.unimi.dsi.fastutil.longs.LongArrayList breakers = new it.unimi.dsi.fastutil.longs.LongArrayList();
         /** 机械网络上次求解的实际转速。 */
         double lastRpm;
+        /** 传动轴外观是否在转（方块状态 powered）；null = 还没同步过。 */
+        @Nullable Boolean spinning;
         /** 电网上次求解时的电流类型（主规格 4.6）；null = 未定（没有带电的电源）。 */
         io.github.muxue1230.mi.api.energy.@Nullable CurrentType currentType;
         /** 交流电网的相位参考（构网电源里额定功率最大的那个）；其余构网电源锁到它上面。 */
@@ -262,6 +291,23 @@ public final class LineNetworks {
             return e == null ? List.of() : List.of(e);
         }
 
+        /** 传动轴转起来 / 停下时改方块状态（客户端换成转动的动画贴图），只通知客户端。 */
+        private void showSpinning(boolean spin) {
+            if (spin) spinningNets.add(this);
+            if (spinning != null && spinning == spin) return;
+            spinning = spin;
+            BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+            for (long p : lines) {
+                m.set(p);
+                BlockState s = level.getBlockState(m);
+                if (s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)
+                        && s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED) != spin) {
+                    level.setBlock(m, s.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, spin),
+                            net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+        }
+
         private void solve(long periodTicks) {
             reference = null;
             List<EnergyEndpoint> producers = new ArrayList<>();
@@ -286,6 +332,7 @@ public final class LineNetworks {
                 return;
             }
             if (producers.isEmpty() || consumers.isEmpty()) {
+                if (tier == null) showSpinning(producers.stream().anyMatch(e -> e.rpm() > 0));
                 lastPower = 0;
                 return;
             }
@@ -305,6 +352,7 @@ public final class LineNetworks {
                 }
                 rpm = loadedRpm(rpm, power, load, maxTorque);
                 lastRpm = rpm;
+                showSpinning(rpm > 0);
                 for (EnergyEndpoint e : producers) {
                     e.onLoad(supply > 0 ? load * e.available() / (double) supply : load / producers.size());
                 }
