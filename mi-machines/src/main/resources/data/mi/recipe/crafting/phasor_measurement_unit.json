@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "CQC"
+  ],
+  "key": {
+    "F": {
+      "item": "mi:frequency_reference"
+    },
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "Q": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "id": "mi:phasor_measurement_unit",
+    "count": 1
+  }
+}

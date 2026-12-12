@@ -240,6 +240,7 @@ Generators on an AC grid must share frequency and phase. AC grids joined by subs
 
 - **Repair**: a destroyed generator winding produces nothing; right-click the controller with 8 copper coils to rewind it.
 - **Manual synchronizing**: a PLC can write `SETPOINT_RPM` (rated ±5%) and `EXCITATION` (90–110%) on steam and gas turbines, and `FREQUENCY` (rated ±1 Hz) and `PHASE_OFFSET` (degrees) on a grid-forming inverter. A synchroscope on the data network reads `FREQ_A`, `FREQ_B`, `DF`, `DV`, `PHASE` (0.1°, −1800 to 1800), `ALLOW` and `BREAKER`, and takes `CLOSE` and `OPEN` writes. There is no built-in auto-synchronizer; write one in the PLC.
+- **Phasor measurement unit (PMU)**: sits on an AC line and measures the absolute phase angle of its grid against a world-wide time reference (rated frequency, phase 0 at tick 0). Put one on each of two distant grids that are not connected (for example the two ends of an HVDC link), and a PLC subtracting their `PHASE` values gets the phase difference between them, to judge remotely whether a breaker may close or to shift a grid-forming inverter station. Reads `PHASE` (0.1°, −1800–1800, main reading), `FREQ`, `VOLT` (%), `MEASURING`. Recipe: an ender frequency reference (1 ender pearl + 2 Nether quartz + 1 integrated circuit; the ender pearl stands in for a high-stability frequency reference such as an oven-controlled crystal or atomic clock) + 2 machine casings + 1 comparator.
 
 ![Synchroscope screen](img/acdc_synchroscope.png)
 
@@ -262,6 +263,7 @@ Pipes have temperature and pressure limits (copper 16 bar, steel 64 bar, fire-br
 The basic controller (MVP) controls devices on the data network with a rule table; the T4 programmable controller and the T6 factory controller are covered in the second half of this section.
 
 1. Connect the basic controller to the devices you want with **data cable** (a device touching the cable or the controller is enough): sensors, facility controllers, valves.
+   Distant devices can be linked with a pair of **microwave relays**: the antenna faces the way you look when placing it, and the first relay facing back within 256 blocks along that direction is its peer; the data cables touching each end join one network. It needs line of sight: any opaque block in between blocks it, and it cannot link into an unloaded chunk. Right-click with an empty hand to see whether it is linked. Recipe: 4 aluminum plates + 1 ender frequency reference + 1 integrated circuit + 1 machine casing → 2 relays.
 2. Right-click a device with a renamed **name tag** to give it a name. Without a name it uses its default: sensors use their type (temperature, pressure, level, inventory, power), facilities their structure name (for example small_boiler) and valves "valve".
 3. Attach **sensors** to what they measure (the face you click when placing one is the measured object):
 

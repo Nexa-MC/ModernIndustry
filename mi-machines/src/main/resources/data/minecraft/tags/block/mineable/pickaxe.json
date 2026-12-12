@@ -189,6 +189,8 @@
     "mi:precise_vibration_sensor",
     "mi:industrial_led_lamp",
     "mi:thermoelectric_generator",
+    "mi:phasor_measurement_unit",
+    "mi:microwave_relay",
     "mi:sphalerite_ore",
     "mi:bauxite_ore",
     "mi:fluorite_ore",

@@ -353,6 +353,8 @@ for _n, _c in {"high_temperature_sensor": (240, 140, 40), "ultra_high_temperatur
     SIMPLE_BLOCKS[_n] = (_c, "facing")
 SIMPLE_BLOCKS["industrial_led_lamp"] = ((240, 240, 228), "cube")  # 工业 LED 灯
 SIMPLE_BLOCKS["thermoelectric_generator"] = ((170, 90, 50), "cube")  # 温差发电模块
+SIMPLE_BLOCKS["phasor_measurement_unit"] = ((50, 120, 150), "cube")  # 同步相量测量装置
+SIMPLE_BLOCKS["microwave_relay"] = ((200, 205, 210), "facing")  # 微波中继
 # 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
 COMPAT_BLOCKS = {"power_coupler": "create"}
 BLOCK_COLORS = {"safety_valve": (190, 60, 50), "iron_turbine_rotor": (110, 104, 100), "catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60), "eddy_current_separator": (200, 140, 60),
@@ -439,6 +441,7 @@ ITEMS["arc_contact"] = ((150, 110, 90), 8, "plate")
 ITEMS["gan_led_chip"] = ((90, 120, 220), 6, "plate")
 ITEMS["white_led"] = ((245, 245, 220), 8, "lump")
 ITEMS["thermoelectric_leg"] = ((230, 150, 40), 10, "lump")
+ITEMS["frequency_reference"] = ((60, 160, 140), 8, "plate")
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["crude_oil", "naphtha", "diesel", "fuel_oil", "heavy_oil", "light_oil_mix", "titanium_tetrachloride"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]

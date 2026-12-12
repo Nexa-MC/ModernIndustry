@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AFA",
+    "AIA",
+    " M "
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "F": {
+      "item": "mi:frequency_reference"
+    },
+    "I": {
+      "item": "mi:integrated_circuit"
+    },
+    "M": {
+      "item": "mi:machine_casing"
+    }
+  },
+  "result": {
+    "id": "mi:microwave_relay",
+    "count": 2
+  }
+}

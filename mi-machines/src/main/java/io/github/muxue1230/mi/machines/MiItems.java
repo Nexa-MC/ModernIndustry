@@ -202,6 +202,8 @@ public final class MiItems {
     public static final RegistryRef<Item> GAN_LED_CHIP = simple("gan_led_chip");
     public static final RegistryRef<Item> WHITE_LED = simple("white_led");
     public static final RegistryRef<Item> THERMOELECTRIC_LEG = simple("thermoelectric_leg");
+    /** 末影频率基准（规格 4.4 末影珍珠 = 恒温晶振 / 原子钟一类的高稳频率基准）：做 PMU 和微波中继。 */
+    public static final RegistryRef<Item> FREQUENCY_REFERENCE = simple("frequency_reference");
 
     private MiItems() {}
 

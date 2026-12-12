@@ -31,6 +31,14 @@
     {
       "type": "patchouli:text",
       "text": "$(li)$(l)Manual synchronizing$(): a PLC can write $(2)SETPOINT_RPM$() (rated ±5%%) and $(2)EXCITATION$() (90–110%%) on steam and gas turbines, and $(2)FREQUENCY$() (rated ±1 Hz) and $(2)PHASE_OFFSET$() (degrees) on a grid-forming inverter. A synchroscope on the data network reads $(2)FREQ_A$(), $(2)FREQ_B$(), $(2)DF$(), $(2)DV$(), $(2)PHASE$() (0.1°, −1800 to 1800), $(2)ALLOW$() and $(2)BREAKER$(), and takes $(2)CLOSE$() and $(2)OPEN$() writes. There is no built-in auto-synchronizer; write one in the PLC."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)Phasor measurement unit (PMU)$(): sits on an AC line and measures the absolute phase angle of its grid against a world-wide time reference (rated frequency, phase 0 at tick 0). Put one on each of two distant grids that are not connected (for example the two ends of an HVDC link), and a PLC subtracting their $(2)PHASE$() values gets the phase difference between them, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "to judge remotely whether a breaker may close or to shift a grid-forming inverter station. Reads $(2)PHASE$() (0.1°, −1800–1800, main reading), $(2)FREQ$(), $(2)VOLT$() (%%), $(2)MEASURING$(). Recipe: an ender frequency reference (1 ender pearl + 2 Nether quartz + 1 integrated circuit; the ender pearl stands in for a high-stability frequency reference such as an oven-controlled crystal or atomic clock) + 2 machine casings + 1 comparator."
     }
   ]
 }

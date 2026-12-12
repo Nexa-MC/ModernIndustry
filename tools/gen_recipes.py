@@ -162,6 +162,10 @@ shaped("industrial_led_lamp", ["AWA", "LLL", "GGG"], {"A": "#c:plates/aluminum",
                                                      "G": "minecraft:glass_pane"}, count=4)
 # 温差发电模块：烈焰热电腿夹在铝板散热片之间，铜线引出
 shaped("thermoelectric_generator", ["ALA", "LWL", "ALA"], {"A": "#c:plates/aluminum", "L": "mi:thermoelectric_leg", "W": "mi:copper_wire"})
+# 末影珍珠当高稳频率基准（恒温晶振 / 原子钟的作用）：PMU 与微波中继
+shaped("frequency_reference", ["QEQ", " I "], {"Q": "minecraft:quartz", "E": "minecraft:ender_pearl", "I": "mi:integrated_circuit"})
+shaped("phasor_measurement_unit", [" F ", "CQC"], {"F": "mi:frequency_reference", "C": "machine_casing", "Q": "minecraft:comparator"})
+shaped("microwave_relay", ["AFA", "AIA", " M "], {"A": "#c:plates/aluminum", "F": "mi:frequency_reference", "I": "mi:integrated_circuit", "M": "machine_casing"}, count=2)
 shaped("precise_vibration_sensor", [" E ", "IVI"], {"E": "minecraft:echo_shard", "V": "vibration_sensor", "I": "mi:integrated_circuit"})
 shaped("lv_breaker", ["CLC"], {"C": "lv_cable", "L": "minecraft:lever"})
 shaped("mv_breaker", ["CLC"], {"C": "mv_cable", "L": "minecraft:lever"})

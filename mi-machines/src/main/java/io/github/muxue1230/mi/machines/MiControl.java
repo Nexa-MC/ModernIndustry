@@ -39,6 +39,9 @@ public final class MiControl {
     public static final RegistryRef<SensorBlock> PYROMETER_SENSOR = sensor("pyrometer_sensor", SensorBlock.Kind.PYROMETER);
     public static final RegistryRef<SensorBlock> VIBRATION_SENSOR = sensor("vibration_sensor", SensorBlock.Kind.VIBRATION);
     public static final RegistryRef<SensorBlock> PRECISE_VIBRATION_SENSOR = sensor("precise_vibration_sensor", SensorBlock.Kind.PRECISE_VIBRATION);
+    /** 微波中继：数据网络的无线一段，视距 256 格。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.control.MicrowaveRelayBlock> MICROWAVE_RELAY = register("microwave_relay",
+            () -> new io.github.muxue1230.mi.machines.control.MicrowaveRelayBlock(props().noOcclusion()));
     public static final RegistryRef<BreakerBlock> LV_BREAKER = register("lv_breaker",
             () -> new BreakerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1f, 3f)
                     .sound(SoundType.METAL).noOcclusion(), VoltageTier.LV));

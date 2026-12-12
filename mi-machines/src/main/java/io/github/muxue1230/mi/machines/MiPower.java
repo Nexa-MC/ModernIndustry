@@ -163,6 +163,9 @@ public final class MiPower {
     public static final RegistryRef<io.github.muxue1230.mi.machines.power.SynchroscopeBlock> SYNCHROSCOPE = register("synchroscope",
             () -> new io.github.muxue1230.mi.machines.power.SynchroscopeBlock(props().noOcclusion()
                     .lightLevel(st -> st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? 6 : 0)), Rarity.COMMON);
+    /** 同步相量测量装置 PMU：贴在交流线路上，按全世界共用的时间基准量本电网的绝对相角。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.power.PmuBlock> PMU = register("phasor_measurement_unit",
+            () -> new io.github.muxue1230.mi.machines.power.PmuBlock(props().noOcclusion()), Rarity.UNCOMMON);
 
     public static final RegistryRef<CreativeSourceBlock> CREATIVE_MOTOR = register("creative_motor",
             () -> new CreativeSourceBlock(props().noOcclusion(), EnergyMedium.MECHANICAL, 120), Rarity.EPIC);
@@ -223,6 +226,9 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.SynchroscopeBlock.ScopeBlockEntity>> SYNCHROSCOPE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("synchroscope", () -> MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.power.SynchroscopeBlock.ScopeBlockEntity::new, SYNCHROSCOPE.get()));
+    public static final RegistryRef<BlockEntityType<io.github.muxue1230.mi.machines.power.PmuBlock.PmuBlockEntity>> PMU_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("phasor_measurement_unit", () -> MiPlatform.get().createBlockEntityType(
+                    io.github.muxue1230.mi.machines.power.PmuBlock.PmuBlockEntity::new, PMU.get()));
 
     public static final RegistryRef<BlockEntityType<HeatTracedPipeBlock.HeaterBlockEntity>> HEAT_TRACED_PIPE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("heat_traced_fluid_pipe", () -> MiPlatform.get().createBlockEntityType(

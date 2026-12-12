@@ -232,6 +232,47 @@ public final class AcDcGameTests {
         return h.getLevel().getBlockState(p(h, 3)).getValue(BreakerBlock.OPEN);
     }
 
+    /** PMU：两张没连在一起的交流电网各贴一台，B 移相 90° 后两台的绝对相角差 90°（PHASE 是 0.1°）。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void pmuMeasuresPhaseAcrossGrids(GameTestHelper h) {
+        twoSystems(h, false);
+        put(h, p(h, 2).above(), MiPower.PMU.get().defaultBlockState());
+        put(h, p(h, 4).above(), MiPower.PMU.get().defaultBlockState());
+        h.runAfterDelay(25, () -> {
+            src(h, 5).shiftPhase(90);
+            h.runAfterDelay(6, () -> {
+                var a = (io.github.muxue1230.mi.machines.power.PmuBlock.PmuBlockEntity) h.getLevel().getBlockEntity(p(h, 2).above());
+                var b = (io.github.muxue1230.mi.machines.power.PmuBlock.PmuBlockEntity) h.getLevel().getBlockEntity(p(h, 4).above());
+                check(h, a.measuring() && b.measuring(), "两台 PMU 都应量到相量");
+                check(h, Math.abs(a.readControl("FREQ") - 50) < 0.01, "频率应为 50 Hz，实际 " + a.readControl("FREQ"));
+                double d = b.readControl("PHASE") - a.readControl("PHASE");
+                d = ((d + 1800) % 3600 + 3600) % 3600 - 1800;
+                check(h, Math.abs(d - 900) <= 2, "两台 PMU 的相角差应为 90.0°，实际 " + d / 10);
+                h.succeed();
+            });
+        });
+    }
+
+    /** 微波中继：两台对着的中继把两段数据线缆连成一个网络；中间放一块石头就断。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void microwaveRelayLinksDataNetwork(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos cable = h.absolutePos(new BlockPos(0, 1, 6));
+        put(h, cable, MiControl.DATA_CABLE.get().defaultBlockState());
+        var facing = net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+        put(h, h.absolutePos(new BlockPos(1, 1, 6)), MiControl.MICROWAVE_RELAY.get().defaultBlockState().setValue(facing, Direction.EAST));
+        put(h, h.absolutePos(new BlockPos(8, 1, 6)), MiControl.MICROWAVE_RELAY.get().defaultBlockState().setValue(facing, Direction.WEST));
+        BlockPos sensorPos = h.absolutePos(new BlockPos(8, 2, 6));
+        put(h, sensorPos, MiControl.TEMPERATURE_SENSOR.get().defaultBlockState().setValue(facing, Direction.UP));
+        var sensor = level.getBlockEntity(sensorPos);
+        var found = io.github.muxue1230.mi.machines.control.DataNetwork.collect(level, cable);
+        check(h, found.contains(sensor), "经微波中继应找到 7 格外的传感器");
+        put(h, h.absolutePos(new BlockPos(5, 1, 6)), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        found = io.github.muxue1230.mi.machines.control.DataNetwork.collect(level, cable);
+        check(h, !found.contains(sensor), "中间挡了一块石头，微波中继应断开");
+        h.succeed();
+    }
+
     /** 相角差 90°、有同期继电器：拒绝合闸。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 100)
     public static void syncRelayRefusesClose(GameTestHelper h) {
