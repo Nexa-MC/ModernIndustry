@@ -157,7 +157,7 @@ The wafer fab's cleanliness = the number of HEPA filter units; if a recipe's inp
   - Diamond wire saw: diamonds grind into 4 diamond dust in the jaw crusher; the electrolysis plant plates 4 steel wire + 1 diamond dust + 50 mB sulfuric acid into 4 wire saws (electroplated diamond wire). Wafer slicing uses 1 per batch.
   - Gold bonding wire: drawing bench, 1 gold ingot → 4. Integrated circuits use 1 per batch (chips are wire-bonded to their pins with gold).
   - Platinum-group metals: copper-zinc smelter, 2 sperrylite + 1 coke → platinum-group matte; a chemical reactor (heating jacket) refines it with chlorine into 2 platinum dust, with 25% rhodium dust and 10% iridium dust; the arc furnace melts them into ingots. Platinum ingots draw into platinum wire.
-  - Pt-Rh thermocouple: 3 platinum wire + 1 rhodium dust + 1 alumina → 2 (a type S thermocouple, for temperatures above 1000 °C). The gas turbine, precision casting and cubic press controllers need it.
+  - Pt-Rh thermocouple: 3 platinum wire + 1 rhodium dust + 1 alumina → 2 (a type B thermocouple, for temperatures above 1300 °C). The gas turbine, precision casting and cubic press controllers need it.
   - Industrial diamond: arc furnace, 4 coke → 2 graphite; 2 iron dust + 1 nickel dust → 3 Fe-Ni catalyst. **Cubic Press** (3×3×3, 2 item ports + 1 energy port, electrically heated to 1550 °C): graphite + catalyst → industrial diamond, 80% of the catalyst comes back, 30 s at 200 kW. 4 industrial diamonds + 1 steel plate → 4 drawing dies; industrial diamonds also grind into diamond dust.
 
 ### T5 Manufacturing

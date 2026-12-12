@@ -38,7 +38,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li2)Pt-Rh thermocouple: 3 platinum wire + 1 rhodium dust + 1 alumina → 2 (a type S thermocouple, for temperatures above 1000 °C). The gas turbine, precision casting and cubic press controllers need it.$(li2)Industrial diamond: arc furnace, 4 coke → 2 graphite; 2 iron dust + 1 nickel dust → 3 Fe-Ni catalyst. $(l)Cubic Press$() (3×3×3, 2 item ports + 1 energy port, "
+      "text": "$(li2)Pt-Rh thermocouple: 3 platinum wire + 1 rhodium dust + 1 alumina → 2 (a type B thermocouple, for temperatures above 1300 °C). The gas turbine, precision casting and cubic press controllers need it.$(li2)Industrial diamond: arc furnace, 4 coke → 2 graphite; 2 iron dust + 1 nickel dust → 3 Fe-Ni catalyst. $(l)Cubic Press$() (3×3×3, 2 item ports + 1 energy port, "
     },
     {
       "type": "patchouli:text",
