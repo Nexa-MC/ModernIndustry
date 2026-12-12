@@ -51,7 +51,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Pump Casing ×1 + #c:gears/steel ×1 + Machined Shaft ×1 + Motor Assembly ×1 + Bolt ×4 → Centrifugal Pump Assembly ×1 (4 s, 4 kW electric)"
+      "text": "$(li)Motor Housing ×1 + Copper Coil ×2 + Machined Shaft ×1 + Bronze Bushing ×2 + Bolt ×4 → Motor Assembly ×1 (4 s, 4 kW electric)$(li)Pump Casing ×1 + #c:gears/steel ×1 + Machined Shaft ×1 + Motor Assembly ×1 + Bolt ×4 → Centrifugal Pump Assembly ×1 (4 s, 4 kW electric)"
     }
   ]
 }

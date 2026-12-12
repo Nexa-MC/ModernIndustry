@@ -990,6 +990,51 @@ structure("tailings_pond", {
 for _waste, _water in (("tailings", 200), ("red_mud", 100), ("sludge", 100), ("eaf_dust", 50), ("ash", 50)):
     recipe("tailings_storage", _waste, [(f"mi:{_waste}", 4)], [], [], [("minecraft:water", _water, 25)], duration=200)
 
+# ======================== 产出回流（难度曲线规格 4.3 / 阶段 3） ========================
+# 原则：只新增配方产出原版物品，不删改原版配方；每条都比原版做法省料或给闲置材料找下游。
+# 矿渣水泥：炉渣磨细成矿渣粉，和石灰石（或粉煤灰）在砖砌熔炉里烧。现实熟料要 1450 °C，
+# 砖砌熔炉最高约 1150 °C，这里按熔炉能到的 1100 °C 起烧（与规格的 1450 °C 有偏差，见 balance.md）
+recipe("jaw_crusher", "slag", [("mi:slag", 1)], [], [("mi:slag_powder", 1)], duration=40, energy=("mechanical", 2000))
+recipe("brick_furnace", "cement", [("mi:slag_powder", 2), ("mi:limestone", 1)], [], [("mi:cement", 4)], duration=400,
+       conditions={"min_temperature": 1100})
+recipe("brick_furnace", "cement_fly_ash", [("mi:slag_powder", 2), ("mi:ash", 2)], [], [("mi:cement", 4)], duration=400,
+       conditions={"min_temperature": 1100}, priority=-1)
+# 托马斯磷肥：转炉钢渣含磷，磨细就是肥料（原版 1 骨头 → 3 骨粉）
+recipe("jaw_crusher", "steel_slag", [("mi:steel_slag", 1)], [], [("minecraft:bone_meal", 3)], duration=40,
+       energy=("mechanical", 2000))
+# 赤泥烧结砖：4 赤泥 + 1 黏土球 → 2 砖块（原版 4 黏土球 → 4 红砖 → 1 砖块）
+recipe("brick_furnace", "red_mud_bricks", [("mi:red_mud", 4), ("minecraft:clay_ball", 1)], [], [("minecraft:bricks", 2)],
+       duration=200, conditions={"min_temperature": 1000})
+# 尾矿制砂：原版沙、沙砾只能挖
+recipe("jaw_crusher", "tailings", [("mi:tailings", 1)], [], [("minecraft:sand", 1), ("minecraft:gravel", 1, 0.5)],
+       duration=20, energy=("mechanical", 2000))
+# 平板玻璃：提纯石英砂 4 → 玻璃 6（原版 1 沙 → 1 玻璃）
+recipe("brick_furnace", "glass", [("mi:quartz_sand", 4)], [], [("minecraft:glass", 6)], duration=200,
+       conditions={"min_temperature": 1100})
+# 聚丙烯：丙烯聚合（同聚乙烯），拉拔成丙纶线
+recipe("polymerization", "polypropylene", [("mi:polymerization_catalyst", 1)], [("mi:propylene", 1000)],
+       [("mi:polypropylene", 8), ("mi:polymerization_catalyst", 1, 0.9, True)], duration=400, conditions={})
+recipe("chemical_reactor", "polypropylene", [("mi:polymerization_catalyst", 1)], [("mi:propylene", 1000)],
+       [("mi:polypropylene", 8), ("mi:polymerization_catalyst", 1, 0.9, True)], duration=400, energy=("electric", 16000),
+       conditions={"min_pressure": 10, "capabilities": {"mi:stirring": 1, "mi:cooling": 1}})
+recipe("drawing", "polypropylene_string", [("mi:polypropylene", 1)], [], [("minecraft:string", 4)], duration=40,
+       energy=("mechanical", 2000))
+# 火法炼铅：方铅（PbS）焙烧还原，硫进烟气送制酸
+recipe("copper_smelter", "lead_smelting", [("mi:galena_concentrate", 2), ("mi:coke", 1)], [],
+       [("mi:lead_ingot", 2), ("mi:slag", 1, 1, True)], [("mi:sulfur_dioxide", 500, 300, True)], duration=200, priority=-2)
+# 镓回收：镓渣碱浸后电解
+recipe("electrolysis", "gallium", [("mi:gallium_slag", 4)], [("mi:caustic_soda", 250)], [("mi:gallium", 1)], [],
+       duration=400, energy=("electric", 16000), purity="high")
+# 热浸镀锌：钢板浸熔锌（36 mB / 2 板，即 1 锭锌镀 8 板）；反应釜加热时也可以直接投锌锭
+recipe("chemical_reactor", "galvanizing", [("mi:steel_plate", 2)], [("mi:molten_zinc", 36, 420)],
+       [("mi:galvanized_steel_plate", 2)], duration=100, energy=("electric", 4000))
+recipe("chemical_reactor", "galvanizing_ingot", [("mi:steel_plate", 8), ("mi:zinc_ingot", 1)], [],
+       [("mi:galvanized_steel_plate", 8)], duration=400, energy=("electric", 8000), conditions={"capabilities": HEAT},
+       priority=-1)
+# 青铜轴瓦（滑动轴承）可替代滚动轴承装电动机组件
+assembly("motor_assembly_bronze_bushing", ("mi:motor_housing", 1),
+         [("mi:copper_coil", 2), ("mi:machined_shaft", 1), ("mi:bronze_bushing", 2), ("mi:bolt", 4)], ("mi:motor_assembly", 1))
+
 # 手写的结构定义（MVP 早期）：只补交直流参数
 for _name, _extra in HAND_WRITTEN_CURRENT.items():
     _path = os.path.join(DATA, "mi", "structure", f"{_name}.json")

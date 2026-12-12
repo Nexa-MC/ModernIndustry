@@ -1,0 +1,31 @@
+{
+  "type": "mi:process",
+  "process": "mi:brick_furnace",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:slag_powder"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "mi:limestone"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:cement",
+        "count": 4
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_temperature": 1100
+  },
+  "duration": 400
+}

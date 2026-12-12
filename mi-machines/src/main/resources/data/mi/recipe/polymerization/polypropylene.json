@@ -1,0 +1,36 @@
+{
+  "type": "mi:process",
+  "process": "mi:polymerization",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:polymerization_catalyst"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:propylene",
+      "amount": 1000
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:polypropylene",
+        "count": 8
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:polymerization_catalyst",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.9
+    }
+  ],
+  "duration": 400
+}

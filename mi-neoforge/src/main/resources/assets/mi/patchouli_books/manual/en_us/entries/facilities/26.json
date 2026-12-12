@@ -56,11 +56,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Arc Furnace Dust ×4 + Sulfuric Acid 250 mB → Zinc Dust ×2 + Slag ×1 (10 s, 6 kW electric, heating jacket)$(li)Diesel 100 mB + Sulfuric Acid 50 mB → Flotation Reagent 200 mB (5 s, 4 kW electric, agitator)$(li)Naphtha 500 mB + Sulfuric Acid 50 mB → Photoresist 250 mB (10 s, 6 kW electric, agitator)$(li)Polyethylene Pellets ×4 → Naphtha 400 mB + Fuel Gas 300 mB (15 s, 12 kW electric, heating jacket)"
+      "text": "$(li)Arc Furnace Dust ×4 + Sulfuric Acid 250 mB → Zinc Dust ×2 + Slag ×1 (10 s, 6 kW electric, heating jacket)$(li)Diesel 100 mB + Sulfuric Acid 50 mB → Flotation Reagent 200 mB (5 s, 4 kW electric, agitator)$(li)#c:plates/steel ×2 + Molten Zinc 36 mB (≥420 °C) → Galvanized Steel Plate ×2 (5 s, 4 kW electric)$(li)#c:plates/steel ×8 + #c:ingots/zinc ×1 → Galvanized Steel Plate ×8 (20 s, 8 kW electric, heating jacket)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Polymerization Catalyst ×1 + Ethylene 1000 mB → Polyethylene Pellets ×8 + Polymerization Catalyst ×1 (90%%) (20 s, 16 kW electric, ≥10 bar, agitator, cooling coil)$(li)#c:dusts/aluminum ×1 + Titanium Tetrachloride 100 mB → Polymerization Catalyst ×4 (10 s, 4 kW electric, agitator)$(li)Trichlorosilane 1000 mB + Hydrogen 500 mB → Polysilicon ×2 + Chlorine 250 mB (30 s, 30 kW electric, "
+      "text": "$(li)Naphtha 500 mB + Sulfuric Acid 50 mB → Photoresist 250 mB (10 s, 6 kW electric, agitator)$(li)Polyethylene Pellets ×4 → Naphtha 400 mB + Fuel Gas 300 mB (15 s, 12 kW electric, heating jacket)$(li)Polymerization Catalyst ×1 + Ethylene 1000 mB → Polyethylene Pellets ×8 + Polymerization Catalyst ×1 (90%%) (20 s, 16 kW electric, ≥10 bar, agitator, cooling coil)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)#c:dusts/aluminum ×1 + Titanium Tetrachloride 100 mB → Polymerization Catalyst ×4 (10 s, 4 kW electric, agitator)$(li)Polymerization Catalyst ×1 + Propylene 1000 mB → Polypropylene Pellets ×8 + Polymerization Catalyst ×1 (90%%) (20 s, 16 kW electric, ≥10 bar, agitator, cooling coil)$(li)Trichlorosilane 1000 mB + Hydrogen 500 mB → Polysilicon ×2 + Chlorine 250 mB (30 s, 30 kW electric, "
     },
     {
       "type": "patchouli:text",

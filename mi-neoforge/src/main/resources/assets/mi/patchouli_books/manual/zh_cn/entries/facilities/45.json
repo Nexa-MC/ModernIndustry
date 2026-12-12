@@ -42,11 +42,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:rods/bronze ×1 → 青铜线 ×2（3 s，4 kW 机械）$(li)#c:ingots/copper ×1 → 铜棒 ×1（4 s，4 kW 机械）$(li)#c:rods/copper ×1 → 铜线 ×2（3 s，4 kW 机械）$(li)#c:ingots/iron ×1 → 铁棒 ×1（4 s，4 kW 机械）$(li)#c:rods/iron ×1 → 铁线 ×2（3 s，4 kW 机械）$(li)#c:ingots/stainless_steel ×1 → 不锈钢棒 ×1（4 s，4 kW 机械）$(li)#c:ingots/steel ×1 → 钢棒 ×1（4 s，4 kW 机械）"
+      "text": "$(li)#c:rods/bronze ×1 → 青铜线 ×2（3 s，4 kW 机械）$(li)#c:ingots/copper ×1 → 铜棒 ×1（4 s，4 kW 机械）$(li)#c:rods/copper ×1 → 铜线 ×2（3 s，4 kW 机械）$(li)#c:ingots/iron ×1 → 铁棒 ×1（4 s，4 kW 机械）$(li)#c:rods/iron ×1 → 铁线 ×2（3 s，4 kW 机械）$(li)聚丙烯粒 ×1 → minecraft:string ×4（2 s，2 kW 机械）$(li)#c:ingots/stainless_steel ×1 → 不锈钢棒 ×1（4 s，4 kW 机械）"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:rods/steel ×1 → 钢线 ×2（3 s，4 kW 机械）$(li)#c:ingots/superalloy ×1 → 高温合金棒 ×1（4 s，4 kW 机械）$(li)#c:ingots/tin ×1 → 锡棒 ×1（4 s，4 kW 机械）$(li)#c:rods/tin ×1 → 锡线 ×2（3 s，4 kW 机械）$(li)#c:ingots/zinc ×1 → 锌棒 ×1（4 s，4 kW 机械）$(li)#c:rods/zinc ×1 → 锌线 ×2（3 s，4 kW 机械）"
+      "text": "$(li)#c:ingots/steel ×1 → 钢棒 ×1（4 s，4 kW 机械）$(li)#c:rods/steel ×1 → 钢线 ×2（3 s，4 kW 机械）$(li)#c:ingots/superalloy ×1 → 高温合金棒 ×1（4 s，4 kW 机械）$(li)#c:ingots/tin ×1 → 锡棒 ×1（4 s，4 kW 机械）$(li)#c:rods/tin ×1 → 锡线 ×2（3 s，4 kW 机械）$(li)#c:ingots/zinc ×1 → 锌棒 ×1（4 s，4 kW 机械）$(li)#c:rods/zinc ×1 → 锌线 ×2（3 s，4 kW 机械）"
     }
   ]
 }

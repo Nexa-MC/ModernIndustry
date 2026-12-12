@@ -138,6 +138,36 @@ hand_plates = sum(row.count("P") for row in hand_gear["pattern"]) / hand_gear["r
 check("优越性", "机加工比手工齿轮省料", hand_plates * item_out(gear, "mi:steel_gear") / sum(
     i["count"] for i in gear.get("item_inputs", [])), 8, "倍")
 
+# ---------- 产出回流原版（难度曲线规格 4.3）：每条和原版做法比 ----------
+def crafting(name):
+    return json.load(open(os.path.join(DATA, "recipe", "crafting", name + ".json"), encoding="utf-8"))
+
+
+def better(name, mi, vanilla, unit):
+    ok = mi > vanilla
+    rows.append(("回流原版", f"{name}（原版 {vanilla:.3g}）", mi, vanilla, unit, ok, ""))
+    if not ok:
+        failed.append(f"回流原版 / {name}：{mi:.3g} 不比原版 {vanilla:.3g} 省")
+
+
+slag_bm = recipe("jaw_crusher/steel_slag")
+check("回流原版", "1 钢渣 → 骨粉（同 1 骨头，新来源）", item_out(slag_bm, "minecraft:bone_meal") / item_in(slag_bm, "mi:steel_slag"), 3, "骨粉")
+red = recipe("brick_furnace/red_mud_bricks")
+better("每个黏土球 → 砖块", item_out(red, "minecraft:bricks") / item_in(red, "minecraft:clay_ball"), 0.25, "块")
+gl = recipe("brick_furnace/glass")
+better("每份石英砂 → 玻璃，对比每份沙", item_out(gl, "minecraft:glass") / item_in(gl, "mi:quartz_sand"), 1, "块")
+concrete = crafting("concrete_powder_from_cement")
+dyes = sum(1 for i in concrete["ingredients"] if "dye" in json.dumps(i))
+rows.append(("回流原版", "水泥混凝土粉：8 份要的染料（原版 1）", dyes, 0, "个", dyes == 0, ""))
+rail = crafting("rail_from_steel")
+better("每根钢棒 / 铁锭 → 铁轨", rail["result"]["count"] / sum(r.count("R") for r in rail["pattern"]), 16 / 6, "根")
+bucket = crafting("bucket_from_steel")
+better("每块钢板 / 铁锭 → 桶", bucket["result"]["count"] / sum(r.count("P") for r in bucket["pattern"]), 1 / 3, "个")
+tail = recipe("jaw_crusher/tailings")
+check("回流原版", "1 尾矿 → 沙（原版无来源）", item_out(tail, "minecraft:sand"), 1, "份")
+cement = recipe("brick_furnace/cement")
+check("回流原版", "2 矿渣粉 + 1 石灰石 → 水泥", item_out(cement, "mi:cement"), 4, "份")
+
 # ---------- 输出 ----------
 lines = ["# 平衡核对", "", "由 `tools/balance_check.py` 从配方与结构数据生成，对照设施规格第 8 节（容差 2%）。", "",
          "| 分组 | 项目 | 数据算出 | 规格 | 单位 | 结果 |", "|---|---|---|---|---|---|"]

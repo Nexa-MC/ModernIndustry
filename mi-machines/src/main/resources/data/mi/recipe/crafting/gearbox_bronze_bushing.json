@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ISI",
+    "SBS",
+    "ISI"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "S": {
+      "item": "mi:shaft"
+    },
+    "B": {
+      "item": "mi:bronze_bushing"
+    }
+  },
+  "result": {
+    "id": "mi:gearbox",
+    "count": 1
+  }
+}

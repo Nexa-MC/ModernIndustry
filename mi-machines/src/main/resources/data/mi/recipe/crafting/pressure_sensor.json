@@ -10,7 +10,7 @@
       "item": "minecraft:piston"
     },
     "C": {
-      "item": "mi:machine_casing"
+      "tag": "c:plates/brass"
     },
     "Q": {
       "item": "minecraft:comparator"

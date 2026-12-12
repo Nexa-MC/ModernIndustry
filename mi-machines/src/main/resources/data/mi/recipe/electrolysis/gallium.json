@@ -1,0 +1,33 @@
+{
+  "type": "mi:process",
+  "process": "mi:electrolysis",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:gallium_slag"
+      },
+      "count": 4
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:caustic_soda",
+      "amount": 250
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:gallium",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 400,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 16000
+  },
+  "output_purity": "high"
+}

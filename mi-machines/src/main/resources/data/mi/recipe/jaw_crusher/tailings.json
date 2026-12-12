@@ -1,0 +1,34 @@
+{
+  "type": "mi:process",
+  "process": "mi:jaw_crusher",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:tailings"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "minecraft:sand",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "minecraft:gravel",
+        "count": 1
+      },
+      "byproduct": false,
+      "chance": 0.5
+    }
+  ],
+  "duration": 20,
+  "energy": {
+    "medium": "mi:mechanical",
+    "power": 2000
+  }
+}

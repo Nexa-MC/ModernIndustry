@@ -153,6 +153,22 @@ public final class MiItems {
     /** 钛锡超导线：超导电缆的芯线。 */
     public static final RegistryRef<Item> SUPERCONDUCTING_WIRE = simple("superconducting_wire");
 
+    // ---- 产出回流（难度曲线规格 4.3）：副产物和闲置材料的下游 ----
+    /** 矿渣粉：高炉炉渣在颚式破碎机里磨细。 */
+    public static final RegistryRef<Item> SLAG_POWDER = simple("slag_powder");
+    /** 矿渣水泥：矿渣粉 + 石灰石（或粉煤灰）在砖砌熔炉里烧成；和沙、沙砾做混凝土粉。 */
+    public static final RegistryRef<Item> CEMENT = simple("cement");
+    /** 聚丙烯粒：丙烯聚合，拉拔成丙纶线。 */
+    public static final RegistryRef<Item> POLYPROPYLENE = simple("polypropylene");
+    /** 铅锭：方铅精矿 + 焦炭在铜锌冶炼厂火法炼铅，挂 c:ingots/lead，别的模组的铅也通用。 */
+    public static final RegistryRef<Item> LEAD_INGOT = simple("lead_ingot");
+    /** 镓：氧化铝厂的镓渣碱液电解回收。 */
+    public static final RegistryRef<Item> GALLIUM = simple("gallium");
+    /** 镀锌钢板：钢板热浸镀锌。 */
+    public static final RegistryRef<Item> GALVANIZED_STEEL_PLATE = simple("galvanized_steel_plate");
+    /** 青铜轴瓦：滑动轴承，替代滚动轴承。 */
+    public static final RegistryRef<Item> BRONZE_BUSHING = simple("bronze_bushing");
+
     private MiItems() {}
 
     private static RegistryRef<Item> register(String name, java.util.function.Supplier<Item> factory) {

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R R",
+    "RSR",
+    "R R"
+  ],
+  "key": {
+    "R": {
+      "tag": "c:rods/steel"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "minecraft:rail",
+    "count": 24
+  }
+}

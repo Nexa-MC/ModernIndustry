@@ -1,0 +1,25 @@
+{
+  "type": "mi:process",
+  "process": "mi:brick_furnace",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:quartz_sand"
+      },
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "minecraft:glass",
+        "count": 6
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_temperature": 1100
+  },
+  "duration": 200
+}

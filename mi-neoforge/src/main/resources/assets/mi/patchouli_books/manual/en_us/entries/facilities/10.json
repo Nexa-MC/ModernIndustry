@@ -46,11 +46,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Recipes$()$(li)Brine 1000 mB → Caustic Soda Solution 250 mB + Chlorine 250 mB + Hydrogen 250 mB (20 s, 20 kW electric)$(li)Blister Copper Anode ×1 + Sulfuric Acid 5 mB → Copper Ingot ×1 (20 s, 12 kW electric)$(li)#c:ingots/copper ×1 + Sulfuric Acid 10 mB → Copper Ingot ×1 (30 s, 16 kW electric)$(li)Nickel Concentrate ×2 + Sulfuric Acid 100 mB → Nickel Ingot ×1 (20 s, "
+      "text": "$(l)Recipes$()$(li)Brine 1000 mB → Caustic Soda Solution 250 mB + Chlorine 250 mB + Hydrogen 250 mB (20 s, 20 kW electric)$(li)Blister Copper Anode ×1 + Sulfuric Acid 5 mB → Copper Ingot ×1 (20 s, 12 kW electric)$(li)#c:ingots/copper ×1 + Sulfuric Acid 10 mB → Copper Ingot ×1 (30 s, 16 kW electric)$(li)Gallium Slag ×4 + Caustic Soda Solution 250 mB → Gallium ×1 (20 s, "
     },
     {
       "type": "patchouli:text",
-      "text": "18 kW electric)$(li)Zinc Calcine ×2 + Sulfuric Acid 100 mB → Zinc Ingot ×1 (20 s, 16 kW electric)"
+      "text": "16 kW electric)$(li)Nickel Concentrate ×2 + Sulfuric Acid 100 mB → Nickel Ingot ×1 (20 s, 18 kW electric)$(li)Zinc Calcine ×2 + Sulfuric Acid 100 mB → Zinc Ingot ×1 (20 s, 16 kW electric)"
     }
   ]
 }

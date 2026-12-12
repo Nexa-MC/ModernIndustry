@@ -1,0 +1,38 @@
+{
+  "type": "mi:process",
+  "process": "mi:chemical_reactor",
+  "priority": -1,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "tag": "c:plates/steel"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "tag": "c:ingots/zinc"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:galvanized_steel_plate",
+        "count": 8
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:operation/heating": 1
+    }
+  },
+  "duration": 400,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 8000
+  }
+}

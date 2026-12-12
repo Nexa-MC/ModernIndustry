@@ -1279,5 +1279,12 @@
   "block.mi.native_sulfur_ore": "下界硫矿石",
   "block.mi.sperrylite_ore": "砷铂矿石",
   "item.mi.native_sulfur": "自然硫",
-  "item.mi.sperrylite": "砷铂矿"
+  "item.mi.sperrylite": "砷铂矿",
+  "item.mi.slag_powder": "矿渣粉",
+  "item.mi.cement": "矿渣水泥",
+  "item.mi.polypropylene": "聚丙烯粒",
+  "item.mi.lead_ingot": "铅锭",
+  "item.mi.gallium": "镓",
+  "item.mi.galvanized_steel_plate": "镀锌钢板",
+  "item.mi.bronze_bushing": "青铜轴瓦"
 }

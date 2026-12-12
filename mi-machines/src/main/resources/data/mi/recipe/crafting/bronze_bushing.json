@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "P P",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "tag": "c:plates/bronze"
+    }
+  },
+  "result": {
+    "id": "mi:bronze_bushing",
+    "count": 4
+  }
+}

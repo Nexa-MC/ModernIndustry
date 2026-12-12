@@ -1166,6 +1166,45 @@ public final class MvpGameTests {
                 "1 份自然硫应烧出 1000 mB 二氧化硫，实际 " + gas.tank().amount() + "，状态 " + reason(be)));
     }
 
+    /** 难度曲线规格 4.3：砖砌熔炉把 2 矿渣粉 + 1 石灰石烧成 4 水泥。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1200)
+    public static void brickFurnaceBurnsSlagCement(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        ControllerBlockEntity be = build(h, "brick_furnace", ctrl, F, new int[0]);
+        form(h, be, "砖砌熔炉");
+        ((ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(1150));
+        var fs = io.github.muxue1230.mi.machines.logic.FacilityStorage.of(h.getLevel(), h.absolutePos(ctrl));
+        fs.itemIn().setItem(0, new ItemStack(MiItems.SLAG_POWDER.get(), 2));
+        fs.itemIn().setItem(1, new ItemStack(MiBlocks.LIMESTONE.get(), 1));
+        fs.itemIn().setItem(2, new ItemStack(Items.COAL, 8));
+        h.succeedWhen(() -> check(h, fs.itemOut().count(s -> s.is(MiItems.CEMENT.get())) == 4, "应烧出 4 水泥，状态 " + reason(be)));
+    }
+
+    /** 难度曲线规格 4.3：水泥做混凝土粉不要染料；钢棒做铁轨、钢板做桶都比铁省；镀锌钢板做外壳出 6 块。 */
+    @GameTest(template = TEMPLATE)
+    public static void byproductsCraftVanillaGoods(GameTestHelper h) {
+        var level = h.getLevel();
+        java.util.function.Function<List<ItemStack>, ItemStack> craft = grid -> {
+            int w = grid.size() == 9 ? 3 : grid.size() == 6 ? 3 : 2;
+            var input = net.minecraft.world.item.crafting.CraftingInput.of(w, grid.size() / w, grid);
+            return level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level)
+                    .map(r -> r.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
+        };
+        ItemStack sand = new ItemStack(Items.SAND), gravel = new ItemStack(Items.GRAVEL);
+        ItemStack concrete = craft.apply(List.of(new ItemStack(MiItems.CEMENT.get()), sand, sand, sand, sand, gravel, gravel, gravel, gravel));
+        check(h, concrete.is(Items.LIGHT_GRAY_CONCRETE_POWDER) && concrete.getCount() == 8, "水泥 + 4 沙 + 4 沙砾应得 8 浅灰色混凝土粉，实际 " + concrete);
+        ItemStack r = new ItemStack(part("steel", "rod")), e = ItemStack.EMPTY;
+        ItemStack rail = craft.apply(List.of(r, e, r, r, new ItemStack(Items.STICK), r, r, e, r));
+        check(h, rail.is(Items.RAIL) && rail.getCount() == 24, "6 钢棒 + 木棍应得 24 铁轨，实际 " + rail);
+        ItemStack p = new ItemStack(part("steel", "plate"));
+        ItemStack bucket = craft.apply(List.of(p, e, p, e, p, e));
+        check(h, bucket.is(Items.BUCKET) && bucket.getCount() == 2, "3 钢板应得 2 桶，实际 " + bucket);
+        ItemStack g = new ItemStack(MiItems.GALVANIZED_STEEL_PLATE.get()), st = new ItemStack(Items.SMOOTH_STONE);
+        ItemStack casing = craft.apply(List.of(g, st, g, st, e, st, g, st, g));
+        check(h, casing.is(MiBlocks.MACHINE_CASING.get().asItem()) && casing.getCount() == 6, "镀锌钢板外壳应出 6 块，实际 " + casing);
+        h.succeed();
+    }
+
     // ---------------- 性能验收 ----------------
 
     /**

@@ -1,0 +1,44 @@
+{
+  "type": "mi:process",
+  "process": "mi:copper_smelter",
+  "priority": -2,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:galena_concentrate"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "mi:coke"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:lead_ingot",
+        "count": 2
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:slag",
+        "count": 1
+      },
+      "byproduct": true
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:sulfur_dioxide",
+      "amount": 500,
+      "temperature": 300,
+      "byproduct": true
+    }
+  ],
+  "duration": 200
+}

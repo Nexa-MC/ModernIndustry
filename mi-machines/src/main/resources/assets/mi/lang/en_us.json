@@ -1279,5 +1279,12 @@
   "block.mi.native_sulfur_ore": "Nether Sulfur Ore",
   "block.mi.sperrylite_ore": "Sperrylite Ore",
   "item.mi.native_sulfur": "Native Sulfur",
-  "item.mi.sperrylite": "Sperrylite"
+  "item.mi.sperrylite": "Sperrylite",
+  "item.mi.slag_powder": "Slag Powder",
+  "item.mi.cement": "Slag Cement",
+  "item.mi.polypropylene": "Polypropylene Pellets",
+  "item.mi.lead_ingot": "Lead Ingot",
+  "item.mi.gallium": "Gallium",
+  "item.mi.galvanized_steel_plate": "Galvanized Steel Plate",
+  "item.mi.bronze_bushing": "Bronze Bushing"
 }

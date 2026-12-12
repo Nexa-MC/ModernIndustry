@@ -148,7 +148,9 @@ for n, k in [("temperature_sensor", "minecraft:copper_ingot"), ("pressure_sensor
              ("level_sensor", "minecraft:bucket"), ("inventory_sensor", "minecraft:hopper"), ("power_sensor", "copper_coil"),
              ("flow_sensor", "minecraft:water_bucket"), ("rpm_sensor", "minecraft:clock"),
              ("counter_sensor", "minecraft:comparator"), ("structure_sensor", "machine_casing")]:
-    shaped(n, [" K ", "CQC"], {"K": k, "C": "machine_casing", "Q": "minecraft:comparator"})
+    # 难度曲线规格 4.3：压力、液位、流量这类流体仪表的壳体用黄铜（现实里阀门、仪表的标准材料），给黄铜找下游
+    shell = "mi:brass_plate" if n in ("pressure_sensor", "level_sensor", "flow_sensor") else "machine_casing"
+    shaped(n, [" K ", "CQC"], {"K": k, "C": shell, "Q": "minecraft:comparator"})
 shaped("lv_breaker", ["CLC"], {"C": "lv_cable", "L": "minecraft:lever"})
 shaped("mv_breaker", ["CLC"], {"C": "mv_cable", "L": "minecraft:lever"})
 shaped("overvoltage_protector", ["RCR"], {"R": "minecraft:redstone", "C": "copper_coil"})
@@ -301,6 +303,29 @@ for f in sorted(os.listdir(MAT)):
         continue
     ingot = m.get("existing_items", {}).get("mi:ingot", f"mi:{name}_ingot")
     shaped(f"{name}_plate_by_hand", ["I", "I"], {"I": ingot}, result=f"mi:{name}_plate", count=2)
+
+# ---------- 产出回流（难度曲线规格 4.3） ----------
+# 混凝土：水泥 + 4 沙 + 4 沙砾 → 8 浅灰色混凝土粉（原版要 1 染料）；再 8 份 + 1 染料染成任意颜色
+shapeless("concrete_powder_from_cement", ["mi:cement"] + ["minecraft:sand"] * 4 + ["minecraft:gravel"] * 4,
+          result="minecraft:light_gray_concrete_powder", count=8)
+for _dye in ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "cyan", "purple", "blue",
+             "brown", "green", "red", "black"):
+    shapeless(f"{_dye}_concrete_powder_from_light_gray", ["minecraft:light_gray_concrete_powder"] * 8 + [f"minecraft:{_dye}_dye"],
+              result=f"minecraft:{_dye}_concrete_powder", count=8)
+# 钢制原版器具：每条都比铁省（原版 6 铁 + 1 木棍 → 16 铁轨；5 铁 → 矿车；3 铁 → 1 桶）
+shaped("rail_from_steel", ["R R", "RSR", "R R"], {"R": "mi:steel_rod", "S": "minecraft:stick"}, result="minecraft:rail", count=24)
+shaped("minecart_from_steel", ["P P", "PPP"], {"P": "mi:steel_plate"}, result="minecraft:minecart")
+shaped("bucket_from_steel", ["P P", " P "], {"P": "mi:steel_plate"}, result="minecraft:bucket", count=2)
+# 青铜轴瓦（滑动轴承）：T0 青铜就能做，替代齿轮箱里的铁块轴承座，也能装电动机组件（见 gen_mvp）
+shaped("bronze_bushing", [" P ", "P P", " P "], {"P": "mi:bronze_plate"}, count=4)
+shaped("gearbox_bronze_bushing", ["ISI", "SBS", "ISI"], {"I": "minecraft:iron_ingot", "S": "shaft", "B": "bronze_bushing"},
+       result="gearbox")
+# 镀锌钢板做机器外壳：耐腐蚀，一份料出 6 块（铁做只出 4 块）；流体储罐等设施的外壳都是它
+shaped("machine_casing_galvanized", ["GSG", "S S", "GSG"], {"G": "galvanized_steel_plate", "S": "minecraft:smooth_stone"},
+       result="machine_casing", count=6)
+# 铅护套电缆：铅皮防水，一份铜出 16 根（绝缘皮做只出 12 根）。铅酸电池会让储能站提前到 T1，等用户定了再加
+shaped("lv_cable_lead_sheathed", ["LLL", "CCC", "LLL"], {"L": "lead_ingot", "C": "minecraft:copper_ingot"},
+       result="lv_cable", count=16)
 
 if os.path.isdir(OUT):
     shutil.rmtree(OUT)

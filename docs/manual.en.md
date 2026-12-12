@@ -127,6 +127,17 @@ Industrial facilities are not just faster: 1 raw ore through crushing, flotation
 - **Scrap recycling**: scrapped minecarts, cauldrons, hoppers, buckets, iron bars and machine casings shred into mixed scrap in the jaw crusher. A flotation plant with a magnetic separator sorts 4 mixed scrap into 2 iron scrap + 1 steel scrap + 1 nonferrous scrap; with the new **eddy current separator module**, 4 nonferrous scrap give copper and aluminum scrap, 50% zinc and brass scrap and 25% plastic (polyethylene). Every scrap remelts in the electric arc furnace.
 - **Zinc recovery**: melting iron, steel or pig iron scrap in the arc furnace gives arc furnace dust 50% of the time (the zinc from galvanizing). A chemical reactor (heating jacket) turns 4 dust + 250 mB sulfuric acid into 2 zinc dust.
 - **Plastic pyrolysis**: a chemical reactor (heating jacket) cracks 4 polyethylene into 400 mB naphtha + 300 mB fuel gas.
+- **Byproducts back into use**:
+  - Slag grinds into slag powder in the jaw crusher; the brick furnace (1100 °C or hotter) burns 2 slag powder + 1 limestone (or 2 ash) into 4 slag cement.
+  - 1 cement + 4 sand + 4 gravel craft 8 light gray concrete powder with no dye; 8 light gray powder + 1 dye recolor it.
+  - Jaw crusher: 1 steel slag → 3 bone meal (Thomas phosphate); 1 tailings → 1 sand + 50% gravel.
+  - Brick furnace: 4 red mud + 1 clay ball → 2 bricks (block); 4 quartz sand → 6 glass.
+  - Propylene polymerizes like ethylene into polypropylene pellets (8 per 1000 mB); the drawing bench draws 1 pellet into 4 string.
+  - Copper smelter: 2 galena concentrate + 1 coke → 2 lead ingots + sulfur dioxide. Lead ingots are tagged `c:ingots/lead`; lead-sheathed cable: 6 lead + 3 copper → 16 LV cable.
+  - Electrolysis plant: 4 gallium slag + 250 mB caustic soda → 1 gallium.
+  - Hot-dip galvanizing in the chemical reactor: 2 steel plates + 36 mB molten zinc (or, heated, 8 steel plates + 1 zinc ingot) → galvanized steel plates; 4 galvanized plates + 4 smooth stone → 6 machine casings.
+  - Pressure, level and flow sensors now use brass plates for the shell. Bronze plates make bronze bushings (4 plates → 4), which replace the iron block in a gearbox and can stand in for bearings in a motor assembly.
+  - Steel vanilla goods: 6 steel rods + 1 stick → 24 rails, 5 steel plates → minecart, 3 steel plates → 2 buckets.
 
 ### T4 Electronics & Storage
 

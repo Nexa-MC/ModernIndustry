@@ -1,0 +1,33 @@
+{
+  "type": "mi:process",
+  "process": "mi:chemical_reactor",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "tag": "c:plates/steel"
+      },
+      "count": 2
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:molten_zinc",
+      "amount": 36,
+      "min_temperature": 420
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:galvanized_steel_plate",
+        "count": 2
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 100,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 4000
+  }
+}

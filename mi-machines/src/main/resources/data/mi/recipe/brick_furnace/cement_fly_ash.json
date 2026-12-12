@@ -1,0 +1,32 @@
+{
+  "type": "mi:process",
+  "process": "mi:brick_furnace",
+  "priority": -1,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:slag_powder"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "mi:ash"
+      },
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:cement",
+        "count": 4
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_temperature": 1100
+  },
+  "duration": 400
+}
