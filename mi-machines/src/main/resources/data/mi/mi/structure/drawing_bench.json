@@ -51,7 +51,13 @@
         "per": "batch",
         "replace": {
           "item": "mi:drawing_die",
-          "count": 1
+          "count": 1,
+          "alternatives": [
+            {
+              "item": "mi:carbide_drawing_die",
+              "life": 4.0
+            }
+          ]
         }
       }
     ]

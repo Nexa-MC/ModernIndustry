@@ -11,6 +11,7 @@
     "#c:rods/steel",
     "#c:rods/superalloy",
     "#c:rods/tin",
+    "#c:rods/tungsten",
     "#c:rods/zinc"
   ]
 }

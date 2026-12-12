@@ -190,6 +190,17 @@ public final class MiItems {
     public static final RegistryRef<Item> FE_NI_CATALYST = simple("fe_ni_catalyst");
     /** 工业金刚石：六面顶压机高温高压合成，不是原版钻石。 */
     public static final RegistryRef<Item> INDUSTRIAL_DIAMOND = simple("industrial_diamond");
+    // 原版虚构材料的现实化（难度曲线规格 4.4）：远古残骸 = 钨矿，下界合金 = 钨基触头，荧石 = 荧光粉
+    public static final RegistryRef<Item> CRUSHED_WOLFRAMITE = simple("crushed_wolframite");
+    public static final RegistryRef<Item> TUNGSTEN_CONCENTRATE = simple("tungsten_concentrate");
+    public static final RegistryRef<Item> AMMONIUM_PARATUNGSTATE = simple("ammonium_paratungstate");
+    public static final RegistryRef<Item> TUNGSTEN_OXIDE = simple("tungsten_oxide");
+    public static final RegistryRef<Item> TUNGSTEN_CARBIDE_DUST = simple("tungsten_carbide_dust");
+    public static final RegistryRef<Item> CARBIDE_TOOL = simple("carbide_tool");
+    public static final RegistryRef<Item> CARBIDE_DRAWING_DIE = simple("carbide_drawing_die");
+    public static final RegistryRef<Item> ARC_CONTACT = simple("arc_contact");
+    public static final RegistryRef<Item> GAN_LED_CHIP = simple("gan_led_chip");
+    public static final RegistryRef<Item> WHITE_LED = simple("white_led");
 
     private MiItems() {}
 

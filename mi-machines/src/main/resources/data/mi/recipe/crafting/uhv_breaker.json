@@ -2,11 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "CLC"
+    "CAC",
+    " L "
   ],
   "key": {
     "C": {
       "item": "mi:uhv_cable"
+    },
+    "A": {
+      "item": "mi:arc_contact"
     },
     "L": {
       "item": "minecraft:lever"

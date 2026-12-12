@@ -46,7 +46,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:ingots/pig_iron ×1 → 铁锭 ×1 + 炉渣 ×1（20%%）（20 s，≥1100 °C）$(li)赤泥 ×4 + minecraft:clay_ball ×1 → minecraft:bricks ×2（10 s，≥1000 °C）$(li)破碎锡矿 ×1 → 锡锭 ×1（10 s，≥1100 °C）"
+      "text": "$(li)#c:ingots/pig_iron ×1 → 铁锭 ×1 + 炉渣 ×1（20%%）（20 s，≥1100 °C）$(li)赤泥 ×4 + minecraft:clay_ball ×1 → minecraft:bricks ×2（10 s，≥1000 °C）$(li)破碎锡矿 ×1 → 锡锭 ×1（10 s，≥1100 °C）$(li)仲钨酸铵 ×1 → 氧化钨 ×1（10 s，≥700 °C）"
     }
   ]
 }

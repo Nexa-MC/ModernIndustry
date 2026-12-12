@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mi:gan_led_chip"
+    },
+    {
+      "item": "minecraft:glowstone_dust"
+    },
+    {
+      "tag": "c:wires/copper"
+    }
+  ],
+  "result": {
+    "id": "mi:white_led",
+    "count": 4
+  }
+}

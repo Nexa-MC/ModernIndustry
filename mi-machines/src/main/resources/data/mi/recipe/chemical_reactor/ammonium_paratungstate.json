@@ -1,0 +1,41 @@
+{
+  "type": "mi:process",
+  "process": "mi:chemical_reactor",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:tungsten_concentrate"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:caustic_soda",
+      "amount": 250
+    },
+    {
+      "fluid": "mi:ammonia",
+      "amount": 100
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:ammonium_paratungstate",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:operation/heating": 1
+    }
+  },
+  "duration": 300,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 12000
+  }
+}

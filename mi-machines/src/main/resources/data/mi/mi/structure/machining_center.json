@@ -132,6 +132,10 @@
               "item": "mi:carbon_tool_steel_tool",
               "life": 0.25,
               "treated": true
+            },
+            {
+              "item": "mi:carbide_tool",
+              "life": 3.0
             }
           ]
         }

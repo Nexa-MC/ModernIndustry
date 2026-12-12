@@ -1,0 +1,7 @@
+{
+  "specific_heat": 1000,
+  "density": 5,
+  "gaseous": true,
+  "hazardous": true,
+  "corrosive": true
+}

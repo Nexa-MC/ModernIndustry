@@ -54,7 +54,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:ingots/zinc ×1 → Zinc Rod ×1 (4 s, 4 kW mechanical)$(li)#c:rods/zinc ×1 → Zinc Wire ×2 (3 s, 4 kW mechanical)"
+      "text": "$(li)#c:ingots/tungsten ×1 → Tungsten Rod ×1 (4 s, 4 kW mechanical)$(li)#c:rods/tungsten ×1 → Tungsten Wire ×2 (3 s, 4 kW mechanical)$(li)#c:ingots/zinc ×1 → Zinc Rod ×1 (4 s, 4 kW mechanical)$(li)#c:rods/zinc ×1 → Zinc Wire ×2 (3 s, 4 kW mechanical)"
     }
   ]
 }

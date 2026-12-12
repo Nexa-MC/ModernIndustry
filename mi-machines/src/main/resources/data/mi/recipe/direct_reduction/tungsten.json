@@ -1,0 +1,33 @@
+{
+  "type": "mi:process",
+  "process": "mi:direct_reduction",
+  "priority": 2,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:tungsten_oxide"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:hydrogen",
+      "amount": 750
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:tungsten_dust",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 200,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 40000
+  }
+}

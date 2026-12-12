@@ -54,6 +54,9 @@ public final class MiFluids {
             FluidSpec.gas("propylene", 0xF0E0D0, Temperature.ofCelsius(40)));
     public static final FluidHandle FUEL_GAS = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
             FluidSpec.gas("fuel_gas", 0xB0A890, Temperature.ofCelsius(40)));
+    /** 氨：反应釜里氢气 + 压缩空气合成（哈伯法），用于仲钨酸铵和氮化镓外延。 */
+    public static final FluidHandle AMMONIA = MiPlatform.get().registerFluid(MiConstants.MOD_ID,
+            FluidSpec.gas("ammonia", 0xE8F0F8, Temperature.ofCelsius(40)));
     /** 四氯化钛：钒钛渣氯化产出，聚合催化剂原料。 */
     public static final FluidHandle TITANIUM_TETRACHLORIDE = liquid("titanium_tetrachloride", 0xE8E8D0, 25, 1730, 800);
 

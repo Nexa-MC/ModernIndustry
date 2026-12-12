@@ -25,7 +25,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:ingots/rhodium ×1 → Rhodium Dust ×1 (16)$(li)Sphalerite ×1 → Crushed Zinc Ore ×1 + Crushed Zinc Ore ×1 (50%%) (8)$(li)#c:ingots/stainless_steel ×1 → Stainless Steel Dust ×1 (16)$(li)#c:ingots/steel ×1 → Steel Dust ×1 (16)$(li)#c:ingots/superalloy ×1 → Superalloy Dust ×1 (16)$(li)#c:ingots/tin ×1 → Tin Dust ×1 (16)$(li)#c:ingots/zinc ×1 → Zinc Dust ×1 (16)"
+      "text": "$(li)#c:ingots/rhodium ×1 → Rhodium Dust ×1 (16)$(li)Sphalerite ×1 → Crushed Zinc Ore ×1 + Crushed Zinc Ore ×1 (50%%) (8)$(li)#c:ingots/stainless_steel ×1 → Stainless Steel Dust ×1 (16)$(li)#c:ingots/steel ×1 → Steel Dust ×1 (16)$(li)#c:ingots/superalloy ×1 → Superalloy Dust ×1 (16)$(li)#c:ingots/tin ×1 → Tin Dust ×1 (16)$(li)#c:ingots/tungsten ×1 → Tungsten Dust ×1 (16)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)#c:ingots/zinc ×1 → Zinc Dust ×1 (16)"
     }
   ]
 }

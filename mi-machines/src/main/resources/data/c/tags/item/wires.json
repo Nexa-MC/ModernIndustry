@@ -8,6 +8,7 @@
     "#c:wires/platinum",
     "#c:wires/steel",
     "#c:wires/tin",
+    "#c:wires/tungsten",
     "#c:wires/zinc"
   ]
 }

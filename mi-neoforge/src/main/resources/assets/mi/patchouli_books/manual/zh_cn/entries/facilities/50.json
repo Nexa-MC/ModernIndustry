@@ -25,7 +25,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:ingots/tin ×1 → 锡粉 ×1（16）$(li)#c:ingots/zinc ×1 → 锌粉 ×1（16）"
+      "text": "$(li)#c:ingots/tin ×1 → 锡粉 ×1（16）$(li)#c:ingots/tungsten ×1 → 钨粉 ×1（16）$(li)#c:ingots/zinc ×1 → 锌粉 ×1（16）"
     }
   ]
 }

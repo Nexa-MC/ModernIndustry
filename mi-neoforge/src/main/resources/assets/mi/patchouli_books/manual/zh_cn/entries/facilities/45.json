@@ -50,7 +50,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:ingots/tin ×1 → 锡棒 ×1（4 s，4 kW 机械）$(li)#c:rods/tin ×1 → 锡线 ×2（3 s，4 kW 机械）$(li)#c:ingots/zinc ×1 → 锌棒 ×1（4 s，4 kW 机械）$(li)#c:rods/zinc ×1 → 锌线 ×2（3 s，4 kW 机械）"
+      "text": "$(li)#c:ingots/tin ×1 → 锡棒 ×1（4 s，4 kW 机械）$(li)#c:rods/tin ×1 → 锡线 ×2（3 s，4 kW 机械）$(li)#c:ingots/tungsten ×1 → 钨棒 ×1（4 s，4 kW 机械）$(li)#c:rods/tungsten ×1 → 钨线 ×2（3 s，4 kW 机械）$(li)#c:ingots/zinc ×1 → 锌棒 ×1（4 s，4 kW 机械）$(li)#c:rods/zinc ×1 → 锌线 ×2（3 s，4 kW 机械）"
     }
   ]
 }

@@ -1,0 +1,45 @@
+{
+  "type": "mi:process",
+  "process": "mi:wafer_fab",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:silicon_wafer"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "mi:gallium"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:ammonia",
+      "amount": 100
+    },
+    {
+      "fluid": "mi:hydrogen",
+      "amount": 50
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:gan_led_chip",
+        "count": 16
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "cleanliness": 2
+  },
+  "duration": 400,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 8000
+  }
+}

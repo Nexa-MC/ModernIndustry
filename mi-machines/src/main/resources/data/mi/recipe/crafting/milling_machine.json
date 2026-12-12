@@ -7,11 +7,19 @@
   ],
   "key": {
     "T": {
-      "type": "neoforge:components",
-      "items": "#mi:cutting_tools",
-      "components": {
-        "mi:heat_treatment": 1
-      }
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "#mi:cutting_tools",
+          "components": {
+            "mi:heat_treatment": 1
+          }
+        },
+        {
+          "item": "mi:carbide_tool"
+        }
+      ]
     },
     "G": {
       "tag": "c:gears/steel"

@@ -35,7 +35,7 @@ light_gray_concrete_powder white_dye orange_dye magenta_dye light_blue_dye yello
 purple_dye blue_dye brown_dye green_dye red_dye black_dye
 logs_that_burn planks logs wool
 """.split()
-NETHER = "quartz comparator ender_eye blaze_rod blaze_powder glowstone_dust netherite_scrap ancient_debris basalt".split()
+NETHER = "quartz comparator ender_eye blaze_rod blaze_powder glowstone_dust netherite_scrap ancient_debris basalt netherite_ingot".split()
 DIAMOND = "diamond".split()
 END = "nether_star dragon_breath chorus_fruit shulker_shell end_stone".split()
 # 下界原版物品在主世界也能经 MI 做出来时，原版配方怎么接着往下走（只列 MI 配方用到的）
@@ -142,6 +142,8 @@ def ingredient_options(ing):
         for i in ing:
             out += ingredient_options(i)
         return out
+    if ing.get("type") == "neoforge:compound":
+        return ingredient_options(ing.get("children", ing.get("ingredients", [])))
     if ing.get("type") == "neoforge:components":
         items = ing["items"]
         ids = expand(items[1:], ITEM_TAGS) if isinstance(items, str) and items.startswith("#") else (

@@ -97,11 +97,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "1.5 kW mechanical + 6 kW electric, magnetic separator)$(li)Crushed Zinc Ore ×1 + Water 250 mB + Flotation Reagent 10 mB → Zinc Concentrate ×1 + Zinc Concentrate ×1 (25%%) + Tailings ×1 + Galena Concentrate ×1 (5%%) + Water 200 mB (5 s, 2.5 kW mechanical + 4 kW electric, flotation cell)$(li)Crushed Zinc Ore ×1 + Water 250 mB + Pine Oil 20 mB → Zinc Concentrate ×1 + Zinc Concentrate ×1 (10%%) "
+      "text": "1.5 kW mechanical + 6 kW electric, magnetic separator)$(li)Crushed Wolframite ×1 + Water 250 mB + Flotation Reagent 10 mB → Tungsten Concentrate ×1 + Tailings ×1 + Water 200 mB (5 s, 2.5 kW mechanical + 4 kW electric, flotation cell)$(li)Crushed Zinc Ore ×1 + Water 250 mB + Flotation Reagent 10 mB → Zinc Concentrate ×1 + Zinc Concentrate ×1 (25%%) + Tailings ×1 + Galena Concentrate ×1 (5%%) "
     },
     {
       "type": "patchouli:text",
-      "text": "+ Tailings ×1 + Galena Concentrate ×1 (5%%) + Water 200 mB (5 s, 2.5 kW mechanical + 4 kW electric, flotation cell)"
+      "text": "+ Water 200 mB (5 s, 2.5 kW mechanical + 4 kW electric, flotation cell)$(li)Crushed Zinc Ore ×1 + Water 250 mB + Pine Oil 20 mB → Zinc Concentrate ×1 + Zinc Concentrate ×1 (10%%) + Tailings ×1 + Galena Concentrate ×1 (5%%) + Water 200 mB (5 s, 2.5 kW mechanical + 4 kW electric, flotation cell)"
     }
   ]
 }

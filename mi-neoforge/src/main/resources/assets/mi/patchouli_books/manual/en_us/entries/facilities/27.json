@@ -58,7 +58,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Recipes$()$(li)Iron Concentrate ×4 + Hydrogen 1000 mB → Sponge Iron (DRI) ×3 (15 s, 40 kW electric)$(li)Iron Concentrate ×4 + Natural Gas 500 mB → Sponge Iron (DRI) ×3 + Electrolysis Flue Gas 250 mB (15 s, 30 kW electric)"
+      "text": "$(l)Recipes$()$(li)Iron Concentrate ×4 + Hydrogen 1000 mB → Sponge Iron (DRI) ×3 (15 s, 40 kW electric)$(li)Iron Concentrate ×4 + Natural Gas 500 mB → Sponge Iron (DRI) ×3 + Electrolysis Flue Gas 250 mB (15 s, 30 kW electric)$(li)Tungsten Oxide ×1 + Hydrogen 750 mB → Tungsten Dust ×1 (10 s, 40 kW electric)"
     }
   ]
 }

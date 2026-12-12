@@ -268,7 +268,7 @@ GASES = {"blast_furnace_gas": {}, "hot_air": {}, "coke_oven_gas": {}, "compresse
          "sulfur_dioxide": {"hazardous": True}, "chlorine": {"hazardous": True, "corrosive": True},
          "hydrogen": {}, "flue_gas": {"hazardous": True},
          "refinery_gas": {"hazardous": True}, "ethylene": {"hazardous": True}, "propylene": {"hazardous": True},
-         "fuel_gas": {"hazardous": True}, "treated_flue_gas": {}}
+         "fuel_gas": {"hazardous": True}, "treated_flue_gas": {}, "ammonia": {"hazardous": True, "corrosive": True}}
 for g, extra in GASES.items():
     write(f"mi/fluid/{g}.json", dict({"specific_heat": 1000, "density": 5, "gaseous": True}, **extra))
 LIQ = {"sulfuric_acid": {"density": 1830, "specific_heat": 1400, "corrosive": True},
@@ -302,7 +302,8 @@ structure("machining_center", {
     "logic": "mi:machining_center",
     "parameters": {"process": "mi:machining_center", "station_power": 6000,
                    "wear": [{"part": "tool", "life": 500, "per": "batch", "replace": {"item": "mi:hss_tool", "count": 1,
-                       "alternatives": [{"item": "mi:carbon_tool_steel_tool", "life": 0.25, "treated": True}]}}]}})
+                       "alternatives": [{"item": "mi:carbon_tool_steel_tool", "life": 0.25, "treated": True},
+                                        {"item": "mi:carbide_tool", "life": 3.0}]}}]}})
 
 
 def machining(name, items_in, items_out, ops, scrap="mi:steel_scrap"):
@@ -571,7 +572,8 @@ structure("drawing_bench", {
     "ports": {"item": {"min": 0, "max": 2}, "shaft": {"min": 1, "max": 1}},
     "logic": "mi:process_machine",
     "parameters": {"process": "mi:drawing", "tick_interval": 4, "rated_rpm": 60, "max_rpm": 240,
-                   "wear": [{"part": "die", "life": 800, "per": "batch", "replace": {"item": "mi:drawing_die", "count": 1}}]}})
+                   "wear": [{"part": "die", "life": 800, "per": "batch", "replace": {"item": "mi:drawing_die", "count": 1,
+                       "alternatives": [{"item": "mi:carbide_drawing_die", "life": 4.0}]}}]}})
 recipe("forging", "turbine_rotor", [("mi:steel_rod", 2), ("mi:steel_plate", 4)], [], [("mi:turbine_rotor", 1)],
        duration=200, energy=("mechanical", 8000), priority=5)
 
@@ -1082,6 +1084,38 @@ structure("cubic_press", {
 recipe("hpht_synthesis", "industrial_diamond", [("mi:graphite", 1), ("mi:fe_ni_catalyst", 1)], [],
        [("mi:industrial_diamond", 1), ("mi:fe_ni_catalyst", 1, 0.8, True)], duration=600, energy=("electric", 200000),
        conditions={"min_temperature": 1500})
+
+# ======================== 虚构材料现实化（规格 4.4 第二张表） ========================
+# 合成氨（哈伯法）：压缩空气里的氧和氢烧成水，剩下的氮和氢在铁触媒上合成氨
+recipe("chemical_reactor", "ammonia", [("minecraft:iron_ingot", 1)], [("mi:hydrogen", 750), ("mi:compressed_air", 300)],
+       [("minecraft:iron_ingot", 1, 0.98, True)], [("mi:ammonia", 400, 40)], duration=200, energy=("electric", 12000),
+       conditions={"capabilities": HEAT})
+# 远古残骸 = 黑钨矿 / 白钨矿：破碎时照常出 1 个下界合金碎片（原版用途不变），另出 1 份钨矿砂
+recipe("jaw_crusher", "ancient_debris", [("minecraft:ancient_debris", 1)], [],
+       [("minecraft:netherite_scrap", 1), ("mi:crushed_wolframite", 1)], duration=200, energy=("mechanical", 16000))
+recipe("flotation", "wolframite", [("mi:crushed_wolframite", 1)], [("minecraft:water", 250), ("mi:flotation_reagent", 10)],
+       [("mi:tungsten_concentrate", 1), ("mi:tailings", 1, 1, True)], WATER_BACK, duration=100,
+       energy=[("mechanical", 2500), ("electric", 4000)], conditions={"capabilities": FLOT})
+# 碱分解 → 离子交换转铵盐 → 结晶仲钨酸铵（APT）
+recipe("chemical_reactor", "ammonium_paratungstate", [("mi:tungsten_concentrate", 1)], [("mi:caustic_soda", 250), ("mi:ammonia", 100)],
+       [("mi:ammonium_paratungstate", 1)], [], duration=300, energy=("electric", 12000), conditions={"capabilities": HEAT})
+recipe("brick_furnace", "tungsten_oxide", [("mi:ammonium_paratungstate", 1)], [], [("mi:tungsten_oxide", 1)], duration=200,
+       conditions={"min_temperature": 700})
+# 氢还原：WO3 + 3 H2 → W + 3 H2O
+recipe("direct_reduction", "tungsten", [("mi:tungsten_oxide", 1)], [("mi:hydrogen", 750)], [("mi:tungsten_dust", 1)], [],
+       duration=200, energy=("electric", 40000), priority=2)
+# 碳化：钨粉 + 石墨 1500 °C → 碳化钨；碳化钨 + 镍粘结相烧结成硬质合金（WC-Ni）
+recipe("electric_arc_furnace", "tungsten_carbide", [("mi:tungsten_dust", 4), ("mi:graphite", 1)], [],
+       [("mi:tungsten_carbide_dust", 4)], duration=400, energy=("electric", 400000), priority=1)
+recipe("electric_arc_furnace", "tungsten_ingot", [("mi:tungsten_dust", 4)], [], [("mi:tungsten_ingot", 4)],
+       duration=400, energy=("electric", 500000), priority=-1)
+recipe("electric_arc_furnace", "carbide_drawing_die", [("mi:tungsten_carbide_dust", 6), ("mi:nickel_dust", 1), ("mi:steel_plate", 1)],
+       [], [("mi:carbide_drawing_die", 2)], duration=400, energy=("electric", 400000), priority=2)
+recipe("electric_arc_furnace", "carbide_tool", [("mi:tungsten_carbide_dust", 4), ("mi:nickel_dust", 1)], [],
+       [("mi:carbide_tool", 2)], duration=400, energy=("electric", 400000), priority=1)
+# 荧石 = 稀土荧光粉：硅衬底氮化镓外延出蓝光芯片，涂荧光粉成白光 LED（芯片在晶圆线做，要洁净度 2）
+recipe("wafer_fab", "gan_led_chip", [("mi:silicon_wafer", 1), ("mi:gallium", 1)], [("mi:ammonia", 100), ("mi:hydrogen", 50)],
+       [("mi:gan_led_chip", 16)], duration=400, energy=("electric", 8000), conditions={"cleanliness": 2})
 
 # 手写的结构定义（MVP 早期）：只补交直流参数
 for _name, _extra in HAND_WRITTEN_CURRENT.items():

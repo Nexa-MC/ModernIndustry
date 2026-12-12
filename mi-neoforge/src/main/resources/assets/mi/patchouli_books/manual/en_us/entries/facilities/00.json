@@ -46,7 +46,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Crushed Iron Ore ×1 → Iron Ingot ×1 (10 s, ≥1100 °C)$(li)#c:ingots/pig_iron ×1 → Iron Ingot ×1 + Slag ×1 (20%%) (20 s, ≥1100 °C)$(li)Red Mud ×4 + Clay Ball ×1 → Bricks ×2 (10 s, ≥1000 °C)$(li)Crushed Tin Ore ×1 → Tin Ingot ×1 (10 s, ≥1100 °C)"
+      "text": "$(li)Crushed Iron Ore ×1 → Iron Ingot ×1 (10 s, ≥1100 °C)$(li)#c:ingots/pig_iron ×1 → Iron Ingot ×1 + Slag ×1 (20%%) (20 s, ≥1100 °C)$(li)Red Mud ×4 + Clay Ball ×1 → Bricks ×2 (10 s, ≥1000 °C)$(li)Crushed Tin Ore ×1 → Tin Ingot ×1 (10 s, ≥1100 °C)$(li)Ammonium Paratungstate ×1 → Tungsten Oxide ×1 (10 s, ≥700 °C)"
     }
   ]
 }

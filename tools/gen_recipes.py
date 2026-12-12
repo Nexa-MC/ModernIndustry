@@ -178,7 +178,9 @@ shaped("carbon_tool_steel_tool", [" S", "R "], {"S": "mi:steel_ingot", "R": "mi:
 # 手工钢齿轮（规格 4.1 c）：没有铣床时靠锉削，4 板出 1 个；机加工中心 1 板出 2 个
 shaped("steel_gear_by_hand", [" P ", "PIP", " P "], {"P": "#c:plates/steel", "I": "minecraft:iron_ingot"}, result="steel_gear")
 # 机床的刀具：#mi:cutting_tools 里任一把，必须热处理过（淬火 + 回火）
-TOOL = {"type": "neoforge:components", "items": "#mi:cutting_tools", "components": {"mi:heat_treatment": 1}}
+TOOL = {"type": "neoforge:compound", "children": [
+    {"type": "neoforge:components", "items": "#mi:cutting_tools", "components": {"mi:heat_treatment": 1}},
+    {"item": "mi:carbide_tool"}]}  # 硬质合金刀具不用热处理
 shaped("lathe", ["TST", "CMC"], {"T": TOOL, "S": "mi:steel_rod", "C": "machine_casing", "M": "electric_motor"})
 shaped("milling_machine", ["TGT", "CMC"], {"T": TOOL, "G": "mi:steel_gear", "C": "machine_casing", "M": "electric_motor"})
 shaped("drill_press", ["TPT", "CMC"], {"T": TOOL, "P": "minecraft:piston", "C": "machine_casing", "M": "electric_motor"})
@@ -267,8 +269,8 @@ shaped("superconducting_cable", ["NNN", "WWW", "NNN"], {"N": "insulation", "W": 
 shaped("ehv_breaker", ["CLC"], {"C": "ehv_cable", "L": "minecraft:lever"})
 # 能源补全：特高压、储能、热网
 shaped("uhv_cable", ["RRR", "EEE", "RRR"], {"R": "synthetic_rubber", "E": "ehv_cable"}, count=4)
-shaped("uhv_breaker", ["CLC"], {"C": "uhv_cable", "L": "minecraft:lever"})
-shaped("uhv_substation_controller", ["FKF", "FRF", "FFF"], {"F": "steel_frame", "K": "ehv_substation_controller", "R": "mi:advanced_control_board"})
+shaped("uhv_breaker", ["CAC", " L "], {"C": "uhv_cable", "A": "arc_contact", "L": "minecraft:lever"})
+shaped("uhv_substation_controller", ["FKF", "ARA", "FFF"], {"F": "steel_frame", "K": "ehv_substation_controller", "R": "mi:advanced_control_board", "A": "arc_contact"})
 shaped("flywheel", ["SPS", "PHP", "SPS"], {"S": "mi:steel_plate", "P": "minecraft:heavy_weighted_pressure_plate", "H": "shaft"})
 shaped("lv_supercapacitor", ["CAC", "AQA", "CAC"], {"C": "lv_cable", "A": "mi:aluminum_plate", "Q": "minecraft:quartz"})
 shaped("mv_supercapacitor", ["CSC", "SBS", "CSC"], {"C": "mv_cable", "S": "lv_supercapacitor", "B": "mi:control_board"})
@@ -340,6 +342,12 @@ shapeless("fe_ni_catalyst", ["mi:iron_dust", "mi:iron_dust", "mi:nickel_dust"], 
 shaped("cubic_press_controller", ["FKF", "TRT", "FFF"], {"F": "mi:alloy_steel_plate", "K": "pump_assembly",
                                                       "T": "pt_rh_thermocouple", "R": "mi:advanced_control_board"})
 # 工业金刚石在 T5 替代钻石：金刚石拉拔模，一份料出 4 个
+# 下界合金 = 钨骨架浸渗贵金属：特高压断路器的灭弧触头
+shapeless("arc_contact", ["minecraft:netherite_ingot", "mi:copper_plate", "mi:copper_plate"], count=4)
+# 白光 LED：蓝光芯片涂荧石粉（荧光粉），封装引线
+shapeless("white_led", ["gan_led_chip", "minecraft:glowstone_dust", "mi:copper_wire"], count=4)
+shaped("telemetry_board_led", ["GGG", "ILI", " D "], {"G": "minecraft:glass_pane", "I": "mi:integrated_circuit",
+                                                      "L": "white_led", "D": "data_cable"}, result="telemetry_board", count=2)
 shaped("drawing_die_industrial_diamond", [" D ", "DSD", " D "], {"D": "industrial_diamond", "S": "mi:steel_plate"},
        result="drawing_die", count=4)
 
@@ -350,8 +358,8 @@ for n, r in recipes.items():
     with open(os.path.join(OUT, n + ".json"), "w", encoding="utf-8", newline="\n") as fp:
         fp.write(json.dumps(r, ensure_ascii=False, indent=2) + "\n")
 
-# 机床刀具标签：高速钢和碳素工具钢都能装机床（拉拔模仍只认高速钢）
+# 机床刀具标签：高速钢、碳素工具钢、硬质合金三档（拉拔模仍只认高速钢）
 unify.write_json("mi-machines/src/main/resources/data/mi/tags/item/cutting_tools.json",
-                 {"values": ["mi:hss_tool", "mi:carbon_tool_steel_tool"]})
+                 {"values": ["mi:hss_tool", "mi:carbon_tool_steel_tool", "mi:carbide_tool"]})
 
 print(f"已生成合成配方 {len(recipes)} 个")

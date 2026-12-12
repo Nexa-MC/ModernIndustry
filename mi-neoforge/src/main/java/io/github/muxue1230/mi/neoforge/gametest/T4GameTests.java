@@ -5,6 +5,7 @@ import io.github.muxue1230.mi.api.fluid.TemperedFluid;
 import io.github.muxue1230.mi.api.material.PurityGrade;
 import io.github.muxue1230.mi.api.unit.Temperature;
 import io.github.muxue1230.mi.core.registry.MiDataComponents;
+import io.github.muxue1230.mi.logistics.MiLogistics;
 import io.github.muxue1230.mi.logistics.port.FluidPortBlockEntity;
 import io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity;
 import io.github.muxue1230.mi.machines.MiBlocks;
@@ -33,6 +34,7 @@ import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.fluidIn;
 import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.form;
 import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.itemIn;
 import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.itemOut;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.part;
 import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.power;
 import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.reason;
 import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.at;
@@ -160,6 +162,33 @@ public final class T4GameTests {
             check(h, needs.test(id, MiItems.PT_RH_THERMOCOUPLE.get()), id + " 应要求铂铑热电偶");
         }
         check(h, needs.test("cubic_press_controller", MiItems.PT_RH_THERMOCOUPLE.get()), "六面顶压机应要求铂铑热电偶");
+        check(h, needs.test("uhv_breaker", MiItems.ARC_CONTACT.get()), "特高压断路器应要求灭弧触头");
+        check(h, needs.test("uhv_substation_controller", MiItems.ARC_CONTACT.get()), "特高压变电站应要求灭弧触头");
+        // 硬质合金刀具不用热处理就能做车床（复合原料）
+        var level = h.getLevel();
+        ItemStack t = new ItemStack(MiItems.CARBIDE_TOOL.get()), r = new ItemStack(part("steel", "rod"));
+        ItemStack c = new ItemStack(MiBlocks.MACHINE_CASING.get()), m = new ItemStack(MiPower.ELECTRIC_MOTOR.get());
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 2, List.of(t, r, t, c, m, c));
+        ItemStack lathe = rm.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level)
+                .map(x -> x.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
+        check(h, lathe.is(MiBlocks.LATHE.get().asItem()), "硬质合金刀具应能做车床，实际 " + lathe);
         h.succeed();
+    }
+
+    /** 难度曲线规格 4.4：远古残骸在颚式破碎机里照常出 1 个下界合金碎片，另出 1 份钨矿砂。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void jawCrusherSplitsAncientDebris(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        ControllerBlockEntity be = build(h, "jaw_crusher", ctrl, F, new int[0]);
+        ItemPortBlockEntity in = place(h, at(h, ctrl, F, 0, 2, 1), MiLogistics.ITEM_INPUT_PORT.get(), ItemPortBlockEntity.class);
+        ItemPortBlockEntity out = place(h, at(h, ctrl, F, 0, -1, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
+        place(h, at(h, ctrl, F, -1, -1, 1), MiPower.SHAFT_PORT.get(), EnergyPortBlockEntity.class);
+        form(h, be, "颚式破碎机");
+        h.getLevel().setBlock(at(h, ctrl, F, -2, -1, 1), MiPower.CREATIVE_MOTOR.get().defaultBlockState(), 3);
+        in.setItem(0, new ItemStack(Items.ANCIENT_DEBRIS, 2));
+        h.succeedWhen(() -> {
+            check(h, out.count(s -> s.is(Items.NETHERITE_SCRAP)) == 2, "2 远古残骸应出 2 下界合金碎片，状态 " + reason(be));
+            check(h, out.count(s -> s.is(MiItems.CRUSHED_WOLFRAMITE.get())) == 2, "2 远古残骸应出 2 钨矿砂，状态 " + reason(be));
+        });
     }
 }

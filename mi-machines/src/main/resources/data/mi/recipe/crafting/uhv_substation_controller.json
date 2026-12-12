@@ -3,7 +3,7 @@
   "category": "misc",
   "pattern": [
     "FKF",
-    "FRF",
+    "ARA",
     "FFF"
   ],
   "key": {
@@ -15,6 +15,9 @@
     },
     "R": {
       "item": "mi:advanced_control_board"
+    },
+    "A": {
+      "item": "mi:arc_contact"
     }
   },
   "result": {
