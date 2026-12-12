@@ -55,6 +55,26 @@ public final class MiBlocks {
     public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> BITUMINOUS_COAL_ORE = ore("bituminous_coal_ore", 2.5f);
     public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> CRYOLITE_ORE = ore("cryolite_ore", 2.5f);
 
+    // 深板岩变体（难度曲线规格 4.6）：矿体落在深板岩里的部分用它，掉落相同、品位上浮一档，比石头里的硬
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> DEEPSLATE_SPHALERITE_ORE = deepslateOre("deepslate_sphalerite_ore", 4.5f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> DEEPSLATE_BAUXITE_ORE = deepslateOre("deepslate_bauxite_ore", 4.0f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> DEEPSLATE_FLUORITE_ORE = deepslateOre("deepslate_fluorite_ore", 4.5f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> DEEPSLATE_ROCK_SALT_ORE = deepslateOre("deepslate_rock_salt_ore", 3.5f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> DEEPSLATE_CHROMITE_ORE = deepslateOre("deepslate_chromite_ore", 5.0f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> DEEPSLATE_PENTLANDITE_ORE = deepslateOre("deepslate_pentlandite_ore", 4.5f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> DEEPSLATE_CASSITERITE_ORE = deepslateOre("deepslate_cassiterite_ore", 4.5f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> DEEPSLATE_MAGNETITE_ORE = deepslateOre("deepslate_magnetite_ore", 5.0f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> DEEPSLATE_HEMATITE_ORE = deepslateOre("deepslate_hematite_ore", 4.5f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> DEEPSLATE_CHALCOPYRITE_ORE = deepslateOre("deepslate_chalcopyrite_ore", 4.5f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> DEEPSLATE_BITUMINOUS_COAL_ORE = deepslateOre("deepslate_bituminous_coal_ore", 4.0f);
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> DEEPSLATE_CRYOLITE_ORE = deepslateOre("deepslate_cryolite_ore", 4.0f);
+    // 下界硫矿床：下界岩里的自然硫，靠近岩浆海（现实中硫磺矿与火山活动伴生）
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> NATIVE_SULFUR_ORE = register("native_sulfur_ore", () -> new io.github.muxue1230.mi.machines.world.GradedOreBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).strength(3f, 3f).sound(SoundType.NETHER_ORE).requiresCorrectToolForDrops()));
+    // 末地铂族矿床：末地石里的砷铂矿（现实中铂族金属在陨石中富集）
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> SPERRYLITE_ORE = register("sperrylite_ore", () -> new io.github.muxue1230.mi.machines.world.GradedOreBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(4.5f, 9f).sound(SoundType.STONE).requiresCorrectToolForDrops()));
+
     /** 耐磨钢颚板：颚式破碎机中心两层。 */
     public static final RegistryRef<CasingBlock> JAW_PLATE = casing("jaw_plate", MapColor.COLOR_GRAY, SoundType.METAL, 6f);
 
@@ -227,6 +247,11 @@ public final class MiBlocks {
     private static RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> ore(String name, float strength) {
         return register(name, () -> new io.github.muxue1230.mi.machines.world.GradedOreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
                 .strength(strength, 3f).sound(SoundType.STONE).requiresCorrectToolForDrops()));
+    }
+
+    private static RegistryRef<io.github.muxue1230.mi.machines.world.GradedOreBlock> deepslateOre(String name, float strength) {
+        return register(name, () -> new io.github.muxue1230.mi.machines.world.GradedOreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
+                .strength(strength, 3f).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops()));
     }
 
     private static RegistryRef<CasingBlock> casing(String name, MapColor color, SoundType sound, float strength) {

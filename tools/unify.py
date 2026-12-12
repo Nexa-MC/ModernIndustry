@@ -21,6 +21,12 @@ FORM_TAGS = {"dust": "dusts", "granule": "nuggets", "ingot": "ingots", "plate": 
 ORES = {"sphalerite_ore": "sphalerite", "bauxite_ore": "bauxite", "pentlandite_ore": "pentlandite", "chromite_ore": "chromite",
         "fluorite_ore": "fluorite", "rock_salt_ore": "salt", "cassiterite_ore": "cassiterite", "magnetite_ore": "magnetite",
         "hematite_ore": "hematite", "chalcopyrite_ore": "chalcopyrite", "bituminous_coal_ore": "bituminous_coal", "cryolite_ore": "cryolite"}
+# 深板岩变体挂同一个矿物标签；下界自然硫、末地砷铂矿各自一个
+ORES.update({"deepslate_" + b: m for b, m in list(ORES.items())})
+ORES.update({"native_sulfur_ore": "sulfur", "sperrylite_ore": "sperrylite"})
+# 惯用标签 c:ores_in_ground/<岩石>：按宿主岩石分
+ORE_GROUND = {b: ("deepslate" if b.startswith("deepslate_") else "netherrack" if b == "native_sulfur_ore"
+                  else "end_stone" if b == "sperrylite_ore" else "stone") for b in ORES}
 # 注意：矿石方块按矿物名挂 c:ores/<矿物>，不挂 c:ores/zinc、c:ores/aluminum 这类金属名——
 # 别的模组看到金属名的矿石会直接熔炼 / 粉碎成锭，绕过现代工业的冶炼工序。
 # 矿石掉落物（闪锌矿、铝土矿……）不挂 c:raw_materials：别的模组会把「粗矿」直接放进熔炉炼成锭，
@@ -92,8 +98,17 @@ def main():
     for group, members in umbrella.items():
         write_json(os.path.join(DATA, "c", "tags", "item", group + ".json"), {"values": sorted(set(members))})
     # 方块标签：矿石
+    by_metal = {}
     for block, metal in ORES.items():
-        write_json(os.path.join(DATA, "c", "tags", "block", "ores", metal + ".json"), {"values": [f"mi:{block}"]})
+        by_metal.setdefault(metal, []).append(f"mi:{block}")
+    for metal, blocks in by_metal.items():
+        write_json(os.path.join(DATA, "c", "tags", "block", "ores", metal + ".json"), {"values": blocks})
+    by_ground = {}
+    for block, ground in ORE_GROUND.items():
+        by_ground.setdefault(ground, []).append(f"mi:{block}")
+    for ground, blocks in by_ground.items():
+        for kind in ("block", "item"):
+            write_json(os.path.join(DATA, "c", "tags", kind, "ores_in_ground", ground + ".json"), {"values": blocks})
     ores_block = {"values": sorted({f"#c:ores/{m}" for m in ORES.values()})}
     write_json(os.path.join(DATA, "c", "tags", "block", "ores.json"), ores_block)
     print(f"已写 c: 物品标签 {count} 个、分组 {len(umbrella)} 个")

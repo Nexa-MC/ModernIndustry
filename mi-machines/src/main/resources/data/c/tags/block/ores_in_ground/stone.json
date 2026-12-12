@@ -1,0 +1,16 @@
+{
+  "values": [
+    "mi:sphalerite_ore",
+    "mi:bauxite_ore",
+    "mi:pentlandite_ore",
+    "mi:chromite_ore",
+    "mi:fluorite_ore",
+    "mi:rock_salt_ore",
+    "mi:cassiterite_ore",
+    "mi:magnetite_ore",
+    "mi:hematite_ore",
+    "mi:chalcopyrite_ore",
+    "mi:bituminous_coal_ore",
+    "mi:cryolite_ore"
+  ]
+}

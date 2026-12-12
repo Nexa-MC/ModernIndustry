@@ -254,6 +254,9 @@ recipe("flotation", "bauxite_washing", [("mi:crushed_bauxite", 1)], [("minecraft
 # 硫精矿在铜锌冶炼炉里焙烧，产二氧化硫送去制酸
 recipe("copper_smelter", "sulfur_roasting", [("mi:sulfur_concentrate", 2), ("minecraft:coal", 1)], [], [("mi:slag", 1, 1, True)],
        [("mi:sulfur_dioxide", 1000, 300)], duration=200, priority=-1)
+# 下界自然硫直接烧成二氧化硫（硫磺燃烧，放热自持，不要煤、不出渣）：比硫精矿焙烧高产一倍
+recipe("copper_smelter", "sulfur_burning", [("mi:native_sulfur", 1)], [], [], [("mi:sulfur_dioxide", 1000, 300)],
+       duration=100, priority=-1)
 recipe("coke_oven", "carbon_anode", [("mi:coke_dust", 4)], [("mi:coal_tar", 100)], [("mi:carbon_anode", 2)],
        duration=2400, conditions={"min_temperature": 1000}, priority=-1)
 recipe("electric_arc_furnace", "cryolite", [("mi:cryolite", 4)], [], [], [("mi:molten_cryolite", 1000, 1000)],
@@ -686,6 +689,10 @@ deposit("pentlandite")
 # 锡石（锡）、磁铁矿 / 赤铁矿（铁）、黄铜矿（铜）、烟煤（炼焦）、冰晶石（铝电解助熔剂，稀有矿脉）
 for n in ("cassiterite", "magnetite", "hematite", "chalcopyrite", "bituminous_coal", "cryolite"):
     deposit(n)
+# 难度曲线规格 4.6：下界硫矿床（下界岩里）、末地铂族矿床（外岛末地石里，主岛不生成）
+deposit("native_sulfur", biomes="#minecraft:is_nether")
+deposit("sperrylite", biomes=["minecraft:end_highlands", "minecraft:end_midlands", "minecraft:small_end_islands",
+                              "minecraft:end_barrens"])
 for name, crushed in (("cassiterite", "mi:crushed_tin_ore"), ("magnetite", "mi:crushed_iron_ore"),
                       ("hematite", "mi:crushed_iron_ore"), ("chalcopyrite", "mi:crushed_copper_ore")):
     recipe("hand_crusher", name, [(f"mi:{name}", 1)], [], [(crushed, 1), (crushed, 1, 0.5, True)], duration=8)

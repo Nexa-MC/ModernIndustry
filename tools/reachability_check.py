@@ -243,9 +243,33 @@ def read_structures():
 STRUCTURES = read_structures()
 
 
-def ore_drops():
+def ore_tiers():
+    """方块 → 挖掘等级（stone / iron / diamond），读原版 needs_*_tool 标签；高等级优先。"""
+    tier = {}
+    for t in ("stone", "iron", "diamond"):
+        p = os.path.join(DATA, "minecraft", "tags", "block", f"needs_{t}_tool.json")
+        if os.path.exists(p):
+            for v in load(p)["values"]:
+                if isinstance(v, str) and v.startswith("mi:"):
+                    tier[v[3:]] = t
+    return tier
+
+
+def ore_drops(rnd=4):
+    """第 rnd 轮能挖到的矿物：下界矿床从第 2 轮、要钻石镐的矿从第 3 轮、末地矿床第 4 轮才算（规格 4.6）。"""
     src = open(os.path.join(JAVA, "world", "OreDeposits.java"), encoding="utf-8").read()
-    blocks = {b.lower() for b in re.findall(r'MiBlocks\.([A-Z_0-9]+)', src)}
+    tiers = ore_tiers()
+    blocks = set()
+    for stmt in src.split(";"):
+        if "new Type(" not in stmt:
+            continue
+        if ("Host.NETHER" in stmt and rnd < 2) or ("Host.END" in stmt and rnd < 4):
+            continue
+        for b in re.findall(r'MiBlocks\.([A-Z_0-9]+)', stmt):
+            b = b.lower()
+            if tiers.get(b) == "diamond" and rnd < 3:
+                continue
+            blocks.add(b)
     items = set()
     for b in blocks:
         p = os.path.join(DATA, "mi", "loot_table", "blocks", b + ".json")
@@ -259,7 +283,7 @@ def ore_drops():
 class World:
     def __init__(self, rnd, seeds=()):
         self.allowed = set(ROUNDS[rnd])
-        self.have = set(ore_drops()) | {"fluid:" + f for f in FREE_FLUIDS} | set(seeds)
+        self.have = set(ore_drops(rnd)) | {"fluid:" + f for f in FREE_FLUIDS} | set(seeds)
         self.why = {}
         self.buckets = True  # 桶 ↔ 流体互换（玩家手动装桶倒桶）；可自动化检查里关掉
 

@@ -1,0 +1,22 @@
+{
+  "type": "mi:process",
+  "process": "mi:copper_smelter",
+  "priority": -1,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:native_sulfur"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:sulfur_dioxide",
+      "amount": 1000,
+      "temperature": 300,
+      "byproduct": false
+    }
+  ],
+  "duration": 100
+}

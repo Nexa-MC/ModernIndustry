@@ -374,6 +374,11 @@ Breaker trips, burnt-out devices, AC/DC shorts and unsynchronized closures throw
 ## 8 World Generation
 
 - **Ore deposits**: sphalerite, bauxite (shallow), fluorite (deep, rare), rock salt (dry biomes only), limestone, chromite (deep) and pentlandite (mid-deep). Deposits gather into large bodies in rare chunks, suited to a concentrator mining at scale rather than scattered hand mining. Vanilla iron and copper ore remain as low-grade early sources.
+- **Deepslate ores**: the part of a deposit that lies in deepslate uses a deepslate variant (for example Deepslate Magnetite Ore). It drops the same as the stone variant, one grade higher (lean counts as medium, medium as rich), and needs an iron pickaxe.
+- **Mining tiers**: sphalerite, bauxite, fluorite, rock salt, bituminous coal, cryolite and Nether sulfur need a stone pickaxe; magnetite, hematite, cassiterite, chalcopyrite and every deepslate ore need iron; chromite, pentlandite and End sperrylite need diamond. Stainless and alloy steel need chromium and nickel, so they come after a diamond pickaxe.
+- **Nether sulfur deposits**: native sulfur in netherrack around the lava sea, mined with a stone pickaxe. The copper-zinc plant's furnace burns it straight to sulfur dioxide, 1000 mB per piece with no coal, twice the yield of roasting sulfur concentrate.
+- **End platinum-group deposits**: sparse, small deposits of sperrylite in the end stone of the outer End islands; diamond pickaxe. Platinum-group processing comes in a later version.
+- **Existing worlds**: deepslate ores and the Nether and End deposits appear only in newly generated chunks; chunks already generated stay as they are.
 - **Oil reservoirs**: see the petrochemicals section; find them with the prospector.
 
 ## 9 Known Limitations

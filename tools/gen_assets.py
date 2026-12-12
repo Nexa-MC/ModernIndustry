@@ -291,6 +291,26 @@ ORES = {"sphalerite_ore": ((90, 80, 60), "mi:sphalerite"), "bauxite_ore": ((190,
         "cassiterite_ore": ((70, 50, 40), "mi:cassiterite"), "magnetite_ore": ((30, 30, 34), "mi:magnetite"),
         "hematite_ore": ((150, 50, 40), "mi:hematite"), "chalcopyrite_ore": ((200, 170, 60), "mi:chalcopyrite"),
         "bituminous_coal_ore": ((24, 22, 22), "mi:bituminous_coal"), "cryolite_ore": ((225, 232, 240), "mi:cryolite")}
+# 难度曲线规格 4.6：深板岩变体（贴图用本体的矿簇叠在深板岩上）、下界硫矿床、末地铂族矿床。
+# 追加在末尾，保持前面矿石的贴图种子不变。
+for _n in list(ORES):
+    ORES["deepslate_" + _n] = ORES[_n]
+ORES["native_sulfur_ore"] = ((236, 214, 60), "mi:native_sulfur")
+ORES["sperrylite_ore"] = ((196, 200, 210), "mi:sperrylite")
+# 挖掘等级（规格 4.6，按莫氏硬度核对）：硫、闪锌矿、铝土矿、萤石、岩盐、烟煤、冰晶石 ≤ 4 用石镐；
+# 磁铁矿、赤铁矿、锡石 5.5–7 和规格点名的黄铜矿用铁镐；规格点名的铬铁矿、镍黄铁矿（深部矿）和末地砷铂矿用钻石镐；
+# 深板岩变体至少铁镐，铬铁矿、镍黄铁矿的深板岩变体仍是钻石镐。
+ORE_TIER_IRON = {"magnetite_ore", "hematite_ore", "cassiterite_ore", "chalcopyrite_ore"}
+ORE_TIER_DIAMOND = {"chromite_ore", "pentlandite_ore", "sperrylite_ore"}
+
+
+def ore_tier(n):
+    base = n[len("deepslate_"):] if n.startswith("deepslate_") else n
+    if base in ORE_TIER_DIAMOND:
+        return "diamond"
+    if base in ORE_TIER_IRON or n.startswith("deepslate_"):
+        return "iron"
+    return "stone"
 
 # 后加的单方块：名字 → (底色, "facing" | "small" | "cube")
 SIMPLE_BLOCKS = {"basic_controller": ((70, 90, 110), "cube"), "programmable_controller": ((50, 70, 120), "cube"), "data_cable": ((80, 160, 220), "small"),
@@ -382,6 +402,8 @@ ITEMS["gypsum"] = ((226, 222, 210), 14, "dust")  # 石膏
 ITEMS["sludge"] = ((90, 80, 60), 16, "lump")  # 污泥
 ITEMS["soil_conditioner"] = ((150, 120, 70), 12, "dust")  # 土壤改良剂
 ITEMS["carbon_tool_steel_tool"] = ((120, 120, 128), 6, "rod")  # 放最后：贴图按序号取随机种子，插在中间会改掉后面所有贴图
+ITEMS["native_sulfur"] = ((236, 214, 60), 22, "lump")  # 下界自然硫（规格 4.6）；同上，只往后加
+ITEMS["sperrylite"] = ((190, 194, 204), 24, "lump")  # 末地砷铂矿
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["crude_oil", "naphtha", "diesel", "fuel_oil", "heavy_oil", "light_oil_mix", "titanium_tetrachloride"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]
@@ -577,9 +599,12 @@ def main():
             for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
                 if rnd.random() < 0.85:
                     px[x + dx, y + dy] = tuple(max(0, min(255, c + rnd.randint(-20, 20))) for c in spot) + (255,)
-        save(img, os.path.join(tex, f"{n}.png"))
+        # 深板岩变体没有自己的贴图，用本体的（mi_style 再把底换成深板岩）
+        texname = n[len("deepslate_"):] if n.startswith("deepslate_") else n
+        if texname == n:
+            save(img, os.path.join(tex, f"{n}.png"))
         write_json(os.path.join(ASSETS, "models", "block", f"{n}.json"),
-                   {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{n}"}})
+                   {"parent": "minecraft:block/cube_all", "textures": {"all": f"mi:block/{texname}"}})
         write_json(os.path.join(ASSETS, "blockstates", f"{n}.json"),
                    {"variants": {f"grade={g}": {"model": f"mi:block/{n}"} for g in (1, 2, 3)}})
         write_json(os.path.join(ASSETS, "models", "item", f"{n}.json"), {"parent": f"mi:block/{n}"})
@@ -597,7 +622,9 @@ def main():
                               {"function": "minecraft:explosion_decay"}]})
         write_json(os.path.join(DATA, "mi", "loot_table", "blocks", f"{n}.json"), {"type": "minecraft:block", "pools": [{
             "rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:alternatives", "children": children}]}]})
-    write_json(os.path.join(DATA, "minecraft", "tags", "block", "needs_stone_tool.json"), {"values": [f"mi:{n}" for n in ORES]})
+    for tier in ("stone", "iron", "diamond"):
+        write_json(os.path.join(DATA, "minecraft", "tags", "block", f"needs_{tier}_tool.json"),
+                   {"values": [f"mi:{n}" for n in ORES if ore_tier(n) == tier]})
     # c:ores 等通用标签由 tools/unify.py 写
 
     # 战利品表与挖掘工具标签

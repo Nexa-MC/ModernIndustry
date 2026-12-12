@@ -1357,11 +1357,18 @@ def apply(assets, controllers, ores):
                   "rock_salt_ore": (236, 222, 222), "chromite_ore": (40, 36, 40), "pentlandite_ore": (196, 176, 96),
                   "cassiterite_ore": (70, 50, 40), "magnetite_ore": (30, 30, 34), "hematite_ore": (150, 50, 40),
                   "chalcopyrite_ore": (200, 170, 60), "bituminous_coal_ore": (24, 22, 22), "cryolite_ore": (225, 232, 240)}
+    # 深板岩变体复用本体的矿簇贴图、底换深板岩；下界、末地矿石底换下界岩、末地石
+    hosts = {"native_sulfur_ore": "minecraft:block/netherrack", "sperrylite_ore": "minecraft:block/end_stone"}
     for i, (name, spot) in enumerate(ores.items()):
         color = ore_colors.get(name, spot)
+        base = name[len("deepslate_"):] if name.startswith("deepslate_") else None
+        host = "minecraft:block/deepslate" if base else hosts.get(name, "minecraft:block/stone")
         for g in (1, 2, 3):
-            tm = {"particle": "minecraft:block/stone", "stone": "minecraft:block/stone",
-                  "ore": w.tex(f"{name}_{g}" if g != 2 else name, ore_overlay(500 + i, color, g))}
+            if base:
+                overlay = "mi:block/" + (f"{base}_{g}" if g != 2 else base)
+            else:
+                overlay = w.tex(f"{name}_{g}" if g != 2 else name, ore_overlay(500 + i, color, g))
+            tm = {"particle": host, "stone": host, "ore": overlay}
             w.part(f"{name}_{g}", tm, [el((0, 0, 0), (16, 16, 16), "stone"), el((0, 0, 0), (16, 16, 16), "ore")],
                    render_type="minecraft:cutout")
         w.json(f"blockstates/{name}.json", {"variants": {f"grade={g}": {"model": f"mi:block/{name}_{g}"} for g in (1, 2, 3)}})

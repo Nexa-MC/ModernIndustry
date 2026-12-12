@@ -1,0 +1,18 @@
+{
+  "values": [
+    "mi:cassiterite_ore",
+    "mi:magnetite_ore",
+    "mi:hematite_ore",
+    "mi:chalcopyrite_ore",
+    "mi:deepslate_sphalerite_ore",
+    "mi:deepslate_bauxite_ore",
+    "mi:deepslate_fluorite_ore",
+    "mi:deepslate_rock_salt_ore",
+    "mi:deepslate_cassiterite_ore",
+    "mi:deepslate_magnetite_ore",
+    "mi:deepslate_hematite_ore",
+    "mi:deepslate_chalcopyrite_ore",
+    "mi:deepslate_bituminous_coal_ore",
+    "mi:deepslate_cryolite_ore"
+  ]
+}

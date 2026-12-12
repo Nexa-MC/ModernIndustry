@@ -3,7 +3,10 @@ package io.github.muxue1230.mi.machines.world;
 import io.github.muxue1230.mi.core.config.MiServerConfig;
 import io.github.muxue1230.mi.machines.MiBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -23,8 +26,58 @@ public final class OreDeposits {
      * @param density      矿体内矿石的比例
      */
     public record Type(String name, Supplier<? extends Block> block, int salt, int regionChunks, double chance,
-                       int minY, int maxY, int minRadius, int maxRadius, double density, boolean graded) {
+                       int minY, int maxY, int minRadius, int maxRadius, double density, boolean graded,
+                       @Nullable Supplier<? extends Block> deepslate, Host host) {
+        /** 主世界矿床，没有深板岩变体。 */
+        public Type(String name, Supplier<? extends Block> block, int salt, int regionChunks, double chance,
+                    int minY, int maxY, int minRadius, int maxRadius, double density, boolean graded) {
+            this(name, block, salt, regionChunks, chance, minY, maxY, minRadius, maxRadius, density, graded, null, Host.OVERWORLD);
+        }
+
+        /** 换成深板岩变体（矿体落在深板岩里的部分用）。 */
+        public Type withDeepslate(Supplier<? extends Block> deepslate) {
+            return new Type(name, block, salt, regionChunks, chance, minY, maxY, minRadius, maxRadius, density, graded, deepslate, host);
+        }
+
+        /** 换宿主维度（下界、末地矿床）。 */
+        public Type in(Host host) {
+            return new Type(name, block, salt, regionChunks, chance, minY, maxY, minRadius, maxRadius, density, graded, deepslate, host);
+        }
+
+        /**
+         * 矿体里这一格原来的方块换成什么；不能替换返回 null。主世界：石头类换本体，深板岩类换深板岩变体并且品位上浮一档
+         * （难度曲线规格 4.6，现实中深部矿体氧化少、品位更稳定）。
+         */
+        public @Nullable BlockState oreFor(BlockState here, int grade) {
+            Block b;
+            int g = grade;
+            switch (host) {
+                case OVERWORLD -> {
+                    if (here.is(BlockTags.STONE_ORE_REPLACEABLES)) b = block.get();
+                    else if (here.is(BlockTags.DEEPSLATE_ORE_REPLACEABLES)) {
+                        b = deepslate != null ? deepslate.get() : block.get();
+                        if (deepslate != null && graded) g = Math.min(3, grade + 1);
+                    } else return null;
+                }
+                case NETHER -> {
+                    if (!here.is(Blocks.NETHERRACK)) return null;
+                    b = block.get();
+                }
+                case END -> {
+                    if (!here.is(Blocks.END_STONE)) return null;
+                    b = block.get();
+                }
+                default -> {
+                    return null;
+                }
+            }
+            BlockState ore = b.defaultBlockState();
+            return ore.hasProperty(GradedOreBlock.GRADE) ? ore.setValue(GradedOreBlock.GRADE, g) : ore;
+        }
     }
+
+    /** 矿床所在的维度，决定替换哪种岩石；勘探器只报玩家所在维度的矿床。 */
+    public enum Host { OVERWORLD, NETHER, END }
 
     /** 一个矿床实例。grade 1 贫、2 中、3 富；graded 为 false 的（石灰岩）恒为 2。 */
     public record Deposit(Type type, BlockPos center, double radius, double halfHeight, int grade) {
@@ -42,19 +95,25 @@ public final class OreDeposits {
     }
 
     public static final List<Type> TYPES = new ArrayList<>();
-    public static final Type SPHALERITE = add(new Type("sphalerite", MiBlocks.SPHALERITE_ORE, 11, 6, 0.55, -24, 40, 10, 22, 0.55, true));
-    public static final Type BAUXITE = add(new Type("bauxite", MiBlocks.BAUXITE_ORE, 12, 6, 0.6, 40, 80, 12, 26, 0.6, true));
-    public static final Type FLUORITE = add(new Type("fluorite", MiBlocks.FLUORITE_ORE, 13, 8, 0.4, -48, 8, 6, 12, 0.5, true));
-    public static final Type ROCK_SALT = add(new Type("rock_salt", MiBlocks.ROCK_SALT_ORE, 14, 6, 0.6, 20, 60, 12, 24, 0.7, true));
-    public static final Type CHROMITE = add(new Type("chromite", MiBlocks.CHROMITE_ORE, 16, 9, 0.4, -56, 0, 8, 16, 0.5, true));
-    public static final Type PENTLANDITE = add(new Type("pentlandite", MiBlocks.PENTLANDITE_ORE, 17, 8, 0.45, -40, 16, 8, 18, 0.5, true));
-    public static final Type CASSITERITE = add(new Type("cassiterite", MiBlocks.CASSITERITE_ORE, 18, 7, 0.5, 0, 64, 8, 18, 0.5, true));
-    public static final Type MAGNETITE = add(new Type("magnetite", MiBlocks.MAGNETITE_ORE, 19, 6, 0.55, -40, 32, 10, 22, 0.6, true));
-    public static final Type HEMATITE = add(new Type("hematite", MiBlocks.HEMATITE_ORE, 20, 6, 0.55, 0, 72, 10, 24, 0.6, true));
-    public static final Type CHALCOPYRITE = add(new Type("chalcopyrite", MiBlocks.CHALCOPYRITE_ORE, 21, 6, 0.5, -32, 40, 10, 20, 0.55, true));
-    public static final Type BITUMINOUS_COAL = add(new Type("bituminous_coal", MiBlocks.BITUMINOUS_COAL_ORE, 22, 5, 0.6, 0, 80, 12, 28, 0.7, true));
-    public static final Type CRYOLITE = add(new Type("cryolite", MiBlocks.CRYOLITE_ORE, 23, 14, 0.25, -24, 24, 5, 10, 0.5, true));
+    public static final Type SPHALERITE = add(new Type("sphalerite", MiBlocks.SPHALERITE_ORE, 11, 6, 0.55, -24, 40, 10, 22, 0.55, true).withDeepslate(MiBlocks.DEEPSLATE_SPHALERITE_ORE));
+    public static final Type BAUXITE = add(new Type("bauxite", MiBlocks.BAUXITE_ORE, 12, 6, 0.6, 40, 80, 12, 26, 0.6, true).withDeepslate(MiBlocks.DEEPSLATE_BAUXITE_ORE));
+    public static final Type FLUORITE = add(new Type("fluorite", MiBlocks.FLUORITE_ORE, 13, 8, 0.4, -48, 8, 6, 12, 0.5, true).withDeepslate(MiBlocks.DEEPSLATE_FLUORITE_ORE));
+    public static final Type ROCK_SALT = add(new Type("rock_salt", MiBlocks.ROCK_SALT_ORE, 14, 6, 0.6, 20, 60, 12, 24, 0.7, true).withDeepslate(MiBlocks.DEEPSLATE_ROCK_SALT_ORE));
+    public static final Type CHROMITE = add(new Type("chromite", MiBlocks.CHROMITE_ORE, 16, 9, 0.4, -56, 0, 8, 16, 0.5, true).withDeepslate(MiBlocks.DEEPSLATE_CHROMITE_ORE));
+    public static final Type PENTLANDITE = add(new Type("pentlandite", MiBlocks.PENTLANDITE_ORE, 17, 8, 0.45, -40, 16, 8, 18, 0.5, true).withDeepslate(MiBlocks.DEEPSLATE_PENTLANDITE_ORE));
+    public static final Type CASSITERITE = add(new Type("cassiterite", MiBlocks.CASSITERITE_ORE, 18, 7, 0.5, 0, 64, 8, 18, 0.5, true).withDeepslate(MiBlocks.DEEPSLATE_CASSITERITE_ORE));
+    public static final Type MAGNETITE = add(new Type("magnetite", MiBlocks.MAGNETITE_ORE, 19, 6, 0.55, -40, 32, 10, 22, 0.6, true).withDeepslate(MiBlocks.DEEPSLATE_MAGNETITE_ORE));
+    public static final Type HEMATITE = add(new Type("hematite", MiBlocks.HEMATITE_ORE, 20, 6, 0.55, 0, 72, 10, 24, 0.6, true).withDeepslate(MiBlocks.DEEPSLATE_HEMATITE_ORE));
+    public static final Type CHALCOPYRITE = add(new Type("chalcopyrite", MiBlocks.CHALCOPYRITE_ORE, 21, 6, 0.5, -32, 40, 10, 20, 0.55, true).withDeepslate(MiBlocks.DEEPSLATE_CHALCOPYRITE_ORE));
+    public static final Type BITUMINOUS_COAL = add(new Type("bituminous_coal", MiBlocks.BITUMINOUS_COAL_ORE, 22, 5, 0.6, 0, 80, 12, 28, 0.7, true).withDeepslate(MiBlocks.DEEPSLATE_BITUMINOUS_COAL_ORE));
+    public static final Type CRYOLITE = add(new Type("cryolite", MiBlocks.CRYOLITE_ORE, 23, 14, 0.25, -24, 24, 5, 10, 0.5, true).withDeepslate(MiBlocks.DEEPSLATE_CRYOLITE_ORE));
     public static final Type LIMESTONE = add(new Type("limestone", MiBlocks.LIMESTONE, 15, 5, 0.7, 40, 90, 14, 30, 0.85, false));
+    /** 下界硫矿床：下界岩里、岩浆海（y 31）上下；硫是低硬度矿物，石镐可挖。 */
+    public static final Type NATIVE_SULFUR = add(new Type("native_sulfur", MiBlocks.NATIVE_SULFUR_ORE, 24, 6, 0.5, 12, 44, 8, 16, 0.5, true)
+            .in(Host.NETHER));
+    /** 末地铂族矿床：外岛末地石里，稀疏、单个矿床小，要钻石镐。 */
+    public static final Type SPERRYLITE = add(new Type("sperrylite", MiBlocks.SPERRYLITE_ORE, 25, 10, 0.5, 45, 70, 4, 8, 0.45, true)
+            .in(Host.END));
 
     private static Type add(Type t) {
         TYPES.add(t);
@@ -107,11 +166,17 @@ public final class OreDeposits {
         return inRegion(seed, t, Math.floorDiv(x, size), Math.floorDiv(z, size));
     }
 
-    /** 以 (x, z) 为中心、半径 radius 格内最近的矿床（任意类型），按水平距离。 */
+    /** 以 (x, z) 为中心、半径 radius 格内最近的主世界矿床（任意类型），按水平距离。 */
     public static @Nullable Deposit nearest(long seed, int x, int z, int radius) {
+        return nearest(seed, x, z, radius, Host.OVERWORLD);
+    }
+
+    /** 以 (x, z) 为中心、半径 radius 格内最近的某维度矿床（任意类型），按水平距离。 */
+    public static @Nullable Deposit nearest(long seed, int x, int z, int radius, Host host) {
         Deposit best = null;
         double bestD = Double.MAX_VALUE;
         for (Type t : TYPES) {
+            if (t.host() != host) continue;
             int size = t.regionChunks() * 16;
             for (int rx = Math.floorDiv(x - radius, size); rx <= Math.floorDiv(x + radius, size); rx++) {
                 for (int rz = Math.floorDiv(z - radius, size); rz <= Math.floorDiv(z + radius, size); rz++) {

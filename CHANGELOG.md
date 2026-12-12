@@ -1,5 +1,11 @@
 # 更新记录 / Changelog
 
+## 未发布 / Unreleased
+
+- **世界生成**：深层矿石变体（品位高一档、要铁镐），矿石按硬度分石镐 / 铁镐 / 钻石镐；下界硫矿床（自然硫烧二氧化硫）、末地铂族矿床（砷铂矿）。**只在新生成的区块里出现**，已有存档里已经生成的区块不变。
+- **World generation**: deepslate ore variants (one grade richer, iron pickaxe), mining tiers by hardness (stone / iron / diamond); Nether sulfur deposits (native sulfur burns to sulfur dioxide) and End platinum-group deposits (sperrylite). **New chunks only**: chunks already generated in existing worlds are unchanged.
+- **储罐安全阀**：进料超过 16 bar 时不再锁死，气体压到 16 bar 入罐、其余泄放并计入大气污染。 / **Fluid tank relief valve**: overpressure feed no longer locks the tank; gas enters at 16 bar and the rest is vented as air pollution.
+
 ## 0.1.0（2026-12-11）
 
 第一个公开版本。Minecraft 1.21.1，NeoForge 21.1.268 及以上。

@@ -1263,5 +1263,21 @@
   "mi.ponder.build_tailings_pond.text_2": "控制器放在正面中间，朝外",
   "mi.ponder.build_tailings_pond.text_3": "绿框里的外壳可以换成端口：物品 0–2、流体 0–2",
   "mi.ponder.build_tailings_pond.text_4": "摆齐后自动成型；没成型时右键控制器，看哪一格不对",
-  "mi.datapoint.breaker_open": "断路器分闸"
+  "mi.datapoint.breaker_open": "断路器分闸",
+  "block.mi.deepslate_sphalerite_ore": "深层闪锌矿石",
+  "block.mi.deepslate_bauxite_ore": "深层铝土矿石",
+  "block.mi.deepslate_fluorite_ore": "深层氟石矿石",
+  "block.mi.deepslate_rock_salt_ore": "深层岩盐矿石",
+  "block.mi.deepslate_chromite_ore": "深层铬铁矿",
+  "block.mi.deepslate_pentlandite_ore": "深层镍黄铁矿",
+  "block.mi.deepslate_cassiterite_ore": "深层锡石矿石",
+  "block.mi.deepslate_magnetite_ore": "深层磁铁矿矿石",
+  "block.mi.deepslate_hematite_ore": "深层赤铁矿矿石",
+  "block.mi.deepslate_chalcopyrite_ore": "深层黄铜矿矿石",
+  "block.mi.deepslate_bituminous_coal_ore": "深层烟煤矿石",
+  "block.mi.deepslate_cryolite_ore": "深层冰晶石矿石",
+  "block.mi.native_sulfur_ore": "下界硫矿石",
+  "block.mi.sperrylite_ore": "砷铂矿石",
+  "item.mi.native_sulfur": "自然硫",
+  "item.mi.sperrylite": "砷铂矿"
 }

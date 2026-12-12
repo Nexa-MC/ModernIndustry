@@ -37,7 +37,9 @@ public class ProspectorItem extends Item {
                 player.displayClientMessage(Component.translatable("mi.prospector.near", bx, bz,
                         (int) Math.round(Math.sqrt(player.distanceToSqr(bx, player.getY(), bz))), r.remaining() / 1000), false);
             }
-            OreDeposits.Deposit d = OreDeposits.nearest(sl.getSeed(), player.getBlockX(), player.getBlockZ(), ORE_RADIUS);
+            OreDeposits.Deposit d = OreDeposits.nearest(sl.getSeed(), player.getBlockX(), player.getBlockZ(), ORE_RADIUS,
+                    sl.dimension() == Level.NETHER ? OreDeposits.Host.NETHER
+                            : sl.dimension() == Level.END ? OreDeposits.Host.END : OreDeposits.Host.OVERWORLD);
             if (d == null) {
                 player.displayClientMessage(Component.translatable("mi.prospector.ore.none", ORE_RADIUS), false);
             } else {

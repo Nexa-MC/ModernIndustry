@@ -1263,5 +1263,21 @@
   "mi.ponder.build_tailings_pond.text_2": "The controller sits in the middle of the front face, facing outwards",
   "mi.ponder.build_tailings_pond.text_3": "Casing in the green frames may be swapped for ports: Item 0–2, Fluid 0–2",
   "mi.ponder.build_tailings_pond.text_4": "Once every block is in place it forms by itself; right-click the controller to see what is missing",
-  "mi.datapoint.breaker_open": "Breaker open"
+  "mi.datapoint.breaker_open": "Breaker open",
+  "block.mi.deepslate_sphalerite_ore": "Deepslate Sphalerite Ore",
+  "block.mi.deepslate_bauxite_ore": "Deepslate Bauxite Ore",
+  "block.mi.deepslate_fluorite_ore": "Deepslate Fluorite Ore",
+  "block.mi.deepslate_rock_salt_ore": "Deepslate Rock Salt Ore",
+  "block.mi.deepslate_chromite_ore": "Deepslate Chromite Ore",
+  "block.mi.deepslate_pentlandite_ore": "Deepslate Pentlandite Ore",
+  "block.mi.deepslate_cassiterite_ore": "Deepslate Cassiterite Ore",
+  "block.mi.deepslate_magnetite_ore": "Deepslate Magnetite Ore",
+  "block.mi.deepslate_hematite_ore": "Deepslate Hematite Ore",
+  "block.mi.deepslate_chalcopyrite_ore": "Deepslate Chalcopyrite Ore",
+  "block.mi.deepslate_bituminous_coal_ore": "Deepslate Bituminous Coal Ore",
+  "block.mi.deepslate_cryolite_ore": "Deepslate Cryolite Ore",
+  "block.mi.native_sulfur_ore": "Nether Sulfur Ore",
+  "block.mi.sperrylite_ore": "Sperrylite Ore",
+  "item.mi.native_sulfur": "Native Sulfur",
+  "item.mi.sperrylite": "Sperrylite"
 }

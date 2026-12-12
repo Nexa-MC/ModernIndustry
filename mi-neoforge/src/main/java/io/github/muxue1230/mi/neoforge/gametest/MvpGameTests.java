@@ -1077,6 +1077,95 @@ public final class MvpGameTests {
         h.succeed();
     }
 
+    /**
+     * 难度曲线规格 4.6：矿体落进深板岩的部分换深板岩变体、品位上浮一档（封顶富矿），掉落同本体；
+     * 下界硫矿床只替换下界岩、末地铂族矿床只替换末地石；挖掘等级按莫氏硬度分石镐 / 铁镐 / 钻石镐。
+     */
+    @GameTest(template = TEMPLATE)
+    public static void deepslateNetherAndEndOres(GameTestHelper h) {
+        var grade = io.github.muxue1230.mi.machines.world.GradedOreBlock.GRADE;
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        var deep = net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState();
+        var rack = net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState();
+        var endStone = net.minecraft.world.level.block.Blocks.END_STONE.defaultBlockState();
+        var mag = io.github.muxue1230.mi.machines.world.OreDeposits.MAGNETITE;
+        var s2 = mag.oreFor(stone, 2);
+        check(h, s2 != null && s2.is(MiBlocks.MAGNETITE_ORE.get()) && s2.getValue(grade) == 2, "石头里应是磁铁矿本体、品位不变");
+        var d2 = mag.oreFor(deep, 2);
+        check(h, d2 != null && d2.is(MiBlocks.DEEPSLATE_MAGNETITE_ORE.get()) && d2.getValue(grade) == 3, "深板岩里应是深层磁铁矿、品位上浮一档");
+        var d3 = mag.oreFor(deep, 3);
+        check(h, d3 != null && d3.getValue(grade) == 3, "富矿上浮后仍是富矿");
+        check(h, mag.oreFor(rack, 2) == null, "主世界矿床不应替换下界岩");
+        var sulfur = io.github.muxue1230.mi.machines.world.OreDeposits.NATIVE_SULFUR;
+        check(h, sulfur.oreFor(stone, 2) == null && sulfur.oreFor(rack, 2) != null
+                && sulfur.oreFor(rack, 2).is(MiBlocks.NATIVE_SULFUR_ORE.get()), "下界硫矿床只替换下界岩");
+        var pt = io.github.muxue1230.mi.machines.world.OreDeposits.SPERRYLITE;
+        check(h, pt.oreFor(stone, 2) == null && pt.oreFor(endStone, 2) != null
+                && pt.oreFor(endStone, 2).is(MiBlocks.SPERRYLITE_ORE.get()), "末地铂族矿床只替换末地石");
+        check(h, io.github.muxue1230.mi.machines.world.OreDeposits.LIMESTONE.oreFor(deep, 2) != null
+                && io.github.muxue1230.mi.machines.world.OreDeposits.LIMESTONE.oreFor(deep, 2).is(MiBlocks.LIMESTONE.get()), "石灰岩没有深板岩变体");
+
+        // 深层变体掉落同本体（中品位 1 份），精准采集掉自己
+        BlockPos pos = h.absolutePos(new BlockPos(2, 1, 2));
+        h.getLevel().setBlockAndUpdate(pos, MiBlocks.DEEPSLATE_CHALCOPYRITE_ORE.get().defaultBlockState().setValue(grade, 2));
+        var drops = net.minecraft.world.level.block.Block.getDrops(h.getLevel().getBlockState(pos), h.getLevel(), pos, null, null,
+                new ItemStack(Items.IRON_PICKAXE));
+        check(h, drops.size() == 1 && drops.getFirst().is(MiItems.CHALCOPYRITE.get()) && drops.getFirst().getCount() == 1,
+                "深层黄铜矿中品位应掉 1 个黄铜矿，实际 " + drops);
+        h.getLevel().setBlockAndUpdate(pos, MiBlocks.NATIVE_SULFUR_ORE.get().defaultBlockState().setValue(grade, 2));
+        drops = net.minecraft.world.level.block.Block.getDrops(h.getLevel().getBlockState(pos), h.getLevel(), pos, null, null,
+                new ItemStack(Items.STONE_PICKAXE));
+        check(h, drops.size() == 1 && drops.getFirst().is(MiItems.NATIVE_SULFUR.get()), "下界硫矿石应掉自然硫，实际 " + drops);
+        h.getLevel().setBlockAndUpdate(pos, MiBlocks.SPERRYLITE_ORE.get().defaultBlockState().setValue(grade, 2));
+        drops = net.minecraft.world.level.block.Block.getDrops(h.getLevel().getBlockState(pos), h.getLevel(), pos, null, null,
+                new ItemStack(Items.DIAMOND_PICKAXE));
+        check(h, drops.size() == 1 && drops.getFirst().is(MiItems.SPERRYLITE.get()), "砷铂矿石应掉砷铂矿，实际 " + drops);
+
+        // 挖掘等级
+        java.util.function.BiFunction<net.minecraft.world.item.Item, net.minecraft.world.level.block.Block, Boolean> can =
+                (tool, b) -> new ItemStack(tool).isCorrectToolForDrops(b.defaultBlockState());
+        check(h, can.apply(Items.STONE_PICKAXE, MiBlocks.SPHALERITE_ORE.get()), "闪锌矿石镐可挖");
+        check(h, can.apply(Items.STONE_PICKAXE, MiBlocks.NATIVE_SULFUR_ORE.get()), "下界硫矿石镐可挖");
+        check(h, !can.apply(Items.STONE_PICKAXE, MiBlocks.MAGNETITE_ORE.get()) && can.apply(Items.IRON_PICKAXE, MiBlocks.MAGNETITE_ORE.get()),
+                "磁铁矿要铁镐");
+        check(h, !can.apply(Items.STONE_PICKAXE, MiBlocks.DEEPSLATE_SPHALERITE_ORE.get())
+                && can.apply(Items.IRON_PICKAXE, MiBlocks.DEEPSLATE_SPHALERITE_ORE.get()), "深层变体要铁镐");
+        for (var b : List.of(MiBlocks.CHROMITE_ORE.get(), MiBlocks.DEEPSLATE_CHROMITE_ORE.get(), MiBlocks.PENTLANDITE_ORE.get(),
+                MiBlocks.DEEPSLATE_PENTLANDITE_ORE.get(), MiBlocks.SPERRYLITE_ORE.get())) {
+            check(h, !can.apply(Items.IRON_PICKAXE, b) && can.apply(Items.DIAMOND_PICKAXE, b), b.getName().getString() + " 要钻石镐");
+        }
+        // 下界、末地矿床的放置特征和群系修改器
+        var access = h.getLevel().registryAccess();
+        var placed = access.registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+        var modifiers = access.registryOrThrow(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS);
+        for (String d : List.of("native_sulfur_deposit", "sperrylite_deposit", "chromite_deposit", "pentlandite_deposit")) {
+            check(h, placed.containsKey(MiConstants.id(d)) && modifiers.containsKey(MiConstants.id(d)), "缺少矿床 " + d);
+        }
+        // 勘探器只报所在维度的矿床
+        var n = io.github.muxue1230.mi.machines.world.OreDeposits.nearest(12345L, 0, 0, 2000,
+                io.github.muxue1230.mi.machines.world.OreDeposits.Host.NETHER);
+        check(h, n != null && n.type() == sulfur, "下界里最近的矿床应是硫矿床");
+        var o = io.github.muxue1230.mi.machines.world.OreDeposits.nearest(12345L, 0, 0, 2000);
+        check(h, o != null && o.type().host() == io.github.muxue1230.mi.machines.world.OreDeposits.Host.OVERWORLD, "主世界勘探不应报下界、末地矿床");
+        h.succeed();
+    }
+
+    /** 下界自然硫在铜锌冶炼厂冶炼炉里直接烧成二氧化硫（不要煤），1 份 → 1000 mB。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void nativeSulfurBurnsToSulfurDioxide(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "copper_zinc_plant", ctrl, F, new int[]{1});
+        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
+        fluidIn(h, ctrl, -1, 0, 0);
+        itemOut(h, ctrl, 0, 0, 4);
+        FluidPortBlockEntity gas = fluidOut(h, ctrl, 1, 0, 4);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), -1, 2, 0, -1, 3, 0);
+        form(h, be, "铜锌冶炼厂");
+        in.setItem(0, new ItemStack(MiItems.NATIVE_SULFUR.get(), 1));
+        h.succeedWhen(() -> check(h, gas.tank().fluid() == MiFluids.SULFUR_DIOXIDE.get() && gas.tank().amount() == 1000,
+                "1 份自然硫应烧出 1000 mB 二氧化硫，实际 " + gas.tank().amount() + "，状态 " + reason(be)));
+    }
+
     // ---------------- 性能验收 ----------------
 
     /**
