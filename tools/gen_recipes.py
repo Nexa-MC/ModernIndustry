@@ -65,7 +65,8 @@ for port, medium in (("item", "minecraft:chest"), ("fluid", "minecraft:bucket"),
 
 # ---------- T1：铁 + 铜 ----------
 shaped("copper_coil", ["CCC", "CIC", "CCC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot"}, count=2)
-shaped("turbine_rotor", ["I I", " B ", "I I"], {"I": "minecraft:iron_ingot", "B": "minecraft:iron_block"})
+# 铁转子：工作台拼的低档转子（锻钢转子在锻压机里做，见 gen_mvp），只能装汽轮机，通流量打折
+shaped("iron_turbine_rotor", ["I I", " B ", "I I"], {"I": "minecraft:iron_ingot", "B": "minecraft:iron_block"})
 shaped("jaw_plate", ["IFI", "IFI"], {"I": "minecraft:iron_ingot", "F": "minecraft:flint"}, count=2)
 shaped("lv_cable", ["NNN", "CCC", "NNN"], {"N": "insulation", "C": "minecraft:copper_ingot"}, count=12)
 shaped("mv_cable", ["NNN", "CCC", "NNN"], {"N": "insulation", "C": "minecraft:copper_block"}, count=12)
@@ -108,7 +109,7 @@ CONTROLLERS = {
     "jaw_crusher_controller": ("machine_casing", "jaw_plate"),
     "small_boiler_controller": ("machine_casing", "minecraft:furnace"),
     "large_boiler_controller": ("steel_frame", "small_boiler_controller"),
-    "steam_turbine_controller": ("machine_casing", "turbine_rotor"),
+    "steam_turbine_controller": ("machine_casing", "iron_turbine_rotor"),
     "substation_controller": ("machine_casing", "copper_coil"),
     "electric_arc_furnace_controller": ("machine_casing", "carbon_electrode"),
     "caster_controller": ("machine_casing", "minecraft:cauldron"),
@@ -151,6 +152,12 @@ for n, k in [("temperature_sensor", "minecraft:copper_ingot"), ("pressure_sensor
     # 难度曲线规格 4.3：压力、液位、流量这类流体仪表的壳体用黄铜（现实里阀门、仪表的标准材料），给黄铜找下游
     shell = "mi:brass_plate" if n in ("pressure_sensor", "level_sensor", "flow_sensor") else "machine_casing"
     shaped(n, [" K ", "CQC"], {"K": k, "C": shell, "Q": "minecraft:comparator"})
+# 规格 4.4：普通温度传感器量程到 600 °C；烈焰热电腿做高量程（1300 °C），铂铑热电偶做超高温（1800 °C），
+# 望远镜做光学高温计（主世界就能做，只看设施炉温）；幽匿感测体做振动传感器，回响碎片做高灵敏版
+for n, k in [("high_temperature_sensor", "mi:thermoelectric_leg"), ("ultra_high_temperature_sensor", "mi:pt_rh_thermocouple"),
+             ("pyrometer_sensor", "minecraft:spyglass"), ("vibration_sensor", "minecraft:sculk_sensor")]:
+    shaped(n, [" K ", "CQC"], {"K": k, "C": "machine_casing", "Q": "minecraft:comparator"})
+shaped("precise_vibration_sensor", [" E ", "IVI"], {"E": "minecraft:echo_shard", "V": "vibration_sensor", "I": "mi:integrated_circuit"})
 shaped("lv_breaker", ["CLC"], {"C": "lv_cable", "L": "minecraft:lever"})
 shaped("mv_breaker", ["CLC"], {"C": "mv_cable", "L": "minecraft:lever"})
 shaped("overvoltage_protector", ["RCR"], {"R": "minecraft:redstone", "C": "copper_coil"})

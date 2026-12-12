@@ -201,6 +201,7 @@ public final class MiItems {
     public static final RegistryRef<Item> ARC_CONTACT = simple("arc_contact");
     public static final RegistryRef<Item> GAN_LED_CHIP = simple("gan_led_chip");
     public static final RegistryRef<Item> WHITE_LED = simple("white_led");
+    public static final RegistryRef<Item> THERMOELECTRIC_LEG = simple("thermoelectric_leg");
 
     private MiItems() {}
 

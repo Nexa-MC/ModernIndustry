@@ -18,35 +18,35 @@
     },
     {
       "type": "patchouli:text",
-      "text": "drawing dies and all three rolls with 100 mB water each, at 820–950 °C. Treated parts show \"Quenched and tempered\" and last 1.5× as long once fitted (rolls go from 2000 to 3000 billets).$(li)$(l)Forge press$() (3×3×3, shaft): forges 1 ingot into 1 plate without a rolling line; 2 steel rods + 4 steel plates into a turbine rotor.$(li)$(l)Drawing bench$() (5×3×2, shaft): draws 1 ingot into 1 rod and 1 rod into 2 wires. "
+      "text": "drawing dies and all three rolls with 100 mB water each, at 820–950 °C. Treated parts show \"Quenched and tempered\" and last 1.5× as long once fitted (rolls go from 2000 to 3000 billets).$(li)$(l)Forge press$() (3×3×3, shaft): forges 1 ingot into 1 plate without a rolling line; 2 steel rods + 4 steel plates into a forged steel turbine rotor. The crafting-table rotor (4 iron ingots + 1 iron block) "
     },
     {
       "type": "patchouli:text",
-      "text": "The drawing die is replaced every 800 pieces (dies can be heat treated too).$(li)$(l)Scrap recycling$(): scrapped minecarts, cauldrons, hoppers, buckets, iron bars and machine casings shred into mixed scrap in the jaw crusher. A flotation plant with a magnetic separator sorts 4 mixed scrap into 2 iron scrap + 1 steel scrap + 1 nonferrous scrap; with the new $(l)eddy current separator module$(), "
+      "text": "is an iron turbine rotor: steam turbines only, weaker and slower, so each stage's steam flow drops with the share of iron rotors, down to half with all iron; gas turbines take forged steel rotors only.$(li)$(l)Drawing bench$() (5×3×2, shaft): draws 1 ingot into 1 rod and 1 rod into 2 wires. The drawing die is replaced every 800 pieces (dies can be heat treated too).$(li)$(l)Scrap recycling$(): scrapped minecarts, cauldrons, "
     },
     {
       "type": "patchouli:text",
-      "text": "4 nonferrous scrap give copper and aluminum scrap, 50%% zinc and brass scrap and 25%% plastic (polyethylene). Every scrap remelts in the electric arc furnace.$(li)$(l)Zinc recovery$(): melting iron, steel or pig iron scrap in the arc furnace gives arc furnace dust 50%% of the time (the zinc from galvanizing). A chemical reactor (heating jacket) turns 4 dust + 250 mB sulfuric acid into 2 zinc dust."
+      "text": "hoppers, buckets, iron bars and machine casings shred into mixed scrap in the jaw crusher. A flotation plant with a magnetic separator sorts 4 mixed scrap into 2 iron scrap + 1 steel scrap + 1 nonferrous scrap; with the new $(l)eddy current separator module$(), 4 nonferrous scrap give copper and aluminum scrap, 50%% zinc and brass scrap and 25%% plastic (polyethylene). Every scrap remelts in the electric arc furnace."
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Plastic pyrolysis$(): a chemical reactor (heating jacket) cracks 4 polyethylene into 400 mB naphtha + 300 mB fuel gas.$(li)$(l)Byproducts back into use$():$(li2)Slag grinds into slag powder in the jaw crusher; the brick furnace (1100 °C or hotter) burns 2 slag powder + 1 limestone (or 2 ash) into 4 slag cement.$(li2)1 cement + 4 sand + 4 gravel craft 8 light gray concrete powder with no dye; "
+      "text": "$(li)$(l)Zinc recovery$(): melting iron, steel or pig iron scrap in the arc furnace gives arc furnace dust 50%% of the time (the zinc from galvanizing). A chemical reactor (heating jacket) turns 4 dust + 250 mB sulfuric acid into 2 zinc dust.$(li)$(l)Plastic pyrolysis$(): a chemical reactor (heating jacket) cracks 4 polyethylene into 400 mB naphtha + 300 mB fuel gas.$(li)$(l)Byproducts back into use$():"
     },
     {
       "type": "patchouli:text",
-      "text": "8 light gray powder + 1 dye recolor it.$(li2)Jaw crusher: 1 steel slag → 3 bone meal (Thomas phosphate); 1 tailings → 1 sand + 50%% gravel.$(li2)Brick furnace: 4 red mud + 1 clay ball → 2 bricks (block); 4 quartz sand → 6 glass.$(li2)Propylene polymerizes like ethylene into polypropylene pellets (8 per 1000 mB); the drawing bench draws 1 pellet into 4 string."
+      "text": "$(li2)Slag grinds into slag powder in the jaw crusher; the brick furnace (1100 °C or hotter) burns 2 slag powder + 1 limestone (or 2 ash) into 4 slag cement.$(li2)1 cement + 4 sand + 4 gravel craft 8 light gray concrete powder with no dye; 8 light gray powder + 1 dye recolor it.$(li2)Jaw crusher: 1 steel slag → 3 bone meal (Thomas phosphate); 1 tailings → 1 sand + 50%% gravel."
     },
     {
       "type": "patchouli:text",
-      "text": "$(li2)Copper smelter: 2 galena concentrate + 1 coke → 2 lead ingots + sulfur dioxide. Lead ingots are tagged $(2)c:ingots/lead$(); lead-sheathed cable: 6 lead + 3 copper → 16 LV cable; lead-acid battery: 4 lead + 4 steel plates + 1 control board → 1 battery module (nickel gives 2), so a battery bank can be built in T1.$(li2)Electrolysis plant: 4 gallium slag + 250 mB caustic soda → 1 gallium."
+      "text": "$(li2)Brick furnace: 4 red mud + 1 clay ball → 2 bricks (block); 4 quartz sand → 6 glass.$(li2)Propylene polymerizes like ethylene into polypropylene pellets (8 per 1000 mB); the drawing bench draws 1 pellet into 4 string.$(li2)Copper smelter: 2 galena concentrate + 1 coke → 2 lead ingots + sulfur dioxide. Lead ingots are tagged $(2)c:ingots/lead$(); lead-sheathed cable: 6 lead + 3 copper → 16 LV cable; "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li2)Hot-dip galvanizing in the chemical reactor: 2 steel plates + 36 mB molten zinc (or, heated, 8 steel plates + 1 zinc ingot) → galvanized steel plates; 4 galvanized plates + 4 smooth stone → 6 machine casings.$(li2)Pressure, level and flow sensors now use brass plates for the shell. Bronze plates make bronze bushings (4 plates → 4), which replace the iron block in a gearbox and can stand in for bearings in a motor assembly."
+      "text": "lead-acid battery: 4 lead + 4 steel plates + 1 control board → 1 battery module (nickel gives 2), so a battery bank can be built in T1.$(li2)Electrolysis plant: 4 gallium slag + 250 mB caustic soda → 1 gallium.$(li2)Hot-dip galvanizing in the chemical reactor: 2 steel plates + 36 mB molten zinc (or, heated, 8 steel plates + 1 zinc ingot) → galvanized steel plates; "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li2)Steel vanilla goods: 6 steel rods + 1 stick → 24 rails, 5 steel plates → minecart, 3 steel plates → 2 buckets."
+      "text": "4 galvanized plates + 4 smooth stone → 6 machine casings.$(li2)Pressure, level and flow sensors now use brass plates for the shell. Bronze plates make bronze bushings (4 plates → 4), which replace the iron block in a gearbox and can stand in for bearings in a motor assembly.$(li2)Steel vanilla goods: 6 steel rods + 1 stick → 24 rails, 5 steel plates → minecart, 3 steel plates → 2 buckets."
     }
   ]
 }

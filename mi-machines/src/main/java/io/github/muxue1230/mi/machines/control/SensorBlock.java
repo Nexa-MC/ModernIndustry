@@ -45,8 +45,14 @@ import java.util.Map;
  */
 public class SensorBlock extends Block implements EntityBlock {
     public enum Kind {
-        /** 温度 °C：设施的炉温 / 槽温，或流体口里流体的温度。 */
+        /** 温度 °C：设施的炉温 / 槽温，或流体口里流体的温度。量程到 600 °C，再高读数停在 600（规格 4.4：高温要换高量程传感器）。 */
         TEMPERATURE("temperature"),
+        /** 高量程温度（烈焰热电腿，类似硅锗热电元件）：同上，量程到 1300 °C。 */
+        HIGH_TEMPERATURE("high_temperature"),
+        /** 超高温（铂铑热电偶，B 型）：同上，量程到 1800 °C。 */
+        ULTRA_HIGH_TEMPERATURE("ultra_high_temperature"),
+        /** 光学高温计（望远镜，主世界就能做）：隔着炉壁看炉温，只读设施控制器，不读流体口；量程到 1300 °C，精度 10 °C。 */
+        PYROMETER("pyrometer"),
         /** 压力 bar：流体口里流体的压力。 */
         PRESSURE("pressure"),
         /** 液位 mB：流体口、储罐里的流体量。 */
@@ -62,7 +68,14 @@ public class SensorBlock extends Block implements EntityBlock {
         /** 物品计数：传送带、机械臂、漏斗累计送出的件数（读数一直累加，PLC 自己做差）。 */
         COUNTER("counter"),
         /** 结构状态：0 未成型，1 停机，2 空闲，3 运行，4 阻塞，5 故障。 */
-        STRUCTURE("structure");
+        STRUCTURE("structure"),
+        /**
+         * 振动 mm/s（规格 4.4 幽匿感测体 = 压电加速度计）：贴在设施控制器上，按磨损最重的耗损部件折算振动速度有效值，
+         * 新件约 0.5，磨尽约 10.5（磨损越重振动越大）；设施不在运行时为 0。精度 1 mm/s，2 mm/s 以下读 0。
+         */
+        VIBRATION("vibration"),
+        /** 高灵敏振动（回响碎片）：同上，精度 0.01 mm/s，没有 2 mm/s 的门槛，能更早看出磨损趋势。 */
+        PRECISE_VIBRATION("precise_vibration");
 
         public final String id;
 
@@ -180,9 +193,13 @@ public class SensorBlock extends Block implements EntityBlock {
             BlockEntity be = sl.getBlockEntity(target);
             Map<String, Double> dp = be instanceof ControllerBlockEntity c ? dataPoints(c) : Map.of();
             return switch (kind()) {
-                case TEMPERATURE -> be instanceof FluidPortBlockEntity p
+                case TEMPERATURE, HIGH_TEMPERATURE, ULTRA_HIGH_TEMPERATURE -> Math.min(maxCelsius(kind()), be instanceof FluidPortBlockEntity p
                         ? (p.tank().isEmpty() ? Temperature.toCelsius(Temperature.AMBIENT) : Temperature.toCelsius(p.tank().temperature()))
-                        : dp.getOrDefault("temperature", Double.NaN);
+                        : dp.getOrDefault("temperature", Double.NaN));
+                case PYROMETER -> {
+                    double t = dp.getOrDefault("temperature", Double.NaN);
+                    yield Double.isNaN(t) ? t : Math.round(Math.min(maxCelsius(Kind.PYROMETER), t) / 10) * 10.0;
+                }
                 case PRESSURE -> be instanceof FluidPortBlockEntity p
                         ? Units.toBar(p.tank().isEmpty() ? Units.ATMOSPHERE_PA : p.tank().content().pressure())
                         : dp.getOrDefault("pressure", Double.NaN);
@@ -211,6 +228,10 @@ public class SensorBlock extends Block implements EntityBlock {
                     yield dp.getOrDefault("rpm", Double.NaN);
                 }
                 case COUNTER -> be instanceof io.github.muxue1230.mi.api.control.ControlPoint cp ? cp.readControl("COUNT") : Double.NaN;
+                case VIBRATION, PRECISE_VIBRATION -> {
+                    if (!(be instanceof ControllerBlockEntity c)) yield Double.NaN;
+                    yield vibration(c, kind() == Kind.PRECISE_VIBRATION);
+                }
                 case STRUCTURE -> {
                     if (!(be instanceof ControllerBlockEntity c)) yield Double.NaN;
                     if (c.state() != io.github.muxue1230.mi.api.multiblock.StructureState.FORMED) yield 0;
@@ -223,6 +244,29 @@ public class SensorBlock extends Block implements EntityBlock {
                     };
                 }
             };
+        }
+
+        /** 温度类传感器的量程上限 °C；超出量程时读数停在上限。 */
+        public static double maxCelsius(Kind kind) {
+            return switch (kind) {
+                case TEMPERATURE -> 600;
+                case HIGH_TEMPERATURE, PYROMETER -> 1300;
+                case ULTRA_HIGH_TEMPERATURE -> 1800;
+                default -> Double.POSITIVE_INFINITY;
+            };
+        }
+
+        /** 振动速度有效值 mm/s：0.5 + 10 × 磨损²（ISO 10816 量级：新机 1 以下，报废 10 以上）。 */
+        public static double vibration(ControllerBlockEntity c, boolean precise) {
+            if (c.state() != io.github.muxue1230.mi.api.multiblock.StructureState.FORMED
+                    || c.machine().status() != io.github.muxue1230.mi.api.machine.MachineStatus.RUNNING) return 0;
+            double worst = 0;
+            if (c.logic() instanceof io.github.muxue1230.mi.api.machine.WearView.Provider p) {
+                for (var part : p.wearParts()) worst = Math.max(worst, 1 - part.remaining());
+            }
+            double v = 0.5 + 10 * worst * worst;
+            if (precise) return Math.round(v * 100) / 100.0;
+            return v < 2 ? 0 : Math.round(v);
         }
 
         static Map<String, Double> dataPoints(ControllerBlockEntity c) {

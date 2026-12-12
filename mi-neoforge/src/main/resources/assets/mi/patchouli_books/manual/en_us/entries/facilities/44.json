@@ -52,7 +52,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:ingots/tin ×1 → Tin Plate ×1 (5 s, 6 kW mechanical)$(li)#c:rods/steel ×2 + #c:plates/steel ×4 → Turbine Rotor ×1 (10 s, 8 kW mechanical)$(li)#c:ingots/zinc ×1 → Zinc Plate ×1 (5 s, 6 kW mechanical)"
+      "text": "$(li)#c:ingots/tin ×1 → Tin Plate ×1 (5 s, 6 kW mechanical)$(li)#c:rods/steel ×2 + #c:plates/steel ×4 → Forged Steel Turbine Rotor ×1 (10 s, 8 kW mechanical)$(li)#c:ingots/zinc ×1 → Zinc Plate ×1 (5 s, 6 kW mechanical)"
     }
   ]
 }

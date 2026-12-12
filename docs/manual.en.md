@@ -122,7 +122,7 @@ Industrial facilities are not just faster: 1 raw ore through crushing, flotation
 - **T0 tin and bronze**: the brick furnace smelts crushed tin ore into tin ingots; 3 crushed copper ore + 1 crushed tin ore melt straight into 4 bronze ingots.
 - **Seawater pump**: like the water pump (next to a water source, LV power) but only works in ocean and beach biomes, and pumps seawater. A chemical reactor (heating jacket) concentrates 2000 mB seawater into 500 mB brine for chlor-alkali electrolysis.
 - **Heat treatment furnace** (3×3×3 refractory brick, electrically heated to 880 °C): quenches and tempers HSS tools, jaw plates, drawing dies and all three rolls with 100 mB water each, at 820–950 °C. Treated parts show "Quenched and tempered" and last 1.5× as long once fitted (rolls go from 2000 to 3000 billets).
-- **Forge press** (3×3×3, shaft): forges 1 ingot into 1 plate without a rolling line; 2 steel rods + 4 steel plates into a turbine rotor.
+- **Forge press** (3×3×3, shaft): forges 1 ingot into 1 plate without a rolling line; 2 steel rods + 4 steel plates into a forged steel turbine rotor. The crafting-table rotor (4 iron ingots + 1 iron block) is an iron turbine rotor: steam turbines only, weaker and slower, so each stage's steam flow drops with the share of iron rotors, down to half with all iron; gas turbines take forged steel rotors only.
 - **Drawing bench** (5×3×2, shaft): draws 1 ingot into 1 rod and 1 rod into 2 wires. The drawing die is replaced every 800 pieces (dies can be heat treated too).
 - **Scrap recycling**: scrapped minecarts, cauldrons, hoppers, buckets, iron bars and machine casings shred into mixed scrap in the jaw crusher. A flotation plant with a magnetic separator sorts 4 mixed scrap into 2 iron scrap + 1 steel scrap + 1 nonferrous scrap; with the new **eddy current separator module**, 4 nonferrous scrap give copper and aluminum scrap, 50% zinc and brass scrap and 25% plastic (polyethylene). Every scrap remelts in the electric arc furnace.
 - **Zinc recovery**: melting iron, steel or pig iron scrap in the arc furnace gives arc furnace dust 50% of the time (the zinc from galvanizing). A chemical reactor (heating jacket) turns 4 dust + 250 mB sulfuric acid into 2 zinc dust.
@@ -163,6 +163,7 @@ The wafer fab's cleanliness = the number of HEPA filter units; if a recipe's inp
   - Tungsten: ancient debris is wolframite. The jaw crusher breaks it into 1 netherite scrap (vanilla use unchanged) + 1 crushed wolframite; flotation gives tungsten concentrate; a chemical reactor digests it with caustic soda + ammonia into ammonium paratungstate; the brick kiln calcines that at 700 °C into tungsten oxide; the direct reduction furnace reduces it with 750 mB hydrogen into tungsten dust; the arc furnace melts that into ingots.
   - Cemented carbide: arc furnace, 4 tungsten dust + 1 graphite → 4 tungsten carbide dust; 4 tungsten carbide dust + 1 nickel dust → 2 carbide tools (machining center turning and milling, 3× the life of treated tools); 6 tungsten carbide dust + 1 nickel dust + 1 steel plate → 2 carbide drawing dies (drawing bench, 4× life). Real carbide usually uses a cobalt binder; the mod has no cobalt, so nickel stands in.
   - Arc contacts: 1 netherite ingot + 2 copper plates → 4 (real ones are tungsten-copper; netherite stands in for an arc-resistant refractory metal). The UHV breaker and UHV substation controller need them.
+  - Thermoelectric leg: brick kiln (900 °C), 2 blaze powder + 1 copper plate → 4 legs (blaze powder as a SiGe-type high-temperature thermoelectric). Used in the high-range temperature sensor.
   - White LED: wafer fab (cleanliness 2), 1 wafer + 1 gallium + 100 mB ammonia + 50 mB hydrogen → 16 GaN blue LED chips (GaN-on-silicon epitaxy); 1 chip + 1 glowstone dust (as the phosphor) + 1 copper wire → 4 white LEDs. Telemetry boards get a second recipe with a white LED that makes 2.
 
 ### T5 Manufacturing
@@ -266,7 +267,12 @@ The basic controller (MVP) controls devices on the data network with a rule tabl
 
 | Sensor | Reads |
 |---|---|
-| Temperature | A facility's furnace / bath temperature, or the temperature of the fluid in a fluid port (°C) |
+| Temperature | A facility's furnace / bath temperature, or the temperature of the fluid in a fluid port (°C), up to 600 °C; above that it reads 600 |
+| High-range temperature | The same, up to 1300 °C (blaze thermoelectric leg) |
+| Pt-Rh temperature | The same, up to 1800 °C |
+| Optical pyrometer | Facility furnace temperatures only, not fluid ports, up to 1300 °C in 10 °C steps (a spyglass, Overworld materials only) |
+| Vibration | On a facility controller: vibration velocity (mm/s) from its most worn wear part, about 0.5 when new and 10.5 when worn out, 0 when not running; steps of 1, reads 0 below 2 |
+| High-sensitivity vibration | The same in steps of 0.01 with no threshold of 2, so wear trends show earlier (echo shard) |
 | Pressure | The pressure of the fluid in a fluid port (bar) |
 | Level | The fluid amount in a fluid port or tank (mB) |
 | Inventory | Total item count in a container |

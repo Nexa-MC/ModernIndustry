@@ -270,12 +270,13 @@ def t_jaw_plate():
     return img
 
 
-def t_turbine_rotor():
-    """转子级：深色轮毂 + 一圈斜置叶片。"""
+def t_turbine_rotor(iron=False):
+    """转子级：深色轮毂 + 一圈斜置叶片（铁转子叶片稀、偏锈色）。"""
     img = plain_steel(GRAPHITE, 9)
-    for i in range(1, 15, 2):
-        plot(img, [(i, 1), (i, 2), (i + 1, 3), (i + 1, 4)], (180, 188, 200))
-        plot(img, [(i, 11), (i, 12), (i + 1, 13), (i + 1, 14)], (180, 188, 200))
+    blade = (150, 128, 112) if iron else (180, 188, 200)
+    for i in range(1, 15, 4 if iron else 2):
+        plot(img, [(i, 1), (i, 2), (i + 1, 3), (i + 1, 4)], blade)
+        plot(img, [(i, 11), (i, 12), (i + 1, 13), (i + 1, 14)], blade)
     fill(img, (0, 6, 15, 9), STEEL)
     fill(img, (0, 7, 15, 7), STEEL_LT)
     return img
@@ -676,6 +677,15 @@ def t_sensor_face(color, kind):
     elif kind == "counter":
         for x, h in ((4, 2), (6, 3), (8, 4), (10, 5)):
             fill(img, (x, 8 - h, x, 8), (120, 220, 130))
+    elif kind in ("high_temperature", "ultra_high_temperature"):
+        fill(img, (6, 4, 7, 8), (220, 70, 50))
+        fill(img, (8, 4, 9, 8), (240, 170, 60) if kind == "high_temperature" else (230, 230, 240))
+    elif kind == "pyrometer":
+        circle(img, 7.5, 6, 0, 2.6, (150, 200, 230))
+        plot(img, [(7, 6), (8, 6)], (240, 120, 50))
+    elif kind in ("vibration", "precise_vibration"):
+        wave = (60, 220, 230) if kind == "precise_vibration" else (40, 170, 190)
+        plot(img, [(3, 6), (4, 4), (5, 8), (6, 5), (7, 7), (8, 4), (9, 8), (10, 5), (11, 7), (12, 6)], wave)
     elif kind == "structure":
         for y in (4, 6, 8):
             fill(img, (5, y, 10, y), (180, 190, 200))
@@ -1153,7 +1163,8 @@ def apply(assets, controllers, ores):
     coke = w.tex("coke_oven_bricks", bricks((132, 70, 52), (60, 48, 44), 4))
     for name, tex in {"machine_casing": casing, "refractory_bricks": refractory, "coke_oven_bricks": coke,
                       "insulation": t_insulation(), "limestone": t_limestone(), "jaw_plate": t_jaw_plate(),
-                      "turbine_rotor": t_turbine_rotor(), "copper_coil": t_copper_coil()}.items():
+                      "turbine_rotor": t_turbine_rotor(), "iron_turbine_rotor": t_turbine_rotor(iron=True),
+                      "copper_coil": t_copper_coil()}.items():
         w.block(name, {"all": tex}, cube(all=1))
     # 成型后外壳的连接纹理：整座结构外表面合成一块，只在外轮廓留边框
     casing_inner = new()
@@ -1309,7 +1320,9 @@ def apply(assets, controllers, ores):
 
     sensor_colors = {"temperature": (220, 90, 60), "pressure": (90, 160, 220), "level": (60, 200, 200),
                      "inventory": (200, 160, 60), "power": (230, 220, 70), "flow": (80, 170, 240),
-                     "rpm": (240, 150, 50), "counter": (120, 220, 130), "structure": (170, 180, 200)}
+                     "rpm": (240, 150, 50), "counter": (120, 220, 130), "structure": (170, 180, 200),
+                     "high_temperature": (240, 140, 40), "ultra_high_temperature": (230, 230, 240), "pyrometer": (200, 120, 60),
+                     "vibration": (20, 90, 110), "precise_vibration": (40, 160, 170)}
     for kind, color in sensor_colors.items():
         name = kind + "_sensor"
         tm = w.block(name, {"base": base, "body": t_plain((92, 98, 106)), "face": t_sensor_face(color, kind)}, sensor(),

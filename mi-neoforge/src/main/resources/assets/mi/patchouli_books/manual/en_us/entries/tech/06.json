@@ -58,7 +58,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li2)White LED: wafer fab (cleanliness 2), 1 wafer + 1 gallium + 100 mB ammonia + 50 mB hydrogen → 16 GaN blue LED chips (GaN-on-silicon epitaxy); 1 chip + 1 glowstone dust (as the phosphor) + 1 copper wire → 4 white LEDs. Telemetry boards get a second recipe with a white LED that makes 2."
+      "text": "$(li2)Thermoelectric leg: brick kiln (900 °C), 2 blaze powder + 1 copper plate → 4 legs (blaze powder as a SiGe-type high-temperature thermoelectric). Used in the high-range temperature sensor.$(li2)White LED: wafer fab (cleanliness 2), 1 wafer + 1 gallium + 100 mB ammonia + 50 mB hydrogen → 16 GaN blue LED chips (GaN-on-silicon epitaxy); 1 chip + 1 glowstone dust (as the phosphor) "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "+ 1 copper wire → 4 white LEDs. Telemetry boards get a second recipe with a white LED that makes 2."
     }
   ]
 }

@@ -14,15 +14,23 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Attach $(l)sensors$() to what they measure (the face you click when placing one is the measured object):$(li)$(l)Temperature$(): A facility's furnace / bath temperature, or the temperature of the fluid in a fluid port (°C)$(li)$(l)Pressure$(): The pressure of the fluid in a fluid port (bar)$(li)$(l)Level$(): The fluid amount in a fluid port or tank (mB)$(li)$(l)Inventory$(): Total item count in a container"
+      "text": "$(li)Attach $(l)sensors$() to what they measure (the face you click when placing one is the measured object):$(li)$(l)Temperature$(): A facility's furnace / bath temperature, or the temperature of the fluid in a fluid port (°C), up to 600 °C; above that it reads 600$(li)$(l)High-range temperature$(): The same, up to 1300 °C (blaze thermoelectric leg)$(li)$(l)Pt-Rh temperature$(): The same, up to 1800 °C"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Power$(): Actual power through a cable / shaft network (W), or an energy port's buffered energy (J)$(li)$(l)Flow$(): The pipe network's flow from the last solve (mB/s)$(li)$(l)RPM$(): The shaft network's speed (rpm)$(li)$(l)Counter$(): Items moved so far by a conveyor, robotic arm or funnel$(li)$(l)Structure$(): 0 unformed, 1 stopped, 2 idle, 3 running, 4 blocked, 5 fault"
+      "text": "$(li)$(l)Optical pyrometer$(): Facility furnace temperatures only, not fluid ports, up to 1300 °C in 10 °C steps (a spyglass, Overworld materials only)$(li)$(l)Vibration$(): On a facility controller: vibration velocity (mm/s) from its most worn wear part, about 0.5 when new and 10.5 when worn out, 0 when not running; steps of 1, reads 0 below 2$(li)$(l)High-sensitivity vibration$(): The same in steps of 0.01 with no threshold of 2, "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Write rules in a book and quill and right-click the basic controller with it to load them (the book is not used up). Right-click the controller with an empty hand to see the rule count, error lines, names it cannot find and the devices on the network.$(br2)$(2)# Boiler overheat protection$(br)IF temperature > 300 THEN STOP small_boiler; SIGNAL 15 ELSE START small_boiler; "
+      "text": "so wear trends show earlier (echo shard)$(li)$(l)Pressure$(): The pressure of the fluid in a fluid port (bar)$(li)$(l)Level$(): The fluid amount in a fluid port or tank (mB)$(li)$(l)Inventory$(): Total item count in a container$(li)$(l)Power$(): Actual power through a cable / shaft network (W), or an energy port's buffered energy (J)$(li)$(l)Flow$(): The pipe network's flow from the last solve (mB/s)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(l)RPM$(): The shaft network's speed (rpm)$(li)$(l)Counter$(): Items moved so far by a conveyor, robotic arm or funnel$(li)$(l)Structure$(): 0 unformed, 1 stopped, 2 idle, 3 running, 4 blocked, 5 fault$(li)Write rules in a book and quill and right-click the basic controller with it to load them (the book is not used up). Right-click the controller with an empty hand to see the rule count, error lines, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "names it cannot find and the devices on the network.$(br2)$(2)# Boiler overheat protection$(br)IF temperature > 300 THEN STOP small_boiler; SIGNAL 15 ELSE START small_boiler; "
     },
     {
       "type": "patchouli:text",

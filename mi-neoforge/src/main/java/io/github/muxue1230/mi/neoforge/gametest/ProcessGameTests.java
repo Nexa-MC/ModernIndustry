@@ -426,6 +426,68 @@ public final class ProcessGameTests {
         });
     }
 
+    /**
+     * 工作台做的铁转子：装满铁转子的汽轮机通流量减半；振动传感器按叶片磨损读振动（磨损一半 → 0.5 + 10 × 0.25 = 3 mm/s）。
+     */
+    @GameTest(template = TEMPLATE, timeoutTicks = 600)
+    public static void ironRotorsHalveTurbineFlowAndVibrationTracksWear(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 1, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "steam_turbine", ctrl, f, new int[]{1});
+        FluidPortBlockEntity in = place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, -1, 0, 4), MiPower.MV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, 1, 0, 4), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        var level = helper.getLevel();
+        BlockPos c = helper.absolutePos(ctrl);
+        int swapped = 0;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-3, -3, -8), c.offset(3, 3, 8))) {
+            if (level.getBlockState(p).is(MiBlocks.TURBINE_ROTOR.get())) {
+                level.setBlockAndUpdate(p, MiBlocks.IRON_TURBINE_ROTOR.get().defaultBlockState());
+                swapped++;
+            }
+        }
+        check(helper, swapped >= 2, "应找到转子换成铁转子，实际 " + swapped);
+        check(helper, be.tryForm(null, true), "铁转子的汽轮机应当成型：" + be.lastErrors());
+        var logic = (io.github.muxue1230.mi.machines.logic.SteamTurbineLogic) be.logic();
+        check(helper, logic.ironRotorShare() == 1 && logic.rotorFactor() == 0.5, "全铁转子通流量应减半，实际 " + logic.rotorFactor());
+        in.fillExternal(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 4000, Temperature.ofCelsius(400)), false);
+        logic.blades().applyNormal(logic.blades().capacity() / 2);
+        BlockPos s = c.relative(f);
+        level.setBlockAndUpdate(s, io.github.muxue1230.mi.machines.MiControl.VIBRATION_SENSOR.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, f.getOpposite()));
+        var sensor = (io.github.muxue1230.mi.machines.control.SensorBlock.SensorBlockEntity) level.getBlockEntity(s);
+        helper.succeedWhen(() -> {
+            check(helper, be.machine().status() == io.github.muxue1230.mi.api.machine.MachineStatus.RUNNING, "等机组运行");
+            double v = sensor.read();
+            check(helper, v == 3, "磨损一半的叶片振动应读 3 mm/s，实际 " + v);
+            double precise = io.github.muxue1230.mi.machines.control.SensorBlock.SensorBlockEntity.vibration(be, true);
+            check(helper, Math.abs(precise - 3.0) < 0.05, "高灵敏版应读约 3.00，实际 " + precise);
+        });
+    }
+
+    /** 温度传感器量程：普通的 600 °C 封顶，高量程读到 900 °C；光学高温计不读流体口。 */
+    @GameTest(template = TEMPLATE)
+    public static void temperatureSensorsHaveRanges(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos portPos = helper.absolutePos(new BlockPos(5, 1, 1));
+        FluidPortBlockEntity port = place(helper, portPos, MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        port.tank().fill(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 1000, Temperature.ofCelsius(900)), false);
+        BlockPos s = portPos.west();
+        double[] got = new double[3];
+        var kinds = java.util.List.of(io.github.muxue1230.mi.machines.MiControl.TEMPERATURE_SENSOR.get(),
+                io.github.muxue1230.mi.machines.MiControl.HIGH_TEMPERATURE_SENSOR.get(), io.github.muxue1230.mi.machines.MiControl.PYROMETER_SENSOR.get());
+        for (int i = 0; i < 3; i++) {
+            level.setBlockAndUpdate(s, kinds.get(i).defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.EAST));
+            got[i] = ((io.github.muxue1230.mi.machines.control.SensorBlock.SensorBlockEntity) level.getBlockEntity(s)).read();
+        }
+        check(helper, got[0] == 600, "普通温度传感器应停在 600 °C，实际 " + got[0]);
+        check(helper, Math.abs(got[1] - 900) < 1, "高量程应读到 900 °C，实际 " + got[1]);
+        check(helper, Double.isNaN(got[2]), "光学高温计不读流体口，实际 " + got[2]);
+        helper.succeed();
+    }
+
     /** 蒸汽带水（低压蒸汽 120 °C）叶片磨损 ×5；磨尽停机，手持涡轮叶片右键更换。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 600)
     public static void wetSteamWearsTurbineBlades(GameTestHelper helper) {
@@ -751,13 +813,14 @@ public final class ProcessGameTests {
             craftable.add(holder.value().getResultItem(level.registryAccess()).getItem());
         }
         java.util.List<String> missing = new java.util.ArrayList<>();
-        java.util.Set<String> parts = java.util.Set.of("wrench", "carbon_electrode", "jaw_plate", "turbine_rotor", "copper_coil",
+        java.util.Set<String> parts = java.util.Set.of("wrench", "carbon_electrode", "jaw_plate", "iron_turbine_rotor", "copper_coil",
                 "flat_roll", "groove_roll", "piercing_roll", "steel_plate", "copper_plate");
         for (var e : net.minecraft.core.registries.BuiltInRegistries.ITEM.entrySet()) {
             var id = e.getKey().location();
             if (!id.getNamespace().equals(MiConstants.MOD_ID)) continue;
             String path = id.getPath();
             if (path.startsWith("creative_") || path.startsWith("prototype_") || path.startsWith("legacy_") || path.endsWith("_ore")) continue; // 矿石靠世界生成
+            if (path.equals("turbine_rotor")) continue; // 锻钢转子只在锻压机里锻造（工作台做的是铁转子）
             boolean needed = e.getValue() instanceof net.minecraft.world.item.BlockItem || parts.contains(path);
             if (needed && !craftable.contains(e.getValue())) missing.add(path);
         }

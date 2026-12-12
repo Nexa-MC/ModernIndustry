@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mi:block/precise_vibration_sensor"
+    },
+    "facing=east": {
+      "model": "mi:block/precise_vibration_sensor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mi:block/precise_vibration_sensor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mi:block/precise_vibration_sensor",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "mi:block/precise_vibration_sensor",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "mi:block/precise_vibration_sensor",
+      "x": 90
+    }
+  }
+}

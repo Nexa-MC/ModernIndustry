@@ -3,7 +3,12 @@
   "controller": "mi:steam_turbine_controller",
   "keys": {
     "C": "mi:machine_casing",
-    "R": "mi:turbine_rotor",
+    "R": {
+      "any_of": [
+        "mi:turbine_rotor",
+        "mi:iron_turbine_rotor"
+      ]
+    },
     "K": "mi:copper_coil",
     "P": {
       "port": [

@@ -188,6 +188,27 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         return power;
     }
 
+    /** 铁转子占全部转子的比例（0–1）：铁转子强度低，只能低转速、小通流量，每个铁转子按半个钢转子算。 */
+    private double ironRotorShare;
+
+    public double ironRotorShare() {
+        return ironRotorShare;
+    }
+
+    /** 通流量折扣：全钢 1，全铁 0.5。 */
+    public double rotorFactor() {
+        return 1 - IRON_ROTOR_PENALTY * ironRotorShare;
+    }
+
+    static final double IRON_ROTOR_PENALTY = 0.5;
+
+    @Override
+    public void onFormed(StructureContext ctx) {
+        int iron = ctx.memberCount(io.github.muxue1230.mi.machines.MiBlocks.IRON_TURBINE_ROTOR.get());
+        int steel = ctx.memberCount(io.github.muxue1230.mi.machines.MiBlocks.TURBINE_ROTOR.get());
+        ironRotorShare = iron + steel == 0 ? 0 : iron / (double) (iron + steel);
+    }
+
     @Override
     public void tick(StructureContext ctx, int dt) {
         ServerLevel level = ctx.level();
@@ -229,7 +250,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
 
         double seconds = step / 20.0;
         double inertia = inertiaPerStage * stages;
-        double maxFlowRate = flowPerStage * stages;            // mB/s
+        double maxFlowRate = flowPerStage * stages * rotorFactor(); // mB/s
         double maxShaftPower = maxFlowRate * HP_JOULES_PER_MB * eff;
         double kinetic = 0.5 * inertia * omega(rpm) * omega(rpm);
         double ratedKinetic = 0.5 * inertia * omega(ratedRpm) * omega(ratedRpm);
@@ -400,6 +421,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         blades.writeDataPoints(sink);
         sink.put("power", Math.round(power));
         sink.put("steam_flow", Math.round(flow));
+        if (ironRotorShare > 0) sink.put("iron_rotors", Math.round(ironRotorShare * 100));
         sync.writeDataPoints(sink);
     }
 
@@ -411,6 +433,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         tag.putDouble("valve", valve);
         tag.putInt("manual", manual);
         tag.putBoolean("tripped", tripped);
+        tag.putDouble("iron_rotor_share", ironRotorShare);
         CompoundTag w = new CompoundTag();
         blades.save(w);
         tag.put("blades", w);
@@ -424,6 +447,7 @@ public final class SteamTurbineLogic implements StructureLogic, io.github.muxue1
         valve = tag.getDouble("valve");
         manual = tag.contains("manual") ? tag.getInt("manual") : -1;
         tripped = tag.getBoolean("tripped");
+        ironRotorShare = tag.getDouble("iron_rotor_share");
         blades.load(tag.getCompound("blades"));
     }
 }

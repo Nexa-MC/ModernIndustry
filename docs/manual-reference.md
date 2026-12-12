@@ -18,6 +18,7 @@
 | 碎铁矿 ×1 | 铁锭 ×1 | 10 s | — | ≥1100 °C |
 | #c:ingots/pig_iron ×1 | 铁锭 ×1 + 炉渣 ×1（20%） | 20 s | — | ≥1100 °C |
 | 赤泥 ×4 + minecraft:clay_ball ×1 | minecraft:bricks ×2 | 10 s | — | ≥1000 °C |
+| minecraft:blaze_powder ×2 + #c:plates/copper ×1 | 热电腿 ×4 | 10 s | — | ≥900 °C |
 | 破碎锡矿 ×1 | 锡锭 ×1 | 10 s | — | ≥1100 °C |
 | 仲钨酸铵 ×1 | 氧化钨 ×1 | 10 s | — | ≥700 °C |
 
@@ -553,7 +554,7 @@
 | #c:ingots/steel ×1 | 钢板 ×1 | 5 s | 6 kW 机械 | — |
 | #c:ingots/superalloy ×1 | 高温合金板 ×1 | 5 s | 6 kW 机械 | — |
 | #c:ingots/tin ×1 | 锡板 ×1 | 5 s | 6 kW 机械 | — |
-| #c:rods/steel ×2 + #c:plates/steel ×4 | 汽轮机转子 ×1 | 10 s | 8 kW 机械 | — |
+| #c:rods/steel ×2 + #c:plates/steel ×4 | 锻钢转子 ×1 | 10 s | 8 kW 机械 | — |
 | #c:ingots/zinc ×1 | 锌板 ×1 | 5 s | 6 kW 机械 | — |
 
 ## 拉拔机

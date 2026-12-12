@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "IVI"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:echo_shard"
+    },
+    "V": {
+      "item": "mi:vibration_sensor"
+    },
+    "I": {
+      "item": "mi:integrated_circuit"
+    }
+  },
+  "result": {
+    "id": "mi:precise_vibration_sensor",
+    "count": 1
+  }
+}

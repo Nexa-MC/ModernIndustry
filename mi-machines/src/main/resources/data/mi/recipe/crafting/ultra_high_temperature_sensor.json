@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " K ",
+    "CQC"
+  ],
+  "key": {
+    "K": {
+      "item": "mi:pt_rh_thermocouple"
+    },
+    "C": {
+      "item": "mi:machine_casing"
+    },
+    "Q": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "id": "mi:ultra_high_temperature_sensor",
+    "count": 1
+  }
+}

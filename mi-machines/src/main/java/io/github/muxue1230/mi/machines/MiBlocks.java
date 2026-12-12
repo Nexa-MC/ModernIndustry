@@ -86,6 +86,8 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> DRAWING_BENCH_CONTROLLER = controller("drawing_bench_controller");
     /** 汽轮机叶片级：转子 + 钢叶片。 */
     public static final RegistryRef<CasingBlock> TURBINE_ROTOR = casing("turbine_rotor", MapColor.METAL, SoundType.METAL, 5f);
+    /** 铁转子：工作台用铁锭铁块拼的低档转子，只能装在汽轮机上，每装一个通流量打折（见 SteamTurbineLogic）。 */
+    public static final RegistryRef<CasingBlock> IRON_TURBINE_ROTOR = casing("iron_turbine_rotor", MapColor.COLOR_GRAY, SoundType.METAL, 4f);
     /** 发电机线圈：铜线圈 + 铁芯（汽轮发电机组、变电站）。 */
     public static final RegistryRef<CasingBlock> COPPER_COIL = casing("copper_coil", MapColor.COLOR_ORANGE, SoundType.METAL, 4f);
     /** 功率阀组（晶闸管 / 二极管串，主规格 4.6）：变换站的结构方块。 */

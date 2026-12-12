@@ -1,0 +1,31 @@
+{
+  "type": "mi:process",
+  "process": "mi:brick_furnace",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "minecraft:blaze_powder"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "tag": "c:plates/copper"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:thermoelectric_leg",
+        "count": 4
+      },
+      "byproduct": false
+    }
+  ],
+  "conditions": {
+    "min_temperature": 900
+  },
+  "duration": 200
+}

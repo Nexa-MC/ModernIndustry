@@ -1113,6 +1113,9 @@ recipe("electric_arc_furnace", "carbide_drawing_die", [("mi:tungsten_carbide_dus
        [], [("mi:carbide_drawing_die", 2)], duration=400, energy=("electric", 400000), priority=2)
 recipe("electric_arc_furnace", "carbide_tool", [("mi:tungsten_carbide_dust", 4), ("mi:nickel_dust", 1)], [],
        [("mi:carbide_tool", 2)], duration=400, energy=("electric", 400000), priority=1)
+# 烈焰粉 = 高温热电材料（类似硅锗）：压制后在砖窑 900 °C 烧结成热电腿（规格 4.4，T3）
+recipe("brick_furnace", "thermoelectric_leg", [("minecraft:blaze_powder", 2), ("mi:copper_plate", 1)], [],
+       [("mi:thermoelectric_leg", 4)], duration=200, conditions={"min_temperature": 900})
 # 荧石 = 稀土荧光粉：硅衬底氮化镓外延出蓝光芯片，涂荧光粉成白光 LED（芯片在晶圆线做，要洁净度 2）
 recipe("wafer_fab", "gan_led_chip", [("mi:silicon_wafer", 1), ("mi:gallium", 1)], [("mi:ammonia", 100), ("mi:hydrogen", 50)],
        [("mi:gan_led_chip", 16)], duration=400, energy=("electric", 8000), conditions={"cleanliness": 2})

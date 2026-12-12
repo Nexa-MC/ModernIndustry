@@ -34,6 +34,7 @@ gold_block copper_ore iron_ore
 light_gray_concrete_powder white_dye orange_dye magenta_dye light_blue_dye yellow_dye lime_dye pink_dye gray_dye cyan_dye
 purple_dye blue_dye brown_dye green_dye red_dye black_dye
 logs_that_burn planks logs wool
+spyglass sculk_sensor echo_shard
 """.split()
 NETHER = "quartz comparator ender_eye blaze_rod blaze_powder glowstone_dust netherite_scrap ancient_debris basalt netherite_ingot".split()
 DIAMOND = "diamond".split()

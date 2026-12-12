@@ -34,6 +34,11 @@ public final class MiControl {
     public static final RegistryRef<SensorBlock> RPM_SENSOR = sensor("rpm_sensor", SensorBlock.Kind.RPM);
     public static final RegistryRef<SensorBlock> COUNTER_SENSOR = sensor("counter_sensor", SensorBlock.Kind.COUNTER);
     public static final RegistryRef<SensorBlock> STRUCTURE_SENSOR = sensor("structure_sensor", SensorBlock.Kind.STRUCTURE);
+    public static final RegistryRef<SensorBlock> HIGH_TEMPERATURE_SENSOR = sensor("high_temperature_sensor", SensorBlock.Kind.HIGH_TEMPERATURE);
+    public static final RegistryRef<SensorBlock> ULTRA_HIGH_TEMPERATURE_SENSOR = sensor("ultra_high_temperature_sensor", SensorBlock.Kind.ULTRA_HIGH_TEMPERATURE);
+    public static final RegistryRef<SensorBlock> PYROMETER_SENSOR = sensor("pyrometer_sensor", SensorBlock.Kind.PYROMETER);
+    public static final RegistryRef<SensorBlock> VIBRATION_SENSOR = sensor("vibration_sensor", SensorBlock.Kind.VIBRATION);
+    public static final RegistryRef<SensorBlock> PRECISE_VIBRATION_SENSOR = sensor("precise_vibration_sensor", SensorBlock.Kind.PRECISE_VIBRATION);
     public static final RegistryRef<BreakerBlock> LV_BREAKER = register("lv_breaker",
             () -> new BreakerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1f, 3f)
                     .sound(SoundType.METAL).noOcclusion(), VoltageTier.LV));
@@ -91,7 +96,9 @@ public final class MiControl {
             MiRegistries.BLOCK_ENTITIES.register("sensor", () -> MiPlatform.get().createBlockEntityType(
                     SensorBlock.SensorBlockEntity::new, TEMPERATURE_SENSOR.get(), PRESSURE_SENSOR.get(), LEVEL_SENSOR.get(),
                     INVENTORY_SENSOR.get(), POWER_SENSOR.get(),
-                    FLOW_SENSOR.get(), RPM_SENSOR.get(), COUNTER_SENSOR.get(), STRUCTURE_SENSOR.get()));
+                    FLOW_SENSOR.get(), RPM_SENSOR.get(), COUNTER_SENSOR.get(), STRUCTURE_SENSOR.get(),
+                    HIGH_TEMPERATURE_SENSOR.get(), ULTRA_HIGH_TEMPERATURE_SENSOR.get(), PYROMETER_SENSOR.get(),
+                    VIBRATION_SENSOR.get(), PRECISE_VIBRATION_SENSOR.get()));
 
     private MiControl() {}
 
