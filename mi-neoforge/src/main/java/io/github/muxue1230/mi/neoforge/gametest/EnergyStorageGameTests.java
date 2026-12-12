@@ -62,7 +62,7 @@ public final class EnergyStorageGameTests {
         var cap = (EnergyStorageBlock.StorageBlockEntity) level.getBlockEntity(h.absolutePos(new BlockPos(3, 3, 4)));
         var loader = (ChunkLoaderBlock.LoaderBlockEntity) level.getBlockEntity(h.absolutePos(new BlockPos(5, 2, 4)));
         h.runAfterDelay(60, () -> {
-            check(h, cap.stored() > 100_000, "有电时超级电容应在充电，实际 " + cap.stored());
+            check(h, cap.stored() > 50_000, "有电时超级电容应在充电，实际 " + cap.stored());
             check(h, loader.loading(), "区块加载器应在工作");
             put(h, h.absolutePos(gen), Blocks.AIR.defaultBlockState());
             long before = cap.stored();

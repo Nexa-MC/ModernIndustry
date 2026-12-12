@@ -154,6 +154,8 @@ public class EnergyStorageBlock extends Block implements EntityBlock {
                 stored = Math.max(0, stored - loss);
                 if (level.getGameTime() % 20 == 0) setChanged();
             }
+            // 储能有电时也推网络：发电机停了之后，没人推网络就不求解，储能永远放不出电
+            if (stored > 0) LineNetworks.get(level).pump(worldPosition, medium());
             boolean lit = stored > spec().capacity() / 100;
             BlockState s = getBlockState();
             if (s.getValue(BlockStateProperties.POWERED) != lit) level.setBlock(worldPosition, s.setValue(BlockStateProperties.POWERED, lit), 3);

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mi:machine_casing"
+    },
+    {
+      "item": "mi:heat_pipe"
+    },
+    {
+      "item": "minecraft:hopper"
+    }
+  ],
+  "result": {
+    "id": "mi:heat_port",
+    "count": 1
+  }
+}

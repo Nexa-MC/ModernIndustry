@@ -243,6 +243,7 @@ shaped("flywheel", ["SPS", "PHP", "SPS"], {"S": "mi:steel_plate", "P": "minecraf
 shaped("lv_supercapacitor", ["CAC", "AQA", "CAC"], {"C": "lv_cable", "A": "mi:aluminum_plate", "Q": "minecraft:quartz"})
 shaped("mv_supercapacitor", ["CSC", "SBS", "CSC"], {"C": "mv_cable", "S": "lv_supercapacitor", "B": "mi:control_board"})
 shaped("heat_pipe", ["III", "SSS", "III"], {"I": "insulation", "S": "mi:steel_plate"}, count=8)
+shapeless("heat_port", ["machine_casing", "heat_pipe", "minecraft:hopper"])
 shaped("electric_heater", ["SCS", "CMC", "SCS"], {"S": "mi:steel_plate", "C": "copper_coil", "M": "mv_cable"})
 shaped("combustion_heater", ["BBB", "BFB", "BHB"], {"B": "refractory_bricks", "F": "minecraft:furnace", "H": "heat_pipe"})
 # 交直流变换（主规格 4.6）：LV 变换柜、功率阀组、变换站控制器

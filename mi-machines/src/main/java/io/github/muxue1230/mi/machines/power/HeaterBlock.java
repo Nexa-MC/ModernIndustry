@@ -207,6 +207,8 @@ public class HeaterBlock extends Block implements EntityBlock {
             } else {
                 lit = isElectric() ? electricity > 0 : burning > 0;
             }
+            // 加热器是热网的产出端：自己不推，热网就没人求解，热量送不出去
+            if (heat > 0) LineNetworks.get(level).pump(worldPosition, EnergyMedium.HEAT);
             BlockState s = getBlockState();
             if (s.getValue(BlockStateProperties.LIT) != lit) level.setBlock(worldPosition, s.setValue(BlockStateProperties.LIT, lit), 3);
         }
