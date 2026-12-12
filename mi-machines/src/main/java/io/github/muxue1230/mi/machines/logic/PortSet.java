@@ -224,6 +224,17 @@ final class PortSet {
         return n;
     }
 
+    /**
+     * 按功率 watts 做 dt 个 tick，能源口的存量够做几个 tick：够就是 dt，不够按比例少做（电不够时设施变慢，而不是一直卡住）；
+     * 0 表示一个 tick 也做不了。调度顺延让 dt 变大时，所需能量可能超过能源口缓冲的容量，按比例做才不会永远等不够。
+     */
+    int affordableTicks(EnergyMedium medium, long watts, int dt) {
+        if (watts <= 0 || dt <= 0) return Math.max(0, dt);
+        long stored = storedEnergy(medium);
+        if (stored >= io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(watts, dt, 20)) return dt;
+        return (int) Math.min(dt, stored * 20 / watts);
+    }
+
     /** 从某介质的能源口取能量。@return 实际取出的 J */
     long drawEnergy(EnergyMedium medium, long joules) {
         long left = joules;

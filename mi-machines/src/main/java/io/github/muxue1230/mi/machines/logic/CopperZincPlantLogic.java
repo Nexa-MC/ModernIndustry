@@ -304,15 +304,14 @@ public final class CopperZincPlantLogic implements StructureLogic {
             if (r == null) return false;
         }
         if (!u.done) {
-            long need = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(power(r), dt, 20);
-            if (need > 0) {
-                if (ports.storedEnergy(io.github.muxue1230.mi.api.energy.EnergyMedium.ELECTRIC) < need) {
-                    if (why[0] == null) why[0] = ReasonCode.NO_ENERGY;
-                    return false;
-                }
-                ports.drawEnergy(io.github.muxue1230.mi.api.energy.EnergyMedium.ELECTRIC, need);
+            int ticks = ports.affordableTicks(io.github.muxue1230.mi.api.energy.EnergyMedium.ELECTRIC, power(r), dt);
+            if (ticks <= 0) {
+                if (why[0] == null) why[0] = ReasonCode.NO_ENERGY;
+                return false;
             }
-            u.progress += dt;
+            long need = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(power(r), ticks, 20);
+            if (need > 0) ports.drawEnergy(io.github.muxue1230.mi.api.energy.EnergyMedium.ELECTRIC, need);
+            u.progress += ticks;
             working++;
             if (u.progress >= r.duration()) u.done = true;
             else return true;

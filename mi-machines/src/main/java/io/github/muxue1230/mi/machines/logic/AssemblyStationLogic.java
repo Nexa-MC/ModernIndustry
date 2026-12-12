@@ -125,14 +125,14 @@ public final class AssemblyStationLogic implements StructureLogic {
                 }
                 partTaken = true;
             }
-            long need = io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(power, dt, 20);
-            if (ports.storedEnergy(EnergyMedium.ELECTRIC) < need) {
+            int ticks = ports.affordableTicks(EnergyMedium.ELECTRIC, power, dt);
+            if (ticks <= 0) {
                 ctx.blocked(ReasonCode.NO_ENERGY);
                 ctx.setActive(false);
                 return;
             }
-            ports.drawEnergy(EnergyMedium.ELECTRIC, need);
-            progress += dt;
+            ports.drawEnergy(EnergyMedium.ELECTRIC, io.github.muxue1230.mi.api.unit.FixedMath.mulDiv(power, ticks, 20));
+            progress += ticks;
             if (progress >= op.duration()) {
                 step++;
                 progress = 0;
