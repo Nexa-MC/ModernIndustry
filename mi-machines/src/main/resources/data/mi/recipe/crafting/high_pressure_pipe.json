@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "   ",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "tag": "c:plates/alloy_steel"
+    }
+  },
+  "result": {
+    "id": "mi:high_pressure_pipe",
+    "count": 4
+  }
+}

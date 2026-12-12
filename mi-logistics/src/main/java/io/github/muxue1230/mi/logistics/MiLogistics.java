@@ -53,6 +53,8 @@ public final class MiLogistics {
     public static final RegistryRef<PipeBlock> STAINLESS_STEEL_FLUID_PIPE = pipe("stainless_steel_fluid_pipe", 800, 1500, 2.0, 100, true);
     /** 阀门：背面进、正面出，扳手调开度，红石信号关闭。 */
     public static final RegistryRef<ValveBlock> VALVE = valve();
+    /** 高压管：合金钢，≤ 400 °C、250 bar，2000 mB/s，接气体压缩机出口。 */
+    public static final RegistryRef<PipeBlock> HIGH_PRESSURE_PIPE = pipe("high_pressure_pipe", 400, 2000, 2.0, 250);
 
     public static final RegistryRef<BlockEntityType<ValveBlock.ValveBlockEntity>> VALVE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("valve", () -> MiPlatform.get().createBlockEntityType(

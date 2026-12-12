@@ -1,7 +1,14 @@
 package io.github.muxue1230.mi.neoforge.gametest;
 
 import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.api.fluid.TemperedFluid;
+import io.github.muxue1230.mi.api.unit.Temperature;
+import io.github.muxue1230.mi.api.unit.Units;
+import io.github.muxue1230.mi.machines.MiFluids;
+import io.github.muxue1230.mi.machines.MiPower;
 import io.github.muxue1230.mi.machines.MiTransport;
+import io.github.muxue1230.mi.machines.power.GasCompressorBlock;
+import net.minecraft.world.level.material.Fluids;
 import io.github.muxue1230.mi.machines.transport.ConveyorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,6 +54,27 @@ public final class LogisticsGameTests {
                 check(h, onBelt(belts[1]) == 0 && onBelt(belts[0]) == 0, "快速带和普通带最终也应送完");
                 h.succeed();
             });
+        });
+    }
+
+    /** 气体压缩机：背面收低压压缩空气、拒收水，通电后把气压到 150 bar 放在出口。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void gasCompressorRaisesPressure(GameTestHelper h) {
+        BlockPos gen = new BlockPos(1, 2, 4);
+        put(h, h.absolutePos(gen), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        put(h, h.absolutePos(new BlockPos(2, 2, 4)), ProcessGameTests.line(MiPower.MV_CABLE.get(), Direction.Axis.X));
+        BlockPos cp = h.absolutePos(new BlockPos(3, 2, 4));
+        // 正面朝南：背面（北）是进口
+        put(h, cp, MiPower.GAS_COMPRESSOR.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        var c = (GasCompressorBlock.CompressorBlockEntity) h.getLevel().getBlockEntity(cp);
+        var inlet = c.endpoint(Direction.NORTH);
+        check(h, inlet != null && c.endpoint(Direction.EAST) == null, "压缩机只有背面是进口");
+        check(h, inlet.receive(new TemperedFluid(Fluids.WATER, 1000, Temperature.AMBIENT), false) == 0, "压缩机不应收液体");
+        long got = inlet.receive(new TemperedFluid(MiFluids.COMPRESSED_AIR.get(), 1000, Temperature.ofCelsius(25)), false);
+        check(h, got == 1000, "压缩机应收下 1000 mB 压缩空气，实际 " + got);
+        h.succeedWhen(() -> {
+            check(h, c.outlet().amount() > 0, "出口应有压好的气体");
+            check(h, c.outlet().pressure() >= Units.bar(150), "出口气压应到 150 bar，实际 " + c.outlet().pressure() + " Pa");
         });
     }
 

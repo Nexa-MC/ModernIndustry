@@ -219,6 +219,9 @@ shaped("hv_substation_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing"
 shaped("direct_reduction_furnace_controller", ["FKF", "FRF", "FFF"], {"F": "refractory_bricks", "K": "pump_assembly", "R": "minecraft:redstone"})
 shaped("stainless_steel_fluid_pipe", ["PPP"], {"P": "mi:stainless_steel_plate"}, count=4)
 shapeless("stainless_steel_fluid_pipe_from_pipe", ["mi:stainless_steel_pipe"], result="stainless_steel_fluid_pipe", count=2)
+# 高压气体：合金钢高压管（250 bar）与气体压缩机
+shaped("high_pressure_pipe", ["PPP", "   ", "PPP"], {"P": "mi:alloy_steel_plate"}, count=4)
+shaped("gas_compressor", ["SPS", "MCM", "SBS"], {"S": "mi:steel_plate", "P": "high_pressure_pipe", "M": "electric_motor", "C": "mi:control_board", "B": "mv_cable"})
 
 # ---------- T4：电子与储能 ----------
 shaped("crystal_puller_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing", "K": "industrial_glass", "R": "mi:control_board"})

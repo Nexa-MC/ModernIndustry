@@ -1247,7 +1247,8 @@ def apply(assets, controllers, ores):
                                  "lined_fluid_pipe": ((120, 84, 64), (232, 128, 44)),
                                  "insulated_steel_fluid_pipe": ((196, 200, 204), (120, 126, 134)),
                                  "heat_traced_fluid_pipe": ((196, 200, 204), (226, 92, 40)),
-                                 "stainless_steel_fluid_pipe": ((214, 218, 224), (90, 170, 160))}.items():
+                                 "stainless_steel_fluid_pipe": ((214, 218, 224), (90, 170, 160)),
+                                 "high_pressure_pipe": ((96, 100, 110), (230, 200, 60))}.items():
         tm = {"pipe": w.tex(name, t_pipe(base_c, band)), "flange": flange}
         w.part(name, tm, pipe_core())
         w.part(name + "_arm", tm, pipe_arm())

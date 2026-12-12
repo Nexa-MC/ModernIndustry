@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "MCM",
+    "SBS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "P": {
+      "item": "mi:high_pressure_pipe"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    },
+    "C": {
+      "item": "mi:control_board"
+    },
+    "B": {
+      "item": "mi:mv_cable"
+    }
+  },
+  "result": {
+    "id": "mi:gas_compressor",
+    "count": 1
+  }
+}

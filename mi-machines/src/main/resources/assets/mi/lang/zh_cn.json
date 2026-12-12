@@ -1194,5 +1194,10 @@
   "block.mi.electric_heater": "电加热器",
   "block.mi.combustion_heater": "燃烧加热器",
   "block.mi.fast_conveyor": "快速传送带",
-  "block.mi.express_conveyor": "极速传送带"
+  "block.mi.express_conveyor": "极速传送带",
+  "block.mi.gas_compressor": "气体压缩机",
+  "block.mi.high_pressure_pipe": "高压管",
+  "mi.gui.compressor_intake": "进口（低压）",
+  "mi.gui.compressor_outlet": "出口（已压缩）",
+  "mi.gui.compressor_pressure": "出口压力 bar（2–250）"
 }

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "mi:block/gas_compressor_front",
+    "down": "mi:block/gas_compressor",
+    "north": "mi:block/gas_compressor",
+    "south": "mi:block/gas_compressor",
+    "east": "mi:block/gas_compressor",
+    "west": "mi:block/gas_compressor",
+    "particle": "mi:block/gas_compressor"
+  }
+}

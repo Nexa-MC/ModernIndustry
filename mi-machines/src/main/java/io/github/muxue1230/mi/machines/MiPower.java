@@ -13,6 +13,7 @@ import io.github.muxue1230.mi.machines.power.AirBlowerBlock;
 import io.github.muxue1230.mi.machines.power.ConversionCabinetBlock;
 import io.github.muxue1230.mi.machines.power.GearboxBlock;
 import io.github.muxue1230.mi.machines.power.WaterPumpBlock;
+import io.github.muxue1230.mi.machines.power.GasCompressorBlock;
 import io.github.muxue1230.mi.machines.power.HeatTracedPipeBlock;
 import io.github.muxue1230.mi.machines.power.CreativeSourceBlock;
 import io.github.muxue1230.mi.machines.power.ElectricMotorBlock;
@@ -110,6 +111,9 @@ public final class MiPower {
     /** 海水泵：同水泵，只在海洋、海滩群系工作，抽海水。 */
     public static final RegistryRef<WaterPumpBlock> SEAWATER_PUMP = register("seawater_pump",
             () -> new WaterPumpBlock(props().noOcclusion(), true), Rarity.COMMON);
+    /** 气体压缩机：MV 100 kW，背面进低压气体，正面出 2–250 bar 高压气体。 */
+    public static final RegistryRef<GasCompressorBlock> GAS_COMPRESSOR = register("gas_compressor",
+            () -> new GasCompressorBlock(props().noOcclusion()), Rarity.UNCOMMON);
     /** 储能：飞轮（机械）、超级电容（LV / MV）。 */
     public static final RegistryRef<EnergyStorageBlock> FLYWHEEL = register("flywheel",
             () -> new EnergyStorageBlock(props(), EnergyStorageBlock.FLYWHEEL), Rarity.UNCOMMON);
@@ -174,6 +178,9 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<WaterPumpBlock.PumpBlockEntity>> PUMP_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("water_pump", () -> MiPlatform.get().createBlockEntityType(
                     WaterPumpBlock.PumpBlockEntity::new, WATER_PUMP.get(), SEAWATER_PUMP.get()));
+    public static final RegistryRef<BlockEntityType<GasCompressorBlock.CompressorBlockEntity>> GAS_COMPRESSOR_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("gas_compressor", () -> MiPlatform.get().createBlockEntityType(
+                    GasCompressorBlock.CompressorBlockEntity::new, GAS_COMPRESSOR.get()));
     public static final RegistryRef<BlockEntityType<EnergyStorageBlock.StorageBlockEntity>> STORAGE_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("energy_storage", () -> MiPlatform.get().createBlockEntityType(
                     EnergyStorageBlock.StorageBlockEntity::new, FLYWHEEL.get(), LV_SUPERCAPACITOR.get(), MV_SUPERCAPACITOR.get()));

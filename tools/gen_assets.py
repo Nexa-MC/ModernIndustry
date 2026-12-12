@@ -247,7 +247,7 @@ PORTS["heat_port"] = (230, 100, 40)
 # 流体管道：名字 → 贴图底色
 PIPES = {"copper_fluid_pipe": (196, 112, 64), "steel_fluid_pipe": (130, 136, 146), "lined_fluid_pipe": (190, 90, 60),
          "insulated_steel_fluid_pipe": (196, 200, 204), "heat_traced_fluid_pipe": (200, 150, 120),
-         "stainless_steel_fluid_pipe": (214, 218, 224)}
+         "stainless_steel_fluid_pipe": (214, 218, 224), "high_pressure_pipe": (96, 100, 110)}
 # 线路方块：名字 → (贴图底色, 是否传动轴)
 LINES = {"lv_cable": ((200, 110, 60), False), "mv_cable": ((150, 70, 40), False), "hv_cable": ((70, 130, 230), False), "ehv_cable": ((150, 90, 230), False), "superconducting_cable": ((90, 200, 230), False), "shaft": ((150, 154, 160), True)}
 LINES["uhv_cable"] = ((230, 90, 140), False)
@@ -319,6 +319,7 @@ for _n, _c in {"uhv_breaker": (230, 90, 140), "uhv_dc_breaker": (60, 110, 200), 
 # 传送带三档（快速、极速）：占位资源，mi_style 会覆盖成和普通传送带同款的模型
 SIMPLE_BLOCKS["fast_conveyor"] = ((90, 80, 40), "belt")
 SIMPLE_BLOCKS["express_conveyor"] = ((40, 70, 100), "belt")
+SIMPLE_BLOCKS["gas_compressor"] = ((90, 150, 190), "hfacing")  # 气体压缩机
 # 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
 COMPAT_BLOCKS = {"power_coupler": "create"}
 BLOCK_COLORS = {"catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60), "eddy_current_separator": (200, 140, 60),
