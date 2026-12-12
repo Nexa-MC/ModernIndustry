@@ -183,4 +183,35 @@ public final class EnvironmentGameTests {
         h.succeedWhen(() -> check(h, water.tank().fluid() == Fluids.WATER && water.tank().amount() == 200,
                 "4 尾矿应回收 200 mB 水，状态 " + reason(be)));
     }
+
+    /** 海水泵生物附着：附着最厚时流量减半，刷子清理归零；装海晶格栅后不再附着，拆泵时格栅掉出来。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void seawaterPumpFoulingAndScreen(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos pos = h.absolutePos(new BlockPos(4, 1, 4));
+        put(h, pos, MiPower.SEAWATER_PUMP.get().defaultBlockState());
+        var pump = (WaterPumpBlock.PumpBlockEntity) level.getBlockEntity(pos);
+        pump.foul(WaterPumpBlock.FOULING_MAX / 2);
+        check(h, Math.abs(pump.flowFactor() - 0.75) < 1e-9, "附着一半时流量应 ×0.75，实际 " + pump.flowFactor());
+        pump.foul(WaterPumpBlock.FOULING_MAX * 2);
+        check(h, pump.fouling() == 1.0 && Math.abs(pump.flowFactor() - 0.5) < 1e-9, "附着最厚时流量应减半");
+        check(h, (int) pump.readControl("FOULING") == 100, "PLC 应读到附着 100 %");
+        pump.clean();
+        check(h, pump.fouling() == 0, "刷子清理后附着应归零");
+        pump.foul(1000);
+        check(h, pump.installScreen() && pump.fouling() == 0, "装格栅应清掉现有附着");
+        check(h, !pump.installScreen(), "已经装了格栅不应再装");
+        pump.foul(WaterPumpBlock.FOULING_MAX);
+        check(h, pump.fouling() == 0 && (int) pump.readControl("SCREEN") == 1, "装了格栅不应再附着");
+        // 淡水泵不附着
+        BlockPos fresh = pos.east(2);
+        put(h, fresh, MiPower.WATER_PUMP.get().defaultBlockState());
+        var fp = (WaterPumpBlock.PumpBlockEntity) level.getBlockEntity(fresh);
+        fp.foul(WaterPumpBlock.FOULING_MAX);
+        check(h, fp.fouling() == 0, "淡水泵不应附着");
+        level.destroyBlock(pos, false);
+        var drops = level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(2));
+        check(h, drops.stream().anyMatch(e -> e.getItem().is(MiBlocks.INTAKE_SCREEN.get().asItem())), "拆泵时应掉出装着的格栅");
+        h.succeed();
+    }
 }

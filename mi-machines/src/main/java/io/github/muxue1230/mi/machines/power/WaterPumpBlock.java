@@ -31,12 +31,17 @@ import org.jetbrains.annotations.Nullable;
  * 送进相邻的管道或流体进料口。不消耗水源方块。
  * 海水泵是同一种泵：只在海洋、海滩群系里工作，抽出的是海水（制盐水、镁的原料）。
  * 所在区块水体污染到中度及以上时停抽（主规格 8.9：污染的水不能当工艺用水）。
+ * <p>
+ * 海水泵会长海生物附着：抽水时附着慢慢变厚，满 {@link #FOULING_MAX} 刻（约三个游戏日连续运转）时流量降到一半。
+ * 拿刷子右键清理（算检修）。手持海晶取水格栅右键装一块格栅，之后不再附着（自动的解法），拆泵时格栅掉出来。
  */
 public class WaterPumpBlock extends Block implements EntityBlock {
     public static final long RATED_POWER = 4_000;
     public static final long JOULES_PER_MB = 4;
     public static final long MB_PER_TICK = RATED_POWER / 20 / JOULES_PER_MB;
     public static final long BUFFER = 1_000;
+    /** 海水泵附着到最厚要连续抽水的刻数；最厚时流量 ×0.5。 */
+    public static final int FOULING_MAX = 72_000;
 
     private final boolean seawater;
 
@@ -70,6 +75,15 @@ public class WaterPumpBlock extends Block implements EntityBlock {
         return super.useWithoutItem(state, level, pos, player, hit);
     }
 
+    /** 拆泵时装着的海晶格栅掉出来。 */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof PumpBlockEntity p && p.screened) {
+            Block.popResource(level, pos, new net.minecraft.world.item.ItemStack(io.github.muxue1230.mi.machines.MiBlocks.INTAKE_SCREEN.get()));
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new PumpBlockEntity(pos, state);
@@ -89,6 +103,28 @@ public class WaterPumpBlock extends Block implements EntityBlock {
                                                                   net.minecraft.world.phys.BlockHitResult hit) {
         if (io.github.muxue1230.mi.machines.control.DataLabels.nameTag(stack, level, pos, player)) {
             return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (seawater && level.getBlockEntity(pos) instanceof PumpBlockEntity p) {
+            if (stack.is(net.minecraft.world.item.Items.BRUSH)) {
+                if (!level.isClientSide) {
+                    int pct = (int) Math.round(p.fouling() * 100);
+                    p.clean();
+                    stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mi.seawater_pump.cleaned", pct), true);
+                }
+                return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+            }
+            if (stack.is(io.github.muxue1230.mi.machines.MiBlocks.INTAKE_SCREEN.get().asItem())) {
+                if (!level.isClientSide) {
+                    if (p.installScreen()) {
+                        stack.consume(1, player);
+                        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mi.seawater_pump.screen_installed"), true);
+                    } else {
+                        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mi.seawater_pump.screen_present"), true);
+                    }
+                }
+                return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+            }
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
@@ -118,6 +154,8 @@ public class WaterPumpBlock extends Block implements EntityBlock {
                 case "", "RUN", "ON" -> enabled ? 1 : 0;
                 case "SPEED" -> speed;
                 case "WATER" -> water;
+                case "FOULING" -> Math.round(fouling() * 100);
+                case "SCREEN" -> screened ? 1 : 0;
                 default -> Double.NaN;
             };
         }
@@ -148,11 +186,55 @@ public class WaterPumpBlock extends Block implements EntityBlock {
                     io.github.muxue1230.mi.api.unit.Temperature.AMBIENT, 0);
             out.bar(net.minecraft.network.chat.Component.translatable("mi.gui.electric"), (double) electric.stored() / electric.capacity(), 0xFFE8C43A,
                     net.minecraft.network.chat.Component.literal(electric.stored() + " / " + electric.capacity() + " J"));
+            if (seawater()) {
+                out.bar(net.minecraft.network.chat.Component.translatable("mi.gui.fouling"), fouling(), 0xFF3FA36B,
+                        screened ? net.minecraft.network.chat.Component.translatable("mi.seawater_pump.screened")
+                                : net.minecraft.network.chat.Component.literal(Math.round(fouling() * 100) + " %"));
+            }
             out.editor(1, label, false, net.minecraft.network.chat.Component.translatable("mi.gui.label_hint"));
         }
 
         private final EnergyBuffer electric = new EnergyBuffer(EnergyMedium.ELECTRIC, VoltageTier.LV, RATED_POWER, RATED_POWER, RATED_POWER);
         private long water;
+        /** 海水泵：附着刻数（0..FOULING_MAX）、是否装了海晶格栅。 */
+        private int foulTicks;
+        private boolean screened;
+
+        /** 附着厚度 0..1。 */
+        public double fouling() {
+            return (double) foulTicks / FOULING_MAX;
+        }
+
+        /** 附着带来的流量系数：1（干净）到 0.5（最厚）。 */
+        public double flowFactor() {
+            return 1.0 - 0.5 * fouling();
+        }
+
+        public boolean screened() {
+            return screened;
+        }
+
+        /** 按连续抽水 ticks 刻推进附着（装了格栅的不附着）。 */
+        public void foul(int ticks) {
+            if (screened || !seawater()) return;
+            foulTicks = (int) Math.min(FOULING_MAX, (long) foulTicks + ticks);
+            setChanged();
+        }
+
+        /** 刷子清理：附着归零。 */
+        public void clean() {
+            foulTicks = 0;
+            setChanged();
+        }
+
+        /** 装海晶格栅：清掉现有附着，之后不再附着。已经装了返回 false。 */
+        public boolean installScreen() {
+            if (screened) return false;
+            screened = true;
+            foulTicks = 0;
+            setChanged();
+            return true;
+        }
 
         public PumpBlockEntity(BlockPos pos, BlockState state) {
             super(MiPower.PUMP_BLOCK_ENTITY.get(), pos, state);
@@ -243,9 +325,12 @@ public class WaterPumpBlock extends Block implements EntityBlock {
             electric.resetTick();
             indicator.update(level, worldPosition);
             if (enabled && water < BUFFER && nextToWater(level)) {
-                long mb = Math.min(Math.min(MB_PER_TICK * speed / 100, BUFFER - water), electric.stored() / JOULES_PER_MB);
+                long rate = MB_PER_TICK * speed / 100;
+                if (seawater()) rate = Math.round(rate * flowFactor());
+                long mb = Math.min(Math.min(rate, BUFFER - water), electric.stored() / JOULES_PER_MB);
                 if (mb > 0) {
                     indicator.mark(level);
+                    if (seawater()) foul(1);
                     electric.extract(mb * JOULES_PER_MB, false);
                     water += mb;
                     setChanged();
@@ -272,6 +357,8 @@ public class WaterPumpBlock extends Block implements EntityBlock {
             if (!label.isEmpty()) tag.putString("label", label);
             if (!enabled) tag.putBoolean("disabled", true);
             tag.putInt("speed", speed);
+            if (foulTicks > 0) tag.putInt("fouling", foulTicks);
+            if (screened) tag.putBoolean("screened", true);
         }
 
         @Override
@@ -282,6 +369,8 @@ public class WaterPumpBlock extends Block implements EntityBlock {
             label = tag.getString("label");
             enabled = !tag.getBoolean("disabled");
             speed = tag.contains("speed") ? tag.getInt("speed") : 100;
+            foulTicks = Math.max(0, Math.min(FOULING_MAX, tag.getInt("fouling")));
+            screened = tag.getBoolean("screened");
         }
     }
 }
