@@ -371,6 +371,7 @@ ITEMS["mixed_scrap"] = ((120, 110, 100), 24, "lump")
 ITEMS["nonferrous_scrap"] = ((180, 140, 100), 22, "lump")
 ITEMS["eaf_dust"] = ((110, 90, 80), 12, "dust")
 ITEMS["network_monitor"] = ((60, 140, 200), 8, "rod")  # 手持网络监视器
+ITEMS["program_card"] = ((60, 120, 70), 10, "plate")  # PLC 程序卡
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["crude_oil", "naphtha", "diesel", "fuel_oil", "heavy_oil", "light_oil_mix", "titanium_tetrachloride"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]

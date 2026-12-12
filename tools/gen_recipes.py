@@ -188,6 +188,7 @@ shaped("pump_casing", ["P P", "P P", "PPP"], {"P": "mi:steel_plate"}, count=2)
 
 # ---------- 石化 ----------
 shaped("network_monitor", ["IGI", "ICI", "IDI"], {"I": "minecraft:iron_ingot", "G": "minecraft:glass_pane", "C": "mi:control_board", "D": "data_cable"})
+shapeless("program_card", ["minecraft:paper", "minecraft:redstone", "minecraft:gold_nugget"], count=2)
 shaped("prospector", [" G ", "ICI", " R "], {"G": "minecraft:glass_pane", "I": "minecraft:iron_ingot", "C": "minecraft:compass", "R": "minecraft:redstone"})
 CONTROLLERS3 = {"oil_pump_controller": ("steel_frame", "pump_assembly"),
                 "petrochemical_plant_controller": ("refractory_bricks", "pump_assembly"),

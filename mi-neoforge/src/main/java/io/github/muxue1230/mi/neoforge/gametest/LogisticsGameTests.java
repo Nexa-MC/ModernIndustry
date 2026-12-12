@@ -104,6 +104,32 @@ public final class LogisticsGameTests {
         h.succeed();
     }
 
+    /** 程序卡：空卡右键 PLC 存下程序，再右键另一台 PLC 写进去。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void programCardCopiesPlcProgram(GameTestHelper h) {
+        BlockPos a = h.absolutePos(new BlockPos(2, 1, 2)), b = h.absolutePos(new BlockPos(5, 1, 2));
+        put(h, a, MiControl.PLC.get().defaultBlockState());
+        put(h, b, MiControl.PLC.get().defaultBlockState());
+        var plcA = (io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity) h.getLevel().getBlockEntity(a);
+        var plcB = (io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity) h.getLevel().getBlockEntity(b);
+        plcA.setProgram("x := 0\nFOR i := 1 TO 3 DO x := x + i; END_FOR");
+        check(h, plcA.program().errors().isEmpty(), "ST 程序应能解析：" + plcA.program().errors());
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        ItemStack card = new ItemStack(MiItems.PROGRAM_CARD.get());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, card);
+        useOn(h, player, card, a);
+        check(h, io.github.muxue1230.mi.machines.control.ProgramCardItem.text(card) != null, "空卡右键 PLC 应存下程序");
+        useOn(h, player, card, b);
+        check(h, plcB.program().networks().size() == plcA.program().networks().size() && plcB.program().errors().isEmpty(),
+                "卡里的程序应写进第二台 PLC：" + plcB.program().networks().size());
+        h.succeed();
+    }
+
+    private static void useOn(GameTestHelper h, net.minecraft.world.entity.player.Player player, ItemStack stack, BlockPos pos) {
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        h.getLevel().getBlockState(pos).useItemOn(stack, h.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+    }
+
     private static int onBelt(ConveyorBlock.ConveyorBlockEntity[] row) {
         int n = 0;
         for (var b : row) n += b.stack().getCount();

@@ -110,6 +110,19 @@ public class PlcBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof io.github.muxue1230.mi.machines.control.ProgramCardItem) {
+            String card = io.github.muxue1230.mi.machines.control.ProgramCardItem.text(stack);
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof PlcBlockEntity p) {
+                if (player.isShiftKeyDown() || card == null) {
+                    io.github.muxue1230.mi.machines.control.ProgramCardItem.store(stack, p.label().isEmpty() ? "PLC" : p.label(), p.source);
+                    player.displayClientMessage(Component.translatable("mi.program_card.saved", p.source.lines().filter(l -> !l.isBlank()).count()), true);
+                } else {
+                    p.setProgram(card);
+                    player.displayClientMessage(Component.translatable("mi.plc.loaded", p.program.networks().size(), p.program.errors().size()), true);
+                }
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         String text = BasicControllerBlock.bookText(stack);
         if (text == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PlcBlockEntity p) {

@@ -1212,5 +1212,9 @@
   "mi.error.st_exit": "EXIT only works inside a FOR / WHILE / REPEAT loop",
   "mi.error.st_for_var": "The FOR loop variable must be the PLC's own variable (no dot): %s",
   "mi.error.st_rung": "Ladder rungs can't go inside an ST block; write an assignment or IF instead",
-  "mi.plc.fault.watchdog": "A loop went over the per-scan instruction limit, so the PLC stopped (run it again or change the program)"
+  "mi.plc.fault.watchdog": "A loop went over the per-scan instruction limit, so the PLC stopped (run it again or change the program)",
+  "item.mi.program_card": "Program Card",
+  "mi.program_card.empty": "Empty. Right-click a PLC to save its program",
+  "mi.program_card.info": "Program from %s, %s lines. Right-click a PLC or basic controller to load; sneak-right-click a PLC to save over it",
+  "mi.program_card.saved": "Saved %s lines to the card"
 }
