@@ -61,7 +61,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Recipes$()$(li)Coke Dust ×4 + Coal Tar 100 mB → Prebaked Carbon Anode ×2 (120 s, ≥1000 °C)$(li)Coke Dust ×4 + Coal Tar 100 mB → Carbon Electrode ×2 (120 s, ≥1000 °C)$(li)Coal ×8 → Coke ×6 + Coal Tar 250 mB + Coke Oven Gas 600 mB (60 s, ≥1000 °C)$(li)#minecraft:logs_that_burn ×8 → Charcoal ×4 + Pine Oil 400 mB + Coke Oven Gas 200 mB (30 s, ≥400 °C)"
+      "text": "$(l)Recipes$()$(li)Coke Dust ×4 + Coal Tar 100 mB → Prebaked Carbon Anode ×2 (120 s, ≥1000 °C)$(li)Coke Dust ×4 + Coal Tar 100 mB → Carbon Electrode ×2 (120 s, ≥1000 °C)$(li)Coal ×8 → Coke ×6 + Coal Tar 250 mB + Coke Oven Gas 600 mB (60 s, ≥1000 °C)$(li)Bituminous Coal ×8 → Coke ×7 + Coal Tar 300 mB + Coke Oven Gas 700 mB (60 s, ≥1000 °C)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)#minecraft:logs_that_burn ×8 → Charcoal ×4 + Pine Oil 400 mB + Coke Oven Gas 200 mB (30 s, ≥400 °C)"
     }
   ]
 }

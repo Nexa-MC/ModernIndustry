@@ -38,6 +38,10 @@ public final class StructureInstance {
     private boolean needsFullCheck;
     private long lastTick;
     private boolean active;
+    // /mi profile：业务逻辑耗时统计（纳秒），从上次重置起
+    private long profNanos;
+    private long profMaxNanos;
+    private int profTicks;
 
     public StructureInstance(int id, ControllerBlockEntity controller, MatchResult result, long gameTime) {
         this.id = id;
@@ -116,6 +120,22 @@ public final class StructureInstance {
     public boolean needsFullCheck() { return needsFullCheck; }
     public void setNeedsFullCheck(boolean b) { needsFullCheck = b; }
     public long lastTick() { return lastTick; }
+
+    public void recordTick(long nanos) {
+        profNanos += nanos;
+        profTicks++;
+        if (nanos > profMaxNanos) profMaxNanos = nanos;
+    }
+
+    public long profNanos() { return profNanos; }
+    public long profMaxNanos() { return profMaxNanos; }
+    public int profTicks() { return profTicks; }
+
+    public void resetProfile() {
+        profNanos = 0;
+        profMaxNanos = 0;
+        profTicks = 0;
+    }
     void setLastTick(long t) { lastTick = t; }
     /** 从挂起恢复时调用：挂起期间不算运行时间，下一次调度的 dt 从这里起算。 */
     public void restartClock(long gameTime) { lastTick = gameTime; }

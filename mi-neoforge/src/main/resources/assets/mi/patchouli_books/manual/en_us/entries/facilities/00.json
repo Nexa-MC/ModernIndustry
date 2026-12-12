@@ -42,7 +42,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Recipes$()$(li)Crushed Copper Ore ×1 → Copper Ingot ×1 (10 s, ≥1100 °C)$(li)Crushed Iron Ore ×1 → Iron Ingot ×1 (10 s, ≥1100 °C)"
+      "text": "$(l)Recipes$()$(li)Crushed Copper Ore ×3 + Crushed Tin Ore ×1 → Bronze Ingot ×4 (30 s, ≥1100 °C)$(li)Crushed Copper Ore ×1 → Copper Ingot ×1 (10 s, ≥1100 °C)$(li)Crushed Iron Ore ×1 → Iron Ingot ×1 (10 s, ≥1100 °C)$(li)Crushed Tin Ore ×1 → Tin Ingot ×1 (10 s, ≥1100 °C)"
     }
   ]
 }

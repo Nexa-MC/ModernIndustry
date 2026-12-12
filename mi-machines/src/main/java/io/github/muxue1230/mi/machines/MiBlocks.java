@@ -173,6 +173,17 @@ public final class MiBlocks {
         ControllerBlock.track(PROTOTYPE_CONTROLLER);
     }
 
+    /** 遗留占位方块：已删除内容经重映射表指到这里（不进创造物品栏）。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.world.LegacyPlaceholderBlock> LEGACY_PLACEHOLDER =
+            MiRegistries.BLOCKS.register("legacy_placeholder", () -> new io.github.muxue1230.mi.machines.world.LegacyPlaceholderBlock(
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).strength(1f, 6f).sound(SoundType.STONE)));
+    public static final RegistryRef<Item> LEGACY_PLACEHOLDER_ITEM =
+            MiRegistries.ITEMS.register("legacy_placeholder", () -> new BlockItem(LEGACY_PLACEHOLDER.get(), new Item.Properties()));
+    public static final RegistryRef<net.minecraft.world.level.block.entity.BlockEntityType<io.github.muxue1230.mi.machines.world.LegacyPlaceholderBlock.PlaceholderBlockEntity>>
+            LEGACY_PLACEHOLDER_ENTITY = MiRegistries.BLOCK_ENTITIES.register("legacy_placeholder",
+            () -> io.github.muxue1230.mi.platform.MiPlatform.get().createBlockEntityType(
+                    io.github.muxue1230.mi.machines.world.LegacyPlaceholderBlock.PlaceholderBlockEntity::new, LEGACY_PLACEHOLDER.get()));
+
     private MiBlocks() {}
 
     private static RegistryRef<ControllerBlock> controller(String name) {

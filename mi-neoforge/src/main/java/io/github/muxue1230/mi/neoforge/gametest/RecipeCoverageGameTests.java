@@ -51,6 +51,8 @@ public final class RecipeCoverageGameTests {
             if (item instanceof BucketItem b && fluids.contains(b.content)) continue;
             // 海水由海水泵从世界里抽取，不靠配方
             if (path.equals("seawater_bucket")) continue;
+            // 遗留占位方块只由重映射产生
+            if (path.equals("legacy_placeholder")) continue;
             missing.add(path);
         }
         return missing;

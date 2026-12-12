@@ -25,6 +25,10 @@ Modular structures (coke oven, flotation, electrolysis plant, alumina refinery, 
 
 **Wear parts**: jaw plates, blast furnace lining, electric arc furnace carbon electrodes and machining tools wear out with use and stop the facility when worn through. Right-click the controller holding the replacement to swap it in place, even while running.
 
+**Keeping chunks loaded**: the **industrial chunk loader** draws LV 2 kW and keeps the surrounding 3×3 chunks loaded while powered, so key lines keep running when you leave; it lets go 2 seconds after losing power.
+
+**Server administration**: `/mi profile [count]` lists the structures whose logic takes longest on average (position, average and longest microseconds), and `/mi profile reset` clears the figures. Blocks removed by a mod update turn into a **legacy placeholder**: right-click to see what it was, break it to get back the items stored inside. Controller and structure index saves migrate automatically by data version.
+
 ## 2 Getting Started (T0)
 
 1. **Hand Crusher**: right-click with raw iron / raw copper / sphalerite / bauxite / cassiterite / magnetite / hematite / chalcopyrite to put it in, then right-click the crank with an empty hand. 8 cranks give 1–2 crushed ore (1.5 on average), popped out of the top. Cobblestone cranks into gravel and gravel into sand. Cranking costs hunger.

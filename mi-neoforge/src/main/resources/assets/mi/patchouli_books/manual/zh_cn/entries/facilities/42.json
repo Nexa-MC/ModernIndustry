@@ -1,27 +1,53 @@
 {
-  "name": "手摇破碎台（单方块）",
-  "icon": "mi:hand_crusher",
+  "name": "热处理炉",
+  "icon": "mi:heat_treatment_furnace_controller",
   "category": "mi:facilities",
   "sortnum": 42,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "mi:hand_crusher",
-      "title": "手摇破碎台（单方块）",
+      "item": "mi:heat_treatment_furnace_controller",
+      "title": "热处理炉",
       "link_recipe": false,
-      "text": ""
+      "text": "$(li)结构：3×3×3（宽×深×高）；控制器：热处理炉控制器$(li)端口：物品 0–2，流体 0–2，能源 1–2$(li)热工：目标 880 °C，最大加热 30 kW，电加热"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "热处理炉",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "B": "mi:refractory_bricks",
+          "0": "mi:heat_treatment_furnace_controller[facing=south]"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BBB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B B",
+            "B0B"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)配方$()$(li)#c:ingots/alloy_steel ×1 → 合金钢粉 ×1（16）$(li)#c:ingots/aluminum ×1 → 铝粉 ×1（16）$(li)铝土矿 ×1 → 碎铝土矿 ×1 + 碎铝土矿 ×1（50%%）（8）$(li)#c:ingots/brass ×1 → 黄铜粉 ×1（16）$(li)#c:ingots/bronze ×1 → 青铜粉 ×1（16）$(li)圆石 ×1 → 沙砾 ×1（4）$(li)焦炭 ×1 → 焦炭粉 ×2（16）"
+      "text": "$(l)配方$()$(li)拉拔模 ×1 + 水 100 mB → 拉拔模 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）$(li)平辊 ×1 + 水 100 mB → 平辊 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）$(li)孔型辊 ×1 + 水 100 mB → 孔型辊 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）$(li)高速钢刀具 ×1 + 水 100 mB → 高速钢刀具 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:ingots/copper ×1 → 铜粉 ×1（16）$(li)沙砾 ×1 → 沙子 ×1（4）$(li)#c:ingots/iron ×1 → 铁粉 ×1（16）$(li)#c:ingots/nickel ×1 → 镍粉 ×1（16）$(li)粗铜 ×1 → 碎铜矿 ×1 + 碎铜矿 ×1（50%%）（8）$(li)粗铁 ×1 → 碎铁矿 ×1 + 碎铁矿 ×1（50%%）（8）$(li)闪锌矿 ×1 → 碎锌矿 ×1 + 碎锌矿 ×1（50%%）（8）$(li)#c:ingots/stainless_steel ×1 → 不锈钢粉 ×1（16）"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(li)#c:ingots/steel ×1 → 钢粉 ×1（16）$(li)#c:ingots/superalloy ×1 → 高温合金粉 ×1（16）$(li)#c:ingots/tin ×1 → 锡粉 ×1（16）$(li)#c:ingots/zinc ×1 → 锌粉 ×1（16）"
+      "text": "$(li)耐磨钢颚板 ×2 + 水 200 mB → 耐磨钢颚板 ×2 + 低压蒸汽 100 mB（20 s，2 kW 电，≥820 °C）$(li)穿孔辊 ×1 + 水 100 mB → 穿孔辊 ×1 + 低压蒸汽 50 mB（20 s，2 kW 电，≥820 °C）"
     }
   ]
 }

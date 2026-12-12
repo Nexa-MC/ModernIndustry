@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GEG",
+    "ECE",
+    "GMG"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:plates/steel"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "C": {
+      "item": "mi:control_board"
+    },
+    "M": {
+      "item": "mi:copper_coil"
+    }
+  },
+  "result": {
+    "id": "mi:chunk_loader",
+    "count": 1
+  }
+}

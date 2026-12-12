@@ -456,6 +456,9 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
 
     // ---------------- 存档 ----------------
 
+    /** 控制器存档在 {@link io.github.muxue1230.mi.core.data.DataMigrations} 里的数据类别。 */
+    public static final String MIGRATION_KIND = "controller";
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -487,7 +490,8 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        // 数据版本迁移链：v1 是第一个版本，暂无迁移
+        // 数据版本迁移链（DataMigrations，kind = "controller"）：旧存档先迁到当前版本再读
+        io.github.muxue1230.mi.core.data.DataMigrations.migrate(MIGRATION_KIND, tag);
         StructureState loaded = StructureState.CODEC.byName(tag.getString("state"));
         state = loaded != null ? loaded : StructureState.UNFORMED;
         if (state == StructureState.FORMING) state = StructureState.UNFORMED;

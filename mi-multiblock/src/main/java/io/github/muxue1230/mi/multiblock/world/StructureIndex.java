@@ -133,6 +133,7 @@ public final class StructureIndex extends SavedData {
 
     private static StructureIndex load(CompoundTag tag, HolderLookup.Provider registries) {
         StructureIndex index = new StructureIndex();
+        io.github.muxue1230.mi.core.data.DataMigrations.migrate("structure_index", tag);
         if (tag.getInt("format") != FORMAT) {
             MiCore.LOGGER.warn("结构索引版本不符（{}），整体丢弃，将由控制器重建", tag.getInt("format"));
             index.nextId = Math.max(1, tag.getInt("next_id"));

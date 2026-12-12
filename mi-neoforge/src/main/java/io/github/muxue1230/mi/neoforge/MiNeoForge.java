@@ -41,6 +41,7 @@ public final class MiNeoForge {
             NeoForge.EVENT_BUS.addListener(io.github.muxue1230.mi.neoforge.compat.balance.CreateWorldHook::onInit);
             NeoForge.EVENT_BUS.addListener(io.github.muxue1230.mi.neoforge.compat.balance.CreateWorldHook::onRender);
         }
+        modBus.addListener(net.neoforged.neoforge.registries.RegisterEvent.class, MiRemap::onRegister);
         modBus.addListener(ModConfigEvent.Loading.class, e -> MiNeoForgeConfig.apply(e.getConfig()));
         modBus.addListener(ModConfigEvent.Reloading.class, e -> MiNeoForgeConfig.apply(e.getConfig()));
 
@@ -60,6 +61,7 @@ public final class MiNeoForge {
         bus.addListener(LevelEvent.Unload.class, e -> {
             if (e.getLevel() instanceof ServerLevel sl) events.fireLevelUnload(sl);
         });
+        bus.addListener(net.neoforged.neoforge.event.RegisterCommandsEvent.class, e -> MiCommands.register(e.getDispatcher()));
         bus.addListener(ServerStartedEvent.class, e -> events.fireServerStarted(e.getServer()));
         bus.addListener(ServerStoppedEvent.class, e -> events.fireServerStopped(e.getServer()));
         bus.addListener(AddReloadListenerEvent.class, e -> events.serverReloadListeners().values().forEach(e::addListener));

@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)1 module slot(s): Flotation Cell Module, Magnetic Separator Module"
+      "text": "$(li)1 module slot(s): Eddy Current Separator Module, Flotation Cell Module, Magnetic Separator Module"
     },
     {
       "type": "patchouli:multiblock",
@@ -90,7 +90,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "+ Tailings ×1 + Quartz Sand ×1 (5%%) + Water 200 mB (5 s, 1.5 kW mechanical + 4 kW electric, flotation cell)$(li)Crushed Nickel Ore ×1 + Water 250 mB + Flotation Reagent 10 mB → Nickel Concentrate ×1 + Nickel Concentrate ×1 (25%%) + Tailings ×1 + Copper Concentrate ×1 (10%%) + Water 200 mB (5 s, 2.5 kW mechanical + 4 kW electric, flotation cell)"
+      "text": "+ Tailings ×1 + Quartz Sand ×1 (5%%) + Water 200 mB (5 s, 1.5 kW mechanical + 4 kW electric, flotation cell)$(li)Mixed Scrap ×4 → Iron Scrap ×2 + Steel Scrap ×1 + Nonferrous Scrap ×1 (5 s, 1.5 kW mechanical + 6 kW electric, magnetic separator)$(li)Crushed Nickel Ore ×1 + Water 250 mB + Flotation Reagent 10 mB → Nickel Concentrate ×1 + Nickel Concentrate ×1 (25%%) "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "+ Tailings ×1 + Copper Concentrate ×1 (10%%) + Water 200 mB (5 s, 2.5 kW mechanical + 4 kW electric, flotation cell)$(li)Nonferrous Scrap ×4 → Copper Scrap ×1 + Aluminum Scrap ×1 + Zinc Scrap ×1 (50%%) + Brass Scrap ×1 (50%%) + Polyethylene Pellets ×1 (25%%) (5 s, 1.5 kW mechanical + 6 kW electric, mi:separation/eddy_current)"
     },
     {
       "type": "patchouli:text",

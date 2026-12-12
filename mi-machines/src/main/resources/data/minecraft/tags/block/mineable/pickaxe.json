@@ -151,6 +151,7 @@
     "mi:synchroscope",
     "mi:sync_check_relay",
     "mi:generator_protection",
+    "mi:chunk_loader",
     "mi:sphalerite_ore",
     "mi:bauxite_ore",
     "mi:fluorite_ore",

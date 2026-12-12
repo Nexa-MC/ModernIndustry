@@ -6,6 +6,7 @@ import io.github.muxue1230.mi.api.energy.VoltageTier;
 import io.github.muxue1230.mi.api.multiblock.PortRole;
 import io.github.muxue1230.mi.api.multiblock.PortType;
 import io.github.muxue1230.mi.core.registry.MiRegistries;
+import io.github.muxue1230.mi.machines.power.ChunkLoaderBlock;
 import io.github.muxue1230.mi.machines.power.AirBlowerBlock;
 import io.github.muxue1230.mi.machines.power.ConversionCabinetBlock;
 import io.github.muxue1230.mi.machines.power.GearboxBlock;
@@ -93,6 +94,9 @@ public final class MiPower {
     /** 海水泵：同水泵，只在海洋、海滩群系工作，抽海水。 */
     public static final RegistryRef<WaterPumpBlock> SEAWATER_PUMP = register("seawater_pump",
             () -> new WaterPumpBlock(props().noOcclusion(), true), Rarity.COMMON);
+    /** 工业区块加载器：LV 2 kW，让周围 3×3 区块常驻。 */
+    public static final RegistryRef<ChunkLoaderBlock> CHUNK_LOADER = register("chunk_loader",
+            () -> new ChunkLoaderBlock(props()), Rarity.UNCOMMON);
     /** 齿轮箱：背面进、正面出，扳手切换变速比。 */
     public static final RegistryRef<GearboxBlock> GEARBOX = register("gearbox",
             () -> new GearboxBlock(props().noOcclusion()), Rarity.COMMON);
@@ -139,6 +143,9 @@ public final class MiPower {
     public static final RegistryRef<BlockEntityType<WaterPumpBlock.PumpBlockEntity>> PUMP_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("water_pump", () -> MiPlatform.get().createBlockEntityType(
                     WaterPumpBlock.PumpBlockEntity::new, WATER_PUMP.get(), SEAWATER_PUMP.get()));
+    public static final RegistryRef<BlockEntityType<ChunkLoaderBlock.LoaderBlockEntity>> CHUNK_LOADER_BLOCK_ENTITY =
+            MiRegistries.BLOCK_ENTITIES.register("chunk_loader", () -> MiPlatform.get().createBlockEntityType(
+                    ChunkLoaderBlock.LoaderBlockEntity::new, CHUNK_LOADER.get()));
     public static final RegistryRef<BlockEntityType<GearboxBlock.GearboxBlockEntity>> GEARBOX_BLOCK_ENTITY =
             MiRegistries.BLOCK_ENTITIES.register("gearbox", () -> MiPlatform.get().createBlockEntityType(
                     GearboxBlock.GearboxBlockEntity::new, GEARBOX.get()));

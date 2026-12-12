@@ -91,6 +91,11 @@ public final class StructureWorld {
         if (inst != null) inst.setIdle(false);
     }
 
+    /** 当前已注册的结构实例（只读快照），供 /mi profile 等诊断用。 */
+    public List<StructureInstance> liveInstances() {
+        return List.copyOf(live.values());
+    }
+
     public int liveCount() {
         return live.size();
     }
@@ -366,6 +371,7 @@ public final class StructureWorld {
             int dt = (int) Math.min(MAX_DT, now - inst.lastTick());
             if (dt <= 0) continue;
             inst.setLastTick(now);
+            long t0 = System.nanoTime();
             try {
                 inst.controller().tickLogic(inst, dt);
             } catch (RuntimeException ex) {
@@ -373,6 +379,7 @@ public final class StructureWorld {
                         inst.definition().id(), inst.controller().getBlockPos(), ex);
                 inst.controller().machine().fault(ReasonCode.of("logic_error"), now);
             }
+            inst.recordTick(System.nanoTime() - t0);
             // 超预算：剩余结构顺延到下一 tick，它们的 dt 会自然累加，保证产量不丢
             if (System.nanoTime() - start > budget) {
                 tickCursor = (idx + 1) % n;

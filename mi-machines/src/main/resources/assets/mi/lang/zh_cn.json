@@ -1144,5 +1144,14 @@
   "mi.ponder.build_drawing_bench.text_1": "从最底层开始，逐层搭建拉拔机",
   "mi.ponder.build_drawing_bench.text_2": "控制器放在正面中间，朝外",
   "mi.ponder.build_drawing_bench.text_3": "绿框里的外壳可以换成端口：物品 0–2、机械轴 1",
-  "mi.ponder.build_drawing_bench.text_4": "摆齐后自动成型；没成型时右键控制器，看哪一格不对"
+  "mi.ponder.build_drawing_bench.text_4": "摆齐后自动成型；没成型时右键控制器，看哪一格不对",
+  "mi.command.profile.empty": "上次清零后还没有结构运行过",
+  "mi.command.profile.header": "%s 座结构，每次运行合计 %s μs（按平均值排序）：",
+  "mi.command.profile.row": "%s. %s，位置 %s（%s）：平均 %s μs，最长 %s μs，%s 次",
+  "mi.command.profile.reset": "已清零 %s 座结构的统计",
+  "block.mi.chunk_loader": "工业区块加载器",
+  "block.mi.legacy_placeholder": "遗留占位方块",
+  "mi.chunk_loader.on": "正在让 %s×%s 区块常驻",
+  "mi.chunk_loader.off": "没电：区块不常驻（需要 LV 2 kW）",
+  "mi.legacy.placeholder": "这里原来是 %s，已被移除。拆掉它可以取回其中 %s 堆物品。"
 }

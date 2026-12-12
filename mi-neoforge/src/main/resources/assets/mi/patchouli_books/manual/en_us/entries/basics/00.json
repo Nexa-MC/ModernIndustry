@@ -51,6 +51,14 @@
     {
       "type": "patchouli:text",
       "text": "Facilities with no work go to sleep and wake up when material arrives at a port, so idle facilities cost almost no server time.$(br2)$(l)Wear parts$(): jaw plates, blast furnace lining, electric arc furnace carbon electrodes and machining tools wear out with use and stop the facility when worn through. Right-click the controller holding the replacement to swap it in place, even while running."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Keeping chunks loaded$(): the $(l)industrial chunk loader$() draws LV 2 kW and keeps the surrounding 3×3 chunks loaded while powered, so key lines keep running when you leave; it lets go 2 seconds after losing power.$(br2)$(l)Server administration$(): $(2)/mi profile [count]$() lists the structures whose logic takes longest on average (position, average and longest microseconds), and $(2)/mi profile reset$() "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "clears the figures. Blocks removed by a mod update turn into a $(l)legacy placeholder$(): right-click to see what it was, break it to get back the items stored inside. Controller and structure index saves migrate automatically by data version."
     }
   ]
 }

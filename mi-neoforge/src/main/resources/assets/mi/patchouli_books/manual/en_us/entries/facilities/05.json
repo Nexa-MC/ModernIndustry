@@ -71,19 +71,19 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Crushed Chromite ×2 + Coke ×1 → High-Carbon Ferrochrome ×1 + Slag ×1 (20 s, 400 kW electric)$(li)Iron Scrap ×9 → Slag ×1 + Molten Iron 1296 mB (40 s, 600 kW electric)$(li)Quartz Sand ×4 + Coke ×2 → Metallurgical Silicon ×2 (30 s, 500 kW electric)$(li)Pig Iron Scrap ×9 → Slag ×1 + Molten Pig Iron 1296 mB (40 s, 600 kW electric)$(li)Sponge Iron (DRI) ×9 → Slag ×1 + Molten Steel 1296 mB (40 s, 500 kW electric)"
+      "text": "$(li)Crushed Chromite ×2 + Coke ×1 → High-Carbon Ferrochrome ×1 + Slag ×1 (20 s, 400 kW electric)$(li)Iron Scrap ×9 → Slag ×1 + Arc Furnace Dust ×1 (50%%) + Molten Iron 1296 mB (40 s, 600 kW electric)$(li)Quartz Sand ×4 + Coke ×2 → Metallurgical Silicon ×2 (30 s, 500 kW electric)$(li)Pig Iron Scrap ×9 → Slag ×1 + Arc Furnace Dust ×1 (50%%) + Molten Pig Iron 1296 mB (40 s, 600 kW electric)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:ingots/steel ×6 + High-Carbon Ferrochrome ×2 + #c:ingots/nickel ×1 → Slag ×1 + Molten Stainless Steel 1296 mB (40 s, 600 kW electric)$(li)Stainless Steel Scrap ×9 → Slag ×1 + Molten Stainless Steel 1296 mB (40 s, 600 kW electric)$(li)Steel Scrap ×9 → Slag ×1 + Molten Steel 1296 mB (40 s, 600 kW electric)"
+      "text": "$(li)Sponge Iron (DRI) ×9 → Slag ×1 + Molten Steel 1296 mB (40 s, 500 kW electric)$(li)#c:ingots/steel ×6 + High-Carbon Ferrochrome ×2 + #c:ingots/nickel ×1 → Slag ×1 + Molten Stainless Steel 1296 mB (40 s, 600 kW electric)$(li)Stainless Steel Scrap ×9 → Slag ×1 + Molten Stainless Steel 1296 mB (40 s, 600 kW electric)$(li)Steel Scrap ×9 → Slag ×1 + Arc Furnace Dust ×1 (50%%) "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:ingots/nickel ×6 + High-Carbon Ferrochrome ×2 + #c:ingots/aluminum ×1 → Slag ×1 + Molten Superalloy 1296 mB (40 s, 600 kW electric)$(li)Superalloy Scrap ×9 → Slag ×1 + Molten Superalloy 1296 mB (40 s, 600 kW electric)$(li)Titanium Sponge ×2 + #c:ingots/tin ×1 + #c:ingots/copper ×1 → Ti-Sn Superconducting Wire ×4 (30 s, 600 kW electric)"
+      "text": "+ Molten Steel 1296 mB (40 s, 600 kW electric)$(li)#c:ingots/nickel ×6 + High-Carbon Ferrochrome ×2 + #c:ingots/aluminum ×1 → Slag ×1 + Molten Superalloy 1296 mB (40 s, 600 kW electric)$(li)Superalloy Scrap ×9 → Slag ×1 + Molten Superalloy 1296 mB (40 s, 600 kW electric)$(li)Titanium Sponge ×2 + #c:ingots/tin ×1 + #c:ingots/copper ×1 → Ti-Sn Superconducting Wire ×4 (30 s, "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Tin Scrap ×9 → Slag ×1 + Molten Tin 1296 mB (40 s, 600 kW electric)$(li)#c:dusts/aluminum ×2 + Titanium Tetrachloride 500 mB → Titanium Sponge ×2 + Slag ×1 (20 s, 400 kW electric)$(li)Zinc Scrap ×9 → Slag ×1 + Molten Zinc 1296 mB (40 s, 600 kW electric)"
+      "text": "600 kW electric)$(li)Tin Scrap ×9 → Slag ×1 + Molten Tin 1296 mB (40 s, 600 kW electric)$(li)#c:dusts/aluminum ×2 + Titanium Tetrachloride 500 mB → Titanium Sponge ×2 + Slag ×1 (20 s, 400 kW electric)$(li)Zinc Scrap ×9 → Slag ×1 + Molten Zinc 1296 mB (40 s, 600 kW electric)"
     }
   ]
 }

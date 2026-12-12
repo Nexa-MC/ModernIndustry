@@ -1144,5 +1144,14 @@
   "mi.ponder.build_drawing_bench.text_1": "Build the Drawing Bench layer by layer, starting from the bottom",
   "mi.ponder.build_drawing_bench.text_2": "The controller sits in the middle of the front face, facing outwards",
   "mi.ponder.build_drawing_bench.text_3": "Casing in the green frames may be swapped for ports: Item 0–2, Shaft 1",
-  "mi.ponder.build_drawing_bench.text_4": "Once every block is in place it forms by itself; right-click the controller to see what is missing"
+  "mi.ponder.build_drawing_bench.text_4": "Once every block is in place it forms by itself; right-click the controller to see what is missing",
+  "mi.command.profile.empty": "No structure has ticked since the last reset",
+  "mi.command.profile.header": "%s structures, %s μs per tick in total (average per run):",
+  "mi.command.profile.row": "%s. %s at %s (%s): avg %s μs, max %s μs, %s runs",
+  "mi.command.profile.reset": "Reset statistics for %s structures",
+  "block.mi.chunk_loader": "Industrial Chunk Loader",
+  "block.mi.legacy_placeholder": "Legacy Placeholder",
+  "mi.chunk_loader.on": "Keeping %s×%s chunks loaded",
+  "mi.chunk_loader.off": "No power: chunks are not kept loaded (needs LV 2 kW)",
+  "mi.legacy.placeholder": "This block was %s, which has been removed. Break it to get back %s stored stacks."
 }

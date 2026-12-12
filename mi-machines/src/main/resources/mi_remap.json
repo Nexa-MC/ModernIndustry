@@ -1,0 +1,6 @@
+{
+  "_说明": "删除方块、物品或方块实体时在这里登记旧 ID → 新 ID（通常是 mi:legacy_placeholder），旧存档加载时自动重映射。",
+  "blocks": {},
+  "items": {},
+  "block_entity_types": {}
+}

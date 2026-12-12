@@ -1,0 +1,58 @@
+{
+  "name": "锻压机",
+  "icon": "mi:forge_press_controller",
+  "category": "mi:facilities",
+  "sortnum": 43,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "mi:forge_press_controller",
+      "title": "锻压机",
+      "link_recipe": false,
+      "text": "$(li)结构：3×3×3（宽×深×高）；控制器：锻压机控制器$(li)端口：物品 0–2，机械轴 1–1"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "锻压机",
+      "enable_visualize": true,
+      "multiblock": {
+        "mapping": {
+          "A": "mi:machine_casing",
+          "B": "minecraft:anvil",
+          "0": "mi:forge_press_controller[facing=south]",
+          "C": "mi:steel_frame"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "C C",
+            "A0A"
+          ],
+          [
+            "AAA",
+            "ABA",
+            "AAA"
+          ]
+        ]
+      },
+      "text": "端口位画成了外壳，按需换成端口。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)配方$()$(li)#c:ingots/alloy_steel ×1 → 合金钢板 ×1（5 s，6 kW 机械）$(li)#c:ingots/aluminum ×1 → 铝板 ×1（5 s，6 kW 机械）$(li)#c:ingots/brass ×1 → 黄铜板 ×1（5 s，6 kW 机械）$(li)#c:ingots/bronze ×1 → 青铜板 ×1（5 s，6 kW 机械）$(li)#c:ingots/copper ×1 → 铜板 ×1（5 s，6 kW 机械）$(li)#c:ingots/iron ×1 → 铁板 ×1（5 s，6 kW 机械）"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)#c:ingots/nickel ×1 → 镍板 ×1（5 s，6 kW 机械）$(li)#c:ingots/stainless_steel ×1 → 不锈钢板 ×1（5 s，6 kW 机械）$(li)#c:ingots/steel ×1 → 钢板 ×1（5 s，6 kW 机械）$(li)#c:ingots/superalloy ×1 → 高温合金板 ×1（5 s，6 kW 机械）$(li)#c:ingots/tin ×1 → 锡板 ×1（5 s，6 kW 机械）$(li)#c:rods/steel ×2 + #c:plates/steel ×4 → 汽轮机转子 ×1（10 s，8 kW 机械）"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)#c:ingots/zinc ×1 → 锌板 ×1（5 s，6 kW 机械）"
+    }
+  ]
+}
