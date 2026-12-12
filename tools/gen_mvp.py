@@ -182,6 +182,11 @@ structure("alumina_refinery", {
 recipe("alumina_refinery", "bayer", [("mi:bauxite_concentrate", 4)], [("mi:caustic_soda", 250), ("mi:low_pressure_steam", 1000)],
        [("mi:alumina", 2), ("mi:red_mud", 1, 1, True)], [("mi:caustic_soda", 200, 80, True)],
        duration=400, energy=("electric", 16000), conditions={"min_pressure": 10})
+# 主世界石英：硅砂擦洗磁选成石英砂（见浮选），再在溶出高压釜里水热法长成石英晶体（现实的人造水晶）。
+# 8 沙 → 1 石英，还要烧碱、蒸汽和 60 s，比下界挖石英贵，只是给不想去下界的玩家一条路。
+recipe("alumina_refinery", "hydrothermal_quartz", [("mi:quartz_sand", 4)], [("mi:caustic_soda", 50), ("mi:low_pressure_steam", 1000)],
+       [("minecraft:quartz", 1)], [("mi:caustic_soda", 40, 80, True)],
+       duration=1200, energy=("electric", 16000), conditions={"min_pressure": 10}, priority=-2)
 recipe("alumina_refinery", "cryolite", [("mi:fluorite", 2), ("mi:alumina", 1)], [("mi:sulfuric_acid", 250), ("mi:caustic_soda", 250)],
        [("mi:cryolite", 2)], [], duration=400, energy=("electric", 8000), priority=-1)
 
@@ -239,6 +244,10 @@ for ore in ("iron", "copper", "zinc"):
 # 缺药剂（或没有分选模块）时只磨不选，出未分选矿浆，之后可再送回来分选
 recipe("flotation", "iron_grind_only", [("mi:crushed_iron_ore", 1)], [], [("mi:iron_ore_slurry", 1)],
        duration=100, energy=[("mechanical", 1500), ("electric", 4000)], priority=-10)
+# 硅砂提纯：沙子擦洗脱泥 + 磁选除铁，得到石英砂（玻璃砂 / 水晶原料）
+recipe("flotation", "silica_sand_scrubbing", [("minecraft:sand", 4)], [("minecraft:water", 250)],
+       [("mi:quartz_sand", 2), ("mi:tailings", 1, 1, True)], WATER_BACK,
+       duration=100, energy=[("mechanical", 1500), ("electric", 6000)], priority=-5, conditions={"capabilities": MAG})
 recipe("flotation", "bauxite_washing", [("mi:crushed_bauxite", 1)], [("minecraft:water", 250)],
        [("mi:bauxite_concentrate", 1), ("mi:tailings", 1, 0.3, True), ("mi:gallium_slag", 1, 0.03, True)], WATER_BACK,
        duration=100, energy=[("mechanical", 2500), ("electric", 4000)])

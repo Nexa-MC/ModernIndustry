@@ -5,7 +5,7 @@
 
 分维度跑四轮（规格 8.1）：
   1 只用主世界原版物品  2 加下界  3 加钻石  4 加末地和下界之星
-第 4 轮必须 0 项不可达（死锁检查，进 CI，失败退出码 1）。第 1–3 轮按时代列出不可达的控制器，
+第 4 轮必须 0 项不可达（死锁检查）；第 1–3 轮按时代检查该轮应可达的控制器，缺了也判失败（都进 CI，失败退出码 1）。
 另外列出规格要求「必须不可达」的门槛（第 4 阶段才加门槛，所以现在只报告不判失败；加 --strict 判失败）。
 
 用法（仓库根目录）：python tools/reachability_check.py [--round N] [--strict] [--seed mi:xxx ...]
@@ -36,6 +36,10 @@ logs_that_burn planks logs wool
 NETHER = "quartz comparator ender_eye blaze_rod blaze_powder glowstone_dust netherite_scrap ancient_debris".split()
 DIAMOND = "diamond".split()
 END = "nether_star dragon_breath chorus_fruit shulker_shell end_stone".split()
+# 下界原版物品在主世界也能经 MI 做出来时，原版配方怎么接着往下走（只列 MI 配方用到的）
+VANILLA_RECIPES = {
+    "minecraft:comparator": [["minecraft:quartz"], ["minecraft:redstone"]],  # 石英 + 3 红石火把 + 3 石头
+}
 ROUNDS = {1: OVERWORLD, 2: OVERWORLD + NETHER, 3: OVERWORLD + NETHER + DIAMOND, 4: OVERWORLD + NETHER + DIAMOND + END}
 ROUND_NAMES = {1: "只用主世界", 2: "加下界", 3: "加钻石", 4: "加末地和下界之星"}
 FREE_FLUIDS = {"minecraft:water"}
@@ -201,6 +205,8 @@ def read_recipes():
             outs += ["fluid:" + f["fluid"] for f in d.get("fluid_outputs", [])]
             needs = [("process", d["process"], d)]
             recipes.append(Recipe(rid, inputs, outs, needs))
+    for out, inputs in VANILLA_RECIPES.items():
+        recipes.append(Recipe("vanilla:" + out.split(":")[1], inputs, [out], []))
     return recipes
 
 
@@ -441,7 +447,7 @@ def products(recipes):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--round", type=int, default=0, help="只跑这一轮（1–4）")
-    ap.add_argument("--strict", action="store_true", help="第 1–3 轮的时代检查和门槛检查也判失败")
+    ap.add_argument("--strict", action="store_true", help="门槛检查（规格第 4 阶段才加）也判失败")
     ap.add_argument("--seed", nargs="*", default=[], help="假设这些物品已有（排查死锁用）")
     args = ap.parse_args()
     recipes = read_recipes()
@@ -465,8 +471,7 @@ def main():
             leaked = [g for g in GATES.get(rnd, []) if g in w.have]
             for g in leaked:
                 print(f"   门槛没生效（规格第 4 阶段加）：{g} 本轮可达")
-            if args.strict:
-                failed |= bool(miss) or bool(leaked)
+            failed |= bool(miss) or (args.strict and bool(leaked))
     if UNCLASSIFIED:
         print("\n未归档的原版物品（在脚本 OVERWORLD / NETHER / DIAMOND / END 里归档）：" + " ".join(sorted(UNCLASSIFIED)))
         failed = True

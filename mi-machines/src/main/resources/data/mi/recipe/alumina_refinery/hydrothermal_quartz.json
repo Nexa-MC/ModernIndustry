@@ -1,0 +1,48 @@
+{
+  "type": "mi:process",
+  "process": "mi:alumina_refinery",
+  "priority": -2,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:quartz_sand"
+      },
+      "count": 4
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:caustic_soda",
+      "amount": 50
+    },
+    {
+      "fluid": "mi:low_pressure_steam",
+      "amount": 1000
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "minecraft:quartz",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:caustic_soda",
+      "amount": 40,
+      "temperature": 80,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_pressure": 10
+  },
+  "duration": 1200,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 16000
+  }
+}

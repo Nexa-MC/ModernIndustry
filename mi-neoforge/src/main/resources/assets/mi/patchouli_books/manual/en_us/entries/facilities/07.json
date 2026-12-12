@@ -93,15 +93,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "+ Tailings ×1 + Copper Concentrate ×1 (10%%) + Water 200 mB (5 s, 2.5 kW mechanical + 4 kW electric, flotation cell)$(li)Nonferrous Scrap ×4 → Copper Scrap ×1 + Aluminum Scrap ×1 + Zinc Scrap ×1 (50%%) + Brass Scrap ×1 (50%%) + Polyethylene Pellets ×1 (25%%) (5 s, 1.5 kW mechanical + 6 kW electric, mi:separation/eddy_current)"
+      "text": "+ Tailings ×1 + Copper Concentrate ×1 (10%%) + Water 200 mB (5 s, 2.5 kW mechanical + 4 kW electric, flotation cell)$(li)Nonferrous Scrap ×4 → Copper Scrap ×1 + Aluminum Scrap ×1 + Zinc Scrap ×1 (50%%) + Brass Scrap ×1 (50%%) + Polyethylene Pellets ×1 (25%%) (5 s, 1.5 kW mechanical + 6 kW electric, mi:separation/eddy_current)$(li)Sand ×4 + Water 250 mB → Quartz Sand ×2 + Tailings ×1 + Water 200 mB (5 s, "
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Crushed Zinc Ore ×1 + Water 250 mB + Flotation Reagent 10 mB → Zinc Concentrate ×1 + Zinc Concentrate ×1 (25%%) + Tailings ×1 + Galena Concentrate ×1 (5%%) + Water 200 mB (5 s, 2.5 kW mechanical + 4 kW electric, flotation cell)$(li)Crushed Zinc Ore ×1 + Water 250 mB + Pine Oil 20 mB → Zinc Concentrate ×1 + Zinc Concentrate ×1 (10%%) + Tailings ×1 + Galena Concentrate ×1 (5%%) + Water 200 mB (5 s, "
+      "text": "1.5 kW mechanical + 6 kW electric, magnetic separator)$(li)Crushed Zinc Ore ×1 + Water 250 mB + Flotation Reagent 10 mB → Zinc Concentrate ×1 + Zinc Concentrate ×1 (25%%) + Tailings ×1 + Galena Concentrate ×1 (5%%) + Water 200 mB (5 s, 2.5 kW mechanical + 4 kW electric, flotation cell)$(li)Crushed Zinc Ore ×1 + Water 250 mB + Pine Oil 20 mB → Zinc Concentrate ×1 + Zinc Concentrate ×1 (10%%) "
     },
     {
       "type": "patchouli:text",
-      "text": "2.5 kW mechanical + 4 kW electric, flotation cell)"
+      "text": "+ Tailings ×1 + Galena Concentrate ×1 (5%%) + Water 200 mB (5 s, 2.5 kW mechanical + 4 kW electric, flotation cell)"
     }
   ]
 }

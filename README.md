@@ -65,7 +65,7 @@ JSON 里温度写摄氏度、压力写 bar；代码内部一律整数定点（0.
 | `python tools/gen_recipes.py` | 工作台合成配方 |
 | `python tools/gen_mvp.py` | 有色、加工、装配、石化、T0 设施的结构定义与工艺配方，流体热物性，矿床世界生成 |
 | `python tools/balance_check.py` | 从配方数据算产线配比与每锭能耗，对照设施规格第 8 节，偏差超过 2% 时失败，并写 `docs/balance.md` |
-| `python tools/reachability_check.py [--round N] [--strict]` | 从原版起点（主世界 → 下界 → 钻石 → 末地 4 轮）沿合成、冶炼、工艺配方和结构推可达性，列出每轮做不出的 MI 物品和控制器；第 4 轮有做不出的就失败（CI 跑这一项） |
+| `python tools/reachability_check.py [--round N] [--strict]` | 从原版起点（主世界 → 下界 → 钻石 → 末地 4 轮）沿合成、冶炼、工艺配方和结构推可达性，列出每轮做不出的 MI 物品和控制器；第 4 轮有做不出的物品、或第 1–3 轮缺该轮的控制器就失败（CI 跑这一项） |
 | `python tools/gen_manual.py` | 从结构和配方生成 `docs/manual-reference.md` |
 
 Windows 控制台需要先设 `PYTHONIOENCODING=utf-8`。改数值时改脚本再重跑，不要直接改生成的 JSON。

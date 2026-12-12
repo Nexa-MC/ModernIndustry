@@ -1,0 +1,59 @@
+{
+  "type": "mi:process",
+  "process": "mi:flotation",
+  "priority": -5,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "minecraft:sand"
+      },
+      "count": 4
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 250
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:quartz_sand",
+        "count": 2
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:tailings",
+        "count": 1
+      },
+      "byproduct": true
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 200,
+      "temperature": 25,
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:separation/magnetic": 1
+    }
+  },
+  "duration": 100,
+  "energy": [
+    {
+      "medium": "mi:mechanical",
+      "power": 1500
+    },
+    {
+      "medium": "mi:electric",
+      "power": 6000
+    }
+  ]
+}

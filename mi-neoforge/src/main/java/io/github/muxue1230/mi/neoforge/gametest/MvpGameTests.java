@@ -249,6 +249,28 @@ public final class MvpGameTests {
         });
     }
 
+    /** 主世界石英：石英砂在溶出高压釜里用烧碱和 10 bar 蒸汽水热法长成石英晶体（4 砂 → 1 石英）。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1800)
+    public static void aluminaRefineryGrowsHydrothermalQuartz(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "alumina_refinery", ctrl, F, new int[]{1});
+        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, -1, 0, 0);
+        FluidPortBlockEntity soda = fluidIn(h, ctrl, 1, 0, 0);
+        FluidPortBlockEntity steam = fluidIn(h, ctrl, 2, 0, 0);
+        FluidPortBlockEntity back = fluidOut(h, ctrl, 0, 0, 3);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), -1, 1, 0, -1, 1, -1);
+        form(h, be, "氧化铝精炼厂");
+        in.setItem(0, new ItemStack(MiItems.QUARTZ_SAND.get(), 4));
+        soda.tank().fill(new TemperedFluid(MiFluids.CAUSTIC_SODA.get(), 50, Temperature.ofCelsius(25)), false);
+        steam.tank().fill(new TemperedFluid(MiFluids.LOW_PRESSURE_STEAM.get(), 1000, Temperature.ofCelsius(180),
+                Units.bar(10), TemperedFluid.DEFAULT_PURITY), false);
+        h.succeedWhen(() -> {
+            check(h, out.count(s -> s.is(Items.QUARTZ)) == 1, "4 石英砂应长出 1 石英，状态 " + reason(be));
+            check(h, back.tank().amount() == 40, "应回收 40 mB 碱液，实际 " + back.tank().amount());
+        });
+    }
+
     /** 铝电解槽冷启动：有料时用电预热，槽温上升但还不能电解。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 300)
     public static void aluminumPotlinePreheatsElectrically(GameTestHelper h) {

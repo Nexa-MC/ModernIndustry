@@ -258,6 +258,21 @@ public final class ProcessGameTests {
         });
     }
 
+    /** 主世界石英第一步：沙子擦洗磁选成石英砂（4 沙 → 2 石英砂 + 尾矿），只要磁选模块，不耗药剂。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 800)
+    public static void magneticSeparatorScrubsSandIntoQuartzSand(GameTestHelper helper) {
+        Object[] p = flotationPlant(helper, MiBlocks.MAGNETIC_SEPARATOR.get());
+        ItemPortBlockEntity in = (ItemPortBlockEntity) p[1];
+        ItemPortBlockEntity out = (ItemPortBlockEntity) p[2];
+        ((FluidPortBlockEntity) p[3]).fillExternal(new TemperedFluid(Fluids.WATER, 1000, Temperature.ofCelsius(25)), false);
+        in.setItem(0, new ItemStack(Items.SAND, 4));
+        helper.succeedWhen(() -> {
+            int q = out.count(s -> s.is(MiItems.QUARTZ_SAND.get()));
+            check(helper, q == 2, "4 沙应出 2 石英砂，实际 " + q + "，状态 " + ((ControllerBlockEntity) p[0]).machine().reason().id());
+            check(helper, out.count(s -> s.is(MiItems.TAILINGS.get())) == 1, "应出 1 尾矿");
+        });
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 600)
     public static void flotationWithoutModuleOnlyGrinds(GameTestHelper helper) {
         Object[] p = flotationPlant(helper, null);
