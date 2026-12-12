@@ -38,11 +38,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li2)Copper smelter: 2 galena concentrate + 1 coke → 2 lead ingots + sulfur dioxide. Lead ingots are tagged $(2)c:ingots/lead$(); lead-sheathed cable: 6 lead + 3 copper → 16 LV cable.$(li2)Electrolysis plant: 4 gallium slag + 250 mB caustic soda → 1 gallium.$(li2)Hot-dip galvanizing in the chemical reactor: 2 steel plates + 36 mB molten zinc (or, heated, 8 steel plates + 1 zinc ingot) → galvanized steel plates; "
+      "text": "$(li2)Copper smelter: 2 galena concentrate + 1 coke → 2 lead ingots + sulfur dioxide. Lead ingots are tagged $(2)c:ingots/lead$(); lead-sheathed cable: 6 lead + 3 copper → 16 LV cable; lead-acid battery: 4 lead + 4 steel plates + 1 control board → 1 battery module (nickel gives 2), so a battery bank can be built in T1.$(li2)Electrolysis plant: 4 gallium slag + 250 mB caustic soda → 1 gallium."
     },
     {
       "type": "patchouli:text",
-      "text": "4 galvanized plates + 4 smooth stone → 6 machine casings.$(li2)Pressure, level and flow sensors now use brass plates for the shell. Bronze plates make bronze bushings (4 plates → 4), which replace the iron block in a gearbox and can stand in for bearings in a motor assembly.$(li2)Steel vanilla goods: 6 steel rods + 1 stick → 24 rails, 5 steel plates → minecart, 3 steel plates → 2 buckets."
+      "text": "$(li2)Hot-dip galvanizing in the chemical reactor: 2 steel plates + 36 mB molten zinc (or, heated, 8 steel plates + 1 zinc ingot) → galvanized steel plates; 4 galvanized plates + 4 smooth stone → 6 machine casings.$(li2)Pressure, level and flow sensors now use brass plates for the shell. Bronze plates make bronze bushings (4 plates → 4), which replace the iron block in a gearbox and can stand in for bearings in a motor assembly."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li2)Steel vanilla goods: 6 steel rods + 1 stick → 24 rails, 5 steel plates → minecart, 3 steel plates → 2 buckets."
     }
   ]
 }

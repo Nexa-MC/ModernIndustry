@@ -1180,7 +1180,7 @@ public final class MvpGameTests {
         h.succeedWhen(() -> check(h, fs.itemOut().count(s -> s.is(MiItems.CEMENT.get())) == 4, "应烧出 4 水泥，状态 " + reason(be)));
     }
 
-    /** 难度曲线规格 4.3：水泥做混凝土粉不要染料；钢棒做铁轨、钢板做桶都比铁省；镀锌钢板做外壳出 6 块。 */
+    /** 难度曲线规格 4.3：水泥做混凝土粉不要染料；钢棒做铁轨、钢板做桶都比铁省；镀锌钢板做外壳出 6 块；铅酸电池出 1 个模块。 */
     @GameTest(template = TEMPLATE)
     public static void byproductsCraftVanillaGoods(GameTestHelper h) {
         var level = h.getLevel();
@@ -1202,6 +1202,9 @@ public final class MvpGameTests {
         ItemStack g = new ItemStack(MiItems.GALVANIZED_STEEL_PLATE.get()), st = new ItemStack(Items.SMOOTH_STONE);
         ItemStack casing = craft.apply(List.of(g, st, g, st, e, st, g, st, g));
         check(h, casing.is(MiBlocks.MACHINE_CASING.get().asItem()) && casing.getCount() == 6, "镀锌钢板外壳应出 6 块，实际 " + casing);
+        ItemStack l = new ItemStack(MiItems.LEAD_INGOT.get()), cb = new ItemStack(MiItems.CONTROL_BOARD.get());
+        ItemStack battery = craft.apply(List.of(l, p, l, p, cb, p, l, p, l));
+        check(h, battery.is(MiBlocks.BATTERY_MODULE.get().asItem()) && battery.getCount() == 1, "铅酸电池应出 1 个电池模块，实际 " + battery);
         h.succeed();
     }
 

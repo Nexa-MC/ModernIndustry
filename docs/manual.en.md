@@ -133,7 +133,7 @@ Industrial facilities are not just faster: 1 raw ore through crushing, flotation
   - Jaw crusher: 1 steel slag → 3 bone meal (Thomas phosphate); 1 tailings → 1 sand + 50% gravel.
   - Brick furnace: 4 red mud + 1 clay ball → 2 bricks (block); 4 quartz sand → 6 glass.
   - Propylene polymerizes like ethylene into polypropylene pellets (8 per 1000 mB); the drawing bench draws 1 pellet into 4 string.
-  - Copper smelter: 2 galena concentrate + 1 coke → 2 lead ingots + sulfur dioxide. Lead ingots are tagged `c:ingots/lead`; lead-sheathed cable: 6 lead + 3 copper → 16 LV cable.
+  - Copper smelter: 2 galena concentrate + 1 coke → 2 lead ingots + sulfur dioxide. Lead ingots are tagged `c:ingots/lead`; lead-sheathed cable: 6 lead + 3 copper → 16 LV cable; lead-acid battery: 4 lead + 4 steel plates + 1 control board → 1 battery module (nickel gives 2), so a battery bank can be built in T1.
   - Electrolysis plant: 4 gallium slag + 250 mB caustic soda → 1 gallium.
   - Hot-dip galvanizing in the chemical reactor: 2 steel plates + 36 mB molten zinc (or, heated, 8 steel plates + 1 zinc ingot) → galvanized steel plates; 4 galvanized plates + 4 smooth stone → 6 machine casings.
   - Pressure, level and flow sensors now use brass plates for the shell. Bronze plates make bronze bushings (4 plates → 4), which replace the iron block in a gearbox and can stand in for bearings in a motor assembly.

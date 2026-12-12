@@ -4,7 +4,7 @@
 
 - **世界生成**：深层矿石变体（品位高一档、要铁镐），矿石按硬度分石镐 / 铁镐 / 钻石镐；下界硫矿床（自然硫烧二氧化硫）、末地铂族矿床（砷铂矿）。**只在新生成的区块里出现**，已有存档里已经生成的区块不变。
 - **World generation**: deepslate ore variants (one grade richer, iron pickaxe), mining tiers by hardness (stone / iron / diamond); Nether sulfur deposits (native sulfur burns to sulfur dioxide) and End platinum-group deposits (sperrylite). **New chunks only**: chunks already generated in existing worlds are unchanged.
-- **副产物回流**：炉渣 → 矿渣水泥 → 混凝土粉，钢渣 → 骨粉，赤泥 → 砖块，尾矿 → 沙，石英砂 → 玻璃，丙烯 → 聚丙烯 → 线，方铅精矿 → 铅锭，镓渣 → 镓，镀锌钢板、青铜轴瓦，钢制铁轨 / 矿车 / 桶；压力、液位、流量传感器改用黄铜。 / **Byproducts back into use**: slag → slag cement → concrete powder, steel slag → bone meal, red mud → bricks, tailings → sand, quartz sand → glass, propylene → polypropylene → string, galena → lead ingots, gallium slag → gallium, galvanized steel plate, bronze bushing, steel rails / minecarts / buckets; pressure, level and flow sensors now use brass.
+- **副产物回流**：炉渣 → 矿渣水泥 → 混凝土粉，钢渣 → 骨粉，赤泥 → 砖块，尾矿 → 沙，石英砂 → 玻璃，丙烯 → 聚丙烯 → 线，方铅精矿 → 铅锭（铅酸电池让储能站 T1 可建），镓渣 → 镓，镀锌钢板、青铜轴瓦，钢制铁轨 / 矿车 / 桶；压力、液位、流量传感器改用黄铜。 / **Byproducts back into use**: slag → slag cement → concrete powder, steel slag → bone meal, red mud → bricks, tailings → sand, quartz sand → glass, propylene → polypropylene → string, galena → lead ingots (lead-acid batteries make the battery bank buildable in T1), gallium slag → gallium, galvanized steel plate, bronze bushing, steel rails / minecarts / buckets; pressure, level and flow sensors now use brass.
 - **储罐安全阀**：进料超过 16 bar 时不再锁死，气体压到 16 bar 入罐、其余泄放并计入大气污染。 / **Fluid tank relief valve**: overpressure feed no longer locks the tank; gas enters at 16 bar and the rest is vented as air pollution.
 
 ## 0.1.0（2026-12-11）

@@ -323,7 +323,10 @@ shaped("gearbox_bronze_bushing", ["ISI", "SBS", "ISI"], {"I": "minecraft:iron_in
 # 镀锌钢板做机器外壳：耐腐蚀，一份料出 6 块（铁做只出 4 块）；流体储罐等设施的外壳都是它
 shaped("machine_casing_galvanized", ["GSG", "S S", "GSG"], {"G": "galvanized_steel_plate", "S": "minecraft:smooth_stone"},
        result="machine_casing", count=6)
-# 铅护套电缆：铅皮防水，一份铜出 16 根（绝缘皮做只出 12 根）。铅酸电池会让储能站提前到 T1，等用户定了再加
+# 铅酸电池：比镍电池早一代，一份料只出 1 个模块（镍电池出 2 个）；有了它储能站在 T1 就能建（用户 12-12 定）
+shaped("battery_module_lead_acid", ["LSL", "SCS", "LSL"], {"L": "lead_ingot", "S": "mi:steel_plate", "C": "mi:control_board"},
+       result="battery_module")
+# 铅护套电缆：铅皮防水，一份铜出 16 根（绝缘皮做只出 12 根）
 shaped("lv_cable_lead_sheathed", ["LLL", "CCC", "LLL"], {"L": "lead_ingot", "C": "minecraft:copper_ingot"},
        result="lv_cable", count=16)
 
