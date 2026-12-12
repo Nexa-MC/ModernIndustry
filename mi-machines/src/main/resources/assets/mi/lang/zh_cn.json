@@ -1046,6 +1046,14 @@
   "mi.pmu.phase": "绝对相角",
   "mi.microwave.no_link": "未连通：朝向方向 %s 格视距内没有朝向相反的微波中继",
   "mi.microwave.linked": "已连通对端 %s, %s, %s（%s 格）",
+  "block.mi.intake_screen": "海晶取水格栅",
+  "block.mi.seawater_intake_controller": "大型海水取水口控制器",
+  "mi.structure.mi.seawater_intake": "大型海水取水口",
+  "mi.process.seawater_intake": "大型海水取水口",
+  "mi.reason.mi.not_ocean": "不在海洋或海滩群系",
+  "mi.reason.mi.intake_dry": "没有格栅贴着水源",
+  "mi.reason.mi.intake_polluted": "所在区块水体污染太重",
+  "mi.datapoint.wet_screens": "泡水格栅",
   "mi.ponder.transport.header": "机械臂与传送带",
   "mi.ponder.transport.text_1": "机械臂从背后的容器抓取物品，放到正面的传送带、漏斗或设施端口上",
   "mi.ponder.transport.text_2": "它吃低压电：每半秒动作一次，每次 500 J",
@@ -1341,5 +1349,10 @@
   "mi.ponder.build_cubic_press.text_1": "从最底层开始，逐层搭建六面顶压机",
   "mi.ponder.build_cubic_press.text_2": "控制器放在正面中间，朝外",
   "mi.ponder.build_cubic_press.text_3": "绿框里的外壳可以换成端口：物品 0–2、能源 1、heat 0–2",
-  "mi.ponder.build_cubic_press.text_4": "摆齐后自动成型；没成型时右键控制器，看哪一格不对"
+  "mi.ponder.build_cubic_press.text_4": "摆齐后自动成型；没成型时右键控制器，看哪一格不对",
+  "mi.ponder.build_seawater_intake.header": "搭建大型海水取水口",
+  "mi.ponder.build_seawater_intake.text_1": "从最底层开始，逐层搭建大型海水取水口",
+  "mi.ponder.build_seawater_intake.text_2": "控制器放在正面中间，朝外",
+  "mi.ponder.build_seawater_intake.text_3": "绿框里的外壳可以换成端口：流体 1–2、能源 1–2",
+  "mi.ponder.build_seawater_intake.text_4": "摆齐后自动成型；没成型时右键控制器，看哪一格不对"
 }

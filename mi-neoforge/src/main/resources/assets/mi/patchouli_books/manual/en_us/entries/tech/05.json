@@ -14,19 +14,27 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(l)Seawater pump$(): like the water pump (next to a water source, LV power) but only works in ocean and beach biomes, and pumps seawater. A chemical reactor (heating jacket) concentrates 2000 mB seawater into 500 mB brine for chlor-alkali electrolysis.$(li)$(l)Heat treatment furnace$() (3×3×3 refractory brick, electrically heated to 880 °C): quenches and tempers HSS tools, jaw plates, "
+      "text": "$(li)$(l)Seawater pump$(): like the water pump (next to a water source, LV power) but only works in ocean and beach biomes, and pumps seawater. A chemical reactor (heating jacket) concentrates 2000 mB seawater into 500 mB brine for chlor-alkali electrolysis.$(li)$(l)Seawater Intake$() (environmental engineering): 3×3×3, "
     },
     {
       "type": "patchouli:text",
-      "text": "drawing dies and all three rolls with 100 mB water each, at 820–950 °C. Treated parts show \"Quenched and tempered\" and last 1.5× as long once fitted (rolls go from 2000 to 3000 billets).$(li)$(l)Forge press$() (3×3×3, shaft): forges 1 ingot into 1 plate without a rolling line; 2 steel rods + 4 steel plates into a forged steel turbine rotor. The crafting-table rotor (4 iron ingots + 1 iron block) "
+      "text": "with a back wall of 9 prismarine intake screens (4 bronze plates + 4 prismarine shards + 1 prismarine crystals → 4 screens; prismarine stands in for an anti-biofouling material) sitting in the sea. Each screen touching a water source gives 500 mB/s seawater at 3 J/mB (the seawater pump uses 4 J/mB), so 4500 mB/s and 13.5 kW with all 9 submerged. Ocean and beach biomes only; "
     },
     {
       "type": "patchouli:text",
-      "text": "is an iron turbine rotor: steam turbines only, weaker and slower, so each stage's steam flow drops with the share of iron rotors, down to half with all iron; gas turbines take forged steel rotors only.$(li)$(l)Drawing bench$() (5×3×2, shaft): draws 1 ingot into 1 rod and 1 rod into 2 wires. The drawing die is replaced every 800 pieces (dies can be heat treated too).$(li)$(l)Scrap recycling$(): scrapped minecarts, cauldrons, "
+      "text": "stops once the chunk's water pollution reaches moderate. The $(2)wet_screens$() data point counts submerged screens. Controller: 8 screens around 1 seawater pump and 1 redstone.$(li)$(l)Heat treatment furnace$() (3×3×3 refractory brick, electrically heated to 880 °C): quenches and tempers HSS tools, jaw plates, drawing dies and all three rolls with 100 mB water each, at 820–950 °C. "
     },
     {
       "type": "patchouli:text",
-      "text": "hoppers, buckets, iron bars and machine casings shred into mixed scrap in the jaw crusher. A flotation plant with a magnetic separator sorts 4 mixed scrap into 2 iron scrap + 1 steel scrap + 1 nonferrous scrap; with the new $(l)eddy current separator module$(), 4 nonferrous scrap give copper and aluminum scrap, 50%% zinc and brass scrap and 25%% plastic (polyethylene). Every scrap remelts in the electric arc furnace."
+      "text": "Treated parts show \"Quenched and tempered\" and last 1.5× as long once fitted (rolls go from 2000 to 3000 billets).$(li)$(l)Forge press$() (3×3×3, shaft): forges 1 ingot into 1 plate without a rolling line; 2 steel rods + 4 steel plates into a forged steel turbine rotor. The crafting-table rotor (4 iron ingots + 1 iron block) is an iron turbine rotor: steam turbines only, weaker and slower, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "so each stage's steam flow drops with the share of iron rotors, down to half with all iron; gas turbines take forged steel rotors only.$(li)$(l)Drawing bench$() (5×3×2, shaft): draws 1 ingot into 1 rod and 1 rod into 2 wires. The drawing die is replaced every 800 pieces (dies can be heat treated too).$(li)$(l)Scrap recycling$(): scrapped minecarts, cauldrons, hoppers, buckets, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "iron bars and machine casings shred into mixed scrap in the jaw crusher. A flotation plant with a magnetic separator sorts 4 mixed scrap into 2 iron scrap + 1 steel scrap + 1 nonferrous scrap; with the new $(l)eddy current separator module$(), 4 nonferrous scrap give copper and aluminum scrap, 50%% zinc and brass scrap and 25%% plastic (polyethylene). Every scrap remelts in the electric arc furnace."
     },
     {
       "type": "patchouli:text",

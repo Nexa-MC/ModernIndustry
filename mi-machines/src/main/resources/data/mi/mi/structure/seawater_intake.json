@@ -1,0 +1,53 @@
+{
+  "kind": "fixed",
+  "controller": "mi:seawater_intake_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "G": "mi:intake_screen",
+    "P": {
+      "port": [
+        "fluid",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "CCC",
+        "CCC",
+        "GGG"
+      ]
+    },
+    {
+      "rows": [
+        "P@P",
+        "C C",
+        "GGG"
+      ]
+    },
+    {
+      "rows": [
+        "CCC",
+        "CCC",
+        "GGG"
+      ]
+    }
+  ],
+  "ports": {
+    "fluid": {
+      "min": 1,
+      "max": 2
+    },
+    "energy": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  "logic": "mi:seawater_intake",
+  "parameters": {
+    "rate_per_screen": 500,
+    "joules_per_mb": 3
+  }
+}

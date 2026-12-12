@@ -151,6 +151,11 @@ def main():
         "fluid_outputs": [{"fluid": "mi:crude_oil", "amount": 50, "temperature": 25, "byproduct": False},
                           {"fluid": "mi:natural_gas", "amount": 20, "temperature": 25, "byproduct": True}],
         "duration": 20, "energy": {"medium": "mi:mechanical", "power": 8000}})
+    # 大型海水取水口：每块泡水的格栅 500 mB/s（SeawaterIntakeLogic），这条按 9 块全泡水只供 JEI 显示
+    write("seawater_intake/seawater.json", {
+        "type": "mi:process", "process": "mi:seawater_intake",
+        "fluid_outputs": [{"fluid": "mi:seawater", "amount": 4500, "temperature": 25, "byproduct": False}],
+        "duration": 20, "energy": {"medium": "mi:electric", "power": 13500}})
     print(f"写出 {written} 个配方")
 
 

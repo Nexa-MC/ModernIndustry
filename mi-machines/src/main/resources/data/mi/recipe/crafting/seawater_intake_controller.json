@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SKS",
+    "SRS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "mi:intake_screen"
+    },
+    "K": {
+      "item": "mi:seawater_pump"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "mi:seawater_intake_controller",
+    "count": 1
+  }
+}

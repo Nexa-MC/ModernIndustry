@@ -1085,6 +1085,18 @@ recipe("hpht_synthesis", "industrial_diamond", [("mi:graphite", 1), ("mi:fe_ni_c
        [("mi:industrial_diamond", 1), ("mi:fe_ni_catalyst", 1, 0.8, True)], duration=600, energy=("electric", 200000),
        conditions={"min_temperature": 1500})
 
+# 大型海水取水口（规格 4.4 海晶，环境工程）：3×3×3，背面 9 块海晶取水格栅泡在海里；
+# 每块贴着水源的格栅 500 mB/s 海水，3 J/mB（比海水泵 4 J/mB 省电），只在海洋、海滩群系
+structure("seawater_intake", {
+    "kind": "fixed", "controller": "mi:seawater_intake_controller",
+    "keys": {"C": "mi:machine_casing", "G": "mi:intake_screen", "P": port(["fluid", "energy"])},
+    "layers": [{"rows": ["CCC", "CCC", "GGG"]},
+               {"rows": ["P@P", "C C", "GGG"]},
+               {"rows": ["CCC", "CCC", "GGG"]}],
+    "ports": {"fluid": {"min": 1, "max": 2}, "energy": {"min": 1, "max": 2}},
+    "logic": "mi:seawater_intake",
+    "parameters": {"rate_per_screen": 500, "joules_per_mb": 3}})
+
 # ======================== 虚构材料现实化（规格 4.4 第二张表） ========================
 # 合成氨（哈伯法）：压缩空气里的氧和氢烧成水，剩下的氮和氢在铁触媒上合成氨
 recipe("chemical_reactor", "ammonia", [("minecraft:iron_ingot", 1)], [("mi:hydrogen", 750), ("mi:compressed_air", 300)],

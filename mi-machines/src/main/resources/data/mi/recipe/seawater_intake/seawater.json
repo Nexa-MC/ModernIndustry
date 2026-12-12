@@ -1,0 +1,17 @@
+{
+  "type": "mi:process",
+  "process": "mi:seawater_intake",
+  "fluid_outputs": [
+    {
+      "fluid": "mi:seawater",
+      "amount": 4500,
+      "temperature": 25,
+      "byproduct": false
+    }
+  ],
+  "duration": 20,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 13500
+  }
+}

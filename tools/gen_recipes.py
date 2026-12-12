@@ -166,6 +166,9 @@ shaped("thermoelectric_generator", ["ALA", "LWL", "ALA"], {"A": "#c:plates/alumi
 shaped("frequency_reference", ["QEQ", " I "], {"Q": "minecraft:quartz", "E": "minecraft:ender_pearl", "I": "mi:integrated_circuit"})
 shaped("phasor_measurement_unit", [" F ", "CQC"], {"F": "mi:frequency_reference", "C": "machine_casing", "Q": "minecraft:comparator"})
 shaped("microwave_relay", ["AFA", "AIA", " M "], {"A": "#c:plates/aluminum", "F": "mi:frequency_reference", "I": "mi:integrated_circuit", "M": "machine_casing"}, count=2)
+# 海晶取水格栅：青铜框 + 海晶碎片格栅 + 海晶砂粒（防附着涂层）；大型海水取水口控制器
+shaped("intake_screen", ["BPB", "PCP", "BPB"], {"B": "mi:bronze_plate", "P": "minecraft:prismarine_shard", "C": "minecraft:prismarine_crystals"}, count=4)
+shaped("seawater_intake_controller", ["SKS", "SRS", "SSS"], {"S": "intake_screen", "K": "seawater_pump", "R": "minecraft:redstone"})
 shaped("precise_vibration_sensor", [" E ", "IVI"], {"E": "minecraft:echo_shard", "V": "vibration_sensor", "I": "mi:integrated_circuit"})
 shaped("lv_breaker", ["CLC"], {"C": "lv_cable", "L": "minecraft:lever"})
 shaped("mv_breaker", ["CLC"], {"C": "mv_cable", "L": "minecraft:lever"})

@@ -33,17 +33,18 @@ public class MiJeiPlugin implements IModPlugin {
     public static final RecipeType<StructureDefinition> STRUCTURE = RecipeType.create(MiConstants.MOD_ID, "structure", StructureDefinition.class);
 
     /** 合并设施（一座厂做几道工艺）与非多方块设备：结构定义里没写 process 参数的，在这里补上。 */
-    private static final Map<String, List<String>> EXTRA_CATALYSTS = Map.of(
-            "copper_smelter", List.of("copper_zinc_plant_controller"),
-            "acid_plant", List.of("copper_zinc_plant_controller"),
-            "electrolysis", List.of("copper_zinc_plant_controller"),
-            "distillation", List.of("petrochemical_plant_controller"),
-            "cracking", List.of("petrochemical_plant_controller"),
-            "polymerization", List.of("petrochemical_plant_controller"),
-            "assembly", List.of("assembly_station_controller", "hand_assembly_bench"),
-            "hand_crusher", List.of("hand_crusher"),
-            "rolling_line", List.of("caster_controller", "rolling_stand_controller", "flying_shear_controller", "coiler_controller"),
-            "oil_pump", List.of("oil_pump_controller"));
+    private static final Map<String, List<String>> EXTRA_CATALYSTS = Map.ofEntries(
+            Map.entry("copper_smelter", List.of("copper_zinc_plant_controller")),
+            Map.entry("acid_plant", List.of("copper_zinc_plant_controller")),
+            Map.entry("electrolysis", List.of("copper_zinc_plant_controller")),
+            Map.entry("distillation", List.of("petrochemical_plant_controller")),
+            Map.entry("cracking", List.of("petrochemical_plant_controller")),
+            Map.entry("polymerization", List.of("petrochemical_plant_controller")),
+            Map.entry("assembly", List.of("assembly_station_controller", "hand_assembly_bench")),
+            Map.entry("hand_crusher", List.of("hand_crusher")),
+            Map.entry("rolling_line", List.of("caster_controller", "rolling_stand_controller", "flying_shear_controller", "coiler_controller")),
+            Map.entry("oil_pump", List.of("oil_pump_controller")),
+            Map.entry("seawater_intake", List.of("seawater_intake_controller")));
 
     private final Map<ResourceLocation, RecipeType<RecipeHolder<ProcessRecipe>>> types = new LinkedHashMap<>();
     private static mezz.jei.api.runtime.IJeiRuntime runtime;

@@ -1046,6 +1046,14 @@
   "mi.pmu.phase": "Absolute phase",
   "mi.microwave.no_link": "No link: no relay facing back within %s blocks of clear line of sight",
   "mi.microwave.linked": "Linked to relay at %s, %s, %s (%s blocks)",
+  "block.mi.intake_screen": "Prismarine Intake Screen",
+  "block.mi.seawater_intake_controller": "Seawater Intake Controller",
+  "mi.structure.mi.seawater_intake": "Seawater Intake",
+  "mi.process.seawater_intake": "Seawater Intake",
+  "mi.reason.mi.not_ocean": "Not in an ocean or beach biome",
+  "mi.reason.mi.intake_dry": "No intake screen touches a water source",
+  "mi.reason.mi.intake_polluted": "Water in this chunk is too polluted",
+  "mi.datapoint.wet_screens": "Submerged screens",
   "mi.ponder.transport.header": "Robotic Arms and Conveyors",
   "mi.ponder.transport.text_1": "The Robotic Arm grabs items from the container behind it and puts them on the conveyor, funnel or machine port in front",
   "mi.ponder.transport.text_2": "It runs on LV power: 500 J per move, one move every half second",
@@ -1341,5 +1349,10 @@
   "mi.ponder.build_cubic_press.text_1": "Build the Cubic Press layer by layer, starting from the bottom",
   "mi.ponder.build_cubic_press.text_2": "The controller sits in the middle of the front face, facing outwards",
   "mi.ponder.build_cubic_press.text_3": "Casing in the green frames may be swapped for ports: Item 0–2, Energy 1, heat 0–2",
-  "mi.ponder.build_cubic_press.text_4": "Once every block is in place it forms by itself; right-click the controller to see what is missing"
+  "mi.ponder.build_cubic_press.text_4": "Once every block is in place it forms by itself; right-click the controller to see what is missing",
+  "mi.ponder.build_seawater_intake.header": "Building the Seawater Intake",
+  "mi.ponder.build_seawater_intake.text_1": "Build the Seawater Intake layer by layer, starting from the bottom",
+  "mi.ponder.build_seawater_intake.text_2": "The controller sits in the middle of the front face, facing outwards",
+  "mi.ponder.build_seawater_intake.text_3": "Casing in the green frames may be swapped for ports: Fluid 1–2, Energy 1–2",
+  "mi.ponder.build_seawater_intake.text_4": "Once every block is in place it forms by itself; right-click the controller to see what is missing"
 }

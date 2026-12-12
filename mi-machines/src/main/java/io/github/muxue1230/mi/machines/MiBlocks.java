@@ -88,6 +88,8 @@ public final class MiBlocks {
     public static final RegistryRef<CasingBlock> TURBINE_ROTOR = casing("turbine_rotor", MapColor.METAL, SoundType.METAL, 5f);
     /** 铁转子：工作台用铁锭铁块拼的低档转子，只能装在汽轮机上，每装一个通流量打折（见 SteamTurbineLogic）。 */
     public static final RegistryRef<CasingBlock> IRON_TURBINE_ROTOR = casing("iron_turbine_rotor", MapColor.COLOR_GRAY, SoundType.METAL, 4f);
+    /** 海晶取水格栅（规格 4.4 海晶 = 抗海洋生物附着材料）：大型海水取水口泡在海里的那一面。 */
+    public static final RegistryRef<CasingBlock> INTAKE_SCREEN = casing("intake_screen", MapColor.COLOR_CYAN, SoundType.METAL, 4f);
     /** 发电机线圈：铜线圈 + 铁芯（汽轮发电机组、变电站）。 */
     public static final RegistryRef<CasingBlock> COPPER_COIL = casing("copper_coil", MapColor.COLOR_ORANGE, SoundType.METAL, 4f);
     /** 功率阀组（晶闸管 / 二极管串，主规格 4.6）：变换站的结构方块。 */
@@ -129,6 +131,8 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> TAILINGS_POND_CONTROLLER = controller("tailings_pond_controller");
     /** T5：六面顶压机（难度曲线规格 4.4，高温高压合成工业金刚石）。 */
     public static final RegistryRef<ControllerBlock> CUBIC_PRESS_CONTROLLER = controller("cubic_press_controller");
+    /** 大型海水取水口（环境工程）：背面一面海晶格栅泡在海里。 */
+    public static final RegistryRef<ControllerBlock> SEAWATER_INTAKE_CONTROLLER = controller("seawater_intake_controller");
     /** 储罐安全阀：替换罐壁外壳上的一格；没有它的储罐超压阻塞，超过爆破压强爆缸。 */
     public static final RegistryRef<CasingBlock> SAFETY_VALVE = casing("safety_valve", MapColor.COLOR_RED, SoundType.METAL, 5f);
     public static final RegistryRef<ControllerBlock> HV_SUBSTATION_CONTROLLER = controller("hv_substation_controller");

@@ -34,7 +34,7 @@ gold_block copper_ore iron_ore
 light_gray_concrete_powder white_dye orange_dye magenta_dye light_blue_dye yellow_dye lime_dye pink_dye gray_dye cyan_dye
 purple_dye blue_dye brown_dye green_dye red_dye black_dye
 logs_that_burn planks logs wool
-spyglass sculk_sensor echo_shard
+spyglass sculk_sensor echo_shard prismarine_shard prismarine_crystals
 """.split()
 NETHER = "quartz comparator ender_eye blaze_rod blaze_powder glowstone_dust netherite_scrap ancient_debris basalt netherite_ingot".split()
 DIAMOND = "diamond".split()
@@ -55,7 +55,7 @@ ERAS = {
         "rolling_stand_controller", "flying_shear_controller", "coiler_controller", "copper_zinc_plant_controller",
         "acid_plant_controller", "electrolysis_plant_controller", "alumina_refinery_controller", "aluminum_smelter_controller",
         "machining_center_controller", "hand_assembly_bench", "assembly_station_controller", "oil_pump_controller",
-        "petrochemical_plant_controller", "chemical_reactor_controller"],
+        "petrochemical_plant_controller", "chemical_reactor_controller", "seawater_intake_controller"],
     2: ["direct_reduction_furnace_controller", "hv_substation_controller"],
     3: ["crystal_puller_controller", "wafer_fab_controller", "battery_bank_controller"],
     4: ["gas_turbine_controller", "heat_recovery_boiler_controller", "precision_casting_controller", "flow_battery_controller",
@@ -68,6 +68,7 @@ GATES = {1: ["mi:hv_substation_controller"], 2: ["mi:silicon_wafer"], 3: ["mi:pr
 PROCESS_HOSTS = {
     "mi:copper_smelter": ["copper_zinc_plant"], "mi:distillation": ["petrochemical_plant"],
     "mi:cracking": ["petrochemical_plant"], "mi:polymerization": ["petrochemical_plant"], "mi:oil_pump": ["oil_pump"],
+    "mi:seawater_intake": ["seawater_intake"],
 }
 EXTRA_HOSTS = {"mi:acid_plant": ["copper_zinc_plant"], "mi:electrolysis": ["copper_zinc_plant"]}
 LINE_OPS = {"mi:casting": "caster", "mi:groove_rolling": "rolling_stand", "mi:flat_rolling": "rolling_stand",

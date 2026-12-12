@@ -736,6 +736,35 @@ public final class MvpGameTests {
         return be;
     }
 
+    /**
+     * 大型海水取水口：背面 9 块格栅后面灌满水源，9 块都算泡水；在海洋 / 海滩群系里 4500 mB/s 出海水，
+     * 别的群系报「不在海边」（测试世界的群系不固定，两种都认）。
+     */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void seawaterIntakeCountsWetScreens(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 2);
+        var level = h.getLevel();
+        ControllerBlockEntity be = build(h, "seawater_intake", ctrl, F, new int[0]);
+        FluidPortBlockEntity out = fluidOut(h, ctrl, -1, 0, 0);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 1, 0, 0, 1, 0, -1);
+        form(h, be, "大型海水取水口");
+        for (int x = -1; x <= 1; x++)
+            for (int y = -1; y <= 1; y++)
+                level.setBlockAndUpdate(at(h, ctrl, F, x, y, 3), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+        var biome = level.getBiome(h.absolutePos(ctrl));
+        boolean ocean = biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) || biome.is(net.minecraft.tags.BiomeTags.IS_BEACH);
+        h.succeedWhen(() -> {
+            double wet = io.github.muxue1230.mi.machines.control.plc.PlcBlock.PlcBlockEntity.dataPoint(be, "wet_screens");
+            check(h, wet == 9, "9 块格栅都应泡在水里，实际 " + wet + "，" + reason(be));
+            if (ocean) {
+                check(h, !out.tank().isEmpty() && out.tank().fluid() == MiFluids.SEAWATER.get(), "海边应出海水，" + reason(be));
+            } else {
+                check(h, be.machine().reason().equals(io.github.muxue1230.mi.machines.logic.SeawaterIntakeLogic.NOT_OCEAN),
+                        "不在海边应报「不在海边」，实际 " + reason(be));
+            }
+        });
+    }
+
     /** 没有油藏的地方抽油机不工作。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 100)
     public static void oilPumpNeedsReservoir(GameTestHelper h) {
