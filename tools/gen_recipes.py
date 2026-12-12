@@ -87,6 +87,7 @@ shapeless("heat_traced_fluid_pipe", ["insulated_steel_fluid_pipe", "lv_cable"])
 shaped("water_pump", ["IBI", "IMI", "IPI"], {"I": "minecraft:iron_ingot", "B": "minecraft:bucket", "M": "electric_motor", "P": "copper_fluid_pipe"})
 shaped("valve", ["PIP"], {"P": "steel_fluid_pipe", "I": "minecraft:iron_ingot"}, count=2)
 shaped("gearbox", ["ISI", "SBS", "ISI"], {"I": "minecraft:iron_ingot", "S": "shaft", "B": "minecraft:iron_block"})
+shaped("prototype_controller", ["CRC", "RMR", "CRC"], {"C": "machine_casing", "R": "minecraft:redstone", "M": "minecraft:iron_block"})
 
 # ---------- 控制器：外壳 ×7 + 关键件 + 红石 ----------
 CONTROLLERS = {

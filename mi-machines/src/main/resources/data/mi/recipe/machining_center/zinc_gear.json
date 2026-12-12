@@ -1,0 +1,45 @@
+{
+  "type": "mi:process",
+  "process": "mi:machining_center",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "tag": "c:plates/zinc"
+      },
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:zinc_gear",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:zinc_scrap",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.2
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:operation/milling": 1
+    }
+  },
+  "duration": 60,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 6000
+  },
+  "operations": [
+    {
+      "operation": "mi:milling",
+      "duration": 60
+    }
+  ]
+}

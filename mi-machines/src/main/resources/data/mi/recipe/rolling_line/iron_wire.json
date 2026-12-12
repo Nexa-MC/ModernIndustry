@@ -1,0 +1,54 @@
+{
+  "type": "mi:process",
+  "process": "mi:rolling_line",
+  "fluid_inputs": [
+    {
+      "fluid": "mi:molten_iron",
+      "amount": 144
+    },
+    {
+      "fluid": "minecraft:water",
+      "amount": 50
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:iron_wire",
+        "count": 4
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 120,
+  "energy": {
+    "medium": "mi:mechanical",
+    "power": 20000
+  },
+  "operations": [
+    {
+      "operation": "mi:casting",
+      "duration": 20
+    },
+    {
+      "operation": "mi:groove_rolling",
+      "duration": 20
+    },
+    {
+      "operation": "mi:groove_rolling",
+      "duration": 20
+    },
+    {
+      "operation": "mi:groove_rolling",
+      "duration": 20
+    },
+    {
+      "operation": "mi:groove_rolling",
+      "duration": 20
+    },
+    {
+      "operation": "mi:coiling",
+      "duration": 20
+    }
+  ]
+}

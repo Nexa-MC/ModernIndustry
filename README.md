@@ -57,6 +57,8 @@ JSON 里温度写摄氏度、压力写 bar；代码内部一律整数定点（0.
 
 ## 资源与生成脚本
 
+- `tools/gen_forms.py`：材料形态配方补齐（连铸轧制线产品、粉、粒、齿轮、废料拆解与重熔），保证每个物品都有获取途径；游戏内测试 `everyItemHasARecipe` 检查没有配方的物品。
+
 | 脚本 | 作用 |
 |---|---|
 | `python tools/gen_assets.py` | 占位贴图、方块状态、模型、掉落表、挖掘标签，以及每个材料物品的模型（新增材料后需要重跑）。美术资源到位后直接覆盖同名 PNG |
@@ -305,7 +307,7 @@ S0 提供端口契约与限速、带压力和纯度的流体状态、统一库�
 
 ## 游戏内手册（帕秋莉）
 
-装了帕秋莉（Patchouli，可选前置）后，书 + 铜线合成《现代工业手册》。书页由 `tools/gen_patchouli.py` 从 `docs/manual.md`（玩法正文）和 `docs/manual-reference.md`（每座设施的结构、端口、配方，由 `gen_manual.py` 生成）生成：7 个分类、67 个条目，中英文两套（英文正文在 `docs/manual.en.md`，设施参考 `docs/manual-reference.en.md` 也由 `gen_manual.py` 生成）。每座设施的条目里有一页 **3D 搭建图**，可以转着看、点「投影」把轮廓放到世界里对照着搭（端口位画成外壳，模块化结构画最少段数）。改手册改 markdown 再跑脚本，不要手改生成的 json。截图核对：`MI_GUICHECK_SCENE=manual ./gradlew :mi-neoforge:runGuiCheck`，加 `MI_GUICHECK_LANG=en_us` 看英文版。
+装了帕秋莉（Patchouli，可选前置）后，书 + 燧石合成《现代工业手册》。书页由 `tools/gen_patchouli.py` 从 `docs/manual.md`（玩法正文）和 `docs/manual-reference.md`（每座设施的结构、端口、配方，由 `gen_manual.py` 生成）生成：7 个分类、67 个条目，中英文两套（英文正文在 `docs/manual.en.md`，设施参考 `docs/manual-reference.en.md` 也由 `gen_manual.py` 生成）。每座设施的条目里有一页 **3D 搭建图**，可以转着看、点「投影」把轮廓放到世界里对照着搭（端口位画成外壳，模块化结构画最少段数）。改手册改 markdown 再跑脚本，不要手改生成的 json。截图核对：`MI_GUICHECK_SCENE=manual ./gradlew :mi-neoforge:runGuiCheck`，加 `MI_GUICHECK_LANG=en_us` 看英文版。
 
 ![3D 搭建页](docs/img/manual_multiblock.png)
 

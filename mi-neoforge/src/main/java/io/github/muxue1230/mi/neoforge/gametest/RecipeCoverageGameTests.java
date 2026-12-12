@@ -1,0 +1,66 @@
+package io.github.muxue1230.mi.neoforge.gametest;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.process.ProcessRecipe;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.TreeSet;
+
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.TEMPLATE;
+
+/** 每个现代工业的物品都要有获取途径：某个配方产出它（桶装流体看流体有没有配方产出），或是矿石、创造模式物品。 */
+@GameTestHolder(MiConstants.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class RecipeCoverageGameTests {
+    private RecipeCoverageGameTests() {
+    }
+
+    public static Set<String> uncovered(net.minecraft.server.level.ServerLevel level) {
+        Set<Item> items = new HashSet<>();
+        Set<Fluid> fluids = new HashSet<>();
+        var access = level.registryAccess();
+        for (RecipeHolder<?> h : level.getRecipeManager().getRecipes()) {
+            if (h.value() instanceof ProcessRecipe p) {
+                p.itemOutputs().forEach(o -> items.add(o.stack().getItem()));
+                p.fluidOutputs().forEach(o -> fluids.add(o.fluid()));
+            } else {
+                ItemStack r = h.value().getResultItem(access);
+                if (!r.isEmpty()) items.add(r.getItem());
+            }
+        }
+        Set<String> missing = new TreeSet<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            if (!id.getNamespace().equals(MiConstants.MOD_ID) || items.contains(item)) continue;
+            String path = id.getPath();
+            if (path.startsWith("creative_") || path.endsWith("_ore")) continue;
+            // 矿石方块掉落的原矿（闪锌矿、铝土矿……）
+            if (BuiltInRegistries.BLOCK.containsKey(MiConstants.id(path + "_ore"))) continue;
+            if (item instanceof BucketItem b && fluids.contains(b.content)) continue;
+            missing.add(path);
+        }
+        return missing;
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void everyItemHasARecipe(GameTestHelper h) {
+        Set<String> missing = uncovered(h.getLevel());
+        if (!missing.isEmpty()) {
+            System.out.println("[mi-coverage] " + missing.size() + " " + missing);
+            h.fail("没有配方的物品 " + missing.size() + " 个：" + missing);
+        }
+        h.succeed();
+    }
+}

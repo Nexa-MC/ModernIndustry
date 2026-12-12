@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GGG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "mi:brass_granule"
+    }
+  },
+  "result": {
+    "id": "mi:brass_ingot",
+    "count": 1
+  }
+}

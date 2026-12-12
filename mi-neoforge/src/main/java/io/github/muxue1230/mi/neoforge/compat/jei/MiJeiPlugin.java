@@ -40,7 +40,9 @@ public class MiJeiPlugin implements IModPlugin {
             "distillation", List.of("petrochemical_plant_controller"),
             "cracking", List.of("petrochemical_plant_controller"),
             "assembly", List.of("assembly_station_controller", "hand_assembly_bench"),
-            "hand_crusher", List.of("hand_crusher"));
+            "hand_crusher", List.of("hand_crusher"),
+            "rolling_line", List.of("caster_controller", "rolling_stand_controller", "flying_shear_controller", "coiler_controller"),
+            "oil_pump", List.of("oil_pump_controller"));
 
     private final Map<ResourceLocation, RecipeType<RecipeHolder<ProcessRecipe>>> types = new LinkedHashMap<>();
     private static mezz.jei.api.runtime.IJeiRuntime runtime;

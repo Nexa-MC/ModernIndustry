@@ -1076,5 +1076,13 @@
   "death.attack.mi.machinery": "%1$s was caught in machinery",
   "death.attack.mi.machinery.player": "%1$s was caught in machinery while fighting %2$s",
   "death.attack.mi.chemical_burn": "%1$s was dissolved by chemicals",
-  "death.attack.mi.chemical_burn.player": "%1$s was dissolved by chemicals while fighting %2$s"
+  "death.attack.mi.chemical_burn.player": "%1$s was dissolved by chemicals while fighting %2$s",
+  "mi.process.rolling_line": "Continuous Casting & Rolling Line",
+  "mi.process.oil_pump": "Oil Pump",
+  "mi.operation.casting": "Casting",
+  "mi.operation.flat_rolling": "Flat rolling pass",
+  "mi.operation.groove_rolling": "Groove rolling pass",
+  "mi.operation.piercing": "Piercing",
+  "mi.operation.shearing": "Flying shear",
+  "mi.operation.coiling": "Coiling"
 }

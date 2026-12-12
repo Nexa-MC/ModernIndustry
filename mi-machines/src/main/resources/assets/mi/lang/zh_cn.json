@@ -1076,5 +1076,13 @@
   "death.attack.mi.machinery": "%1$s 被卷进了机器",
   "death.attack.mi.machinery.player": "%1$s 在与 %2$s 战斗时被卷进了机器",
   "death.attack.mi.chemical_burn": "%1$s 被化学品灼伤致死",
-  "death.attack.mi.chemical_burn.player": "%1$s 在与 %2$s 战斗时被化学品灼伤致死"
+  "death.attack.mi.chemical_burn.player": "%1$s 在与 %2$s 战斗时被化学品灼伤致死",
+  "mi.process.rolling_line": "连铸轧制线",
+  "mi.process.oil_pump": "抽油机",
+  "mi.operation.casting": "连铸",
+  "mi.operation.flat_rolling": "平辊轧制",
+  "mi.operation.groove_rolling": "孔型轧制",
+  "mi.operation.piercing": "穿孔",
+  "mi.operation.shearing": "飞剪",
+  "mi.operation.coiling": "卷取"
 }
