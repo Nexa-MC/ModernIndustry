@@ -157,6 +157,11 @@ for n, k in [("temperature_sensor", "minecraft:copper_ingot"), ("pressure_sensor
 for n, k in [("high_temperature_sensor", "mi:thermoelectric_leg"), ("ultra_high_temperature_sensor", "mi:pt_rh_thermocouple"),
              ("pyrometer_sensor", "minecraft:spyglass"), ("vibration_sensor", "minecraft:sculk_sensor")]:
     shaped(n, [" K ", "CQC"], {"K": k, "C": "machine_casing", "Q": "minecraft:comparator"})
+# 工业 LED 灯：铝板散热器 + 白光 LED + 玻璃罩
+shaped("industrial_led_lamp", ["AWA", "LLL", "GGG"], {"A": "#c:plates/aluminum", "W": "mi:copper_wire", "L": "white_led",
+                                                     "G": "minecraft:glass_pane"}, count=4)
+# 温差发电模块：烈焰热电腿夹在铝板散热片之间，铜线引出
+shaped("thermoelectric_generator", ["ALA", "LWL", "ALA"], {"A": "#c:plates/aluminum", "L": "mi:thermoelectric_leg", "W": "mi:copper_wire"})
 shaped("precise_vibration_sensor", [" E ", "IVI"], {"E": "minecraft:echo_shard", "V": "vibration_sensor", "I": "mi:integrated_circuit"})
 shaped("lv_breaker", ["CLC"], {"C": "lv_cable", "L": "minecraft:lever"})
 shaped("mv_breaker", ["CLC"], {"C": "mv_cable", "L": "minecraft:lever"})

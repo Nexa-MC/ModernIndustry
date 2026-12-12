@@ -58,11 +58,19 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li2)Thermoelectric leg: brick kiln (900 °C), 2 blaze powder + 1 copper plate → 4 legs (blaze powder as a SiGe-type high-temperature thermoelectric). Used in the high-range temperature sensor.$(li2)White LED: wafer fab (cleanliness 2), 1 wafer + 1 gallium + 100 mB ammonia + 50 mB hydrogen → 16 GaN blue LED chips (GaN-on-silicon epitaxy); 1 chip + 1 glowstone dust (as the phosphor) "
+      "text": "$(li2)Thermoelectric leg: brick kiln (900 °C), 2 blaze powder + 1 copper plate → 4 legs (blaze powder as a SiGe-type high-temperature thermoelectric). Used in the high-range temperature sensor and the thermoelectric generator. The thermoelectric generator (4 legs + 4 aluminum plates + 1 copper wire) "
     },
     {
       "type": "patchouli:text",
-      "text": "+ 1 copper wire → 4 white LEDs. Telemetry boards get a second recipe with a white LED that makes 2."
+      "text": "sits against a hot facility wall or a hot fluid port and turns 6%% of the waste heat passing through it into DC LV power without drawing the facility's own heat: heat flow 10 W/K × temperature difference (cold side at 20 °C ambient, difference capped at 1200 K), about 590 W on a 1000 °C furnace wall. On an AC grid it needs an inverter.$(li2)White LED: wafer fab (cleanliness 2), "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "1 wafer + 1 gallium + 100 mB ammonia + 50 mB hydrogen → 16 GaN blue LED chips (GaN-on-silicon epitaxy); 1 chip + 1 glowstone dust (as the phosphor) + 1 copper wire → 4 white LEDs. Telemetry boards get a second recipe with a white LED that makes 2. Industrial LED lamps (3 white LEDs + 2 aluminum plates + 1 copper wire + 3 glass panes → 4 lamps) run on LV at 100 W each, give light level 15 while powered, work on AC or DC, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "and burn out on a higher voltage."
     }
   ]
 }

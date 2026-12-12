@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AWA",
+    "LLL",
+    "GGG"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "W": {
+      "tag": "c:wires/copper"
+    },
+    "L": {
+      "item": "mi:white_led"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    }
+  },
+  "result": {
+    "id": "mi:industrial_led_lamp",
+    "count": 4
+  }
+}

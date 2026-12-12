@@ -74,6 +74,25 @@ public final class EnergyStorageGameTests {
         });
     }
 
+    /** 工业 LED 灯：接上 LV 电就亮（亮度 15），断电后熄灭。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void ledLampLightsWhenPowered(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos gen = new BlockPos(1, 2, 4);
+        for (int x = 2; x <= 4; x++) put(h, h.absolutePos(new BlockPos(x, 2, 4)), line(MiPower.LV_CABLE.get(), Direction.Axis.X));
+        put(h, h.absolutePos(gen), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        BlockPos lampPos = h.absolutePos(new BlockPos(5, 2, 4));
+        put(h, lampPos, MiPower.LED_LAMP.get().defaultBlockState());
+        h.runAfterDelay(40, () -> {
+            check(h, level.getBlockState(lampPos).getLightEmission(level, lampPos) == 15, "通电后 LED 灯应亮度 15");
+            put(h, h.absolutePos(gen), Blocks.AIR.defaultBlockState());
+            h.runAfterDelay(60, () -> {
+                check(h, level.getBlockState(lampPos).getLightEmission(level, lampPos) == 0, "断电后 LED 灯应熄灭");
+                h.succeed();
+            });
+        });
+    }
+
     /** 飞轮：接在传动轴上吃余量储能。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void flywheelStoresShaftPower(GameTestHelper h) {

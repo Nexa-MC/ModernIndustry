@@ -488,6 +488,23 @@ public final class ProcessGameTests {
         helper.succeed();
     }
 
+    /** 温差发电模块：贴着 900 °C 的流体口，热流 10 W/K × 880 K，6% 发电约 528 W，往自己的缓冲里攒直流电。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void thermoelectricGeneratesFromHotPort(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos portPos = helper.absolutePos(new BlockPos(5, 1, 1));
+        FluidPortBlockEntity port = place(helper, portPos, MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        port.tank().fill(new TemperedFluid(MiFluids.HIGH_PRESSURE_STEAM.get(), 1000, Temperature.ofCelsius(900)), false);
+        BlockPos m = portPos.west();
+        level.setBlockAndUpdate(m, MiPower.THERMOELECTRIC.get().defaultBlockState());
+        var te = (io.github.muxue1230.mi.machines.power.ThermoelectricBlock.ModuleBlockEntity) level.getBlockEntity(m);
+        helper.succeedWhen(() -> {
+            check(helper, Math.abs(te.power() - 528) < 2, "温差发电应约 528 W，实际 " + te.power());
+            check(helper, te.stored() > 100, "缓冲里应有电，实际 " + te.stored());
+            check(helper, te.currentType() == io.github.muxue1230.mi.api.energy.CurrentType.DC, "温差发电是直流");
+        });
+    }
+
     /** 蒸汽带水（低压蒸汽 120 °C）叶片磨损 ×5；磨尽停机，手持涡轮叶片右键更换。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 600)
     public static void wetSteamWearsTurbineBlades(GameTestHelper helper) {
