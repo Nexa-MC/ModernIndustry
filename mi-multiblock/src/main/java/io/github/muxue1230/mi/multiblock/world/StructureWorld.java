@@ -365,6 +365,13 @@ public final class StructureWorld {
             int idx = (tickCursor + i) % n;
             StructureInstance inst = tickList.get(idx);
             if (inst.suspended() || inst.controller().state() != StructureState.FORMED) continue;
+            // 成员区块已降到 FULL 以下（hasChunk 为假）但卸载事件还没到：这时业务逻辑里的
+            // getBlockEntity / getBlockState 会同步把区块重新拉起，每 tick 反复升降级，内存随之涨爆。
+            // 先挂起，区块重新就绪后由低频巡检恢复。
+            if (!inst.allChunksLoaded()) {
+                inst.controller().suspendForChunks(this, inst);
+                continue;
+            }
             int interval = normalizeInterval(inst.controller().tickInterval());
             if ((now + inst.id()) % interval != 0) continue;
             if (inst.idle() && now - inst.lastTick() < IDLE_POLL) continue;
