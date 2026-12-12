@@ -117,8 +117,26 @@ hand_yield = item_out(hand, "mi:crushed_iron_ore") * item_out(brick, "minecraft:
 rows.append(("优越性", "T0 手摇破碎 + 砖砌熔炉：1 生铁矿得锭（原版熔炉 1）", hand_yield, 1, "锭", hand_yield > 1, ""))
 if hand_yield <= 1:
     failed.append("T0 路线得率不高于原版熔炉")
+# 难度曲线规格 4.2：高炉吃粗铁要明显胜过 T0；生铁能精炼回原版铁锭
+bf = recipe("blast_furnace/raw_iron")
+bf_yield = fluid_out(bf, "mi:molten_pig_iron") / INGOT_MB / item_in(bf, "minecraft:raw_iron")
+check("优越性", "T1 高炉：1 粗铁得生铁（锭当量）", bf_yield, 2, "锭")
+if bf_yield <= hand_yield:
+    failed.append("T1 高炉得率不高于 T0")
+fining = recipe("brick_furnace/pig_iron_fining")
+check("铁锭来源", "砖砌熔炉精炼：1 生铁锭 → 铁锭", item_out(fining, "minecraft:iron_ingot"), 1, "锭")
+wrought = recipe("converter/wrought_iron")
+check("铁锭来源", "转炉熟铁：每 144 mB 铁水 → 铁锭",
+      item_out(wrought, "minecraft:iron_ingot") * INGOT_MB / fluid_in(wrought, "mi:molten_pig_iron"), 1, "锭")
+check("铁锭来源", "转炉熟铁比砖炉精炼快",
+      (item_out(wrought, "minecraft:iron_ingot") / secs(wrought)) / (item_out(fining, "minecraft:iron_ingot") / secs(fining)), 8, "倍")
 gear = recipe("machining_center/steel_gear")
 rows.append(("优越性", "机加工：1 板 → 齿轮", item_out(gear, "mi:steel_gear"), 2, "个", item_out(gear, "mi:steel_gear") >= 2, "规格 2"))
+# 手工钢齿轮（规格 4.1 c）：4 板 → 1 个，机加工中心省料 8 倍
+hand_gear = json.load(open(os.path.join(DATA, "recipe", "crafting", "steel_gear_by_hand.json"), encoding="utf-8"))
+hand_plates = sum(row.count("P") for row in hand_gear["pattern"]) / hand_gear["result"]["count"]
+check("优越性", "机加工比手工齿轮省料", hand_plates * item_out(gear, "mi:steel_gear") / sum(
+    i["count"] for i in gear.get("item_inputs", [])), 8, "倍")
 
 # ---------- 输出 ----------
 lines = ["# 平衡核对", "", "由 `tools/balance_check.py` 从配方与结构数据生成，对照设施规格第 8 节（容差 2%）。", "",

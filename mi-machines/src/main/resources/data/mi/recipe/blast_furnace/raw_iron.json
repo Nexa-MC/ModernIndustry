@@ -34,7 +34,7 @@
   "fluid_outputs": [
     {
       "fluid": "mi:molten_pig_iron",
-      "amount": 1152,
+      "amount": 2304,
       "temperature": 1500,
       "byproduct": false
     },

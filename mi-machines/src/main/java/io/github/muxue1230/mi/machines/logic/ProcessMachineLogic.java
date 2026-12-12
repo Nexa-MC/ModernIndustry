@@ -311,11 +311,11 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     public boolean useItem(StructureContext ctx, ItemStack stack, net.minecraft.world.entity.player.Player player) {
         WearPart target = null;
         for (WearPart w : wear) {
-            if (w.replaceItem() == null || !stack.is(w.replaceItem()) || w.state().damage() == 0) continue;
+            if (w.lifeFor(stack) < 0 || w.state().damage() == 0) continue;
             if (target == null || w.state().remaining() < target.state().remaining()) target = w;
         }
         if (target == null) return false;
-        double life = io.github.muxue1230.mi.core.registry.MiDataComponents.lifeFactor(stack);
+        double life = target.lifeFor(stack);
         if (!player.getAbilities().instabuild) {
             if (stack.getCount() < target.replaceCount()) {
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mi.wear.need_items",

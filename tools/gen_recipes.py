@@ -19,7 +19,9 @@ MAT = "mi-material/src/main/resources/data/mi/mi/material"
 
 
 def ing(x):
-    # 材料原料统一成 c: 标签（tools/unify.py），别的模组的同种材料也能用
+    # 材料原料统一成 c: 标签（tools/unify.py），别的模组的同种材料也能用；写好的自定义原料（dict）原样用
+    if isinstance(x, dict):
+        return x
     return unify.ingredient(x if x.startswith("#") or ":" in x else "mi:" + x)
 
 
@@ -113,7 +115,7 @@ CONTROLLERS = {
     "flying_shear_controller": ("machine_casing", "minecraft:shears"),
     "rolling_stand_controller": ("steel_frame", "minecraft:piston"),
     "coiler_controller": ("steel_frame", "minecraft:sticky_piston"),
-    "flotation_plant_controller": ("steel_frame", "industrial_glass"),
+    "flotation_plant_controller": ("machine_casing", "industrial_glass"),  # 难度曲线规格 4.1 d：浮选回到 T1
     "fluid_tank_controller": ("machine_casing", "minecraft:bucket"),
 }
 for c, (frame, key) in CONTROLLERS.items():
@@ -169,10 +171,16 @@ shaped("robotic_arm", [" I ", " P ", "CMC"], {"I": "minecraft:iron_ingot", "P": 
 # ---------- 机加工 ----------
 shaped("machining_center_controller", ["FKF", "FRF", "FFF"], {"F": "steel_frame", "K": "minecraft:grindstone", "R": "minecraft:redstone"})
 shaped("hss_tool", [" V", "S "], {"V": "vanadium_pentoxide", "S": "mi:steel_ingot"})
-shaped("lathe", ["TST", "CMC"], {"T": "hss_tool", "S": "mi:steel_rod", "C": "machine_casing", "M": "electric_motor"})
-shaped("milling_machine", ["TGT", "CMC"], {"T": "hss_tool", "G": "mi:steel_gear", "C": "machine_casing", "M": "electric_motor"})
-shaped("drill_press", ["TPT", "CMC"], {"T": "hss_tool", "P": "minecraft:piston", "C": "machine_casing", "M": "electric_motor"})
-shaped("grinder", ["TGT", "CMC"], {"T": "hss_tool", "G": "minecraft:grindstone", "C": "machine_casing", "M": "electric_motor"})
+# 碳素工具钢刀具（难度曲线规格 4.1 a）：高速钢之前的做法，淬火后能车普通钢，但红硬性差、寿命只有 1/4
+shaped("carbon_tool_steel_tool", [" S", "R "], {"S": "mi:steel_ingot", "R": "mi:steel_rod"})
+# 手工钢齿轮（规格 4.1 c）：没有铣床时靠锉削，4 板出 1 个；机加工中心 1 板出 2 个
+shaped("steel_gear_by_hand", [" P ", "PIP", " P "], {"P": "#c:plates/steel", "I": "minecraft:iron_ingot"}, result="steel_gear")
+# 机床的刀具：#mi:cutting_tools 里任一把，必须热处理过（淬火 + 回火）
+TOOL = {"type": "neoforge:components", "items": "#mi:cutting_tools", "components": {"mi:heat_treatment": 1}}
+shaped("lathe", ["TST", "CMC"], {"T": TOOL, "S": "mi:steel_rod", "C": "machine_casing", "M": "electric_motor"})
+shaped("milling_machine", ["TGT", "CMC"], {"T": TOOL, "G": "mi:steel_gear", "C": "machine_casing", "M": "electric_motor"})
+shaped("drill_press", ["TPT", "CMC"], {"T": TOOL, "P": "minecraft:piston", "C": "machine_casing", "M": "electric_motor"})
+shaped("grinder", ["TGT", "CMC"], {"T": TOOL, "G": "minecraft:grindstone", "C": "machine_casing", "M": "electric_motor"})
 
 
 # ---------- 装配 ----------
@@ -301,5 +309,8 @@ for n, r in recipes.items():
     with open(os.path.join(OUT, n + ".json"), "w", encoding="utf-8", newline="\n") as fp:
         fp.write(json.dumps(r, ensure_ascii=False, indent=2) + "\n")
 
+# 机床刀具标签：高速钢和碳素工具钢都能装机床（拉拔模仍只认高速钢）
+unify.write_json("mi-machines/src/main/resources/data/mi/tags/item/cutting_tools.json",
+                 {"values": ["mi:hss_tool", "mi:carbon_tool_steel_tool"]})
 
 print(f"已生成合成配方 {len(recipes)} 个")

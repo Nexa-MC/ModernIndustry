@@ -381,6 +381,7 @@ ITEMS["program_card"] = ((60, 120, 70), 10, "plate")  # PLC 程序卡
 ITEMS["gypsum"] = ((226, 222, 210), 14, "dust")  # 石膏
 ITEMS["sludge"] = ((90, 80, 60), 16, "lump")  # 污泥
 ITEMS["soil_conditioner"] = ((150, 120, 70), 12, "dust")  # 土壤改良剂
+ITEMS["carbon_tool_steel_tool"] = ((120, 120, 128), 6, "rod")  # 放最后：贴图按序号取随机种子，插在中间会改掉后面所有贴图
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["crude_oil", "naphtha", "diesel", "fuel_oil", "heavy_oil", "light_oil_mix", "titanium_tetrachloride"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]

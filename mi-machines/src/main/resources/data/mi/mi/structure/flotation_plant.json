@@ -3,7 +3,12 @@
   "controller": "mi:flotation_plant_controller",
   "keys": {
     "C": "mi:machine_casing",
-    "F": "mi:steel_frame",
+    "F": {
+      "any_of": [
+        "mi:machine_casing",
+        "mi:steel_frame"
+      ]
+    },
     "G": "mi:industrial_glass",
     "P": {
       "port": [

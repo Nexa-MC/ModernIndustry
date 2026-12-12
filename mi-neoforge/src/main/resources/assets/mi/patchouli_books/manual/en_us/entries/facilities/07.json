@@ -23,9 +23,8 @@
         "mapping": {
           "A": "mi:machine_casing",
           "0": "mi:flotation_plant_controller[facing=south]",
-          "B": "mi:steel_frame",
-          "C": "mi:flotation_cell",
-          "D": "mi:industrial_glass"
+          "B": "mi:flotation_cell",
+          "C": "mi:industrial_glass"
         },
         "pattern": [
           [
@@ -43,23 +42,23 @@
             "A   A",
             "A   A",
             "AAAAA",
-            "ABBBA",
+            "AAAAA",
             "AAAAA"
           ],
           [
             "AAAAA",
             "A   A",
-            "D   D",
-            "D   D",
+            "C   C",
+            "C   C",
             "AAAAA",
-            "ABBBA",
+            "AAAAA",
             "AA0AA"
           ],
           [
             "AAAAA",
             "AAAAA",
             "AAAAA",
-            "AACAA",
+            "AABAA",
             "AAAAA",
             "AAAAA",
             "AAAAA"

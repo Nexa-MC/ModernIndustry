@@ -199,6 +199,29 @@ public final class ProcessGameTests {
         return new Object[]{be, in, out, water, reagent, back};
     }
 
+    /** 难度曲线阶段 1：磨矿浮选机组的框架用机器外壳也能成型（回到 T1），用钢框架照旧可以。 */
+    @GameTest(template = TEMPLATE)
+    public static void flotationPlantFormsWithCasingOrSteelFrame(GameTestHelper helper) {
+        Object[] p = flotationPlant(helper); // 默认搭建取 any_of 的第一项：机器外壳
+        ControllerBlockEntity be = (ControllerBlockEntity) p[0];
+        var def = io.github.muxue1230.mi.multiblock.StructureRegistry.INSTANCE.get(MiConstants.id("flotation_plant")).orElseThrow();
+        BlockPos ctrl = helper.absolutePos(new BlockPos(4, 1, 1));
+        Transform t = new Transform(Direction.NORTH, false);
+        int swapped = 0;
+        for (var c : def.layout(new int[]{1})) {
+            if (c.matcher() instanceof io.github.muxue1230.mi.multiblock.definition.BlockMatcher.AnyOf) {
+                helper.getLevel().setBlock(t.apply(ctrl, c.x(), c.y(), c.z()), MiBlocks.STEEL_FRAME.get().defaultBlockState(), 3);
+                swapped++;
+            }
+        }
+        check(helper, swapped > 0, "结构里应有可选外壳或钢框架的格子");
+        int n = swapped;
+        helper.runAfterDelay(2, () -> {
+            check(helper, be.tryForm(null, true), "换成钢框架（" + n + " 格）后也应成型：" + be.lastErrors());
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 800)
     public static void flotationTurnsCrushedOreIntoConcentrate(GameTestHelper helper) {
         Object[] p = flotationPlant(helper);
@@ -552,6 +575,31 @@ public final class ProcessGameTests {
             check(helper, steel.tank().fluid() == molten("steel") && steel.tank().amount() == 1296,
                     "一炉应出 1296 mB 钢水，实际 " + steel.tank().amount() + "，状态 " + be.machine().reason().id());
             check(helper, slag.count(s -> s.is(MiItems.STEEL_SLAG.get())) == 1, "应出 1 钢渣");
+            check(helper, iron.tank().isEmpty(), "铁水应用完");
+        });
+    }
+
+    /**
+     * 难度曲线阶段 1：转炉把一炉不够炼钢的铁水（1152 mB）吹透成熟铁，出 8 个原版铁锭。
+     * 熟铁要的风比炼钢多，自动模式下铁水够一炉钢（1296 mB）时总是先炼钢。
+     */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1800)
+    public static void converterDecarburizesPigIronIntoWroughtIron(GameTestHelper helper) {
+        BlockPos ctrl = new BlockPos(4, 1, 1);
+        Direction f = Direction.NORTH;
+        ControllerBlockEntity be = build(helper, "converter", ctrl, f, new int[0]);
+        FluidPortBlockEntity iron = place(helper, at(helper, ctrl, f, -2, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        place(helper, at(helper, ctrl, f, -1, 0, 0), MiLogistics.FLUID_INPUT_PORT.get(), FluidPortBlockEntity.class);
+        FluidPortBlockEntity steel = place(helper, at(helper, ctrl, f, 1, 0, 0), MiLogistics.FLUID_OUTPUT_PORT.get(), FluidPortBlockEntity.class);
+        ItemPortBlockEntity out = place(helper, at(helper, ctrl, f, 2, 0, 0), MiLogistics.ITEM_OUTPUT_PORT.get(), ItemPortBlockEntity.class);
+        check(helper, be.tryForm(null, true), "转炉应当成型：" + be.lastErrors());
+        put(helper, at(helper, ctrl, f, -1, 0, -1), MiPower.AIR_BLOWER.get().defaultBlockState());
+        put(helper, at(helper, ctrl, f, -1, -1, -1), MiPower.CREATIVE_GENERATOR.get().defaultBlockState());
+        iron.fillExternal(new TemperedFluid(moltenPigIron(), 1152, Temperature.ofCelsius(1500)), false);
+        helper.succeedWhen(() -> {
+            int ingots = out.count(s -> s.is(Items.IRON_INGOT));
+            check(helper, ingots == 8, "1152 mB 铁水应吹成 8 个铁锭，实际 " + ingots + "，状态 " + be.machine().reason().id());
+            check(helper, steel.tank().isEmpty(), "吹熟铁不应出钢水");
             check(helper, iron.tank().isEmpty(), "铁水应用完");
         });
     }

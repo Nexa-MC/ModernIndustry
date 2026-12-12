@@ -1,0 +1,33 @@
+{
+  "type": "mi:process",
+  "process": "mi:brick_furnace",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/pig_iron"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "minecraft:iron_ingot",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:slag",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.2
+    }
+  ],
+  "conditions": {
+    "min_temperature": 1100
+  },
+  "duration": 400
+}

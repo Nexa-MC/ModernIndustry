@@ -126,6 +126,11 @@ recipe("copper_smelter", "copper", [("mi:copper_concentrate", 4), ("mi:quartz_sa
        [("mi:copper_anode", 2), ("mi:slag", 1, 1, True)], [("mi:sulfur_dioxide", 500, 300, True)], duration=200)
 recipe("copper_smelter", "copper_charcoal", [("mi:copper_concentrate", 4), ("mi:quartz_sand", 1), ("minecraft:charcoal", 1)], [],
        [("mi:copper_anode", 2), ("mi:slag", 1, 1, True)], [("mi:sulfur_dioxide", 500, 300, True)], duration=200, priority=-1)
+# 钠化焙烧（难度曲线规格 4.1 b）：钒钛渣 + 食盐 800–850 °C 焙烧成钒酸钠，水浸、沉淀、煅烧出 V₂O₅。
+# 产率低于反应釜路线（4 渣 → 1），但 T1 就能做，制酸催化床不再依赖石化线
+recipe("copper_smelter", "vanadium_salt_roasting", [("mi:vanadium_titanium_slag", 4), ("mi:rock_salt", 2), ("minecraft:coal", 1)],
+       [("minecraft:water", 250)], [("mi:vanadium_pentoxide", 1), ("mi:slag", 2, 1, True)], duration=300, priority=-3,
+       conditions={"min_temperature": 800, "max_temperature": 850})
 recipe("copper_smelter", "zinc_roasting", [("mi:zinc_concentrate", 2), ("minecraft:coal", 1)], [],
        [("mi:zinc_calcine", 2)], [("mi:sulfur_dioxide", 500, 300, True)], duration=200, priority=-2)
 
@@ -284,7 +289,8 @@ structure("machining_center", {
     "ports": {"item": {"min": 2, "max": 4}, "fluid": {"min": 0, "max": 1}, "energy": {"min": 1, "max": 1}},
     "logic": "mi:machining_center",
     "parameters": {"process": "mi:machining_center", "station_power": 6000,
-                   "wear": [{"part": "tool", "life": 500, "per": "batch", "replace": {"item": "mi:hss_tool", "count": 1}}]}})
+                   "wear": [{"part": "tool", "life": 500, "per": "batch", "replace": {"item": "mi:hss_tool", "count": 1,
+                       "alternatives": [{"item": "mi:carbon_tool_steel_tool", "life": 0.25, "treated": True}]}}]}})
 
 
 def machining(name, items_in, items_out, ops, scrap="mi:steel_scrap"):
@@ -467,6 +473,9 @@ structure("brick_furnace", {
 for ore, ingot in [("iron", "minecraft:iron_ingot"), ("copper", "minecraft:copper_ingot")]:
     recipe("brick_furnace", ore, [(f"mi:crushed_{ore}_ore", 1)], [], [(ingot, 1)], duration=200,
            conditions={"min_temperature": 1100})
+# 生铁精炼成熟铁（难度曲线规格 4.2 a）：搅炼脱碳，生铁锭 → 原版铁锭，慢（20 s）；燃料由熔炉自己烧（热模型的 fuels）
+recipe("brick_furnace", "pig_iron_fining", [("mi:pig_iron_ingot", 1)], [], [("minecraft:iron_ingot", 1), ("mi:slag", 1, 0.2, True)],
+       duration=400, conditions={"min_temperature": 1100})
 
 
 # ======================== 世界生成：矿床 ========================
@@ -517,7 +526,7 @@ structure("heat_treatment_furnace", {
     "parameters": {"process": "mi:heat_treatment", "tick_interval": 10,
                    "thermal": {"heat_capacity": 8000, "loss": 10, "target": 880, "max_heating": 30000,
                                "electric": True, "overheat": 1000}}})
-TREATABLE = {"hss_tool": 1, "jaw_plate": 2, "drawing_die": 1, "flat_roll": 1, "groove_roll": 1, "piercing_roll": 1}
+TREATABLE = {"hss_tool": 1, "carbon_tool_steel_tool": 1, "jaw_plate": 2, "drawing_die": 1, "flat_roll": 1, "groove_roll": 1, "piercing_roll": 1}
 ROLL_TREATED_LIFE = 3000  # 轧辊原寿命 2000 块
 for name, n in TREATABLE.items():
     comps = {"mi:heat_treatment": 1}

@@ -56,6 +56,10 @@
     {
       "type": "patchouli:text",
       "text": "$(l)Recipes$()$(li)Molten Pig Iron 1296 mB (≥1200 °C) + Compressed Air 4000 mB → Steel Slag ×1 + Molten Steel 1296 mB (20 s)$(li)Steel Scrap ×1 + Molten Pig Iron 1296 mB (≥1200 °C) + Compressed Air 4000 mB → Steel Slag ×1 + Molten Steel 1440 mB (20 s)$(li)Steel Scrap ×2 + Molten Pig Iron 1296 mB (≥1200 °C) + Compressed Air 4000 mB → Steel Slag ×1 + Molten Steel 1584 mB (20 s)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Molten Pig Iron 1152 mB (≥1200 °C) + Compressed Air 4500 mB → Iron Ingot ×8 + Steel Slag ×1 (20 s)"
     }
   ]
 }

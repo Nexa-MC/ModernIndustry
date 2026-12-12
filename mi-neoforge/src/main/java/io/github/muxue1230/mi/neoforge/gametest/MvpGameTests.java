@@ -138,6 +138,33 @@ public final class MvpGameTests {
         });
     }
 
+    /** 难度曲线阶段 1：钒钛渣钠化焙烧要炉温 800–850 °C；冶炼炉先升温，到了窗口才出五氧化二钒。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1000)
+    public static void vanadiumSaltRoastingWaitsForFurnaceTemperature(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "copper_zinc_plant", ctrl, F, new int[]{1});
+        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
+        FluidPortBlockEntity water = fluidIn(h, ctrl, -1, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, 0, 0, 4);
+        fluidOut(h, ctrl, 1, 0, 4);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), -1, 2, 0, -1, 3, 0);
+        form(h, be, "铜锌冶炼厂");
+        in.setItem(0, new ItemStack(MiItems.VANADIUM_TITANIUM_SLAG.get(), 4));
+        in.setItem(1, new ItemStack(MiItems.ROCK_SALT.get(), 2));
+        in.setItem(2, new ItemStack(Items.COAL, 1));
+        water.tank().fill(new TemperedFluid(Fluids.WATER, 250, Temperature.ofCelsius(25)), false);
+        var logic = (io.github.muxue1230.mi.machines.logic.CopperZincPlantLogic) be.logic();
+        h.runAfterDelay(10, () -> {
+            check(h, logic.furnaceTemperature() < 800, "开炉 10 tick 炉温不应已到 800 °C，实际 " + logic.furnaceTemperature());
+            check(h, out.count(s -> s.is(MiItems.VANADIUM_PENTOXIDE.get())) == 0, "炉温没到不应出五氧化二钒");
+        });
+        h.succeedWhen(() -> {
+            int v = out.count(s -> s.is(MiItems.VANADIUM_PENTOXIDE.get()));
+            check(h, v == 1, "应焙烧出 1 个五氧化二钒，实际 " + v + "，炉温 " + Math.round(logic.furnaceTemperature()) + "，状态 " + reason(be));
+            check(h, logic.furnaceTemperature() >= 800 && logic.furnaceTemperature() <= 850, "炉温应在窗口里");
+        });
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 800)
     public static void acidPlantNeedsCatalystBed(GameTestHelper h) {
         BlockPos ctrl = new BlockPos(4, 2, 2);
@@ -500,6 +527,29 @@ public final class MvpGameTests {
 
     static net.minecraft.world.item.Item part(String material, String form) {
         return MiMaterials.item(MiConstants.id(material), MiConstants.id(form)).orElseThrow();
+    }
+
+    /** 难度曲线阶段 1：车床等机床要热处理过的刀具；碳素工具钢刀具没热处理不行，热处理后可以。 */
+    @GameTest(template = TEMPLATE)
+    public static void machineToolsNeedHeatTreatedCuttingTool(GameTestHelper h) {
+        var level = h.getLevel();
+        ItemStack rod = new ItemStack(part("steel", "rod"));
+        ItemStack casing = new ItemStack(MiBlocks.MACHINE_CASING.get());
+        ItemStack motor = new ItemStack(MiPower.ELECTRIC_MOTOR.get());
+        java.util.function.Function<ItemStack, String> craft = tool -> {
+            var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 2,
+                    List.of(tool.copy(), rod, tool.copy(), casing, motor, casing));
+            return level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level)
+                    .map(r -> net.minecraft.core.registries.BuiltInRegistries.ITEM
+                            .getKey(r.value().assemble(input, level.registryAccess()).getItem()).toString())
+                    .orElse("");
+        };
+        ItemStack raw = new ItemStack(MiItems.CARBON_TOOL_STEEL_TOOL.get());
+        check(h, craft.apply(raw).isEmpty(), "没热处理的碳素工具钢刀具不应能做车床，实际得到 " + craft.apply(raw));
+        ItemStack treated = raw.copy();
+        treated.set(MiDataComponents.HEAT_TREATMENT.get(), 1);
+        check(h, craft.apply(treated).equals("mi:lathe"), "热处理过的碳素工具钢刀具应能做车床，实际得到 " + craft.apply(treated));
+        h.succeed();
     }
 
     /** 只有铣床：钢板铣成齿轮（产切屑），需要车床的钢棒配方不可用。 */

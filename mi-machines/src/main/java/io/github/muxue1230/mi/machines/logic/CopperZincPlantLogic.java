@@ -39,6 +39,9 @@ import java.util.Map;
  *   <li>电解槽（每段一个，1–8）：各自独立做 {@code mi:electrolysis} 配方，原料先用料仓和酸罐里的，不够再从进料口取。</li>
  * </ol>
  * 中间品不进出端口，所以一座厂从精矿直接出高纯铜 / 锌；料仓或气柜满了冶炼炉就停下等。
+ * <p>
+ * 冶炼炉有炉温：配方写了温度窗口（例如钠化焙烧 800–850 °C）时，炉子先升 / 降到窗口中点（每 tick {@value #FURNACE_RATE} °C），
+ * 不在窗口里不计进度；没写温度的配方（铜冶炼、锌焙烧）不受炉温限制。空闲时炉子慢慢冷却。
  */
 public final class CopperZincPlantLogic implements StructureLogic {
     public static final ResourceLocation TYPE = MiConstants.id("copper_zinc_plant");
@@ -49,6 +52,9 @@ public final class CopperZincPlantLogic implements StructureLogic {
     static final long GAS_CAP = 4000;
     static final long ACID_CAP = 1000;
     public static final ReasonCode BUFFER_FULL = ReasonCode.of("buffer_full");
+    static final double FURNACE_RATE = 15;
+    static final double FURNACE_COOL = 2;
+    static final double AMBIENT_C = 20;
 
     /** 一道工段：当前配方 + 进度（tick）。 */
     static final class Unit {
@@ -78,6 +84,8 @@ public final class CopperZincPlantLogic implements StructureLogic {
     private final Map<Item, Integer> bin = new LinkedHashMap<>();
     private final Map<Fluid, Long> tanks = new LinkedHashMap<>();
     private int working;
+    /** 冶炼炉炉温 °C。 */
+    private double furnaceC = AMBIENT_C;
 
     public CopperZincPlantLogic(CompoundTag p) {}
 
@@ -184,7 +192,8 @@ public final class CopperZincPlantLogic implements StructureLogic {
         working = 0;
         boolean active = false;
 
-        // 1. 冶炼炉
+        // 1. 冶炼炉（空闲时冷却）
+        if (furnace.recipe == null) furnaceC = Math.max(AMBIENT_C, furnaceC - FURNACE_COOL * dt);
         active |= runUnit(furnace, recipes(rm, SMELT), ctx, ports, dt, why, (r, p) -> {
             List<ItemStack> keep = new ArrayList<>(), main = new ArrayList<>(), by = new ArrayList<>();
             for (ProcessRecipe.ItemOutput o : r.itemOutputs()) {
@@ -303,6 +312,13 @@ public final class CopperZincPlantLogic implements StructureLogic {
             }
             if (r == null) return false;
         }
+        if (!u.done && u == furnace) {
+            ReasonCode gate = furnaceGate(r, dt);
+            if (gate != null) {
+                if (why[0] == null) why[0] = gate;
+                return false;
+            }
+        }
         if (!u.done) {
             int ticks = ports.affordableTicks(io.github.muxue1230.mi.api.energy.EnergyMedium.ELECTRIC, power(r), dt);
             if (ticks <= 0) {
@@ -327,8 +343,29 @@ public final class CopperZincPlantLogic implements StructureLogic {
         return true;
     }
 
+    /** 炉温调到配方的温度窗口；在窗口里返回 null，否则返回原因（炉温也随之移动一步）。 */
+    private @Nullable ReasonCode furnaceGate(ProcessRecipe r, int dt) {
+        var c = r.conditions();
+        if (c.minTemperature().isEmpty() && c.maxTemperature().isEmpty()) return null;
+        // 配方条件存的是 0.1 K（Temperature 的内部单位），炉温按 °C 算
+        double lo = c.minTemperature().map(io.github.muxue1230.mi.api.unit.Temperature::toCelsius).orElse(-273.0);
+        double hi = c.maxTemperature().map(io.github.muxue1230.mi.api.unit.Temperature::toCelsius).orElse(1e9);
+        double target = c.minTemperature().isPresent() && c.maxTemperature().isPresent() ? (lo + hi) / 2
+                : c.minTemperature().isPresent() ? lo + 25 : hi - 25;
+        double step = FURNACE_RATE * dt;
+        furnaceC = furnaceC < target ? Math.min(target, furnaceC + step) : Math.max(target, furnaceC - step);
+        if (furnaceC < lo) return ReasonCode.TEMPERATURE_LOW;
+        if (furnaceC > hi) return ReasonCode.OVERHEAT;
+        return null;
+    }
+
+    public double furnaceTemperature() {
+        return furnaceC;
+    }
+
     @Override
     public void writeDataPoints(DataPointSink sink) {
+        sink.put("temperature", Math.round(furnaceC));
         sink.put("cells", cells.size());
         sink.put("working", working);
         for (var e : bin.entrySet()) sink.put("bin." + BuiltInRegistries.ITEM.getKey(e.getKey()).getPath(), e.getValue());
@@ -356,11 +393,13 @@ public final class CopperZincPlantLogic implements StructureLogic {
         CompoundTag t = new CompoundTag();
         for (var e : tanks.entrySet()) t.putLong(BuiltInRegistries.FLUID.getKey(e.getKey()).toString(), e.getValue());
         tag.put("tanks", t);
+        tag.putDouble("furnace_c", furnaceC);
     }
 
     @Override
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
         furnace.load(tag.getCompound("furnace"));
+        furnaceC = tag.contains("furnace_c") ? tag.getDouble("furnace_c") : AMBIENT_C;
         tower.load(tag.getCompound("tower"));
         cells.clear();
         for (Tag t : tag.getList("cells", Tag.TAG_COMPOUND)) {

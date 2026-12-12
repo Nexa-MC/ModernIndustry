@@ -971,6 +971,7 @@
   "mi.env.level.2": "moderate",
   "mi.env.level.3": "severe",
   "mi.env.soil_clean": "The soil here is not polluted",
+  "item.mi.carbon_tool_steel_tool": "Carbon Tool Steel Tool",
   "mi.ponder.transport.header": "Robotic Arms and Conveyors",
   "mi.ponder.transport.text_1": "The Robotic Arm grabs items from the container behind it and puts them on the conveyor, funnel or machine port in front",
   "mi.ponder.transport.text_2": "It runs on LV power: 500 J per move, one move every half second",

@@ -47,11 +47,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Recipes$()$(li)Drawing Die ×1 + Water 100 mB → Drawing Die ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)Flat Roll ×1 + Water 100 mB → Flat Roll ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)Groove Roll ×1 + Water 100 mB → Groove Roll ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)"
+      "text": "$(l)Recipes$()$(li)Carbon Tool Steel Tool ×1 + Water 100 mB → Carbon Tool Steel Tool ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)Drawing Die ×1 + Water 100 mB → Drawing Die ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)Flat Roll ×1 + Water 100 mB → Flat Roll ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)High-Speed Steel Tool ×1 + Water 100 mB → High-Speed Steel Tool ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)Wear-Resistant Jaw Plate ×2 + Water 200 mB → Wear-Resistant Jaw Plate ×2 + Low-Pressure Steam 100 mB (20 s, 2 kW electric, ≥820 °C)$(li)Piercing Roll ×1 + Water 100 mB → Piercing Roll ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)"
+      "text": "$(li)Groove Roll ×1 + Water 100 mB → Groove Roll ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)High-Speed Steel Tool ×1 + Water 100 mB → High-Speed Steel Tool ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)$(li)Wear-Resistant Jaw Plate ×2 + Water 200 mB → Wear-Resistant Jaw Plate ×2 + Low-Pressure Steam 100 mB (20 s, 2 kW electric, ≥820 °C)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Piercing Roll ×1 + Water 100 mB → Piercing Roll ×1 + Low-Pressure Steam 50 mB (20 s, 2 kW electric, ≥820 °C)"
     }
   ]
 }

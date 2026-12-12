@@ -7,7 +7,11 @@
   ],
   "key": {
     "T": {
-      "item": "mi:hss_tool"
+      "type": "neoforge:components",
+      "items": "#mi:cutting_tools",
+      "components": {
+        "mi:heat_treatment": 1
+      }
     },
     "G": {
       "item": "minecraft:grindstone"

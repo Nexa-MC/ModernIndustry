@@ -126,7 +126,14 @@
         "per": "batch",
         "replace": {
           "item": "mi:hss_tool",
-          "count": 1
+          "count": 1,
+          "alternatives": [
+            {
+              "item": "mi:carbon_tool_steel_tool",
+              "life": 0.25,
+              "treated": true
+            }
+          ]
         }
       }
     ]

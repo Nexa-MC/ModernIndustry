@@ -1,0 +1,33 @@
+{
+  "type": "mi:process",
+  "process": "mi:converter",
+  "priority": -1,
+  "fluid_inputs": [
+    {
+      "fluid": "mi:molten_pig_iron",
+      "amount": 1152,
+      "min_temperature": 1200
+    },
+    {
+      "fluid": "mi:compressed_air",
+      "amount": 4500
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "minecraft:iron_ingot",
+        "count": 8
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:steel_slag",
+        "count": 1
+      },
+      "byproduct": true
+    }
+  ],
+  "duration": 400
+}

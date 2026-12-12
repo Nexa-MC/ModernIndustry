@@ -1,0 +1,52 @@
+{
+  "type": "mi:process",
+  "process": "mi:copper_smelter",
+  "priority": -3,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:vanadium_titanium_slag"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "tag": "c:dusts/salt"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:coal"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 250
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:vanadium_pentoxide",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:slag",
+        "count": 2
+      },
+      "byproduct": true
+    }
+  ],
+  "conditions": {
+    "min_temperature": 800,
+    "max_temperature": 850
+  },
+  "duration": 300
+}

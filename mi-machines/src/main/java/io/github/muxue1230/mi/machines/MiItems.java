@@ -73,6 +73,8 @@ public final class MiItems {
     // ---- 机加工 ----
     /** 高速钢刀具：机加工中心的耗损件（500 件换一把）。 */
     public static final RegistryRef<Item> HSS_TOOL = simple("hss_tool");
+    /** 碳素工具钢刀具：高速钢之前的刀具，淬火后能装机床；在机加工中心里寿命只有高速钢的 1/4。 */
+    public static final RegistryRef<Item> CARBON_TOOL_STEEL_TOOL = simple("carbon_tool_steel_tool");
     public static final RegistryRef<Item> MACHINED_SHAFT = simple("machined_shaft");
     public static final RegistryRef<Item> STEEL_BALL = simple("steel_ball");
     public static final RegistryRef<Item> BEARING = simple("bearing");

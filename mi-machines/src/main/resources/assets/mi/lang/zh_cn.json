@@ -971,6 +971,7 @@
   "mi.env.level.2": "中度",
   "mi.env.level.3": "重度",
   "mi.env.soil_clean": "这里的土壤没有污染",
+  "item.mi.carbon_tool_steel_tool": "碳素工具钢刀具",
   "mi.ponder.transport.header": "机械臂与传送带",
   "mi.ponder.transport.text_1": "机械臂从背后的容器抓取物品，放到正面的传送带、漏斗或设施端口上",
   "mi.ponder.transport.text_2": "它吃低压电：每半秒动作一次，每次 500 J",
