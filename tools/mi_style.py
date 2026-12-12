@@ -455,6 +455,9 @@ MODULES = {
     "flotation_cell": ((80, 170, 200), ic_flot), "magnetic_separator": ((200, 60, 60), ic_magnet),
     "eddy_current_separator": ((210, 150, 60), ic_magnet),
     "substation_breaker": ((200, 110, 60), ic_breaker), "energy_meter": ((230, 220, 70), ic_meter),
+    "sectioning_stage": ((170, 190, 210), ic_grind), "microscopy_station": ((230, 230, 210), ic_test),
+    "spectrometer": ((150, 110, 200), ic_meter), "five_axis_spindle": ((90, 150, 210), ic_mill),
+    "high_density_battery_module": ((120, 220, 150), ic_battery), "igbt_valve": ((120, 125, 140), ic_breaker),
 }
 
 

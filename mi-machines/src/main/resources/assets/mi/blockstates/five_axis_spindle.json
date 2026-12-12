@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mi:block/five_axis_spindle"
+    }
+  }
+}

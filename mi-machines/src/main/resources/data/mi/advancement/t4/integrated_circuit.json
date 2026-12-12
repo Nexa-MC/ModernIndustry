@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t4/root",
+  "display": {
+    "icon": {
+      "id": "mi:integrated_circuit"
+    },
+    "title": {
+      "translate": "advancements.mi.t4.integrated_circuit.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t4.integrated_circuit.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:integrated_circuit"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

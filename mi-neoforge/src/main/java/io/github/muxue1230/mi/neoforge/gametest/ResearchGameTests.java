@@ -1,0 +1,208 @@
+package io.github.muxue1230.mi.neoforge.gametest;
+
+import io.github.muxue1230.mi.api.MiConstants;
+import io.github.muxue1230.mi.logistics.port.ItemPortBlockEntity;
+import io.github.muxue1230.mi.machines.MiBlocks;
+import io.github.muxue1230.mi.machines.MiItems;
+import io.github.muxue1230.mi.machines.MiPower;
+import io.github.muxue1230.mi.machines.control.plc.PlcBlock;
+import io.github.muxue1230.mi.machines.logic.AssemblyRecipes;
+import io.github.muxue1230.mi.machines.logic.BatteryBankLogic;
+import io.github.muxue1230.mi.machines.logic.MachiningCenterLogic;
+import io.github.muxue1230.mi.machines.logic.PowerConversionLogic;
+import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
+import io.github.muxue1230.mi.machines.research.ResearchTopics;
+import io.github.muxue1230.mi.machines.research.TechnicalDossierItem;
+import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import static io.github.muxue1230.mi.neoforge.gametest.MultiblockGameTests.build;
+import static io.github.muxue1230.mi.neoforge.gametest.MultiblockGameTests.check;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.F;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.TEMPLATE;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.form;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.itemIn;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.itemOut;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.part;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.power;
+import static io.github.muxue1230.mi.neoforge.gametest.MvpGameTests.reason;
+import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.at;
+import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.place;
+import static io.github.muxue1230.mi.neoforge.gametest.ProcessGameTests.put;
+
+/** 难度曲线规格 4.5（阶段 5）：逆向工程实验室、技术资料（不消耗输入）和四个研究主题的效果。 */
+@GameTestHolder(MiConstants.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class ResearchGameTests {
+    private ResearchGameTests() {}
+
+    static ItemStack dossier(String topic) {
+        return TechnicalDossierItem.of(MiItems.TECHNICAL_DOSSIER.get(), MiConstants.id(topic));
+    }
+
+    /** 把控制器周围一圈里的某种方块换成另一种（结构里 any_of 的格子）。 */
+    static int swap(GameTestHelper h, BlockPos ctrl, Block from, Block to) {
+        int n = 0;
+        for (int x = -3; x <= 3; x++) for (int y = -2; y <= 3; y++) for (int z = 0; z <= 4; z++) {
+            BlockPos p = at(h, ctrl, F, x, y, z);
+            if (h.getLevel().getBlockState(p).is(from)) {
+                put(h, p, to.defaultBlockState());
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** 研究主题从数据加载；进度触发器 mi:structure_formed 已注册。 */
+    @GameTest(template = TEMPLATE)
+    public static void researchTopicsAndTriggerLoaded(GameTestHelper h) {
+        for (String t : new String[]{"high_density_cell", "igbt_module", "five_axis_spindle", "high_speed_processor"}) {
+            check(h, ResearchTopics.INSTANCE.get(MiConstants.id(t)).isPresent(), "应加载研究主题 " + t);
+        }
+        check(h, BuiltInRegistries.TRIGGER_TYPES.containsKey(ResourceLocation.fromNamespaceAndPath("mi", "structure_formed")),
+                "应注册进度触发器 mi:structure_formed");
+        // 带不消耗输入（技术资料）的装配配方不进手工装配台
+        var rm = h.getLevel().getRecipeManager();
+        check(h, AssemblyRecipes.all(rm).stream().noneMatch(r -> r.value().itemInputs().stream().anyMatch(i -> !i.consumed())),
+                "手工装配台不应做要技术资料的配方");
+        h.succeed();
+    }
+
+    /** 进度（7 个时代根节点）已加载；废弃矿井宝箱经全局战利品修饰器追加 MI 的小表（只加不改原版）。 */
+    @GameTest(template = TEMPLATE)
+    public static void progressionAndLootLoaded(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        for (String era : new String[]{"t0", "t1", "t2", "t3", "t4", "t5", "t6"}) {
+            check(h, server.getAdvancements().get(MiConstants.id(era + "/root")) != null, "应加载进度 mi:" + era + "/root");
+        }
+        check(h, server.getAdvancements().get(MiConstants.id("t5/reverse_engineering_lab")) != null, "应加载实验室进度");
+        var table = server.reloadableRegistries().getLootTable(
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                        ResourceLocation.withDefaultNamespace("chests/abandoned_mineshaft")));
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(h.getLevel())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.ZERO)
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+        boolean mi = false;
+        for (int i = 0; i < 80 && !mi; i++) {
+            for (ItemStack s : table.getRandomItems(params)) {
+                if (BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals("mi")) mi = true;
+            }
+        }
+        check(h, mi, "废弃矿井宝箱 80 次都没出现 MI 物品：战利品修饰器没生效");
+        h.succeed();
+    }
+
+    /** 晶圆线做 IGBT 阀组：技术资料是不消耗输入，配方做完仍在设施里；没有资料时不开工。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1200)
+    public static void dossierStaysInFacility(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 1, 1);
+        ControllerBlockEntity be = build(h, "wafer_fab", ctrl, F, new int[]{2});
+        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, -1, 0, 0);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 2, 0, 0, 2, 0, -1);
+        put(h, at(h, ctrl, F, 0, 1, 2), MiBlocks.HEPA_FILTER.get().defaultBlockState());
+        put(h, at(h, ctrl, F, 0, 1, 3), MiBlocks.HEPA_FILTER.get().defaultBlockState());
+        form(h, be, "晶圆线");
+        in.setItem(0, new ItemStack(MiBlocks.POWER_VALVE.get().asItem(), 1));
+        in.setItem(1, new ItemStack(MiItems.SILICON_WAFER.get(), 1));
+        in.setItem(2, new ItemStack(part("copper", "plate"), 1));
+        h.runAfterDelay(60, () -> {
+            check(h, in.count(s -> s.is(MiItems.SILICON_WAFER.get())) == 1, "没有技术资料时不应开工，状态 " + reason(be));
+            in.setItem(3, dossier("five_axis_spindle")); // 主题不对也不行
+        });
+        h.runAfterDelay(120, () -> {
+            check(h, in.count(s -> s.is(MiItems.SILICON_WAFER.get())) == 1, "主题不对的资料不应算数，状态 " + reason(be));
+            in.setItem(3, dossier("igbt_module"));
+        });
+        h.runAfterDelay(140, () -> h.succeedWhen(() -> {
+            check(h, out.count(s -> s.is(MiBlocks.IGBT_VALVE.get().asItem())) == 1, "应做出 1 个 IGBT 阀组，状态 " + reason(be));
+            check(h, in.count(s -> s.is(MiItems.TECHNICAL_DOSSIER.get())) == 1, "技术资料应留在进料口里");
+        }));
+    }
+
+    /** 储能站：全换成高能量密度电池模块，1 段容量翻倍。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void highDensityBatteryDoublesCapacity(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 1, 1);
+        ControllerBlockEntity be = build(h, "battery_bank", ctrl, F, new int[]{1});
+        place(h, at(h, ctrl, F, -2, 0, 0), MiPower.MV_ENERGY_PORT.get(), EnergyPortBlockEntity.class);
+        int n = swap(h, ctrl, MiBlocks.BATTERY_MODULE.get(), MiBlocks.HIGH_DENSITY_BATTERY_MODULE.get());
+        check(h, n == 15, "1 段应有 15 块电池模块，实际 " + n);
+        form(h, be, "储能站");
+        long cap = ((BatteryBankLogic) be.logic()).capacity();
+        check(h, cap == 200_000_000L, "全换高能量密度模块后 1 段应为 200 MJ，实际 " + cap);
+        h.succeed();
+    }
+
+    /** 整流站：功率阀组全换成 IGBT 阀组，损耗减半（97% → 98.5%）。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void igbtHalvesConverterLoss(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 4);
+        ControllerBlockEntity be = build(h, "rectifier_station", ctrl, F, new int[0]);
+        place(h, at(h, ctrl, F, -1, 0, 0), MiPower.MV_ENERGY_PORT.get(), EnergyPortBlockEntity.class);
+        place(h, at(h, ctrl, F, 1, 0, 0), MiPower.MV_ENERGY_OUTPUT_PORT.get(), EnergyPortBlockEntity.class);
+        int n = swap(h, ctrl, MiBlocks.POWER_VALVE.get(), MiBlocks.IGBT_VALVE.get());
+        check(h, n > 0, "整流站里应有功率阀组");
+        form(h, be, "整流站");
+        double eff = ((PowerConversionLogic) be.logic()).efficiency();
+        check(h, Math.abs(eff - 0.985) < 1e-6, "全换 IGBT 后效率应为 98.5%，实际 " + eff);
+        h.succeed();
+    }
+
+    /** 机加工中心：一台五轴联动主轴算两台铣床。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void fiveAxisSpindleCountsTwice(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 2, 1);
+        ControllerBlockEntity be = build(h, "machining_center", ctrl, F, new int[0]);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 2, 0, 0, 2, 0, -1);
+        put(h, at(h, ctrl, F, -1, 0, 1), MiBlocks.FIVE_AXIS_SPINDLE.get().defaultBlockState());
+        form(h, be, "机加工中心");
+        h.succeedWhen(() -> {
+            int st = ((MachiningCenterLogic) be.logic()).shop().stations();
+            check(h, st == 2, "五轴联动主轴应算 2 个铣削工位，实际 " + st);
+        });
+    }
+
+    /** PLC 装高速数据处理器：指令上限翻倍，再装一次不吃物品。 */
+    @GameTest(template = TEMPLATE)
+    public static void highSpeedProcessorDoublesPlcBudget(GameTestHelper h) {
+        BlockPos pos = h.absolutePos(new BlockPos(2, 1, 2));
+        put(h, pos, io.github.muxue1230.mi.machines.MiControl.PLC.get().defaultBlockState());
+        var plc = (PlcBlock.PlcBlockEntity) h.getLevel().getBlockEntity(pos);
+        int before = plc.instructionLimit();
+        check(h, plc.installProcessor(), "第一次应能装上");
+        check(h, !plc.installProcessor(), "已经装了不应再装");
+        check(h, plc.instructionLimit() == before * 2, "指令上限应翻倍：" + before + " → " + plc.instructionLimit());
+        h.succeed();
+    }
+
+    /** 逆向工程实验室：缺分析模块不成型；三台齐全、两台过滤单元后开工，吃掉下界之星和样件。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void reverseEngineeringLabStarts(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 1, 1);
+        ControllerBlockEntity be = build(h, "reverse_engineering_lab", ctrl, F, new int[0]);
+        ItemPortBlockEntity in = itemIn(h, ctrl, -2, 0, 0);
+        itemOut(h, ctrl, -1, 0, 0);
+        power(h, ctrl, MiPower.MV_ENERGY_PORT.get(), 2, 0, 0, 2, 0, -1);
+        put(h, at(h, ctrl, F, -1, 0, 2), MiBlocks.SECTIONING_STAGE.get().defaultBlockState());
+        put(h, at(h, ctrl, F, 0, 0, 2), MiBlocks.MICROSCOPY_STATION.get().defaultBlockState());
+        check(h, !be.tryForm(null, true), "缺成分分析仪时不应成型");
+        put(h, at(h, ctrl, F, 1, 0, 2), MiBlocks.SPECTROMETER.get().defaultBlockState());
+        put(h, at(h, ctrl, F, -1, 1, 1), MiBlocks.HEPA_FILTER.get().defaultBlockState());
+        put(h, at(h, ctrl, F, 1, 1, 1), MiBlocks.HEPA_FILTER.get().defaultBlockState());
+        form(h, be, "逆向工程实验室");
+        in.setItem(0, new ItemStack(Items.NETHER_STAR, 1));
+        in.setItem(1, new ItemStack(MiBlocks.BATTERY_MODULE.get().asItem(), 1));
+        h.succeedWhen(() -> check(h, in.count(s -> s.is(Items.NETHER_STAR)) == 0 && in.count(s -> s.is(MiBlocks.BATTERY_MODULE.get().asItem())) == 0,
+                "应开始分析（吃掉下界之星和电池模块），状态 " + reason(be)));
+    }
+}

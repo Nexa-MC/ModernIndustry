@@ -234,6 +234,28 @@ public final class MiBlocks {
             () -> io.github.muxue1230.mi.platform.MiPlatform.get().createBlockEntityType(
                     io.github.muxue1230.mi.machines.world.LegacyPlaceholderBlock.PlaceholderBlockEntity::new, LEGACY_PLACEHOLDER.get()));
 
+    // ---- 开发规格 v1 §4.5：逆向工程实验室与研究主题的成果 ----
+    /** 分析能力：切片、显微、成分分析（合并取最大值，衍生模组可以注册更强的同名能力模块）。 */
+    public static final StructureCapability SECTIONING =
+            StructureCapability.register(io.github.muxue1230.mi.api.MiConstants.id("analysis/sectioning"), io.github.muxue1230.mi.api.capability.MergeRule.MAX);
+    public static final StructureCapability MICROSCOPY =
+            StructureCapability.register(io.github.muxue1230.mi.api.MiConstants.id("analysis/microscopy"), io.github.muxue1230.mi.api.capability.MergeRule.MAX);
+    public static final StructureCapability SPECTROMETRY =
+            StructureCapability.register(io.github.muxue1230.mi.api.MiConstants.id("analysis/spectrometry"), io.github.muxue1230.mi.api.capability.MergeRule.MAX);
+    /** 逆向工程实验室（T5）：三台分析模块 + 洁净度 2，拆解下界之星、写成技术资料。 */
+    public static final RegistryRef<ControllerBlock> REVERSE_ENGINEERING_LAB_CONTROLLER = controller("reverse_engineering_lab_controller");
+    /** 精密切片台（金刚石线锯）、显微观察台（白光 LED + 石英透镜）、成分分析仪（铂电极）。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> SECTIONING_STAGE = module("sectioning_stage", Map.of(SECTIONING, 1L));
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> MICROSCOPY_STATION = module("microscopy_station", Map.of(MICROSCOPY, 1L));
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> SPECTROMETER = module("spectrometer", Map.of(SPECTROMETRY, 1L));
+    /** 研究主题「高能量密度储能电芯」：储能站里每块算两块普通电池模块的容量。 */
+    public static final RegistryRef<CasingBlock> HIGH_DENSITY_BATTERY_MODULE = casing("high_density_battery_module", MapColor.COLOR_LIGHT_GREEN, SoundType.METAL, 4f);
+    /** 研究主题「大功率 IGBT 模块」：替换变换站的功率阀组，全换上时损耗减半。 */
+    public static final RegistryRef<CasingBlock> IGBT_VALVE = casing("igbt_valve", MapColor.COLOR_LIGHT_GRAY, SoundType.METAL, 4f);
+    /** 研究主题「五轴联动主轴」：装在机加工中心的工位槽里，一台顶两台铣床。 */
+    public static final RegistryRef<io.github.muxue1230.mi.machines.module.MachineModuleBlock> FIVE_AXIS_SPINDLE =
+            module("five_axis_spindle", Map.of(StructureCapability.operation(io.github.muxue1230.mi.api.MiConstants.id("milling")), 2L));
+
     private MiBlocks() {}
 
     private static RegistryRef<ControllerBlock> controller(String name) {

@@ -204,6 +204,17 @@ public final class MiItems {
     public static final RegistryRef<Item> THERMOELECTRIC_LEG = simple("thermoelectric_leg");
     /** 末影频率基准（规格 4.4 末影珍珠 = 恒温晶振 / 原子钟一类的高稳频率基准）：做 PMU 和微波中继。 */
     public static final RegistryRef<Item> FREQUENCY_REFERENCE = simple("frequency_reference");
+    /** 下界石英透镜：显微观察台的物镜。 */
+    public static final RegistryRef<Item> QUARTZ_LENS = simple("quartz_lens");
+    /** 技术资料（开发规格 v1 §4.5）：带研究主题，是一批高科技配方的不消耗输入。 */
+    public static final RegistryRef<Item> TECHNICAL_DOSSIER = register("technical_dossier",
+            () -> new io.github.muxue1230.mi.machines.research.TechnicalDossierItem(new Item.Properties().stacksTo(16)
+                    .rarity(net.minecraft.world.item.Rarity.RARE)));
+    /** 研究主题「高速数据处理器」：装进可编程控制器，每周期指令预算翻倍。 */
+    public static final RegistryRef<Item> HIGH_SPEED_PROCESSOR = simple("high_speed_processor");
+    /** 矿床勘探笔记（开发规格 v1 §4.7）：废弃矿井箱子里的旧笔记，读一次告诉你附近矿床的大致方向。 */
+    public static final RegistryRef<Item> DEPOSIT_SURVEY_NOTE = register("deposit_survey_note",
+            () -> new io.github.muxue1230.mi.machines.world.DepositSurveyNoteItem(new Item.Properties().stacksTo(16)));
 
     private MiItems() {}
 

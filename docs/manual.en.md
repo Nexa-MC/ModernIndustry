@@ -176,6 +176,26 @@ The wafer fab's cleanliness = the number of HEPA filter units; if a recipe's inp
 - **Superconductors**: electric arc furnace: titanium tetrachloride + aluminum powder → titanium sponge; titanium sponge + tin + copper → titanium-tin superconducting wire; superconducting cable has zero resistance (EHV tier).
 - **Flow Battery**: modular; each section is a layer of flow stack (1 MW) and a 16 m³ electrolyte tank; capacity = vanadium electrolyte filled × 50 kJ/mB (at most 800 MJ per section), 90% each way. Vanadium electrolyte is made in the chemical reactor from vanadium pentoxide + sulfuric acid.
 - **EHV grid**: EHV bundled conductor (0.05 mΩ per block), EHV energy port, EHV circuit breaker; the EHV substation is 5×3×5, EHV ↔ HV, 200 MW, 99% efficient.
+- **Reverse Engineering Lab**: 5×3×3, three required analysis module slots (precision sectioning stage, microscopy station, composition spectrometer) and two clean-filter slots in the roof; needs cleanliness ≥ 2 (two filters, or build it inside a cleanroom). A nether star + one research sample → one **technical dossier** with a research topic, 20 minutes at 200 kW. Research locks no recipe: recipes are always visible, and the dossier is just one **non-consumed** input that sits in the facility (in the head station of an assembly line) and stays there when the recipe finishes. Copy a dossier on an assembly line: 8 paper + ink sac + advanced control board, and the original stays.
+  - High-density energy cell (sample: battery module) → high-density battery module: counts as two in a battery bank, and mixes with ordinary modules.
+  - High-power IGBT module (sample: power valve) → IGBT valve: made in the wafer fab, replaces a converter station's power valves; with all of them replaced the station loses half as much.
+  - Five-axis spindle (sample: milling machine) → five-axis spindle: goes in a machining center's station slot and counts as two milling machines.
+  - High-speed data processor (sample: integrated circuit) → high-speed processor: right-click a PLC with it to install; doubles the instruction budget per cycle and drops back when the PLC is broken.
+  - Research topics are data: `data/<namespace>/mi/research/<topic>.json` with `field`, `icon` (an item) and `unlocks` (a descriptive list of results); name and description come from the lang keys `research.<namespace>.<topic>` and `.desc`. A recipe uses a dossier by listing an ingredient with the `mi:research_topic` component and `"consumed": false` in `item_inputs`.
+
+### Milestones (advancements)
+
+The vanilla advancement screen has seven Modern Industry tabs, one per era. They only record how far you've come: no rewards, nothing locked.
+
+<!-- milestones:start -->
+- **T0**: Modern Industry: Before Power (Get a hand crusher, a brick furnace or coke oven bricks); Crank It (Crush iron ore by hand); Brick by Brick (Form a brick furnace); Dry Distillation (Form a coke oven); Better Than Coal (Get coke)
+- **T1**: Iron and Steam (Make a blast furnace or boiler controller); Hot Metal (Form a blast furnace); Let There Be Power (Form a steam turbine); Step Down (Form a substation); Froth (Form a flotation plant)
+- **T2**: The Steel Age (Get a steel ingot); Blow Oxygen (Form a converter); Continuous (Form a continuous caster); Chips Fly (Form a machining center); Nonferrous (Form a copper-zinc plant); Crack It (Form a petrochemical plant); Solid Electricity (Get an aluminum ingot)
+- **T3**: A Reason to Go to the Nether (Make rock wool from basalt); No Coke Needed (Form a direct reduction furnace); High Voltage (Form an HV substation)
+- **T4**: Wafer Thin (Slice a silicon wafer); Grow a Crystal (Form a crystal puller); Chip Off the Old Block (Make an integrated circuit); Stored Away (Form a battery bank)
+- **T5**: Pressure Makes Diamonds (Make an industrial diamond); Six Anvils (Form a cubic press); Combined Cycle (Form a gas turbine); Single Crystal Blades (Form a precision casting furnace); Failure Analysis (Form a reverse engineering lab); What Was It Made Of? (Write your first technical dossier)
+- **T6**: Automate Everything (Make a programmable controller); Plant Manager (Make a factory controller); Control Room (Make a telemetry board)
+<!-- milestones:end -->
 
 ## 4 Energy
 

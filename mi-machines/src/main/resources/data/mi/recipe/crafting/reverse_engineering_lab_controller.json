@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AKA",
+    "ARA",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "K": {
+      "item": "mi:advanced_control_board"
+    },
+    "R": {
+      "item": "mi:robotic_arm"
+    }
+  },
+  "result": {
+    "id": "mi:reverse_engineering_lab_controller",
+    "count": 1
+  }
+}

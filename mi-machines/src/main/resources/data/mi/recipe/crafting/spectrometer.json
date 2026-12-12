@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WAW",
+    "SKS",
+    "SCS"
+  ],
+  "key": {
+    "W": {
+      "tag": "c:wires/platinum"
+    },
+    "A": {
+      "item": "mi:advanced_control_board"
+    },
+    "K": {
+      "item": "mi:industrial_glass"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "C": {
+      "item": "mi:machine_casing"
+    }
+  },
+  "result": {
+    "id": "mi:spectrometer",
+    "count": 1
+  }
+}

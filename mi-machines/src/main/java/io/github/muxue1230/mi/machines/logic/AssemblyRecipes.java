@@ -28,7 +28,7 @@ public final class AssemblyRecipes {
     public static List<RecipeHolder<ProcessRecipe>> all(RecipeManager rm) {
         List<RecipeHolder<ProcessRecipe>> out = new ArrayList<>();
         for (RecipeHolder<ProcessRecipe> h : line(rm)) {
-            boolean manual = true;
+            boolean manual = h.value().itemInputs().stream().allMatch(ProcessRecipe.ItemInput::consumed);
             for (ProcessRecipe.Operation o : h.value().operations()) if (!o.operation().getPath().equals("fastening")) manual = false;
             if (manual) out.add(h);
         }

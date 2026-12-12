@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t5/root",
+  "display": {
+    "icon": {
+      "id": "mi:reverse_engineering_lab_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t5.reverse_engineering_lab.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t5.reverse_engineering_lab.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:reverse_engineering_lab"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

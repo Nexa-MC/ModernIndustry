@@ -120,7 +120,10 @@ class ProcessCategory implements IRecipeCategory<RecipeHolder<ProcessRecipe>> {
         ProcessRecipe r = holder.value();
         int i = 0;
         for (ProcessRecipe.ItemInput in : r.itemInputs()) {
-            b.addInputSlot(1 + (i % COLS) * 18, 1 + (i / COLS) * 18).setStandardSlotBackground().addItemStacks(stacks(in));
+            var slot = b.addInputSlot(1 + (i % COLS) * 18, 1 + (i / COLS) * 18).setStandardSlotBackground().addItemStacks(stacks(in));
+            if (!in.consumed()) {
+                slot.addRichTooltipCallback((view, t) -> t.add(Component.translatable("mi.jei.not_consumed").withStyle(ChatFormatting.AQUA)));
+            }
             i++;
         }
         int step = 0;

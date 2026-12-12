@@ -126,7 +126,7 @@ public final class MachiningCenterLogic implements StructureLogic, io.github.mux
                         if (ports.countItems(in.ingredient()) < in.count()) ok = false;
                     }
                     if (!ok) continue;
-                    for (ProcessRecipe.ItemInput in : h.value().itemInputs()) ports.extractItems(in.ingredient(), in.count());
+                    for (ProcessRecipe.ItemInput in : h.value().itemInputs()) if (in.consumed()) ports.extractItems(in.ingredient(), in.count());
                     return h;
                 }
                 return null;

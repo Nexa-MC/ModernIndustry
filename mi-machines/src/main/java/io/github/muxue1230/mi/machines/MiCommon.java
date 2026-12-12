@@ -54,6 +54,8 @@ public final class MiCommon {
             MiTransport.init();
             MiWorldGen.init();
             io.github.muxue1230.mi.machines.env.MiEnvironment.init();
+            io.github.muxue1230.mi.platform.MiPlatform.get().events().registerServerReloadListener(
+                    io.github.muxue1230.mi.api.MiConstants.id("research_topics"), io.github.muxue1230.mi.machines.research.ResearchTopics.INSTANCE);
             io.github.muxue1230.mi.machines.gui.MiMenus.init();
         }
     }

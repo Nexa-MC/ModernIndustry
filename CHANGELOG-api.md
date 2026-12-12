@@ -8,6 +8,11 @@
 **新增**
 - `energy.CurrentType`（AC / DC / ANY）与 `EnergyPort.currentType()`（默认 ANY）：交直流电网（主规格 4.6）。
 
+**公开的数据格式**（不是 Java 接口，衍生模组用自己的命名空间写数据即可）
+- 研究主题：`data/<ns>/mi/research/<path>.json`，字段 `field`（领域）、`icon`（图标物品 id）、`unlocks`（成果物品 id 列表，只作说明）；名称和说明走语言键 `research.<ns>.<path>` 与 `research.<ns>.<path>.desc`。主题 id 是 `<ns>:<path>`，写在技术资料的数据组件 `mi:research_topic` 上。
+- `mi:process` 配方的 `item_inputs` 条目新增可选字段 `"consumed"`（默认 `true`）。写 `false` 的输入只要求在设施里，配方完成后留在原位，只需要一份（不随并行批数翻倍）。配合 `{"type": "neoforge:components", "items": "mi:technical_dossier", "components": {"mi:research_topic": "<ns>:<path>"}}` 就是「需要某主题的技术资料」。手工装配台不做带不消耗输入的配方。
+- 进度触发器 `mi:structure_formed`：`{"trigger": "mi:structure_formed", "conditions": {"structure": "<结构 id>"}}`，结构成型时给 24 格内的玩家触发；不写 `structure` 时任何结构都算。
+
 ## 0.4.0（2026-12-11）
 
 无破坏性变更，0.3.0 的代码可以直接升级。

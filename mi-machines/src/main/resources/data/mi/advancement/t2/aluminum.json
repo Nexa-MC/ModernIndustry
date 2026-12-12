@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t2/root",
+  "display": {
+    "icon": {
+      "id": "mi:aluminum_smelter_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t2.aluminum.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t2.aluminum.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/aluminum"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

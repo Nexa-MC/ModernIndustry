@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t5/root",
+  "display": {
+    "icon": {
+      "id": "mi:precision_casting_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t5.precision_casting.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t5.precision_casting.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:precision_casting"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

@@ -76,6 +76,20 @@ public final class BatteryBankLogic implements StructureLogic, io.github.muxue12
         return capacity <= 0 ? 0 : stored * 100.0 / capacity;
     }
 
+    /** 高能量密度电池模块（研究主题）占全部电池模块的比例：每块算两块的容量。 */
+    private double highDensityShare;
+
+    public double highDensityShare() {
+        return highDensityShare;
+    }
+
+    @Override
+    public void onFormed(StructureContext ctx) {
+        int hd = ctx.memberCount(io.github.muxue1230.mi.machines.MiBlocks.HIGH_DENSITY_BATTERY_MODULE.get());
+        int std = ctx.memberCount(io.github.muxue1230.mi.machines.MiBlocks.BATTERY_MODULE.get());
+        highDensityShare = hd + std == 0 ? 0 : hd / (double) (hd + std);
+    }
+
     @Override
     public void tick(StructureContext ctx, int dt) {
         int segments = Math.max(1, ctx.segmentCount());
@@ -91,7 +105,7 @@ public final class BatteryBankLogic implements StructureLogic, io.github.muxue12
             electrolyteHeld = Math.min(electrolyteHeld, tank);
             capacity = electrolyteHeld * joulesPerMb;
         } else {
-            capacity = capacityPerSegment * segments;
+            capacity = Math.round(capacityPerSegment * segments * (1 + highDensityShare));
         }
         stored = Math.min(stored, capacity);
         int step = Math.min(dt, 20);

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LQL",
+    "QAQ",
+    "SCS"
+  ],
+  "key": {
+    "L": {
+      "item": "mi:white_led"
+    },
+    "Q": {
+      "item": "mi:quartz_lens"
+    },
+    "A": {
+      "item": "mi:advanced_control_board"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "C": {
+      "item": "mi:machine_casing"
+    }
+  },
+  "result": {
+    "id": "mi:microscopy_station",
+    "count": 1
+  }
+}

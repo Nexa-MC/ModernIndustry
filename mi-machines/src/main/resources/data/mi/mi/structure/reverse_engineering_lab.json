@@ -1,0 +1,91 @@
+{
+  "kind": "fixed",
+  "controller": "mi:reverse_engineering_lab_controller",
+  "keys": {
+    "C": "mi:machine_casing",
+    "G": "mi:industrial_glass",
+    "P": {
+      "port": [
+        "item",
+        "energy"
+      ],
+      "else": "mi:machine_casing"
+    },
+    "1": {
+      "slot": "sectioning"
+    },
+    "2": {
+      "slot": "microscopy"
+    },
+    "3": {
+      "slot": "spectrometry"
+    },
+    "H": {
+      "slot": "filter"
+    }
+  },
+  "slots": {
+    "sectioning": {
+      "modules": [
+        "mi:sectioning_stage"
+      ],
+      "required": true
+    },
+    "microscopy": {
+      "modules": [
+        "mi:microscopy_station"
+      ],
+      "required": true
+    },
+    "spectrometry": {
+      "modules": [
+        "mi:spectrometer"
+      ],
+      "required": true
+    },
+    "filter": {
+      "modules": [
+        "mi:hepa_filter"
+      ],
+      "required": false
+    }
+  },
+  "layers": [
+    {
+      "rows": [
+        "CCCCC",
+        "CCCCC",
+        "CCCCC"
+      ]
+    },
+    {
+      "rows": [
+        "PP@PP",
+        "G...G",
+        "C123C"
+      ]
+    },
+    {
+      "rows": [
+        "CCCCC",
+        "CHCHC",
+        "CCCCC"
+      ]
+    }
+  ],
+  "ports": {
+    "item": {
+      "min": 0,
+      "max": 3
+    },
+    "energy": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "logic": "mi:process_machine",
+  "parameters": {
+    "process": "mi:reverse_engineering",
+    "tick_interval": 10
+  }
+}

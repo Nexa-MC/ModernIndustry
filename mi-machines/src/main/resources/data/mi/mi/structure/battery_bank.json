@@ -3,7 +3,12 @@
   "controller": "mi:battery_bank_controller",
   "keys": {
     "C": "mi:machine_casing",
-    "B": "mi:battery_module",
+    "B": {
+      "any_of": [
+        "mi:battery_module",
+        "mi:high_density_battery_module"
+      ]
+    },
     "P": {
       "port": "energy",
       "else": "mi:machine_casing"

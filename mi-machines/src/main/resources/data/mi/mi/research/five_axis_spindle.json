@@ -1,0 +1,7 @@
+{
+  "field": "machining",
+  "icon": "mi:five_axis_spindle",
+  "unlocks": [
+    "mi:five_axis_spindle"
+  ]
+}

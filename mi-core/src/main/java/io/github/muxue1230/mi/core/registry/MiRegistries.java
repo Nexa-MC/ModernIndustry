@@ -29,6 +29,7 @@ public final class MiRegistries {
     public static final Registrar<RecipeType<?>> RECIPE_TYPES = registrar(Registries.RECIPE_TYPE);
     public static final Registrar<RecipeSerializer<?>> RECIPE_SERIALIZERS = registrar(Registries.RECIPE_SERIALIZER);
     public static final Registrar<CreativeModeTab> CREATIVE_TABS = registrar(Registries.CREATIVE_MODE_TAB);
+    public static final Registrar<net.minecraft.advancements.CriterionTrigger<?>> TRIGGERS = registrar(Registries.TRIGGER_TYPE);
 
     /** 创造模式物品栏内容：按登记顺序显示。 */
     private static final List<Supplier<? extends Item>> TAB_CONTENTS = new ArrayList<>();

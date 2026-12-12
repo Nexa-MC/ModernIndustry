@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t6/root",
+  "display": {
+    "icon": {
+      "id": "mi:factory_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t6.factory_controller.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t6.factory_controller.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:factory_controller"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

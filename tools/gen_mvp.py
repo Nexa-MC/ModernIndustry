@@ -37,7 +37,12 @@ def recipe(process, name, items_in=(), fluids_in=(), items_out=(), fluids_out=()
     if priority:
         r["priority"] = priority
     if items_in:
-        r["item_inputs"] = [{"ingredient": item(i), "count": n} for i, n in items_in]
+        r["item_inputs"] = []
+        for e in items_in:
+            d = {"ingredient": e[0] if isinstance(e[0], dict) else item(e[0]), "count": e[1]}
+            if len(e) > 2 and e[2] is False:
+                d["consumed"] = False  # 不消耗：像模具一样留在设施里（技术资料）
+            r["item_inputs"].append(d)
     if fluids_in:
         r["fluid_inputs"] = []
         for f in fluids_in:
@@ -48,7 +53,8 @@ def recipe(process, name, items_in=(), fluids_in=(), items_out=(), fluids_out=()
     if items_out:
         r["item_outputs"] = []
         for o in items_out:
-            d = {"result": {"id": o[0], "count": o[1]}, "byproduct": o[3] if len(o) > 3 else False}
+            res = dict(o[0], count=o[1]) if isinstance(o[0], dict) else {"id": o[0], "count": o[1]}
+            d = {"result": res, "byproduct": o[3] if len(o) > 3 else False}
             if len(o) > 2 and o[2] < 1:
                 d["chance"] = o[2]
             r["item_outputs"].append(d)
@@ -293,7 +299,7 @@ structure("machining_center", {
     "kind": "fixed", "controller": "mi:machining_center_controller",
     "keys": {"C": "mi:machine_casing", "F": "mi:steel_frame", "P": port(["item", "fluid", "energy"]),
              "1": {"slot": "station_1"}, "2": {"slot": "station_2"}, "3": {"slot": "station_3"}, "4": {"slot": "station_4"}},
-    "slots": {f"station_{i}": {"modules": list(OPS.values()), "required": False} for i in range(1, 5)},
+    "slots": {f"station_{i}": {"modules": list(OPS.values()) + ["mi:five_axis_spindle"], "required": False} for i in range(1, 5)},
     "layers": [{"rows": ["CCCCC"] * 5},
                {"rows": ["PP@PP", "C1.2C", "C...C", "C3.4C", "CCPCC"]},
                {"rows": ["FCCCF", "C...C", "C...C", "C...C", "FCCCF"]},
@@ -344,9 +350,10 @@ structure("assembly_station", {
     "parameters": {"power": 4000}})
 
 
-def assembly(name, base, steps, result):
+def assembly(name, base, steps, result, keep=()):
     """装配配方：基件 + 有序工序。steps: (零件或 None, 工序)；零件缺省工序为紧固。
-    item_inputs = 基件 + 各道零件（手工装配台只做全是紧固的配方，每道 20 s）；装配线每道 4 s。"""
+    item_inputs = 基件 + 各道零件（手工装配台只做全是紧固的配方，每道 20 s）；装配线每道 4 s。
+    keep：不消耗的输入（技术资料），放在线头工位里，配方做完留在原位；有它的配方手工装配台不做。"""
     steps = [(s, "fastening") if isinstance(s[0], str) else s for s in steps]
     parts = [p for p, _ in steps if p]
     ops = []
@@ -355,7 +362,7 @@ def assembly(name, base, steps, result):
         if p:
             o["part"] = {"ingredient": item(p[0]), "count": p[1]}
         ops.append(o)
-    recipe("assembly", name, [base] + parts, [], [result], duration=80, energy=("electric", 4000),
+    recipe("assembly", name, [base] + parts + [(k[0], k[1], False) for k in keep], [], [result], duration=80, energy=("electric", 4000),
            extra={"operations": ops})
 
 
@@ -770,7 +777,8 @@ assembly("advanced_control_board", ("mi:control_board", 1),
 # 储能站：模块化，每段一层电池模块（100 MJ、250 kW），1–16 段；MV 电能口进出
 structure("battery_bank", {
     "kind": "modular", "controller": "mi:battery_bank_controller",
-    "keys": {"C": "mi:machine_casing", "B": "mi:battery_module", "P": {"port": "energy", "else": "mi:machine_casing"}},
+    "keys": {"C": "mi:machine_casing", "B": {"any_of": ["mi:battery_module", "mi:high_density_battery_module"]},
+             "P": {"port": "energy", "else": "mi:machine_casing"}},
     "head": [["CCCCC", "CCCCC"], ["PP@PP", "CCCCC"], ["CCCCC", "CCCCC"]],
     "segments": [{"name": "rack", "layers": [["BBBBB"], ["BBBBB"], ["BBBBB"]], "min": 1, "max": 16}],
     "tail": [["CCCCC"], ["CPPPC"], ["CCCCC"]],
@@ -874,7 +882,7 @@ write("mi/fluid/vanadium_electrolyte.json", {"density": 1350, "specific_heat": 3
 
 # ======================== 交直流电网：电力电子变换站（主规格 4.6） ========================
 # 进线口取电、出线口送电；整流 / 逆变只在同电压等级之间，DC-DC 跨等级；直流换流站扳手切换整流 / 逆变
-_VALVE_KEYS = {"C": "mi:machine_casing", "V": "mi:power_valve", "K": "mi:copper_coil", "S": "mi:steel_frame",
+_VALVE_KEYS = {"C": "mi:machine_casing", "V": {"any_of": ["mi:power_valve", "mi:igbt_valve"]}, "K": "mi:copper_coil", "S": "mi:steel_frame",
                "P": {"port": "energy", "else": "mi:machine_casing"}}
 _STATION_3 = [{"rows": ["CCC", "CCC", "CCC"]},
               {"rows": ["P@P", "PVP", "PPP"]},
@@ -1131,6 +1139,69 @@ recipe("brick_furnace", "thermoelectric_leg", [("minecraft:blaze_powder", 2), ("
 # 荧石 = 稀土荧光粉：硅衬底氮化镓外延出蓝光芯片，涂荧光粉成白光 LED（芯片在晶圆线做，要洁净度 2）
 recipe("wafer_fab", "gan_led_chip", [("mi:silicon_wafer", 1), ("mi:gallium", 1)], [("mi:ammonia", 100), ("mi:hydrogen", 50)],
        [("mi:gan_led_chip", 16)], duration=400, energy=("electric", 8000), conditions={"cleanliness": 2})
+
+# ======================== 逆向工程实验室与研究主题（难度曲线规格 4.5 / 阶段 5） ========================
+# 研究的结果是实物「技术资料」，不是隐形解锁：配方照常可见，资料作为不消耗输入放在设施里。
+# 实验室 5×3×3：三个必需的分析模块槽（切片、显微、成分分析），屋顶两个可空的洁净过滤单元槽；洁净度 ≥ 2。
+structure("reverse_engineering_lab", {
+    "kind": "fixed", "controller": "mi:reverse_engineering_lab_controller",
+    "keys": {"C": "mi:machine_casing", "G": "mi:industrial_glass", "P": port(["item", "energy"]),
+             "1": {"slot": "sectioning"}, "2": {"slot": "microscopy"}, "3": {"slot": "spectrometry"},
+             "H": {"slot": "filter"}},
+    "slots": {"sectioning": {"modules": ["mi:sectioning_stage"], "required": True},
+              "microscopy": {"modules": ["mi:microscopy_station"], "required": True},
+              "spectrometry": {"modules": ["mi:spectrometer"], "required": True},
+              "filter": {"modules": ["mi:hepa_filter"], "required": False}},
+    "layers": [{"rows": ["CCCCC", "CCCCC", "CCCCC"]},
+               {"rows": ["PP@PP", "G...G", "C123C"]},
+               {"rows": ["CCCCC", "CHCHC", "CCCCC"]}],
+    "ports": {"item": {"min": 1, "max": 3}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:reverse_engineering", "tick_interval": 10}})
+
+ANALYSIS = {"capabilities": {"mi:analysis/sectioning": 1, "mi:analysis/microscopy": 1, "mi:analysis/spectrometry": 1},
+            "cleanliness": 2}
+
+
+def dossier(topic):
+    """带主题的技术资料（物品堆叠 / 原料两种写法）。"""
+    return ({"id": "mi:technical_dossier", "components": {"mi:research_topic": f"mi:{topic}"}},
+            {"type": "neoforge:components", "items": "mi:technical_dossier", "components": {"mi:research_topic": f"mi:{topic}"}})
+
+
+# 主题 → (研究方向样件, 领域, 成果)。样件和下界之星一起分析，决定资料写的是哪个方向；样件会被拆掉
+RESEARCH = {"high_density_cell": ("mi:battery_module", "energy", "mi:high_density_battery_module"),
+            "igbt_module": ("mi:power_valve", "power", "mi:igbt_valve"),
+            "five_axis_spindle": ("mi:milling_machine", "machining", "mi:five_axis_spindle"),
+            "high_speed_processor": ("mi:integrated_circuit", "automation", "mi:high_speed_processor")}
+for _topic, (_sample, _field, _product) in RESEARCH.items():
+    _out, _ing = dossier(_topic)
+    write(f"mi/research/{_topic}.json", {"field": _field, "icon": _product, "unlocks": [_product]})
+    # 数周的分析压缩成 20 分钟，200 kW
+    recipe("reverse_engineering", _topic, [("minecraft:nether_star", 1), (_sample, 1)], [], [(_out, 1)],
+           duration=24000, energy=("electric", 200000), conditions=ANALYSIS)
+    # 复印：纸 ×8 + 墨囊 + 高级控制板，原件留在线头工位
+    assembly(f"dossier_copy_{_topic}", ("minecraft:paper", 8),
+             [("minecraft:ink_sac", 1), (("mi:advanced_control_board", 1), "soldering"), (None, "testing")],
+             (_out, 1), keep=[(_ing, 1)])
+
+# 高能量密度储能电芯：储能站里一块顶两块电池模块
+assembly("high_density_battery_module", ("mi:battery_module", 1),
+         [("mi:nickel_plate", 2), ("mi:graphite", 2), (("mi:advanced_control_board", 1), "soldering"), (None, "testing")],
+         ("mi:high_density_battery_module", 1), keep=[(dossier("high_density_cell")[1], 1)])
+# 大功率 IGBT 模块：功率阀组换芯，全换上时变换站损耗减半
+recipe("wafer_fab", "igbt_valve", [("mi:power_valve", 1), ("mi:silicon_wafer", 1), ("mi:copper_plate", 1),
+                                   (dossier("igbt_module")[1], 1, False)], [], [("mi:igbt_valve", 1)],
+       duration=600, energy=("electric", 20000), conditions={"cleanliness": 2})
+# 五轴联动主轴：一台顶两台铣床
+assembly("five_axis_spindle", ("mi:milling_machine", 1),
+         [("mi:bearing", 2), ("mi:alloy_steel_gear", 2), (("mi:advanced_control_board", 1), "soldering"), (None, "testing")],
+         ("mi:five_axis_spindle", 1), keep=[(dossier("five_axis_spindle")[1], 1)])
+# 高速数据处理器：PLC 每周期指令预算 ×2
+recipe("wafer_fab", "high_speed_processor", [("mi:silicon_wafer", 1), ("mi:integrated_circuit", 2), ("mi:gold_bonding_wire", 2),
+                                             (dossier("high_speed_processor")[1], 1, False)], [], [("mi:high_speed_processor", 1)],
+       duration=1200, energy=("electric", 30000), conditions={"cleanliness": 4})
+
 
 # 手写的结构定义（MVP 早期）：只补交直流参数
 for _name, _extra in HAND_WRITTEN_CURRENT.items():

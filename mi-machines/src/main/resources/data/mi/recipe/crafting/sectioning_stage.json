@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WSW",
+    "SMS",
+    "SCS"
+  ],
+  "key": {
+    "W": {
+      "item": "mi:diamond_wire"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "M": {
+      "item": "mi:electric_motor"
+    },
+    "C": {
+      "item": "mi:machine_casing"
+    }
+  },
+  "result": {
+    "id": "mi:sectioning_stage",
+    "count": 1
+  }
+}

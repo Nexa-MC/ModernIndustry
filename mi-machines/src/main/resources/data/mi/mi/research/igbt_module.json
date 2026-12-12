@@ -1,0 +1,7 @@
+{
+  "field": "power",
+  "icon": "mi:igbt_valve",
+  "unlocks": [
+    "mi:igbt_valve"
+  ]
+}

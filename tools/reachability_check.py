@@ -25,7 +25,7 @@ JAVA = os.path.join(ROOT, "mi-machines", "src", "main", "java", "io", "github", 
 # ---------------- 原版物品按维度分档 ----------------
 # 配方里直接用到的原版物品（和标签）都要在这里归档；漏了就报错，免得新配方悄悄引入下界 / 末地材料。
 OVERWORLD = """
-anvil blast_furnace bone_meal book brick bricks bucket calcite cauldron charcoal chest clay_ball clock coal cobblestone
+anvil blast_furnace bone_meal ink_sac book brick bricks bucket calcite cauldron charcoal chest clay_ball clock coal cobblestone
 compass copper_block copper_ingot crafting_table dropper flint furnace glass glass_bottle glass_pane gold_nugget gold_ingot
 gravel grindstone heavy_weighted_pressure_plate hopper iron_bars iron_block iron_door iron_ingot iron_nugget iron_trapdoor
 lapis_lazuli leather lever minecart mud_bricks packed_mud paper piston redstone redstone_block sand shears smoker
@@ -59,7 +59,7 @@ ERAS = {
     2: ["direct_reduction_furnace_controller", "hv_substation_controller"],
     3: ["crystal_puller_controller", "wafer_fab_controller", "battery_bank_controller"],
     4: ["gas_turbine_controller", "heat_recovery_boiler_controller", "precision_casting_controller", "flow_battery_controller",
-        "ehv_substation_controller", "cubic_press_controller"],
+        "ehv_substation_controller", "cubic_press_controller", "reverse_engineering_lab_controller"],
 }
 # 规格 8.1 的反向检查：第 N 轮里这些必须不可达（岩棉、金刚石线锯、铂铑热电偶这三道门槛，CI 用 --strict 检查）
 GATES = {1: ["mi:hv_substation_controller"], 2: ["mi:silicon_wafer"], 3: ["mi:precision_casting_controller"]}
@@ -221,7 +221,8 @@ def read_modules():
     src = open(os.path.join(JAVA, "MiBlocks.java"), encoding="utf-8").read()
     caps = {"STIRRING": "mi:stirring", "COOLING": "mi:cooling", "FLOTATION": "mi:separation/flotation",
             "MAGNETIC": "mi:separation/magnetic", "EDDY_CURRENT": "mi:separation/eddy_current", "CLEANLINESS": "mi:cleanliness",
-            "BREAKER": "mi:breaker", "METER": "mi:meter"}
+            "BREAKER": "mi:breaker", "METER": "mi:meter",
+            "SECTIONING": "mi:analysis/sectioning", "MICROSCOPY": "mi:analysis/microscopy", "SPECTROMETRY": "mi:analysis/spectrometry"}
     out = {}
     for name, body in re.findall(r'module\("([a-z_0-9]+)",\s*Map\.of\(([^;]+?)\)\);', src):
         m = re.search(r'catalyst\([^"]*"([a-z_0-9]+)"\)', body)

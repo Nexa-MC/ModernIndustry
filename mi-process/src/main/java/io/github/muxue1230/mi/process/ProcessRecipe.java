@@ -74,11 +74,25 @@ public record ProcessRecipe(ResourceLocation process, List<ItemInput> itemInputs
     static final Codec<Integer> CELSIUS = Codec.DOUBLE.xmap(Temperature::ofCelsius, Temperature::toCelsius);
     static final Codec<Long> BAR = Codec.DOUBLE.xmap(Units::bar, Units::toBar);
 
-    public record ItemInput(Ingredient ingredient, int count) {
+    /**
+     * 物品输入。{@code "consumed": false} 的输入只要在设施里就行，配方做完后留在原位（像模具；技术资料就这样用），
+     * 并行多批时也只要一份。
+     */
+    public record ItemInput(Ingredient ingredient, int count, boolean consumed) {
         public static final Codec<ItemInput> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(ItemInput::ingredient),
-                Codec.intRange(1, 1024).optionalFieldOf("count", 1).forGetter(ItemInput::count)
+                Codec.intRange(1, 1024).optionalFieldOf("count", 1).forGetter(ItemInput::count),
+                Codec.BOOL.optionalFieldOf("consumed", true).forGetter(ItemInput::consumed)
         ).apply(i, ItemInput::new));
+
+        public ItemInput(Ingredient ingredient, int count) {
+            this(ingredient, count, true);
+        }
+
+        /** 做 n 批要多少个：不消耗的输入只要一份。 */
+        public int countFor(int batches) {
+            return consumed ? count * batches : count;
+        }
     }
 
     /** 流体输入，可要求温度区间（例如转炉要求铁水不低于 1300 °C）。 */

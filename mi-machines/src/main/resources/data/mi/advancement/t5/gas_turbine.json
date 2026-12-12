@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t5/root",
+  "display": {
+    "icon": {
+      "id": "mi:gas_turbine_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t5.gas_turbine.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t5.gas_turbine.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:gas_turbine"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

@@ -22,7 +22,23 @@
     },
     {
       "type": "patchouli:text",
-      "text": "EHV circuit breaker; the EHV substation is 5×3×5, EHV ↔ HV, 200 MW, 99%% efficient."
+      "text": "EHV circuit breaker; the EHV substation is 5×3×5, EHV ↔ HV, 200 MW, 99%% efficient.$(li)$(l)Reverse Engineering Lab$(): 5×3×3, three required analysis module slots (precision sectioning stage, microscopy station, composition spectrometer) and two clean-filter slots in the roof; needs cleanliness ≥ 2 (two filters, or build it inside a cleanroom). A nether star + one research sample → one $(l)technical dossier$() "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "with a research topic, 20 minutes at 200 kW. Research locks no recipe: recipes are always visible, and the dossier is just one $(l)non-consumed$() input that sits in the facility (in the head station of an assembly line) and stays there when the recipe finishes. Copy a dossier on an assembly line: 8 paper + ink sac + advanced control board, and the original stays.$(li2)High-density energy cell (sample: battery module) "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "→ high-density battery module: counts as two in a battery bank, and mixes with ordinary modules.$(li2)High-power IGBT module (sample: power valve) → IGBT valve: made in the wafer fab, replaces a converter station's power valves; with all of them replaced the station loses half as much.$(li2)Five-axis spindle (sample: milling machine) "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "→ five-axis spindle: goes in a machining center's station slot and counts as two milling machines.$(li2)High-speed data processor (sample: integrated circuit) → high-speed processor: right-click a PLC with it to install; doubles the instruction budget per cycle and drops back when the PLC is broken.$(li2)Research topics are data: $(2)data/<namespace>/mi/research/<topic>.json$() with $(2)field$(), $(2)icon$() (an item) "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "and $(2)unlocks$() (a descriptive list of results); name and description come from the lang keys $(2)research.<namespace>.<topic>$() and $(2).desc$(). A recipe uses a dossier by listing an ingredient with the $(2)mi:research_topic$() component and $(2)\"consumed\": false$() in $(2)item_inputs$()."
     }
   ]
 }

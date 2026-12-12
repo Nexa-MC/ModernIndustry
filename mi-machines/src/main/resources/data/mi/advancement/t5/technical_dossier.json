@@ -1,0 +1,35 @@
+{
+  "parent": "mi:t5/root",
+  "display": {
+    "icon": {
+      "id": "mi:technical_dossier"
+    },
+    "title": {
+      "translate": "advancements.mi.t5.technical_dossier.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t5.technical_dossier.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mi:technical_dossier"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

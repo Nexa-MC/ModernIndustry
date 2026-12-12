@@ -3,7 +3,12 @@
   "controller": "mi:rectifier_station_controller",
   "keys": {
     "C": "mi:machine_casing",
-    "V": "mi:power_valve",
+    "V": {
+      "any_of": [
+        "mi:power_valve",
+        "mi:igbt_valve"
+      ]
+    },
     "K": "mi:copper_coil",
     "S": "mi:steel_frame",
     "P": {

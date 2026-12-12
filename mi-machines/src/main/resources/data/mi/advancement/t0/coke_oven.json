@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t0/root",
+  "display": {
+    "icon": {
+      "id": "mi:coke_oven_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t0.coke_oven.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t0.coke_oven.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:coke_oven"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

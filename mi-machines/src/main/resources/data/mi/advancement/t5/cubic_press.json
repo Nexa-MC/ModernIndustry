@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t5/root",
+  "display": {
+    "icon": {
+      "id": "mi:cubic_press_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t5.cubic_press.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t5.cubic_press.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:cubic_press"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

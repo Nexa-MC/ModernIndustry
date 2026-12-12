@@ -92,6 +92,12 @@ public final class AssemblyStationLogic implements StructureLogic {
                 if (h.value().operations().isEmpty()) continue;
                 ProcessRecipe.ItemInput base = h.value().itemInputs().getFirst();
                 if (ports.countItems(base.ingredient()) < base.count()) continue;
+                // 不消耗的输入（例如复印时的技术资料原件）只要在设施里
+                boolean kept = true;
+                for (ProcessRecipe.ItemInput in : h.value().itemInputs()) {
+                    if (!in.consumed() && ports.countItems(in.ingredient()) < in.count()) kept = false;
+                }
+                if (!kept) continue;
                 ports.extractItems(base.ingredient(), base.count());
                 recipe = h.id();
                 r = h.value();

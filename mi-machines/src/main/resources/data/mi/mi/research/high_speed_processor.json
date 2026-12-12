@@ -1,0 +1,7 @@
+{
+  "field": "automation",
+  "icon": "mi:high_speed_processor",
+  "unlocks": [
+    "mi:high_speed_processor"
+  ]
+}

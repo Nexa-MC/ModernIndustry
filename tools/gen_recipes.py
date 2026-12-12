@@ -372,6 +372,17 @@ shaped("telemetry_board_led", ["GGG", "ILI", " D "], {"G": "minecraft:glass_pane
 shaped("drawing_die_industrial_diamond", [" D ", "DSD", " D "], {"D": "industrial_diamond", "S": "mi:steel_plate"},
        result="drawing_die", count=4)
 
+# 逆向工程实验室（难度曲线规格 4.5）：下界石英透镜、三台分析模块、控制器
+shaped("quartz_lens", [" Q ", "QGQ", " Q "], {"Q": "minecraft:quartz", "G": "minecraft:glass_pane"}, count=2)
+shaped("sectioning_stage", ["WSW", "SMS", "SCS"], {"W": "diamond_wire", "S": "mi:steel_plate", "M": "electric_motor",
+                                                    "C": "machine_casing"})
+shaped("microscopy_station", ["LQL", "QAQ", "SCS"], {"L": "white_led", "Q": "quartz_lens", "A": "mi:advanced_control_board",
+                                                     "S": "mi:steel_plate", "C": "machine_casing"})
+shaped("spectrometer", ["WAW", "SKS", "SCS"], {"W": "mi:platinum_wire", "A": "mi:advanced_control_board",
+                                               "K": "industrial_glass", "S": "mi:stainless_steel_plate", "C": "machine_casing"})
+shaped("reverse_engineering_lab_controller", ["AKA", "ARA", "AAA"], {"A": "mi:stainless_steel_plate",
+                                                                      "K": "mi:advanced_control_board", "R": "robotic_arm"})
+
 if os.path.isdir(OUT):
     shutil.rmtree(OUT)
 os.makedirs(OUT)

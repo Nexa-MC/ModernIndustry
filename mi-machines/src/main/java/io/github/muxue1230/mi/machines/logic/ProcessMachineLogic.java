@@ -395,7 +395,12 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     static int availableBatches(ProcessRecipe r, PortSet ports, int max) {
         int n = max;
         for (ProcessRecipe.ItemInput in : r.itemInputs()) {
-            n = Math.min(n, ports.countItems(in.ingredient()) / in.count());
+            int have = ports.countItems(in.ingredient());
+            if (!in.consumed()) {
+                if (have < in.count()) return 0;
+                continue;
+            }
+            n = Math.min(n, have / in.count());
             if (n <= 0) return 0;
         }
         for (ProcessRecipe.FluidInput in : r.fluidInputs()) {
@@ -406,7 +411,7 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     }
 
     private static void consumeInputs(ProcessRecipe r, PortSet ports, int n) {
-        for (ProcessRecipe.ItemInput in : r.itemInputs()) ports.extractItems(in.ingredient(), in.count() * n);
+        for (ProcessRecipe.ItemInput in : r.itemInputs()) if (in.consumed()) ports.extractItems(in.ingredient(), in.count() * n);
         for (ProcessRecipe.FluidInput in : r.fluidInputs()) ports.extractFluid(in.fluid(), in.amount() * n, in::acceptsTemperature);
     }
 

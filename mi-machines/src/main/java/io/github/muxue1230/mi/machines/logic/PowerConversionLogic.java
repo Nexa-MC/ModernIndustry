@@ -106,6 +106,26 @@ public final class PowerConversionLogic implements StructureLogic, CurrentTyped,
         return 2;
     }
 
+    /** IGBT 阀组（研究主题）占全部功率阀组的比例：全换上时损耗和空载损耗减半。 */
+    private double igbtShare;
+    static final double IGBT_SAVING = 0.5;
+
+    public double igbtShare() {
+        return igbtShare;
+    }
+
+    /** 当前效率：IGBT 阀组越多，损耗（1 − 效率）越小。 */
+    public double efficiency() {
+        return 1 - (1 - efficiency) * (1 - IGBT_SAVING * igbtShare);
+    }
+
+    @Override
+    public void onFormed(StructureContext ctx) {
+        int igbt = ctx.memberCount(io.github.muxue1230.mi.machines.MiBlocks.IGBT_VALVE.get());
+        int thyristor = ctx.memberCount(io.github.muxue1230.mi.machines.MiBlocks.POWER_VALVE.get());
+        igbtShare = igbt + thyristor == 0 ? 0 : igbt / (double) (igbt + thyristor);
+    }
+
     @Override
     public void tick(StructureContext ctx, int dt) {
         List<EnergyPortBlockEntity> ins = new ArrayList<>(), outs = new ArrayList<>();
@@ -121,7 +141,8 @@ public final class PowerConversionLogic implements StructureLogic, CurrentTyped,
         }
         int step = Math.min(dt, 20);
         long budget = FixedMath.mulDiv(capacity, step, 20);
-        long idle = FixedMath.mulDiv(idleLoss, step, 20);
+        double eff = efficiency();
+        long idle = Math.round(FixedMath.mulDiv(idleLoss, step, 20) * (1 - IGBT_SAVING * igbtShare));
         long moved = 0;
         boolean tierOk = false;
         for (EnergyPortBlockEntity src : ins) {
@@ -129,13 +150,13 @@ public final class PowerConversionLogic implements StructureLogic, CurrentTyped,
                 if (sameTier && src.tier() != dst.tier()) continue;
                 tierOk = true;
                 long room = dst.buffer().capacity() - dst.buffer().stored();
-                long want = Math.min(budget - moved, Math.min(src.buffer().stored(), (long) Math.ceil(room / efficiency)));
+                long want = Math.min(budget - moved, Math.min(src.buffer().stored(), (long) Math.ceil(room / eff)));
                 if (want <= 0) continue;
                 long drawn = src.draw(want);
-                long left = Math.round(drawn * efficiency);
+                long left = Math.round(drawn * eff);
                 long put = dst.produce(left, 0);
                 moved += drawn;
-                if (put < left) src.buffer().insert(Math.round((left - put) / efficiency), false);
+                if (put < left) src.buffer().insert(Math.round((left - put) / eff), false);
             }
         }
         if (moved > 0 && idle > 0) for (EnergyPortBlockEntity src : ins) idle -= src.draw(idle);

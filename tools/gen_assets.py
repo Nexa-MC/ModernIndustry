@@ -246,6 +246,7 @@ CONTROLLERS["water_treatment_plant_controller"] = (90, 160, 200)
 CONTROLLERS["tailings_pond_controller"] = (150, 120, 90)
 CONTROLLERS["cubic_press_controller"] = (120, 130, 150)  # 六面顶压机
 CONTROLLERS["seawater_intake_controller"] = (70, 160, 170)  # 大型海水取水口
+CONTROLLERS["reverse_engineering_lab_controller"] = (150, 110, 200)  # 逆向工程实验室
 PORTS["uhv_energy_port"] = (230, 90, 140)
 PORTS["uhv_energy_output_port"] = (250, 150, 190)
 PORTS["heat_port"] = (230, 100, 40)
@@ -358,7 +359,7 @@ SIMPLE_BLOCKS["phasor_measurement_unit"] = ((50, 120, 150), "cube")  # 同步相
 SIMPLE_BLOCKS["microwave_relay"] = ((200, 205, 210), "facing")  # 微波中继
 # 只在装了某个外部模组时才注册的兼容方块：战利品表加加载条件，挖掘标签写成可选
 COMPAT_BLOCKS = {"power_coupler": "create"}
-BLOCK_COLORS = {"safety_valve": (190, 60, 50), "intake_screen": (90, 170, 160), "iron_turbine_rotor": (110, 104, 100), "catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60), "eddy_current_separator": (200, 140, 60),
+BLOCK_COLORS = {"sectioning_stage": (170, 190, 210), "microscopy_station": (230, 230, 210), "spectrometer": (150, 110, 200), "five_axis_spindle": (90, 150, 210), "high_density_battery_module": (120, 220, 150), "igbt_valve": (120, 125, 140), "safety_valve": (190, 60, 50), "intake_screen": (90, 170, 160), "iron_turbine_rotor": (110, 104, 100), "catalyst_bed": (200, 140, 50), "flotation_cell": (80, 170, 200), "magnetic_separator": (170, 60, 60), "eddy_current_separator": (200, 140, 60),
                 "substation_breaker": (200, 110, 60), "energy_meter": (230, 220, 70),
                 "assembly_robot": (230, 170, 60), "soldering_unit": (230, 120, 50), "test_bench": (80, 200, 160)}
 ITEMS["hss_tool"] = ((180, 190, 200), 6, "rod")
@@ -443,6 +444,10 @@ ITEMS["gan_led_chip"] = ((90, 120, 220), 6, "plate")
 ITEMS["white_led"] = ((245, 245, 220), 8, "lump")
 ITEMS["thermoelectric_leg"] = ((230, 150, 40), 10, "lump")
 ITEMS["frequency_reference"] = ((60, 160, 140), 8, "plate")
+ITEMS["quartz_lens"] = ((236, 228, 220), 6, "lump")
+ITEMS["technical_dossier"] = ((60, 90, 150), 6, "plate")
+ITEMS["high_speed_processor"] = ((40, 120, 90), 10, "plate")
+ITEMS["deposit_survey_note"] = ((200, 180, 130), 8, "plate")
 LIQUIDS = ["coal_tar", "pine_oil", "flotation_reagent"]
 LIQUIDS += ["crude_oil", "naphtha", "diesel", "fuel_oil", "heavy_oil", "light_oil_mix", "titanium_tetrachloride"]
 LIQUIDS += ["sulfuric_acid", "brine", "caustic_soda", "molten_cryolite"]
@@ -452,7 +457,7 @@ LIQUIDS += ["cutting_fluid", "seawater"]  # 气体（蒸汽、煤气）没有方
 
 def main():
     blocks = ["machine_casing", "refractory_bricks", "steel_frame", "insulation", "industrial_glass",
-              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["eddy_current_separator"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module", "cell_stack"] + ["clean_wall", "clean_glass"] + ["safety_valve"] + ["iron_turbine_rotor"] + ["intake_screen"]
+              "coke_oven_bricks", "limestone", "jaw_plate", "turbine_rotor", "copper_coil"] + ["agitator", "heating_jacket", "cooling_coil"] + ["lathe", "milling_machine", "drill_press", "grinder"] + ["catalyst_bed", "flotation_cell", "magnetic_separator", "substation_breaker", "energy_meter"] + ["eddy_current_separator"] + ["assembly_robot", "soldering_unit", "test_bench"] + ["hepa_filter", "battery_module", "cell_stack"] + ["clean_wall", "clean_glass"] + ["safety_valve"] + ["iron_turbine_rotor"] + ["intake_screen"] + ["sectioning_stage", "microscopy_station", "spectrometer", "five_axis_spindle", "high_density_battery_module", "igbt_valve"]
     tex = os.path.join(ASSETS, "textures", "block")
     save(noise_tile((120, 126, 134), 8, 1, border=(86, 92, 100)), os.path.join(tex, "machine_casing.png"))
     save(bricks(2), os.path.join(tex, "refractory_bricks.png"))

@@ -94,6 +94,9 @@ public class PlcBlock extends Block implements EntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
         if (!newState.is(state.getBlock())) DataNetwork.changed();
+        if (!newState.is(state.getBlock()) && level.getBlockEntity(pos) instanceof PlcBlockEntity p && p.fastCpu) {
+            Block.popResource(level, pos, new ItemStack(io.github.muxue1230.mi.machines.MiItems.HIGH_SPEED_PROCESSOR.get()));
+        }
         super.onRemove(state, level, pos, newState, moving);
     }
 
@@ -110,6 +113,17 @@ public class PlcBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(io.github.muxue1230.mi.machines.MiItems.HIGH_SPEED_PROCESSOR.get())) {
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof PlcBlockEntity p) {
+                if (p.installProcessor()) {
+                    stack.consume(1, player);
+                    player.displayClientMessage(Component.translatable("mi.plc.processor_installed", p.instructionLimit()), true);
+                } else {
+                    player.displayClientMessage(Component.translatable("mi.plc.processor_present"), true);
+                }
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (stack.getItem() instanceof io.github.muxue1230.mi.machines.control.ProgramCardItem) {
             String card = io.github.muxue1230.mi.machines.control.ProgramCardItem.text(stack);
             if (!level.isClientSide && level.getBlockEntity(pos) instanceof PlcBlockEntity p) {
@@ -166,7 +180,23 @@ public class PlcBlock extends Block implements EntityBlock {
         }
 
         public int instructionLimit() {
-            return central() ? PlcProgram.MAX_INSTRUCTIONS_CENTRAL : PlcProgram.MAX_INSTRUCTIONS;
+            return (central() ? PlcProgram.MAX_INSTRUCTIONS_CENTRAL : PlcProgram.MAX_INSTRUCTIONS) * (fastCpu ? 2 : 1);
+        }
+
+        /** 装了高速数据处理器（研究主题）：指令上限和每周期预算翻倍。 */
+        private boolean fastCpu;
+
+        public boolean fastCpu() {
+            return fastCpu;
+        }
+
+        /** 装高速数据处理器；已经装了返回 false。 */
+        public boolean installProcessor() {
+            if (fastCpu) return false;
+            fastCpu = true;
+            vm.setInstructionLimit(instructionLimit());
+            setChanged();
+            return true;
         }
 
         public PlcBlockEntity(BlockPos pos, BlockState state) {
@@ -299,7 +329,7 @@ public class PlcBlock extends Block implements EntityBlock {
         private final class WorldIo implements PlcVm.Io {
             final ServerLevel level;
             final long now;
-            int budget = MiServerConfig.plcBudgetPerScan * (central() ? 4 : 1);
+            int budget = MiServerConfig.plcBudgetPerScan * (central() ? 4 : 1) * (fastCpu ? 2 : 1);
 
             WorldIo(ServerLevel level, long now) {
                 this.level = level;
@@ -529,6 +559,7 @@ public class PlcBlock extends Block implements EntityBlock {
             tag.putString("program", source);
             tag.putBoolean("running", running);
             tag.putInt("signal", signal);
+            if (fastCpu) tag.putBoolean("fast_cpu", true);
             if (!label.isEmpty()) tag.putString("label", label);
             CompoundTag mem = new CompoundTag();
             vm.memory().forEach(mem::putDouble);
@@ -542,6 +573,7 @@ public class PlcBlock extends Block implements EntityBlock {
             source = tag.getString("program");
             running = !tag.contains("running") || tag.getBoolean("running");
             signal = tag.getInt("signal");
+            fastCpu = tag.getBoolean("fast_cpu");
             label = tag.getString("label");
             vm.memory().clear();
             CompoundTag mem = tag.getCompound("memory");

@@ -31,7 +31,8 @@
         "mi:lathe",
         "mi:milling_machine",
         "mi:drill_press",
-        "mi:grinder"
+        "mi:grinder",
+        "mi:five_axis_spindle"
       ],
       "required": false
     },
@@ -40,7 +41,8 @@
         "mi:lathe",
         "mi:milling_machine",
         "mi:drill_press",
-        "mi:grinder"
+        "mi:grinder",
+        "mi:five_axis_spindle"
       ],
       "required": false
     },
@@ -49,7 +51,8 @@
         "mi:lathe",
         "mi:milling_machine",
         "mi:drill_press",
-        "mi:grinder"
+        "mi:grinder",
+        "mi:five_axis_spindle"
       ],
       "required": false
     },
@@ -58,7 +61,8 @@
         "mi:lathe",
         "mi:milling_machine",
         "mi:drill_press",
-        "mi:grinder"
+        "mi:grinder",
+        "mi:five_axis_spindle"
       ],
       "required": false
     }

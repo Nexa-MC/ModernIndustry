@@ -9,11 +9,11 @@
       "item": "mi:machining_center_controller",
       "title": "Machining Center",
       "link_recipe": false,
-      "text": "$(li)Structure: 5×5×4 (W×D×H); controller: Machining Center Controller$(li)Ports: Item 0–4, Fluid 0–1, Energy 1–1$(li)4 module slot(s): Drill Press, Grinder, Lathe, "
+      "text": "$(li)Structure: 5×5×4 (W×D×H); controller: Machining Center Controller$(li)Ports: Item 0–4, Fluid 0–1, Energy 1–1$(li)4 module slot(s): Drill Press, Five-Axis Spindle, "
     },
     {
       "type": "patchouli:text",
-      "text": "Milling Machine$(li)Wear part: High-Speed Steel Tool ×1, lasts 500 batches"
+      "text": "Grinder, Lathe, Milling Machine$(li)Wear part: High-Speed Steel Tool ×1, lasts 500 batches"
     },
     {
       "type": "patchouli:multiblock",

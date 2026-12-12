@@ -263,6 +263,7 @@ public class ControllerBlockEntity extends BlockEntity implements io.github.muxu
         world.visual(instance, true, false);
         logic.onFormed(context);
         StructureApiImpl.INSTANCE.fireFormed((ServerLevel) level, worldPosition, def.id());
+        io.github.muxue1230.mi.core.advancement.MiTriggers.structureFormed((ServerLevel) level, worldPosition, def.id());
         setChanged();
     }
 

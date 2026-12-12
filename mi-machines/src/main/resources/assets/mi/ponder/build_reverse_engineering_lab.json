@@ -1,0 +1,82 @@
+{
+ "title": "Building the Reverse Engineering Lab",
+ "plate": 7,
+ "height": 3,
+ "controller": [
+  3,
+  2,
+  1
+ ],
+ "ports": [
+  [
+   1,
+   2,
+   1
+  ],
+  [
+   2,
+   2,
+   1
+  ],
+  [
+   4,
+   2,
+   1
+  ],
+  [
+   5,
+   2,
+   1
+  ]
+ ],
+ "slots": [
+  [
+   2,
+   2,
+   3
+  ],
+  [
+   3,
+   2,
+   3
+  ],
+  [
+   4,
+   2,
+   3
+  ],
+  [
+   2,
+   3,
+   2
+  ],
+  [
+   4,
+   3,
+   2
+  ]
+ ],
+ "segment": [],
+ "texts": [
+  {
+   "en": "Build the Reverse Engineering Lab layer by layer, starting from the bottom",
+   "at": "center"
+  },
+  {
+   "en": "The controller sits in the middle of the front face, facing outwards",
+   "at": "controller"
+  },
+  {
+   "en": "Casing in the green frames may be swapped for ports: Item 0–3, Energy 1",
+   "at": "ports"
+  },
+  {
+   "en": "Blue frames are module slots: Precision Sectioning Stage, Microscopy Station, Composition Spectrometer, HEPA Filter Unit",
+   "at": "slots"
+  },
+  {
+   "en": "Once every block is in place it forms by itself; right-click the controller to see what is missing",
+   "at": "controller"
+  }
+ ]
+}

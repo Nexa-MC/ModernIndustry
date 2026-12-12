@@ -1,0 +1,7 @@
+{
+  "field": "energy",
+  "icon": "mi:high_density_battery_module",
+  "unlocks": [
+    "mi:high_density_battery_module"
+  ]
+}

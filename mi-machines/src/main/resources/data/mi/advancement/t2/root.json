@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "mi:converter_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t2.root.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t2.root.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/block/iron_block.png"
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/steel"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}

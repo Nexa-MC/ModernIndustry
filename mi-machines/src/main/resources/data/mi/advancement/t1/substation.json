@@ -1,0 +1,31 @@
+{
+  "parent": "mi:t1/root",
+  "display": {
+    "icon": {
+      "id": "mi:substation_controller"
+    },
+    "title": {
+      "translate": "advancements.mi.t1.substation.title"
+    },
+    "description": {
+      "translate": "advancements.mi.t1.substation.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "mi:structure_formed",
+      "conditions": {
+        "structure": "mi:substation"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ]
+}
