@@ -139,9 +139,9 @@ public final class ResearchGameTests {
         int n = swap(h, ctrl, MiBlocks.BATTERY_MODULE.get(), MiBlocks.HIGH_DENSITY_BATTERY_MODULE.get());
         check(h, n == 15, "1 段应有 15 块电池模块，实际 " + n);
         form(h, be, "储能站");
-        long cap = ((BatteryBankLogic) be.logic()).capacity();
-        check(h, cap == 200_000_000L, "全换高能量密度模块后 1 段应为 200 MJ，实际 " + cap);
-        h.succeed();
+        BatteryBankLogic logic = (BatteryBankLogic) be.logic();
+        h.succeedWhen(() -> check(h, logic.capacity() == 200_000_000L,
+                "全换高能量密度模块后 1 段应为 200 MJ，实际 " + logic.capacity()));
     }
 
     /** 整流站：功率阀组全换成 IGBT 阀组，损耗减半（97% → 98.5%）。 */
