@@ -137,7 +137,7 @@ public final class T4GameTests {
         ControllerBlockEntity be = build(h, "cubic_press", ctrl, F, new int[0]);
         ItemPortBlockEntity in = itemIn(h, ctrl, -1, 0, 0);
         ItemPortBlockEntity out = itemOut(h, ctrl, 1, 0, 0);
-        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 0, 0, 2, 0, 0, 3);
+        power(h, ctrl, MiPower.MV_ENERGY_PORT.get(), 0, 0, 2, 0, 0, 3);
         form(h, be, "六面顶压机");
         ((io.github.muxue1230.mi.machines.logic.ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(1550));
         in.setItem(0, new ItemStack(MiItems.GRAPHITE.get(), 1));
@@ -151,7 +151,7 @@ public final class T4GameTests {
     public static void vanillaMaterialsGateControllers(GameTestHelper h) {
         var rm = h.getLevel().getRecipeManager();
         java.util.function.BiPredicate<String, Item> needs = (id, item) -> rm.byKey(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("mi", id))
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("mi", "crafting/" + id))
                 .map(r -> r.value().getIngredients().stream().anyMatch(i -> i.test(new ItemStack(item)))).orElse(false);
         for (String id : List.of("hv_substation_controller", "direct_reduction_furnace_controller", "heat_recovery_boiler_controller")) {
             check(h, needs.test(id, MiItems.ROCK_WOOL.get()), id + " 应要求岩棉");
