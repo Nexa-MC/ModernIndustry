@@ -1,0 +1,6 @@
+{
+  "color": "#CFD6D9",
+  "max_purity": "high",
+  "forms": ["mi:dust", "mi:ingot"],
+  "properties": {"density": 22560, "melting_point": 2446, "conductivity": 19700, "hardness": 7, "specific_heat": 131}
+}

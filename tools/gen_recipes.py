@@ -239,8 +239,8 @@ shaped("brick_furnace_controller", ["BFB", "B B", "BBB"], {"B": "minecraft:brick
 # HV 钢芯铝绞线：铝线包钢芯，合成橡胶护套
 shaped("hv_cable", ["RRR", "ASA", "RRR"], {"R": "synthetic_rubber", "A": "mi:aluminum_wire", "S": "mi:steel_rod"}, count=8)
 shaped("hv_breaker", ["CLC"], {"C": "hv_cable", "L": "minecraft:lever"})
-shaped("hv_substation_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing", "K": "substation_controller", "R": "mi:control_board"})
-shaped("direct_reduction_furnace_controller", ["FKF", "FRF", "FFF"], {"F": "refractory_bricks", "K": "pump_assembly", "R": "minecraft:redstone"})
+shaped("hv_substation_controller", ["FKF", "WRW", "FFF"], {"W": "rock_wool", "F": "machine_casing", "K": "substation_controller", "R": "mi:control_board"})
+shaped("direct_reduction_furnace_controller", ["FKF", "WRW", "FFF"], {"W": "rock_wool", "F": "refractory_bricks", "K": "pump_assembly", "R": "minecraft:redstone"})
 shaped("stainless_steel_fluid_pipe", ["PPP"], {"P": "mi:stainless_steel_plate"}, count=4)
 shapeless("stainless_steel_fluid_pipe_from_pipe", ["mi:stainless_steel_pipe"], result="stainless_steel_fluid_pipe", count=2)
 # 高压气体：合金钢高压管（250 bar）与气体压缩机
@@ -255,9 +255,9 @@ shaped("hepa_filter", ["CPC", "PMP", "CPC"], {"C": "machine_casing", "P": "mi:po
 shaped("battery_module", ["NSN", "SCS", "NSN"], {"N": "mi:nickel_plate", "S": "mi:steel_plate", "C": "mi:control_board"}, count=2)
 
 # ---------- T5 ----------
-shaped("gas_turbine_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing", "K": "superalloy_turbine_blade", "R": "mi:advanced_control_board"})
-shaped("heat_recovery_boiler_controller", ["FKF", "FRF", "FFF"], {"F": "steel_frame", "K": "large_boiler_controller", "R": "mi:control_board"})
-shaped("precision_casting_controller", ["FKF", "FRF", "FFF"], {"F": "refractory_bricks", "K": "caster_controller", "R": "mi:control_board"})
+shaped("gas_turbine_controller", ["FKF", "TRT", "FFF"], {"T": "pt_rh_thermocouple", "F": "machine_casing", "K": "superalloy_turbine_blade", "R": "mi:advanced_control_board"})
+shaped("heat_recovery_boiler_controller", ["FKF", "WRW", "FFF"], {"W": "rock_wool", "F": "steel_frame", "K": "large_boiler_controller", "R": "mi:control_board"})
+shaped("precision_casting_controller", ["FKF", "TRT", "FFF"], {"T": "pt_rh_thermocouple", "F": "refractory_bricks", "K": "caster_controller", "R": "mi:control_board"})
 shaped("flow_battery_controller", ["FKF", "FRF", "FFF"], {"F": "machine_casing", "K": "cell_stack", "R": "mi:advanced_control_board"})
 shaped("ehv_substation_controller", ["FKF", "FRF", "FFF"], {"F": "steel_frame", "K": "hv_substation_controller", "R": "mi:advanced_control_board"})
 shaped("cell_stack", ["GSG", "SCS", "GSG"], {"G": "mi:carbon_electrode", "S": "mi:stainless_steel_plate", "C": "mi:control_board"}, count=2)
@@ -329,6 +329,19 @@ shaped("battery_module_lead_acid", ["LSL", "SCS", "LSL"], {"L": "lead_ingot", "S
 # 铅护套电缆：铅皮防水，一份铜出 16 根（绝缘皮做只出 12 根）
 shaped("lv_cable_lead_sheathed", ["LLL", "CCC", "LLL"], {"L": "lead_ingot", "C": "minecraft:copper_ingot"},
        result="lv_cable", count=16)
+
+# ---------- 原版材料进 Core 时代（难度曲线规格 4.4） ----------
+# 门槛（规格 4.4 加粗项）：高压变电站、直接还原竖炉、余热锅炉要岩棉保温层（玄武岩只在下界）；
+# 燃气轮机、精密铸造炉要铂铑热电偶（铂族金属来自末地）。只改新建设施的配方，已成型的不受影响。
+shapeless("insulation_from_rock_wool", ["rock_wool"], result="insulation", count=2)
+# B 型热电偶：铂丝 + 铑（铂铑合金一极），氧化铝陶瓷管绝缘
+shaped("pt_rh_thermocouple", [" W ", "WRW", " A "], {"W": "mi:platinum_wire", "R": "mi:rhodium_dust", "A": "mi:alumina"}, count=2)
+shapeless("fe_ni_catalyst", ["mi:iron_dust", "mi:iron_dust", "mi:nickel_dust"], count=3)
+shaped("cubic_press_controller", ["FKF", "TRT", "FFF"], {"F": "mi:alloy_steel_plate", "K": "pump_assembly",
+                                                      "T": "pt_rh_thermocouple", "R": "mi:advanced_control_board"})
+# 工业金刚石在 T5 替代钻石：金刚石拉拔模，一份料出 4 个
+shaped("drawing_die_industrial_diamond", [" D ", "DSD", " D "], {"D": "industrial_diamond", "S": "mi:steel_plate"},
+       result="drawing_die", count=4)
 
 if os.path.isdir(OUT):
     shutil.rmtree(OUT)

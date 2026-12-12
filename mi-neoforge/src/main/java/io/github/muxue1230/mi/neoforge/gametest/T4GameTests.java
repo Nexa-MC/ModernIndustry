@@ -15,6 +15,7 @@ import io.github.muxue1230.mi.machines.logic.BatteryBankLogic;
 import io.github.muxue1230.mi.machines.power.EnergyPortBlockEntity;
 import io.github.muxue1230.mi.multiblock.block.ControllerBlockEntity;
 import io.github.muxue1230.mi.process.ProcessEvaluator;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -54,7 +55,7 @@ public final class T4GameTests {
         return s.get(MiDataComponents.PURITY.get()) == g;
     }
 
-    /** 单晶炉：电子级多晶硅拉成电子级单晶硅棒；粗制多晶硅报「输入纯度不足」。 */
+    /** 单晶炉：电子级多晶硅 + 石英坩埚拉成电子级单晶硅棒（坩埚不带纯度也不拉低等级）；粗制多晶硅报「输入纯度不足」。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 1600)
     public static void crystalPullerNeedsElectronicPolysilicon(GameTestHelper h) {
         BlockPos ctrl = new BlockPos(4, 1, 2);
@@ -64,6 +65,7 @@ public final class T4GameTests {
         power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 0, 0, 2, 0, 0, 3);
         form(h, be, "单晶炉");
         in.setItem(0, new ItemStack(MiItems.POLYSILICON.get(), 4));
+        in.setItem(1, new ItemStack(MiItems.QUARTZ_CRUCIBLE.get(), 1));
         h.runAfterDelay(60, () -> {
             check(h, be.machine().reason().equals(ProcessEvaluator.PURITY_LOW), "粗制多晶硅应报输入纯度不足，实际 " + reason(be));
             in.setItem(0, graded(MiItems.POLYSILICON.get(), 4, PurityGrade.ELECTRONIC));
@@ -73,7 +75,7 @@ public final class T4GameTests {
                 "应拉出 1 根电子级单晶硅棒，状态 " + reason(be))));
     }
 
-    /** 晶圆线 2 段：没装过滤单元时洁净度不够；两段各装 1 台后切片出 8 片晶圆。 */
+    /** 晶圆线 2 段：没装过滤单元时洁净度不够；两段各装 1 台后用金刚石线锯切出 8 片晶圆。 */
     @GameTest(template = TEMPLATE, timeoutTicks = 800)
     public static void waferFabNeedsCleanRoom(GameTestHelper h) {
         BlockPos ctrl = new BlockPos(4, 1, 1);
@@ -83,6 +85,7 @@ public final class T4GameTests {
         power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 2, 0, 0, 2, 0, -1);
         form(h, be, "晶圆线");
         in.setItem(0, graded(MiItems.SILICON_BOULE.get(), 1, PurityGrade.ELECTRONIC));
+        in.setItem(1, new ItemStack(MiItems.DIAMOND_WIRE.get(), 1));
         h.runAfterDelay(60, () -> {
             check(h, be.machine().reason().equals(ProcessEvaluator.CLEANLINESS_LOW), "没有过滤单元应报洁净度不足，实际 " + reason(be));
             put(h, at(h, ctrl, F, 0, 1, 2), MiBlocks.HEPA_FILTER.get().defaultBlockState());
@@ -125,5 +128,38 @@ public final class T4GameTests {
             check(h, out.buffer().stored() > 100_000, "出线口应收到放电，实际 " + out.buffer().stored() + "，状态 " + reason(be));
             check(h, logic.stored() > 100_000, "出线口满了之后应继续充电，实际 " + logic.stored());
         });
+    }
+
+    /** 难度曲线规格 4.4：六面顶压机在 1500 °C 以上把石墨 + 铁镍触媒压成工业金刚石。 */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1400)
+    public static void cubicPressMakesIndustrialDiamond(GameTestHelper h) {
+        BlockPos ctrl = new BlockPos(4, 1, 2);
+        ControllerBlockEntity be = build(h, "cubic_press", ctrl, F, new int[0]);
+        ItemPortBlockEntity in = itemIn(h, ctrl, -1, 0, 0);
+        ItemPortBlockEntity out = itemOut(h, ctrl, 1, 0, 0);
+        power(h, ctrl, MiPower.LV_ENERGY_PORT.get(), 0, 0, 2, 0, 0, 3);
+        form(h, be, "六面顶压机");
+        ((io.github.muxue1230.mi.machines.logic.ProcessMachineLogic) be.logic()).setTemperature(Temperature.ofCelsius(1550));
+        in.setItem(0, new ItemStack(MiItems.GRAPHITE.get(), 1));
+        in.setItem(1, new ItemStack(MiItems.FE_NI_CATALYST.get(), 1));
+        h.succeedWhen(() -> check(h, out.count(s -> s.is(MiItems.INDUSTRIAL_DIAMOND.get())) == 1,
+                "应压出 1 颗工业金刚石，状态 " + reason(be)));
+    }
+
+    /** 难度曲线规格 4.4：高压变电站、气体轮机这类控制器要用岩棉、铂铑热电偶，不能再用原来的普通配方。 */
+    @GameTest(template = TEMPLATE)
+    public static void vanillaMaterialsGateControllers(GameTestHelper h) {
+        var rm = h.getLevel().getRecipeManager();
+        java.util.function.BiPredicate<String, Item> needs = (id, item) -> rm.byKey(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("mi", id))
+                .map(r -> r.value().getIngredients().stream().anyMatch(i -> i.test(new ItemStack(item)))).orElse(false);
+        for (String id : List.of("hv_substation_controller", "direct_reduction_furnace_controller", "heat_recovery_boiler_controller")) {
+            check(h, needs.test(id, MiItems.ROCK_WOOL.get()), id + " 应要求岩棉");
+        }
+        for (String id : List.of("gas_turbine_controller", "precision_casting_controller")) {
+            check(h, needs.test(id, MiItems.PT_RH_THERMOCOUPLE.get()), id + " 应要求铂铑热电偶");
+        }
+        check(h, needs.test("cubic_press_controller", MiItems.PT_RH_THERMOCOUPLE.get()), "六面顶压机应要求铂铑热电偶");
+        h.succeed();
     }
 }

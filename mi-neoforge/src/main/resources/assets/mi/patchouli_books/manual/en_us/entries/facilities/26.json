@@ -60,19 +60,23 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Naphtha 500 mB + Sulfuric Acid 50 mB → Photoresist 250 mB (10 s, 6 kW electric, agitator)$(li)Polyethylene Pellets ×4 → Naphtha 400 mB + Fuel Gas 300 mB (15 s, 12 kW electric, heating jacket)$(li)Polymerization Catalyst ×1 + Ethylene 1000 mB → Polyethylene Pellets ×8 + Polymerization Catalyst ×1 (90%%) (20 s, 16 kW electric, ≥10 bar, agitator, cooling coil)"
+      "text": "$(li)Platinum-Group Matte ×1 + Chlorine 250 mB → Platinum Dust ×2 + Rhodium Dust ×1 (25%%) + Iridium Dust ×1 (10%%) (20 s, 12 kW electric, heating jacket)$(li)Naphtha 500 mB + Sulfuric Acid 50 mB → Photoresist 250 mB (10 s, 6 kW electric, agitator)$(li)Polyethylene Pellets ×4 → Naphtha 400 mB + Fuel Gas 300 mB (15 s, 12 kW electric, heating jacket)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)#c:dusts/aluminum ×1 + Titanium Tetrachloride 100 mB → Polymerization Catalyst ×4 (10 s, 4 kW electric, agitator)$(li)Polymerization Catalyst ×1 + Propylene 1000 mB → Polypropylene Pellets ×8 + Polymerization Catalyst ×1 (90%%) (20 s, 16 kW electric, ≥10 bar, agitator, cooling coil)$(li)Trichlorosilane 1000 mB + Hydrogen 500 mB → Polysilicon ×2 + Chlorine 250 mB (30 s, 30 kW electric, "
+      "text": "$(li)Polymerization Catalyst ×1 + Ethylene 1000 mB → Polyethylene Pellets ×8 + Polymerization Catalyst ×1 (90%%) (20 s, 16 kW electric, ≥10 bar, agitator, cooling coil)$(li)#c:dusts/aluminum ×1 + Titanium Tetrachloride 100 mB → Polymerization Catalyst ×4 (10 s, 4 kW electric, agitator)"
     },
     {
       "type": "patchouli:text",
-      "text": "heating jacket)$(li)Seawater 2000 mB → Brine 500 mB (10 s, 8 kW electric, heating jacket)$(li)Polymerization Catalyst ×1 + Butadiene 500 mB → Synthetic Rubber ×6 + Polymerization Catalyst ×1 (90%%) (20 s, 12 kW electric, agitator, cooling coil)$(li)Vanadium-Titanium Slag ×1 + Chlorine 250 mB → Vanadium Pentoxide ×1 + Titanium Tetrachloride 250 mB (10 s, 8 kW electric, heating jacket)"
+      "text": "$(li)Polymerization Catalyst ×1 + Propylene 1000 mB → Polypropylene Pellets ×8 + Polymerization Catalyst ×1 (90%%) (20 s, 16 kW electric, ≥10 bar, agitator, cooling coil)$(li)Trichlorosilane 1000 mB + Hydrogen 500 mB → Polysilicon ×2 + Chlorine 250 mB (30 s, 30 kW electric, heating jacket)$(li)Seawater 2000 mB → Brine 500 mB (10 s, 8 kW electric, heating jacket)"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Metallurgical Silicon ×1 + Chlorine 250 mB + Hydrogen 250 mB → Trichlorosilane 500 mB (10 s, 8 kW electric, heating jacket)$(li)Vanadium Pentoxide ×1 + Sulfuric Acid 500 mB → Vanadium Electrolyte 500 mB (10 s, 6 kW electric, agitator)"
+      "text": "$(li)Polymerization Catalyst ×1 + Butadiene 500 mB → Synthetic Rubber ×6 + Polymerization Catalyst ×1 (90%%) (20 s, 12 kW electric, agitator, cooling coil)$(li)Vanadium-Titanium Slag ×1 + Chlorine 250 mB → Vanadium Pentoxide ×1 + Titanium Tetrachloride 250 mB (10 s, 8 kW electric, heating jacket)$(li)Metallurgical Silicon ×1 + Chlorine 250 mB + Hydrogen 250 mB → Trichlorosilane 500 mB (10 s, "
+    },
+    {
+      "type": "patchouli:text",
+      "text": "8 kW electric, heating jacket)$(li)Vanadium Pentoxide ×1 + Sulfuric Acid 500 mB → Vanadium Electrolyte 500 mB (10 s, 6 kW electric, agitator)"
     }
   ]
 }

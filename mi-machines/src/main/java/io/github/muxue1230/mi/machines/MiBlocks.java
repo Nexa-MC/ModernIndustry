@@ -125,6 +125,8 @@ public final class MiBlocks {
     public static final RegistryRef<ControllerBlock> FLUE_GAS_SCRUBBER_CONTROLLER = controller("flue_gas_scrubber_controller");
     public static final RegistryRef<ControllerBlock> WATER_TREATMENT_PLANT_CONTROLLER = controller("water_treatment_plant_controller");
     public static final RegistryRef<ControllerBlock> TAILINGS_POND_CONTROLLER = controller("tailings_pond_controller");
+    /** T5：六面顶压机（难度曲线规格 4.4，高温高压合成工业金刚石）。 */
+    public static final RegistryRef<ControllerBlock> CUBIC_PRESS_CONTROLLER = controller("cubic_press_controller");
     public static final RegistryRef<ControllerBlock> HV_SUBSTATION_CONTROLLER = controller("hv_substation_controller");
     /** T4：单晶炉、晶圆线、储能站。 */
     public static final RegistryRef<ControllerBlock> CRYSTAL_PULLER_CONTROLLER = controller("crystal_puller_controller");

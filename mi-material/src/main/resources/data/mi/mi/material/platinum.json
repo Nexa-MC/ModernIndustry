@@ -1,0 +1,6 @@
+{
+  "color": "#E5E4E2",
+  "max_purity": "high",
+  "forms": ["mi:dust", "mi:ingot", "mi:rod", "mi:wire"],
+  "properties": {"density": 21450, "melting_point": 1768, "conductivity": 9430, "hardness": 4, "specific_heat": 133}
+}

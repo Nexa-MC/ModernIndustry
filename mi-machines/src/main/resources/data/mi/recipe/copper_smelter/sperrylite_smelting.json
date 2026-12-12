@@ -1,0 +1,44 @@
+{
+  "type": "mi:process",
+  "process": "mi:copper_smelter",
+  "priority": -2,
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:sperrylite"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "mi:coke"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:pgm_matte",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:slag",
+        "count": 1
+      },
+      "byproduct": true
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "mi:sulfur_dioxide",
+      "amount": 250,
+      "temperature": 300,
+      "byproduct": true
+    }
+  ],
+  "duration": 300
+}

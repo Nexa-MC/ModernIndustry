@@ -7,6 +7,12 @@
         "item": "mi:polysilicon"
       },
       "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "mi:quartz_crucible"
+      },
+      "count": 1
     }
   ],
   "item_outputs": [

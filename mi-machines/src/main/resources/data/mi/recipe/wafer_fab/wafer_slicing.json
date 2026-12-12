@@ -7,6 +7,12 @@
         "item": "mi:silicon_boule"
       },
       "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "mi:diamond_wire"
+      },
+      "count": 1
     }
   ],
   "item_outputs": [

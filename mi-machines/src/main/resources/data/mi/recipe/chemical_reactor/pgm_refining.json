@@ -1,0 +1,54 @@
+{
+  "type": "mi:process",
+  "process": "mi:chemical_reactor",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:pgm_matte"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:chlorine",
+      "amount": 250
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:platinum_dust",
+        "count": 2
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:rhodium_dust",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.25
+    },
+    {
+      "result": {
+        "id": "mi:iridium_dust",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.1
+    }
+  ],
+  "conditions": {
+    "capabilities": {
+      "mi:operation/heating": 1
+    }
+  },
+  "duration": 400,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 12000
+  },
+  "output_purity": "high"
+}

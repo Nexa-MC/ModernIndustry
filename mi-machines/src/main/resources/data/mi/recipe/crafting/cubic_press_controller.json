@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FKF",
+    "TRT",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "tag": "c:plates/alloy_steel"
+    },
+    "K": {
+      "item": "mi:pump_assembly"
+    },
+    "T": {
+      "item": "mi:pt_rh_thermocouple"
+    },
+    "R": {
+      "item": "mi:advanced_control_board"
+    }
+  },
+  "result": {
+    "id": "mi:cubic_press_controller",
+    "count": 1
+  }
+}

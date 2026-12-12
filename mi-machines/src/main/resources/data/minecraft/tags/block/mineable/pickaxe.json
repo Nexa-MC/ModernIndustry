@@ -81,6 +81,7 @@
     "mi:flue_gas_scrubber_controller",
     "mi:water_treatment_plant_controller",
     "mi:tailings_pond_controller",
+    "mi:cubic_press_controller",
     "mi:item_input_port",
     "mi:item_output_port",
     "mi:fluid_input_port",

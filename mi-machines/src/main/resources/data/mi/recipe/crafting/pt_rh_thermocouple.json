@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "WRW",
+    " A "
+  ],
+  "key": {
+    "W": {
+      "tag": "c:wires/platinum"
+    },
+    "R": {
+      "tag": "c:dusts/rhodium"
+    },
+    "A": {
+      "item": "mi:alumina"
+    }
+  },
+  "result": {
+    "id": "mi:pt_rh_thermocouple",
+    "count": 2
+  }
+}

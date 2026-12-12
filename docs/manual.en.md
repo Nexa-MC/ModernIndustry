@@ -142,14 +142,23 @@ Industrial facilities are not just faster: 1 raw ore through crushing, flotation
 ### T4 Electronics & Storage
 
 - **Silicon**: electric arc furnace: 4 quartz sand + 2 coke → 2 metallurgical silicon; chemical reactor (heating jacket): metallurgical silicon + chlorine + hydrogen → trichlorosilane, trichlorosilane + hydrogen → electronic-grade polysilicon (Siemens process, some chlorine recovered).
-- **Crystal Puller**: 3×3×4, 30 kW LV; 4 electronic-grade polysilicon → 1 electronic-grade monocrystalline silicon boule, 60 s. If the input is not pure enough it reports "input purity too low".
-- **Wafer Fab**: a modular clean room; each section has a HEPA filter slot, cleanliness = number of filter units, and each section runs a batch in parallel. Slicing needs cleanliness 2 (1 boule → 8 wafers); integrated circuits need cleanliness 4 (wafer + electronic-grade copper + photoresist + sulfuric acid → 4 integrated circuits).
+- **Crystal Puller**: 3×3×4, 30 kW LV; 4 electronic-grade polysilicon + 1 quartz crucible → 1 electronic-grade monocrystalline silicon boule, 60 s. If the input is not pure enough it reports "input purity too low".
+- **Wafer Fab**: a modular clean room; each section has a HEPA filter slot, cleanliness = number of filter units, and each section runs a batch in parallel. Slicing needs cleanliness 2 (1 boule + 1 diamond wire saw → 8 wafers); integrated circuits need cleanliness 4 (wafer + electronic-grade copper + gold bonding wire + photoresist + sulfuric acid → 4 integrated circuits). Crucibles, wire saws and bonding wire carry no purity grade and do not lower "input purity".
 - **Electronic-grade copper**: electrolyze high-purity copper ingots once more in the electrolysis plant.
 - **Photoresist**: chemical reactor (agitator): naphtha + sulfuric acid.
 - **Advanced control board**: assembly line: control board + 2 integrated circuits welded → inspection; used by PLCs and the factory controller.
 - **Battery Bank**: modular, each section is a layer of battery modules (100 MJ, 250 kW), 1–16 sections. It charges whenever the energy input port has power and discharges whenever the output port has room, 95% each way; a basic controller reads the state of charge in %.
 
 The wafer fab's cleanliness = the number of HEPA filter units; if a recipe's input purity is not met the facility reports "input purity too low".
+
+- **Vanilla materials in the Core era** (each follows a real industrial practice):
+  - Rock wool: arc furnace, 4 basalt + 1 limestone → 8 rock wool (molten basalt spun into fiber is real rock wool). 1 rock wool → 2 insulation. The HV substation, direct reduction furnace and heat recovery boiler controllers need it.
+  - Quartz crucible: arc furnace, 4 Nether quartz → 1 fused quartz crucible. The crystal puller uses one per boule (Czochralski crucibles really are single-use).
+  - Diamond wire saw: diamonds grind into 4 diamond dust in the jaw crusher; the electrolysis plant plates 4 steel wire + 1 diamond dust + 50 mB sulfuric acid into 4 wire saws (electroplated diamond wire). Wafer slicing uses 1 per batch.
+  - Gold bonding wire: drawing bench, 1 gold ingot → 4. Integrated circuits use 1 per batch (chips are wire-bonded to their pins with gold).
+  - Platinum-group metals: copper-zinc smelter, 2 sperrylite + 1 coke → platinum-group matte; a chemical reactor (heating jacket) refines it with chlorine into 2 platinum dust, with 25% rhodium dust and 10% iridium dust; the arc furnace melts them into ingots. Platinum ingots draw into platinum wire.
+  - Pt-Rh thermocouple: 3 platinum wire + 1 rhodium dust + 1 alumina → 2 (a type S thermocouple, for temperatures above 1000 °C). The gas turbine, precision casting and cubic press controllers need it.
+  - Industrial diamond: arc furnace, 4 coke → 2 graphite; 2 iron dust + 1 nickel dust → 3 Fe-Ni catalyst. **Cubic Press** (3×3×3, 2 item ports + 1 energy port, electrically heated to 1550 °C): graphite + catalyst → industrial diamond, 80% of the catalyst comes back, 30 s at 200 kW. 4 industrial diamonds + 1 steel plate → 4 drawing dies; industrial diamonds also grind into diamond dust.
 
 ### T5 Manufacturing
 

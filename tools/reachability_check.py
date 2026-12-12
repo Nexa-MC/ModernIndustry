@@ -35,7 +35,7 @@ light_gray_concrete_powder white_dye orange_dye magenta_dye light_blue_dye yello
 purple_dye blue_dye brown_dye green_dye red_dye black_dye
 logs_that_burn planks logs wool
 """.split()
-NETHER = "quartz comparator ender_eye blaze_rod blaze_powder glowstone_dust netherite_scrap ancient_debris".split()
+NETHER = "quartz comparator ender_eye blaze_rod blaze_powder glowstone_dust netherite_scrap ancient_debris basalt".split()
 DIAMOND = "diamond".split()
 END = "nether_star dragon_breath chorus_fruit shulker_shell end_stone".split()
 # 下界原版物品在主世界也能经 MI 做出来时，原版配方怎么接着往下走（只列 MI 配方用到的）
@@ -58,9 +58,9 @@ ERAS = {
     2: ["direct_reduction_furnace_controller", "hv_substation_controller"],
     3: ["crystal_puller_controller", "wafer_fab_controller", "battery_bank_controller"],
     4: ["gas_turbine_controller", "heat_recovery_boiler_controller", "precision_casting_controller", "flow_battery_controller",
-        "ehv_substation_controller"],
+        "ehv_substation_controller", "cubic_press_controller"],
 }
-# 规格 8.1 的反向检查：第 N 轮里这些必须不可达（门槛在规格第 4 阶段才加）
+# 规格 8.1 的反向检查：第 N 轮里这些必须不可达（岩棉、金刚石线锯、铂铑热电偶这三道门槛，CI 用 --strict 检查）
 GATES = {1: ["mi:hv_substation_controller"], 2: ["mi:silicon_wafer"], 3: ["mi:precision_casting_controller"]}
 
 # 没有结构 JSON 的工艺：由哪座设施（或方块）做
@@ -476,7 +476,7 @@ def products(recipes):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--round", type=int, default=0, help="只跑这一轮（1–4）")
-    ap.add_argument("--strict", action="store_true", help="门槛检查（规格第 4 阶段才加）也判失败")
+    ap.add_argument("--strict", action="store_true", help="门槛检查也判失败（CI 用）")
     ap.add_argument("--seed", nargs="*", default=[], help="假设这些物品已有（排查死锁用）")
     args = ap.parse_args()
     recipes = read_recipes()
@@ -499,7 +499,7 @@ def main():
                 print(f"   ✗ mi:{c}  ←  {'; '.join(w.first_missing('mi:' + c, recipes))}")
             leaked = [g for g in GATES.get(rnd, []) if g in w.have]
             for g in leaked:
-                print(f"   门槛没生效（规格第 4 阶段加）：{g} 本轮可达")
+                print(f"   门槛没生效：{g} 本轮可达")
             failed |= bool(miss) or (args.strict and bool(leaked))
     if UNCLASSIFIED:
         print("\n未归档的原版物品（在脚本 OVERWORLD / NETHER / DIAMOND / END 里归档）：" + " ".join(sorted(UNCLASSIFIED)))

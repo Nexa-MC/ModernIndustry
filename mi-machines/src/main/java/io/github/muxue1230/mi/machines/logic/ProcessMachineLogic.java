@@ -534,9 +534,14 @@ public final class ProcessMachineLogic implements StructureLogic, io.github.muxu
     }
 
     /** 进料口里配方原料的最低纯度：没带纯度组件的物品按粗制算。 */
+    /** 耗材（石英坩埚、金刚石线锯、金键合线）不参与「输入纯度」：它们按电子级标准另行生产，不带纯度等级。 */
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> PURITY_EXEMPT = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("mi", "purity_exempt"));
+
     private static PurityGrade inputPurity(ProcessRecipe r, PortSet ports) {
         PurityGrade min = PurityGrade.ELECTRONIC;
         for (var in : r.itemInputs()) {
+            if (java.util.Arrays.stream(in.ingredient().getItems()).allMatch(st -> st.is(PURITY_EXEMPT))) continue;
             for (PurityGrade g : PurityGrade.values()) {
                 if (g.ordinal() >= min.ordinal()) break;
                 if (ports.countItems(st -> in.ingredient().test(st) && purityOf(st) == g) > 0) {

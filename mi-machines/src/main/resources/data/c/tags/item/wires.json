@@ -5,6 +5,7 @@
     "#c:wires/bronze",
     "#c:wires/copper",
     "#c:wires/iron",
+    "#c:wires/platinum",
     "#c:wires/steel",
     "#c:wires/tin",
     "#c:wires/zinc"

@@ -33,7 +33,8 @@ ORE_GROUND = {b: ("deepslate" if b.startswith("deepslate_") else "netherrack" if
 # 那样就绕过了现代工业的焙烧、拜耳法这些工序。反过来，现代工业的破碎机另加配方接收别的模组的粗矿（见 gen_mvp.py）。
 RAW = {}
 # 非金属材料
-GEMS = {"mi:fluorite": "c:gems/fluorite", "mi:rock_salt": "c:dusts/salt", "mi:lead_ingot": "c:ingots/lead"}
+GEMS = {"mi:fluorite": "c:gems/fluorite", "mi:rock_salt": "c:dusts/salt", "mi:lead_ingot": "c:ingots/lead",
+        "mi:diamond_dust": "c:dusts/diamond"}
 
 
 def _materials():

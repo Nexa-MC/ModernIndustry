@@ -737,7 +737,10 @@ structure("crystal_puller", {
     "ports": {"item": {"min": 2, "max": 2}, "energy": {"min": 1, "max": 1}},
     "logic": "mi:process_machine",
     "parameters": {"process": "mi:crystal_growth", "tick_interval": 10}})
-recipe("crystal_growth", "silicon_boule", [("mi:polysilicon", 4)], [], [("mi:silicon_boule", 1)], duration=1200,
+# 半导体耗材本身按电子级标准生产，不拉低「输入纯度」（只看硅、铜这类会分等级的料）
+unify.write_json("mi-machines/src/main/resources/data/mi/tags/item/purity_exempt.json",
+                 {"values": ["mi:quartz_crucible", "mi:diamond_wire", "mi:gold_bonding_wire"]})
+recipe("crystal_growth", "silicon_boule", [("mi:polysilicon", 4), ("mi:quartz_crucible", 1)], [], [("mi:silicon_boule", 1)], duration=1200,
        energy=("electric", 30000), purity="electronic", conditions={"min_input_purity": "electronic"})
 
 # 晶圆线：模块化洁净厂房，每段一个洁净过滤单元槽（可空），洁净度 = 过滤单元台数；每段并行一批
@@ -752,9 +755,9 @@ structure("wafer_fab", {
     "ports": {"item": {"min": 2, "max": 4}, "fluid": {"min": 0, "max": 3}, "energy": {"min": 1, "max": 2}},
     "logic": "mi:process_machine",
     "parameters": {"process": "mi:wafer_fab", "parallel_per_segment": True, "tick_interval": 10}})
-recipe("wafer_fab", "wafer_slicing", [("mi:silicon_boule", 1)], [], [("mi:silicon_wafer", 8)], duration=400,
+recipe("wafer_fab", "wafer_slicing", [("mi:silicon_boule", 1), ("mi:diamond_wire", 1)], [], [("mi:silicon_wafer", 8)], duration=400,
        energy=("electric", 8000), purity="electronic", conditions={"cleanliness": 2, "min_input_purity": "electronic"})
-recipe("wafer_fab", "integrated_circuit", [("mi:silicon_wafer", 1), ("minecraft:copper_ingot", 1)],
+recipe("wafer_fab", "integrated_circuit", [("mi:silicon_wafer", 1), ("minecraft:copper_ingot", 1), ("mi:gold_bonding_wire", 1)],
        [("mi:photoresist", 50), ("mi:sulfuric_acid", 50)], [("mi:integrated_circuit", 4)], duration=600,
        energy=("electric", 20000), conditions={"cleanliness": 4, "min_input_purity": "electronic"})
 # 高级控制板：在控制板上补焊集成电路（基件不同于控制板，装配线按基件认配方）
@@ -1034,6 +1037,51 @@ recipe("chemical_reactor", "galvanizing_ingot", [("mi:steel_plate", 8), ("mi:zin
 # 青铜轴瓦（滑动轴承）可替代滚动轴承装电动机组件
 assembly("motor_assembly_bronze_bushing", ("mi:motor_housing", 1),
          [("mi:copper_coil", 2), ("mi:machined_shaft", 1), ("mi:bronze_bushing", 2), ("mi:bolt", 4)], ("mi:motor_assembly", 1))
+
+# ======================== 原版材料进 Core 时代（难度曲线规格 4.4 / 阶段 4） ========================
+# 岩棉：玄武岩（加少量石灰石调酸度系数）1500 °C 熔融离心成纤维。T3 高温设施的控制器要岩棉保温层
+recipe("electric_arc_furnace", "rock_wool", [("minecraft:basalt", 4), ("mi:limestone", 1)], [], [("mi:rock_wool", 8)],
+       duration=400, energy=("electric", 400000))
+# 熔融石英坩埚：直拉法必须用石英坩埚，每拉一根硅棒消耗一个
+recipe("electric_arc_furnace", "quartz_crucible", [("minecraft:quartz", 4)], [], [("mi:quartz_crucible", 1)],
+       duration=400, energy=("electric", 400000))
+# 金刚石线锯：钢丝上电镀金刚石粉（镍镀层，硫酸盐镀液）。钻石或工业金刚石破碎成粉
+recipe("jaw_crusher", "diamond", [("minecraft:diamond", 1)], [], [("mi:diamond_dust", 4)], duration=80,
+       energy=("mechanical", 4000))
+recipe("jaw_crusher", "industrial_diamond", [("mi:industrial_diamond", 1)], [], [("mi:diamond_dust", 2)], duration=80,
+       energy=("mechanical", 4000))
+recipe("electrolysis", "diamond_wire", [("mi:steel_wire", 4), ("mi:diamond_dust", 1)], [("mi:sulfuric_acid", 50)],
+       [("mi:diamond_wire", 4)], [], duration=400, energy=("electric", 12000))
+# 金键合线：拉拔机把金锭拉成细丝
+recipe("drawing", "gold_bonding_wire", [("minecraft:gold_ingot", 1)], [], [("mi:gold_bonding_wire", 4)], duration=80,
+       energy=("mechanical", 4000))
+# 铂族金属：砷铂矿焙烧熔炼成冰铜（砷进烟气），冰铜加氯气溶解分离出铂、铑、铱，电弧炉熔成锭
+recipe("copper_smelter", "sperrylite_smelting", [("mi:sperrylite", 2), ("mi:coke", 1)], [],
+       [("mi:pgm_matte", 1), ("mi:slag", 1, 1, True)], [("mi:sulfur_dioxide", 250, 300, True)], duration=300, priority=-2)
+recipe("chemical_reactor", "pgm_refining", [("mi:pgm_matte", 1)], [("mi:chlorine", 250)],
+       [("mi:platinum_dust", 2), ("mi:rhodium_dust", 1, 0.25, True), ("mi:iridium_dust", 1, 0.1, True)], duration=400,
+       energy=("electric", 12000), conditions={"capabilities": HEAT}, purity="high")
+for _pgm in ("platinum", "rhodium", "iridium"):
+    recipe("electric_arc_furnace", f"{_pgm}_ingot", [(f"mi:{_pgm}_dust", 4)], [], [(f"mi:{_pgm}_ingot", 4)],
+           duration=400, energy=("electric", 400000))
+# 石墨：焦炭在电弧炉里 2500 °C 以上石墨化（艾奇逊法）
+recipe("electric_arc_furnace", "graphite", [("mi:coke", 4)], [], [("mi:graphite", 2)], duration=600,
+       energy=("electric", 500000))
+# 六面顶压机：六个顶锤同时加压到约 5.5 GPa，电加热到 1500 °C，石墨在铁镍触媒里转成金刚石（现实中国工业金刚石的标准设备）
+structure("cubic_press", {
+    "kind": "fixed", "controller": "mi:cubic_press_controller",
+    "keys": {"C": "mi:machine_casing", "F": "mi:steel_frame", "P": port(["item", "energy"])},
+    "layers": [{"rows": ["FCF", "CCC", "FCF"]},
+               {"rows": ["P@P", "C.C", "CPC"]},
+               {"rows": ["FCF", "CCC", "FCF"]}],
+    "ports": {"item": {"min": 2, "max": 2}, "energy": {"min": 1, "max": 1}},
+    "logic": "mi:process_machine",
+    "parameters": {"process": "mi:hpht_synthesis", "tick_interval": 10,
+                   "thermal": {"heat_capacity": 4000, "loss": 20, "target": 1550, "max_heating": 60000,
+                               "electric": True, "overheat": 1700}}})
+recipe("hpht_synthesis", "industrial_diamond", [("mi:graphite", 1), ("mi:fe_ni_catalyst", 1)], [],
+       [("mi:industrial_diamond", 1), ("mi:fe_ni_catalyst", 1, 0.8, True)], duration=600, energy=("electric", 200000),
+       conditions={"min_temperature": 1500})
 
 # 手写的结构定义（MVP 早期）：只补交直流参数
 for _name, _extra in HAND_WRITTEN_CURRENT.items():

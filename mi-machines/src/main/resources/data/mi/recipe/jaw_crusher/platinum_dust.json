@@ -1,0 +1,26 @@
+{
+  "type": "mi:process",
+  "process": "mi:jaw_crusher",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/platinum"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:platinum_dust",
+        "count": 1
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 40,
+  "energy": {
+    "medium": "mi:mechanical",
+    "power": 4000
+  }
+}

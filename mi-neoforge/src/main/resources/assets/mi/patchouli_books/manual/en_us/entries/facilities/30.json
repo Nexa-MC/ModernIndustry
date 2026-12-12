@@ -51,7 +51,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Recipes$()$(li)Silicon Wafer ×1 + #c:ingots/copper ×1 + Photoresist 50 mB + Sulfuric Acid 50 mB → Integrated Circuit ×4 (30 s, 20 kW electric)$(li)Monocrystalline Silicon Boule ×1 → Silicon Wafer ×8 (20 s, 8 kW electric)"
+      "text": "$(l)Recipes$()$(li)Silicon Wafer ×1 + #c:ingots/copper ×1 + Gold Bonding Wire ×1 + Photoresist 50 mB + Sulfuric Acid 50 mB → Integrated Circuit ×4 (30 s, 20 kW electric)$(li)Monocrystalline Silicon Boule ×1 + Diamond Wire Saw ×1 → Silicon Wafer ×8 (20 s, 8 kW electric)"
     }
   ]
 }

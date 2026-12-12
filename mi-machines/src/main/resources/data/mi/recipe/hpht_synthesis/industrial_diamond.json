@@ -1,0 +1,43 @@
+{
+  "type": "mi:process",
+  "process": "mi:hpht_synthesis",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "item": "mi:graphite"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "mi:fe_ni_catalyst"
+      },
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:industrial_diamond",
+        "count": 1
+      },
+      "byproduct": false
+    },
+    {
+      "result": {
+        "id": "mi:fe_ni_catalyst",
+        "count": 1
+      },
+      "byproduct": true,
+      "chance": 0.8
+    }
+  ],
+  "conditions": {
+    "min_temperature": 1500
+  },
+  "duration": 600,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 200000
+  }
+}

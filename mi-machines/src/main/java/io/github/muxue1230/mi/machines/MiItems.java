@@ -169,6 +169,28 @@ public final class MiItems {
     /** 青铜轴瓦：滑动轴承，替代滚动轴承。 */
     public static final RegistryRef<Item> BRONZE_BUSHING = simple("bronze_bushing");
 
+    // ---- 原版材料进 Core 时代（难度曲线规格 4.4） ----
+    /** 岩棉：玄武岩电弧炉熔融离心成纤维；T3 高温设施的保温层。 */
+    public static final RegistryRef<Item> ROCK_WOOL = simple("rock_wool");
+    /** 熔融石英坩埚：下界石英电弧炉熔制，单晶炉每拉一根硅棒消耗一个。 */
+    public static final RegistryRef<Item> QUARTZ_CRUCIBLE = simple("quartz_crucible");
+    /** 金刚石粉：钻石或工业金刚石破碎。 */
+    public static final RegistryRef<Item> DIAMOND_DUST = simple("diamond_dust");
+    /** 金刚石线锯：钢丝电镀金刚石粉，硅棒切片用，每根硅棒消耗一卷。 */
+    public static final RegistryRef<Item> DIAMOND_WIRE = simple("diamond_wire");
+    /** 金键合线：拉拔机拉金丝，集成电路封装用。 */
+    public static final RegistryRef<Item> GOLD_BONDING_WIRE = simple("gold_bonding_wire");
+    /** 铂族冰铜：砷铂矿焙烧熔炼，铂、铑、铱都在里面。 */
+    public static final RegistryRef<Item> PGM_MATTE = simple("pgm_matte");
+    /** 铂铑热电偶（B 型）：1300 °C 以上测温。 */
+    public static final RegistryRef<Item> PT_RH_THERMOCOUPLE = simple("pt_rh_thermocouple");
+    /** 石墨：焦炭在电弧炉里石墨化（艾奇逊法）。 */
+    public static final RegistryRef<Item> GRAPHITE = simple("graphite");
+    /** 铁镍触媒：高温高压合成金刚石的溶剂触媒。 */
+    public static final RegistryRef<Item> FE_NI_CATALYST = simple("fe_ni_catalyst");
+    /** 工业金刚石：六面顶压机高温高压合成，不是原版钻石。 */
+    public static final RegistryRef<Item> INDUSTRIAL_DIAMOND = simple("industrial_diamond");
+
     private MiItems() {}
 
     private static RegistryRef<Item> register(String name, java.util.function.Supplier<Item> factory) {

@@ -1,0 +1,38 @@
+{
+  "type": "mi:process",
+  "process": "mi:electrolysis",
+  "item_inputs": [
+    {
+      "ingredient": {
+        "tag": "c:wires/steel"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "tag": "c:dusts/diamond"
+      },
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "mi:sulfuric_acid",
+      "amount": 50
+    }
+  ],
+  "item_outputs": [
+    {
+      "result": {
+        "id": "mi:diamond_wire",
+        "count": 4
+      },
+      "byproduct": false
+    }
+  ],
+  "duration": 400,
+  "energy": {
+    "medium": "mi:electric",
+    "power": 12000
+  }
+}

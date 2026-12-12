@@ -3,10 +3,13 @@
   "category": "misc",
   "pattern": [
     "FKF",
-    "FRF",
+    "TRT",
     "FFF"
   ],
   "key": {
+    "T": {
+      "item": "mi:pt_rh_thermocouple"
+    },
     "F": {
       "item": "mi:refractory_bricks"
     },

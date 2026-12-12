@@ -3,10 +3,13 @@
   "category": "misc",
   "pattern": [
     "FKF",
-    "FRF",
+    "WRW",
     "FFF"
   ],
   "key": {
+    "W": {
+      "item": "mi:rock_wool"
+    },
     "F": {
       "item": "mi:steel_frame"
     },
